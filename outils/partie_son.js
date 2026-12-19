@@ -3,7 +3,8 @@
 //
 // Usage : node outils/partie_son.js
 // Serveur à lancer avant, par exemple : QUIZ_PORT=8143 QUIZ_N_MAX=2 python server.py --sans-navigateur --sans-memoire
-// Variables : QUIZ_PORT, CHROMIUM (chemin de chrome.exe), LOGICIEL=1 (rendu 3D logiciel),
+// Les robots jouent comme de vrais joueurs : pavé numérique de La Pesée (#okNb), mensonge (#val), boutons de choix.
+// Variables : JOUEURS (2 à 6, défaut 4), PRESET (bouton de durée, défaut 4), QUIZ_PORT, CHROMIUM (chemin de chrome.exe), LOGICIEL=1 (rendu 3D logiciel),
 //             SANS_3D=1 (WebGL coupé), SANS_SON=1 (ne clique pas sur « Activer le son »), IMAGES=dossier.
 const { chromium, devices } = require('playwright-core');
 const fs = require('fs'), path = require('path');
@@ -35,9 +36,9 @@ const fs = require('fs'), path = require('path');
   await tv.waitForFunction(() => typeof etat !== 'undefined' && etat && etat.phase === 'lobby');
   console.log('3D :', await tv.evaluate(() => avec3D));
   if (process.env.SANS_SON) await tv.evaluate(() => reglerSon(false)); else await tv.click('#son');
-  await tv.click('.presets button[data-m="4"]');
-  const tels = [];
-  for (const [nom, av] of [['Camille', 3], ['Lulu', 0], ['Tonton Marc', 1], ['Zoé', 4]]) {
+  await tv.click('.presets button[data-m="' + (process.env.PRESET || '4') + '"]');
+  const tels = [], NJ = Math.max(2, Math.min(6, +process.env.JOUEURS || 4));
+  for (const [nom, av] of [['Camille', 3], ['Lulu', 0], ['Tonton Marc', 1], ['Zoé', 4], ['Nadia', 2], ['Hugo', 5]].slice(0, NJ)) {
     const p = await (await b.newContext({ ...devices['iPhone 13'] })).newPage();
     p.on('pageerror', e => erreurs.push(nom + ' : ' + e.message));
     await p.goto(U + '/jouer'); await p.fill('#nom', nom); await p.click('.avatars button[data-a="' + av + '"]'); await p.waitForTimeout(100); await p.click('#f > button');
@@ -46,7 +47,7 @@ const fs = require('fs'), path = require('path');
   await tv.waitForTimeout(3000); await tv.click('#go');
 
   const etat = async () => (await (await fetch(U + '/api/etat')).json());
-  const mensonges = ['Un fromage', 'Le maire', 'Des chaussettes', 'Un perroquet'], du = {}, vues = {};
+  const mensonges = ['Les fromages', 'Le maire', 'Les chaussettes', 'Un perroquet', 'Les nuages', 'Le vent'], du = {}, vues = {}, actes = {}, recus = {};
   let phase = '', dit = '', tours = 0, fin = 0;
   while (tours++ < 20000) {
     const e = await etat(), m = e.manche || {}, now = Date.now(), type = m.type || '';
@@ -61,20 +62,28 @@ const fs = require('fs'), path = require('path');
     }
     if (e.phase === 'final') { fin = fin || now; if (now - fin > 12000) break; }
     for (let i = 0; i < tels.length; i++) {
-      if (!['vote', 'theme', 'ecrire', 'question'].includes(e.phase) || (e.phase === 'vote' && process.env.SANS_VOTE)) continue;   // SANS_VOTE : égalité garantie
+      if (!['vote', 'theme', 'ecrire', 'question', 'pause'].includes(e.phase) || (e.phase === 'vote' && process.env.SANS_VOTE)) continue;   // SANS_VOTE : égalité garantie
       const k = i + '>' + ecran;
       // chacun répond à son rythme ; le dernier joueur laisse parfois filer une question
-      if (!du[k]) du[k] = now + (i === 3 && Math.random() < 0.3 ? 1e9 : 2500 + Math.random() * (e.phase === 'ecrire' ? 20000 : 13000) + i * 1500);
+      if (!du[k]) du[k] = now + (e.phase === 'pause' ? 2000 + i * 1200 : i === tels.length - 1 && Math.random() < 0.3 ? 1e9 : 2500 + Math.random() * (e.phase === 'ecrire' ? 20000 : 13000) + i * 1500);
       if (now < du[k]) continue;
       try {
-        const p = tels[i], val = await p.$('#val');
-        if (val) { const mode = await val.getAttribute('inputmode'); await val.fill(mode ? String([10, 200, 3000, 50000][i]) : mensonges[i]); await p.click('#f button'); }
+        const p = tels[i];
+        if (e.phase === 'pause') { const c = await p.$('#continuer'); if (c) await c.click(); }
+        else if (await p.$('.pave')) {
+          for (const c of String([10, 200, 3000, 50000, 7, 99999][i])) await p.click('.pave button[data-k="' + c + '"]');
+          await p.click('#okNb');
+        } else if (await p.$('#val')) { await p.fill('#val', mensonges[i].slice(0, 12)); await p.click('#f button'); }
         else { const bs = await p.$$('.choix button:not([disabled])'); if (bs.length) await bs[Math.floor(Math.random() * bs.length)].click(); }
-        du[k] = now + 1e9;
-      } catch (x) {}
+        du[k] = now + 1e9; actes[ecran] = (actes[ecran] || 0) + 1;
+      } catch (x) { erreurs.push('robot ' + i + ' sur ' + ecran + ' : ' + String(x.message).slice(0, 90)); }
     }
+    if (['vote', 'ecrire', 'question'].includes(e.phase)) recus[ecran] = Math.max(recus[ecran] || 0, e.joueurs.filter(j => j.a_repondu).length);
     await tv.waitForTimeout(200);
   }
+  // Chaque geste d'un robot doit être arrivé au serveur (pavé numérique, mensonge, choix).
+  Object.keys(actes).forEach(k => { if (!/^(theme|pause)/.test(k) && (recus[k] || 0) < actes[k]) erreurs.push('réponses perdues sur ' + k + ' : ' + actes[k] + ' envoyées, ' + (recus[k] || 0) + ' reçues'); });
+  console.log('Réponses des robots reçues par le serveur : ' + Object.keys(actes).map(k => k + ' ' + (recus[k] || 0) + '/' + actes[k]).join(', '));
   const sons = await tv.evaluate(() => window.__sons), tFin = Date.now();
   await b.close();
 
@@ -103,6 +112,10 @@ const fs = require('fs'), path = require('path');
     const k = p.phase + (p.type ? ' ' + p.type : ''); silences[k] = silences[k] || { n: 0, max: 0, duree: 0 };
     silences[k].n++; silences[k].max = Math.max(silences[k].max, maxi); silences[k].duree += (z - a) / 1000;
   });
+  console.log('\nDurée totale : ' + ((tFin - t0) / 60000).toFixed(1) + ' min. Phases traversées, dans l\'ordre (durée moyenne en s) :');
+  const ordre = [], moy = {};
+  phases.forEach((p, i) => { const z = i + 1 < phases.length ? phases[i + 1].t : tFin, k = p.phase; (moy[k] = moy[k] || []).push((z - p.t) / 1000); if (!ordre.includes(k)) ordre.push(k); });
+  console.log('   ' + ordre.map(k => k + ' ' + (moy[k].reduce((a, b) => a + b, 0) / moy[k].length).toFixed(1) + ' (×' + moy[k].length + ')').join(' → '));
   Object.entries(silences).forEach(([k, v]) => console.log('   ' + k.padEnd(18) + ' ' + v.n + ' écran(s), durée moyenne ' + (v.duree / v.n).toFixed(0).padStart(3) + ' s, silence maxi ' + v.max.toFixed(1)));
   const musiques = sons.filter(x => x.src.includes('musique_') || x.src.includes('brouhaha'));
   console.log('\nMusiques : ' + musiques.filter(x => x.debut).map(x => nom(x).replace('sons/', '') + '@' + s(x.debut).trim() + (x.boucles ? ' (' + x.boucles + ' boucle(s))' : '')).join(', '));

@@ -1,0 +1,85 @@
+"""Joue des parties entières sans navigateur, avec une fausse horloge, pour vérifier l'enchaînement des étapes.
+
+Usage : python outils/simulation.py [nombre de parties par configuration]
+Contrôle : toutes les étapes s'enchaînent jusqu'à « final », chaque question est annoncée, « Qui dans le salon ? »
+n'est jamais proposé à deux joueurs, les points montent de manche en manche, la remise des prix a lieu.
+"""
+import io
+import os
+import random
+import sys
+from contextlib import redirect_stdout
+
+sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
+import server  # noqa: E402
+
+horloge = [1000.0]
+server.time.time = lambda: horloge[0]
+
+
+def partie(n_joueurs, manches, questions, banques):
+    jeu = server.Jeu(banques, memoire=False)
+    jeu.config = {"manches": manches, "questions": questions, "explications": True}
+    jeu.plan = jeu._plan()
+    jetons = [jeu.rejoindre("J%d" % i, "")[0] for i in range(n_joueurs)]
+    assert jeu.lancer() is None
+    phases, t0, prec, types, mults = [], horloge[0], None, [], []
+    while jeu.phase != "final":
+        horloge[0] += 0.4
+        jeu.avancer()
+        e = jeu.etat(jetons[0], "x")           # l'état doit toujours pouvoir être fabriqué
+        cle = (jeu.phase, jeu.i_manche, jeu.i_q, (jeu.annonce or {}).get("genre") if jeu.phase == "annonce" else None)
+        if cle != prec:
+            if jeu.phase in ("question", "ecrire"):
+                assert prec[0] == "annonce", "question non annoncée : %s après %s" % (cle, prec)
+            if jeu.phase == "intro":
+                types.append(jeu.type)
+                mults.append(jeu.mult())
+                assert n_joueurs >= server.MANCHES[jeu.type].get("min_joueurs", 2), "%s à %d joueurs" % (jeu.type, n_joueurs)
+            if jeu.phase == "vote":
+                assert all("sous" in o for o in e["saisie"]["options"]) and e["vote"]["double"] == (n_joueurs >= 3)
+                assert all(n_joueurs >= server.MANCHES[t].get("min_joueurs", 2) for t in jeu.vote["candidats"])
+            phases.append(jeu.phase)
+            prec = cle
+        if jeu.phase == "pause" and random.random() < 0.05:      # tout le monde touche « Continuer »
+            assert jeu.phase == "pause" and all(jeu.repondre(jeton, "ok") is None for jeton in jetons)
+        if jeu.phase in ("vote", "theme", "ecrire", "question") and random.random() < 0.08:
+            for k, jeton in enumerate(jetons):
+                if random.random() < 0.15:
+                    continue                    # un joueur distrait
+                s = jeu.saisie
+                if s["type"] == "nombre":
+                    v = random.choice([3, 40, 500, 6000, -5])
+                elif s["type"] == "texte":
+                    v = "Mensonge %d" % k
+                    assert s["forme"] and s["max"] >= 12
+                else:
+                    v = random.choice(s["options"])["id"]
+                jeu.repondre(jeton, v)
+        assert horloge[0] - t0 < 3 * 3600, "partie interminable, bloquée en " + jeu.phase
+    e = jeu.etat(jetons[0], "x")
+    assert sorted(e["prix"]["ordre"]) == sorted(jeu.joueurs) and "prix" in phases
+    assert sorted(x["id"] for x in e["trophees"]["liste"]) == sorted(jeu.joueurs) and "trophees" in phases   # un prix spécial chacun
+    assert all(x["titre"] and server.duree_voix("trophee." + x["cle"], 0) >= 0 for x in e["trophees"]["liste"])
+    assert mults == sorted(mults) and mults[0] == 1 and mults[-1] == server.MULT_FINALE, mults
+    assert len(types) == manches, types
+    assert all(a != b for a, b in zip(types, types[1:])), types      # jamais deux fois de suite la même manche
+    return (horloge[0] - t0) / 60.0, types, phases.count("intermede"), jeu.plan.count("impose")
+
+
+def main():
+    n = int(sys.argv[1]) if len(sys.argv) > 1 else 30
+    with redirect_stdout(io.StringIO()):
+        banques = server.charger_banques()
+    for nj in (2, 3, 4, 6):
+        for manches, questions, nom in ((4, 4, "Courte"), (6, 5, "Normale"), (8, 6, "Longue"), (12, 2, "12 manches")):
+            r = [partie(nj, manches, questions, banques) for _ in range(n)]
+            d = [x[0] for x in r]
+            vues = sorted({t for x in r for t in x[1]})
+            print("%d joueurs, %-8s : %4.1f à %4.1f min (moyenne %4.1f), %.1f intermède(s), %.1f manche(s) imposée(s) par partie ; manches vues : %s"
+                  % (nj, nom, min(d), max(d), sum(d) / n, sum(x[2] for x in r) / n, sum(x[3] for x in r) / n, " ".join(vues)))
+    print("Tout s'enchaîne sans erreur.")
+
+
+if __name__ == "__main__":
+    main()

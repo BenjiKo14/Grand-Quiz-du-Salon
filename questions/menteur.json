@@ -5,7 +5,8 @@
   "leurres": [
    "Les lapins",
    "Les kangourous"
-  ]
+  ],
+  "forme": "un animal au pluriel, avec « Les » (ex. : Les sangliers)"
  },
  {
   "q": "Le mot « silhouette » vient d'Étienne de Silhouette. Quelle fonction occupait-il en 1759 ?",
@@ -13,7 +14,8 @@
   "leurres": [
    "Ministre de la Marine",
    "Directeur de la Monnaie"
-  ]
+  ],
+  "forme": "une fonction d'État, sans article, 3-4 mots (ex. : Garde des sceaux royaux)"
  },
  {
   "q": "Charles Boycott, dont le nom a donné le verbe « boycotter », était en Irlande…",
@@ -21,7 +23,8 @@
   "leurres": [
    "Banquier de Dublin",
    "Maître d'école"
-  ]
+  ],
+  "forme": "un métier en 4 mots, sans article (ex. : Courtier en grains et bétail)"
  },
  {
   "q": "Eugène Poubelle, qui a imposé le récipient à ordures en 1884, était…",
@@ -29,7 +32,8 @@
   "leurres": [
    "Maire de Lyon",
    "Ministre de l'Intérieur"
-  ]
+  ],
+  "forme": "un titre suivi d'un lieu, sans article initial (ex. : Sénateur du Rhône)"
  },
  {
   "q": "Le bégonia doit son nom à Michel Bégon. Quelle charge exerçait-il ?",
@@ -37,7 +41,8 @@
   "leurres": [
    "Jardinier du roi",
    "Médecin de la Marine"
-  ]
+  ],
+  "forme": "une charge + un territoire, sans article (ex. : Gouverneur des Indes)"
  },
  {
   "q": "Jean Nicot, qui a donné son nom à la nicotine, était…",
@@ -45,7 +50,8 @@
   "leurres": [
    "Apothicaire à Lyon",
    "Capitaine de navire"
-  ]
+  ],
+  "forme": "un poste suivi d'un lieu, sans article (ex. : Secrétaire du roi à Madrid)"
  },
  {
   "q": "Le Post-it est né d'une invention ratée. Quelle sorte de colle avait été mise au point ?",
@@ -53,7 +59,8 @@
   "leurres": [
    "Une colle trop liquide",
    "Une colle qui sèche à la lumière"
-  ]
+  ],
+  "forme": "un groupe nominal avec « Une » et un adjectif (ex. : Une glu presque invisible)"
  },
  {
   "q": "Le Velcro a été inspiré à George de Mestral par quoi, accroché au pelage de son chien ?",
@@ -61,7 +68,8 @@
   "leurres": [
    "Des épines de châtaigne",
    "Des brins de lierre"
-  ]
+  ],
+  "forme": "des végétaux au pluriel, « Les » + complément (ex. : Les graines du chardon)"
  },
  {
   "q": "Le Frisbee doit son nom à une entreprise dont les produits servaient de modèle aux disques. Lesquels ?",
@@ -69,7 +77,8 @@
   "leurres": [
    "Des couvercles de poêle",
    "Des plateaux de service"
-  ]
+  ],
+  "forme": "des ustensiles au pluriel, avec « Des » + complément (ex. : Des poêles à crêpes)"
  },
  {
   "q": "Que signifie « leg godt », expression danoise à l'origine du nom Lego ?",
@@ -77,7 +86,8 @@
   "leurres": [
    "Construis vite",
    "Petite brique"
-  ]
+  ],
+  "forme": "une injonction de deux mots, verbe puis adverbe (ex. : Rêve grand)"
  },
  {
   "q": "Le Kleenex a d'abord été commercialisé en 1924 pour faire quoi ?",
@@ -85,7 +95,8 @@
   "leurres": [
    "Éponger les larmes",
    "Nettoyer les lunettes"
-  ]
+  ],
+  "forme": "un verbe à l'infinitif + complément (ex. : Essuyer les mains)"
  },
  {
   "q": "Le mot « robot », popularisé par une pièce de Karel Čapek, vient d'un mot tchèque signifiant…",
@@ -93,7 +104,8 @@
   "leurres": [
    "Machine",
    "Serviteur"
-  ]
+  ],
+  "forme": "un seul nom commun, sans article (ex. : Obéissance)"
  },
  {
   "q": "En hawaïen, que signifie littéralement « ukulele » ?",
@@ -101,7 +113,8 @@
   "leurres": [
    "La petite harpe",
    "Le chant joyeux"
-  ]
+  ],
+  "forme": "« La » + nom + adjectif (ex. : La libellule danseuse)"
  },
  {
   "q": "En japonais, que signifie littéralement « karaoké » ?",
@@ -109,7 +122,8 @@
   "leurres": [
    "Chanson facile",
    "Voix libre"
-  ]
+  ],
+  "forme": "deux mots : un nom puis un adjectif, sans article (ex. : Musique muette)"
  },
  {
   "q": "Le mot « bikini » vient d'un atoll où ont eu lieu, en 1946…",
@@ -117,7 +131,8 @@
   "leurres": [
    "Des fouilles archéologiques",
    "Des fêtes de pêcheurs"
-  ]
+  ],
+  "forme": "des événements au pluriel, avec « Des » (ex. : Des manœuvres navales)"
  },
  {
   "q": "Le mot « quiche » vient d'un mot allemand qui signifie…",
@@ -125,7 +140,8 @@
   "leurres": [
    "Tarte salée",
    "Œuf battu"
-  ]
+  ],
+  "forme": "un seul nom commun, sans article (ex. : Pain)"
  },
  {
   "q": "Le mot « calepin » vient du nom d'Ambrogio Calepino, auteur de quoi ?",
@@ -133,7 +149,8 @@
   "leurres": [
    "Un livre de comptes",
    "Un traité de calligraphie"
-  ]
+  ],
+  "forme": "un ouvrage avec « Un » + nom + adjectif (ex. : Un herbier grec)"
  },
  {
   "q": "Quel animal australien produit des crottes en forme de cubes ?",
@@ -141,7 +158,8 @@
   "leurres": [
    "Le koala",
    "L'ornithorynque"
-  ]
+  ],
+  "forme": "un animal australien au singulier, avec « Le » (ex. : Le dingo)"
  },
  {
   "q": "Quel marsupial a des empreintes digitales presque impossibles à distinguer de celles des humains ?",
@@ -149,7 +167,8 @@
   "leurres": [
    "Le kangourou",
    "Le wombat"
-  ]
+  ],
+  "forme": "un animal au singulier, avec « Le » (ex. : Le quokka)"
  },
  {
   "q": "Pourquoi les loutres de mer se tiennent-elles parfois la patte pendant leur sommeil ?",
@@ -157,7 +176,8 @@
   "leurres": [
    "Pour se réchauffer",
    "Pour marquer leur territoire"
-  ]
+  ],
+  "forme": "une raison commençant par « Pour ne pas » + verbe (ex. : Pour ne pas se noyer)"
  },
  {
   "q": "Comment dit-on en anglais un groupe de flamants roses ?",
@@ -165,7 +185,8 @@
   "leurres": [
    "Une « parade »",
    "Une « rosée »"
-  ]
+  ],
+  "forme": "« Une » + un nom entre guillemets français (ex. : Une « élégance »)"
  },
  {
   "q": "Quel minuscule animal a survécu à une exposition directe au vide spatial en 2007 ?",
@@ -173,7 +194,8 @@
   "leurres": [
    "Le rotifère",
    "Le collembole"
-  ]
+  ],
+  "forme": "un minuscule animal au singulier, avec « Le » (ex. : Le nématode)"
  },
  {
   "q": "Comment appelle-t-on le dernier du classement général du Tour de France ?",
@@ -181,7 +203,8 @@
   "leurres": [
    "Le fanion jaune",
    "Le cadet vert"
-  ]
+  ],
+  "forme": "« La » + nom + couleur (ex. : La balise bleue)"
  },
  {
   "q": "Quel animal a failli déclencher une guerre entre les États-Unis et le Royaume-Uni en 1859 ?",
@@ -189,7 +212,8 @@
   "leurres": [
    "Un cheval",
    "Un chien"
-  ]
+  ],
+  "forme": "un animal au singulier, avec « Un » (ex. : Un mouton)"
  },
  {
   "q": "La guerre de 1739 entre l'Angleterre et l'Espagne porte le nom de quoi ?",
@@ -197,7 +221,8 @@
   "leurres": [
    "Le nez de Walpole",
    "Le chapeau de Drake"
-  ]
+  ],
+  "forme": "« L' » + partie du corps + « de » + nom propre (ex. : L'orteil de Wellington)"
  },
  {
   "q": "Comment surnomme-t-on le conflit de 1838 entre la France et le Mexique ?",
@@ -205,7 +230,8 @@
   "leurres": [
    "La guerre du Sucre",
    "La guerre des Vins"
-  ]
+  ],
+  "forme": "« La … des … » avec majuscule finale (ex. : La querelle des Fromages)"
  },
  {
   "q": "Pierre le Grand a instauré en Russie une taxe sur quoi ?",
@@ -213,7 +239,8 @@
   "leurres": [
    "Les chapeaux",
    "Les bottes"
-  ]
+  ],
+  "forme": "un objet au singulier, avec « La » (ex. : La perruque)"
  },
  {
   "q": "Un impôt anglais de 1696, supprimé en 1851, portait sur quoi ?",
@@ -221,7 +248,8 @@
   "leurres": [
    "Les miroirs",
    "Les escaliers"
-  ]
+  ],
+  "forme": "des éléments de maison au pluriel, avec « Les » (ex. : Les cheminées)"
  },
  {
   "q": "Les carrés du QR code ont été inspirés à son inventeur par quel jeu ?",
@@ -229,7 +257,8 @@
   "leurres": [
    "Les échecs",
    "Le mah-jong"
-  ]
+  ],
+  "forme": "« Le » + nom d'un loisir de plateau (ex. : Le backgammon)"
  },
  {
   "q": "Ernő Rubik a conçu son cube pour aider ses étudiants à comprendre quoi ?",
@@ -237,7 +266,8 @@
   "leurres": [
    "La cristallographie",
    "La résistance des matériaux"
-  ]
+  ],
+  "forme": "« La » + notion scientifique + complément (ex. : La mécanique des solides)"
  },
  {
   "q": "Quel nom portait le jeu de Lizzie Magie, ancêtre du Monopoly ?",
@@ -245,7 +275,8 @@
   "leurres": [
    "The Banker's Race",
    "The Property Club"
-  ]
+  ],
+  "forme": "un titre en anglais : « The » + nom 's + nom (ex. : The Merchant's Quest)"
  },
  {
   "q": "Avant de s'appeler Scrabble, le jeu d'Alfred Butts a porté quel nom ?",
@@ -253,7 +284,8 @@
   "leurres": [
    "Motorama",
    "Alphabeto"
-  ]
+  ],
+  "forme": "un seul mot inventé, sans article (ex. : Verbalo)"
  },
  {
   "q": "Le Bluetooth doit son nom à un roi viking surnommé comment ?",
@@ -261,7 +293,8 @@
   "leurres": [
    "Harald Main-de-fer",
    "Erik le Bleu"
-  ]
+  ],
+  "forme": "un prénom + « à la » + trait physique + couleur (ex. : Olaf à la barbe rousse)"
  },
  {
   "q": "Que fabriquait l'entreprise Nintendo à sa création ?",
@@ -269,7 +302,8 @@
   "leurres": [
    "Des jouets en bois",
    "Des boîtes à musique"
-  ]
+  ],
+  "forme": "des objets au pluriel, avec « Des » + complément (ex. : Des pièces de monnaie)"
  },
  {
   "q": "Outre ses téléphones, quel produit l'entreprise Nokia a-t-elle fabriqué ?",
@@ -277,7 +311,8 @@
   "leurres": [
    "Des skis de fond",
    "Des motoneiges"
-  ]
+  ],
+  "forme": "des objets au pluriel, avec « Des » + matière (ex. : Des gants en laine)"
  },
  {
   "q": "Avant les motos et les voitures, Suzuki fabriquait…",
@@ -285,7 +320,8 @@
   "leurres": [
    "Des machines à coudre",
    "Des moulins à vent"
-  ]
+  ],
+  "forme": "« Des » + machines + « à » + verbe (ex. : Des presses à imprimer)"
  },
  {
   "q": "Le ketchup descend d'une sauce chinoise à base de quoi ?",
@@ -293,7 +329,8 @@
   "leurres": [
    "Haricots rouges",
    "Algues séchées"
-  ]
+  ],
+  "forme": "un nom + adjectif, sans article (ex. : Soja grillé)"
  },
  {
   "q": "Botaniquement, la cacahuète appartient à quelle famille ?",
@@ -301,7 +338,8 @@
   "leurres": [
    "Les rosacées",
    "Les solanacées"
-  ]
+  ],
+  "forme": "une famille botanique au pluriel, avec « Les » (ex. : Les cucurbitacées)"
  },
  {
   "q": "Le mot « pedigree » vient de la forme d'un quoi sur les arbres généalogiques ?",
@@ -309,7 +347,8 @@
   "leurres": [
    "Une patte de lion",
    "Une corne de bélier"
-  ]
+  ],
+  "forme": "« Un » + partie d'animal + « de » + animal (ex. : Un museau de renard)"
  },
  {
   "q": "Le mot « chandail » vient du nom des marchands de quoi aux Halles ?",
@@ -317,7 +356,8 @@
   "leurres": [
    "De laine",
    "De lin"
-  ]
+  ],
+  "forme": "« De » (« D' » devant voyelle) + un nom de denrée (ex. : D'orge)"
  },
  {
   "q": "À Athènes, on votait l'exil d'un citoyen en inscrivant son nom sur quoi ?",
@@ -325,7 +365,8 @@
   "leurres": [
    "Une tablette de cire",
    "Une feuille d'olivier"
-  ]
+  ],
+  "forme": "« Un » + objet + complément (ex. : Un éclat de marbre)"
  },
  {
   "q": "Pourquoi les prétendants aux magistratures romaines ont-ils donné leur nom au « candidat » ?",
@@ -333,7 +374,8 @@
   "leurres": [
    "Ils offraient des chandelles",
    "Ils avaient la tête rasée"
-  ]
+  ],
+  "forme": "une phrase : « Ils » + verbe + objet (ex. : Ils brandissaient des bannières)"
  },
  {
   "q": "Quel pionnier français a inventé le mot « avion » ?",
@@ -341,7 +383,8 @@
   "leurres": [
    "Louis Blériot",
    "Henri Giffard"
-  ]
+  ],
+  "forme": "un prénom suivi d'un nom de famille (ex. : Henri Farman)"
  },
  {
   "q": "Le dollar descend du « thaler », monnaie frappée dans quelle vallée de Bohême ?",
@@ -349,7 +392,8 @@
   "leurres": [
    "Karlsbad",
    "Pilsen"
-  ]
+  ],
+  "forme": "un nom de ville ou de vallée en un mot (ex. : Marienthal)"
  },
  {
   "q": "Le mot « denim » vient de quoi ?",
@@ -357,7 +401,8 @@
   "leurres": [
    "De Denver",
    "De Dinan"
-  ]
+  ],
+  "forme": "« De » + nom de ville, sans article (ex. : De Toulon)"
  },
  {
   "q": "Que signifie littéralement « emoji » en japonais ?",
@@ -365,7 +410,8 @@
   "leurres": [
    "Visage-bulle",
    "Humeur-dessin"
-  ]
+  ],
+  "forme": "deux noms reliés par un trait d'union, sans article (ex. : Sourire-code)"
  },
  {
   "q": "Comment s'appelle la fleur géante qui sent la chair en décomposition, surnommée « fleur cadavre » ?",
@@ -373,7 +419,8 @@
   "leurres": [
    "Le nénuphar géant",
    "L'orchidée-fantôme"
-  ]
+  ],
+  "forme": "« L' » + nom de fleur + adjectif (ex. : L'iris colossal)"
  },
  {
   "q": "Comment s'appelle l'embout en plastique ou en métal au bout d'un lacet ?",
@@ -381,7 +428,8 @@
   "leurres": [
    "La barrette",
    "Le fuseau"
-  ]
+  ],
+  "forme": "« Le » + un seul nom d'objet (ex. : Le rivet)"
  },
  {
   "q": "Comment appelle-t-on le signe « ‽ », mélange de point d'interrogation et d'exclamation ?",
@@ -389,7 +437,8 @@
   "leurres": [
    "Le point d'ironie",
    "L'exclamatif"
-  ]
+  ],
+  "forme": "« L' » + un seul mot savant, sans espace (ex. : L'ampersand)"
  },
  {
   "q": "Comment s'appelle l'espace lisse situé entre les deux sourcils ?",
@@ -397,7 +446,8 @@
   "leurres": [
    "Le tragus",
    "L'hélix"
-  ]
+  ],
+  "forme": "« La » + un terme d'anatomie en un mot (ex. : La fontanelle)"
  },
  {
   "q": "Comment s'appelle la petite gouttière entre le nez et la lèvre supérieure ?",
@@ -405,7 +455,8 @@
   "leurres": [
    "La lunule",
    "Le frein"
-  ]
+  ],
+  "forme": "« Le » + un terme d'anatomie en un mot (ex. : Le canthus)"
  },
  {
   "q": "Comment nomme-t-on les taches lumineuses qu'on voit en se frottant les yeux ?",
@@ -413,7 +464,8 @@
   "leurres": [
    "Des scotomes",
    "Des éclairs rétiniens"
-  ]
+  ],
+  "forme": "un terme savant au pluriel, avec « Des » (ex. : Des myodésopsies)"
  },
  {
   "q": "Comment s'appelle l'odeur de la terre sèche après la pluie ?",
@@ -421,7 +473,8 @@
   "leurres": [
    "L'ozonisme",
    "L'humosphère"
-  ]
+  ],
+  "forme": "« Le » + un mot savant en un mot (ex. : Le géosol)"
  },
  {
   "q": "Comment appelle-t-on une phrase qui contient toutes les lettres de l'alphabet ?",
@@ -429,7 +482,8 @@
   "leurres": [
    "Un abécédaire",
    "Un holorime"
-  ]
+  ],
+  "forme": "« Un » + un terme de langue en un mot (ex. : Un palindrome)"
  },
  {
   "q": "Quelle lettre Georges Perec a-t-il totalement évitée dans « La Disparition » ?",
@@ -437,7 +491,8 @@
   "leurres": [
    "La lettre a",
    "La lettre s"
-  ]
+  ],
+  "forme": "« La » + mot « lettre » + une minuscule (ex. : La lettre t)"
  },
  {
   "q": "Quel pays est le seul à avoir un drapeau national qui n'est pas rectangulaire ?",
@@ -445,7 +500,8 @@
   "leurres": [
    "Le Bhoutan",
    "Le Sri Lanka"
-  ]
+  ],
+  "forme": "un pays avec « Le » (ex. : Le Laos)"
  },
  {
   "q": "« Canada » vient d'un mot iroquoien signifiant…",
@@ -453,7 +509,8 @@
   "leurres": [
    "Grande rivière",
    "Terre froide"
-  ]
+  ],
+  "forme": "un seul nom commun, sans article (ex. : Colline)"
  },
  {
   "q": "Hors du sport, quoi a donné lieu à des médailles olympiques de 1912 à 1948 ?",
@@ -461,7 +518,8 @@
   "leurres": [
    "Les concours de cuisine",
    "Les défilés militaires"
-  ]
+  ],
+  "forme": "« Les » + nom pluriel + « de » + activité (ex. : Les tournois d'échecs)"
  },
  {
   "q": "Quelle épreuve collective de traction a été olympique jusqu'en 1920 ?",
@@ -469,7 +527,8 @@
   "leurres": [
    "Le lancer de tronc",
    "La lutte à la ceinture"
-  ]
+  ],
+  "forme": "« Le » + nom + « à la » + nom (ex. : Le combat à la perche)"
  },
  {
   "q": "Quel nom le ping-pong a-t-il porté à ses débuts en Angleterre ?",
@@ -477,7 +536,8 @@
   "leurres": [
    "Tap-tap",
    "Table-ball"
-  ]
+  ],
+  "forme": "deux mots anglais à rimes avec trait d'union (ex. : Flip-flap)"
  },
  {
   "q": "Le badminton doit son nom à quoi ?",
@@ -485,7 +545,8 @@
   "leurres": [
    "Un inventeur indien",
    "Un village du Pakistan"
-  ]
+  ],
+  "forme": "« Un » + nom + nationalité (ex. : Un duc écossais)"
  },
  {
   "q": "Dans quels contenants étaient accrochés les premiers « paniers » de basket-ball ?",
@@ -493,7 +554,8 @@
   "leurres": [
    "Des seaux de pêcheur",
    "Des corbeilles à linge"
-  ]
+  ],
+  "forme": "« Des » + objet + « à » + fruit au pluriel (ex. : Des cageots à pommes)"
  },
  {
   "q": "Quel instrument de musique à base de verres Benjamin Franklin a-t-il inventé ?",
@@ -501,7 +563,8 @@
   "leurres": [
    "Le violon à clé",
    "La flûte de cristal"
-  ]
+  ],
+  "forme": "« L' » + instrument + « de » + matière (ex. : L'orgue de bambou)"
  },
  {
   "q": "Le mot « paparazzi » vient du nom d'un personnage de quel film ?",
@@ -509,7 +572,8 @@
   "leurres": [
    "Huit et demi",
    "Les Vitelloni"
-  ]
+  ],
+  "forme": "un titre de film italien avec article (ex. : La Strada)"
  },
  {
   "q": "Comment dit-on en anglais un groupe de corbeaux ?",
@@ -517,7 +581,8 @@
   "leurres": [
    "Une « ombre »",
    "Un « conseil »"
-  ]
+  ],
+  "forme": "« Un » + mot anglais « » + traduction (ex. : Un « omen » (présage))"
  },
  {
   "q": "Comment dit-on en anglais un groupe de hiboux ?",
@@ -525,7 +590,8 @@
   "leurres": [
    "Un « sénat »",
    "Une « veillée »"
-  ]
+  ],
+  "forme": "« Un » + nom français entre guillemets « » (ex. : Un « tribunal »)"
  },
  {
   "q": "Chez les papillons, où se trouvent notamment les récepteurs du goût ?",
@@ -533,7 +599,8 @@
   "leurres": [
    "Sur les ailes",
    "Dans les yeux"
-  ]
+  ],
+  "forme": "« Sur les » + parties du corps au pluriel (ex. : Sur les mandibules)"
  },
  {
   "q": "Où se trouvent les « oreilles » du grillon ?",
@@ -541,7 +608,8 @@
   "leurres": [
    "Sous les ailes",
    "À la base des antennes"
-  ]
+  ],
+  "forme": "« Sur » + partie du corps + position (ex. : Sur le thorax arrière)"
  },
  {
   "q": "Quel perroquet néo-zélandais, nocturne, ne sait pas voler ?",
@@ -549,7 +617,8 @@
   "leurres": [
    "Le kéa",
    "Le takahé"
-  ]
+  ],
+  "forme": "« Le » + nom d'oiseau en un mot (ex. : Le weka)"
  },
  {
   "q": "Quel oiseau australien peut imiter le bruit d'une tronçonneuse ?",
@@ -557,7 +626,8 @@
   "leurres": [
    "L'émeu",
    "Le casoar"
-  ]
+  ],
+  "forme": "« L' » + nom composé avec trait d'union (ex. : L'étourneau-moqueur)"
  },
  {
   "q": "Quel mammifère pond des œufs et possède un éperon venimeux ?",
@@ -565,7 +635,8 @@
   "leurres": [
    "Le tatou",
    "Le koala"
-  ]
+  ],
+  "forme": "« L' » + animal en un mot (ex. : L'oryctérope)"
  },
  {
   "q": "Dans un amphithéâtre romain, que désignait un « vomitorium » ?",
@@ -573,7 +644,8 @@
   "leurres": [
    "Une salle de banquet",
    "Un puits à eau"
-  ]
+  ],
+  "forme": "« Un » + lieu + « sous » + complément (ex. : Un caveau sous l'arène)"
  },
  {
   "q": "Quel métier manuel Louis XVI pratiquait-il en passe-temps ?",
@@ -581,7 +653,8 @@
   "leurres": [
    "La poterie",
    "La verrerie"
-  ]
+  ],
+  "forme": "« La » + nom de métier d'artisanat en -erie (ex. : La menuiserie)"
  },
  {
   "q": "Isaac Newton a longtemps dirigé quelle institution, traquant les faux-monnayeurs ?",
@@ -589,7 +662,8 @@
   "leurres": [
    "La Banque d'Angleterre",
    "La Poste royale"
-  ]
+  ],
+  "forme": "« La » + institution + adjectif (ex. : La Douane anglaise)"
  },
  {
   "q": "À quoi sert le petit trou dans le capuchon d'un stylo Bic ?",
@@ -597,7 +671,8 @@
   "leurres": [
    "Équilibrer la pression",
    "Faire sécher l'encre"
-  ]
+  ],
+  "forme": "un infinitif + complément de 3-4 mots (ex. : Limiter le poids du capuchon)"
  },
  {
   "q": "Quel métier exerçait Vincenzo Peruggia, voleur de la Joconde en 1911 ?",
@@ -605,7 +680,8 @@
   "leurres": [
    "Plombier",
    "Garçon de café"
-  ]
+  ],
+  "forme": "un métier en un mot, sans article (ex. : Menuisier)"
  },
  {
   "q": "Peyo a inventé le mot « schtroumpf » en demandant de lui passer quoi à table ?",
@@ -613,7 +689,8 @@
   "leurres": [
    "Le beurre",
    "Le poivre"
-  ]
+  ],
+  "forme": "« Le » + un aliment ou condiment (ex. : Le vinaigre)"
  },
  {
   "q": "Quel prénom Walt Disney voulait-il d'abord donner à Mickey Mouse ?",
@@ -621,7 +698,8 @@
   "leurres": [
    "Montgomery",
    "Maurice"
-  ]
+  ],
+  "forme": "un prénom anglais en un mot (ex. : Archibald)"
  },
  {
   "q": "Winnie l'ourson doit son nom à une ourse du zoo de Londres, venue de quelle ville ?",
@@ -629,7 +707,8 @@
   "leurres": [
    "Winchester",
    "Vancouver"
-  ]
+  ],
+  "forme": "une ville en un mot (ex. : Calgary)"
  },
  {
   "q": "Quel prénom Conan Doyle envisageait-il d'abord pour Sherlock Holmes ?",
@@ -637,6 +716,7 @@
   "leurres": [
    "Sherwood",
    "Shelton"
-  ]
+  ],
+  "forme": "un nom en un mot commençant par « Sh » (ex. : Shackleton)"
  }
 ]

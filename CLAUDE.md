@@ -25,7 +25,8 @@ questions par manche), options `--sans-navigateur --sans-memoire`.
 
 ## Fichiers
 - `server.py` : tout le moteur (classe Jeu, machine à états par phases, calcul des points, API JSON, sondage toutes les 400 ms).
-  Phases : lobby → ouverture → [vote →] intro → [theme|ecrire →] question → reveal → … → scores → … → final.
+  Phases : lobby → ouverture → [vote →] intro → [theme →] annonce → [ecrire → annonce →] question → reveal → … → vedette → scores
+  → [intermede →] pause → … → prix → trophees → final. Toute nouvelle phase doit avoir sa vue dans ecran.html (`VUES`) ET dans telephone.html.
 - `web/ecran.html` : écran télé (vues HTML + orchestration du plateau 3D, sous-titres, générique).
 - `web/plateau.js` : plateau 3D provisoire en three.js (décor, présentateur, candidats, public, caméras).
 - `web/telephone.html` : page des joueurs. `web/avatars.js` : les 6 avatars (2D). `web/repliques.js` : toutes les répliques.
@@ -47,13 +48,50 @@ Fait et testé en simulation (parties complètes sans erreur, jamais sur de vrai
 - Show : générique, entrée du présentateur « Jean-Mi Paillettes », présentation des candidats (gros plan, candidat à droite,
   carton du prénom à gauche), zoom sur l'écran, sous-titres, avatars au choix. Le candidat en gros plan a une aura, les autres sont estompés (`vedette` dans plateau.js).
 - Durée : Courte (4 manches), Normale (6 manches, 6 questions en manche 1, 17 à 21 min), Longue (6 manches, 9 questions) ;
-  réglage fin sur l'accueil. Le propriétaire a trouvé 12 questions par manche trop long. `minutes_estimees` additionne les
+  réglage fin sur l'accueil (durées d'avant le ralentissement du 19 décembre : voir simulation.py pour les durées actuelles).
+  Le propriétaire a trouvé 12 questions par manche trop long. `minutes_estimees` additionne les
   chronos complets du serveur et donne une fourchette (manches votées courtes ou longues) ; vérifié par une partie
   chronométrée sans réponses (20,3 min mesurées en Normale).
 - QCM : de 2 à 5 propositions (`fausses` : 1 à 4), image facultative (`"image": "fichier"`, rangé dans `web/images/`, affiché
   sur la télé seulement). `questions/qcm_images.json` : 16 drapeaux dessinés en SVG et 11 questions à 2, 3 ou 5 propositions.
 - Menu ⚙ de la télé : son, « Finir la manche maintenant » (`/api/finir_manche`), retour à l'accueil.
 - La partie se lance uniquement depuis l'écran de l'ordinateur (plus de bouton sur les téléphones).
+- Rythme guidé (19 décembre 2026, demande du propriétaire : « on ne doit lire que les questions ») :
+  - `annonce` avant chaque question (« Question suivante ! », « Écrivez votre mensonge », « Trouvez la vérité ») ; la règle de chaque
+    manche est lue à voix haute pendant `intro` (`regle.<type>`), dont la durée vient de la durée des voix (`duree_voix` dans server.py).
+  - Fin de manche : `vedette` (gros plan sur le meilleur score de la manche), `scores`, parfois `intermede` (blague, licorne ou chaton
+    pour la dernière place, « faire redescendre la première place »), puis en fin de partie `prix` (remise des prix du dernier au premier :
+    or, argent, bronze, chocolat, carton, cuillère en bois).
+  - Manches du milieu : votées ou imposées par Jean-Mi (`P_IMPOSE`, tiré au lancement). Points : ×1 à la première manche, montée
+    régulière jusqu'à ×2 en finale (`mult()`). « Qui dans le salon ? » n'est pas proposé à 2 joueurs (`min_joueurs`).
+  - Téléphone : règle affichée sous chaque manche au vote, pavé numérique à l'écran pour La Pesée (plus de champ de saisie),
+    Le Menteur affiche « Réponse attendue : … » (champ `forme` de questions/menteur.json) et limite la longueur du mensonge.
+  - Retours du propriétaire après sa première vraie partie (19 décembre 2026, sur vrai téléphone : ça marche) :
+    - « Tu guides trop » : plus de consigne redite pendant la première question, annonces raccourcies. Ne JAMAIS dire « regardez
+      la télé pour lire la question » : la question est aussi sur le téléphone.
+    - `pause` entre deux manches : rien n'avance tant que tous les joueurs n'ont pas touché « Continuer » sur leur téléphone
+      (bouton de secours « Continuer sans attendre » sur la télé, `/api/passer`).
+    - Réglages de l'accueil : manches de 1 à 12 et questions par manche de 1 à 12, au choix, le MÊME nombre pour toutes les manches
+      (config.json : `manches`, `questions`, `explications`). Case « Jean-Mi lit les règles » (cochée par défaut).
+      Le présentateur ne doit jamais annoncer un nombre qui peut être faux.
+    - Voix double de la dernière place au vote : seulement à partir de 3 joueurs (`vote.double`).
+    - Rapidité (QCM, intrus, carte) : de 50 points (dernière seconde) à 200 (immédiat) ; Vrai ou Faux : 50 à 150. Pesée : 400 pour la
+      valeur exacte au lieu de 200, réplique `pesee.pile`.
+    - Remise des prix sur un podium 3D (`P.podium`, `P.medaille`, `P.coupe` dans plateau.js) : médailles au cou, Jean-Mi apporte
+      la coupe au premier. Puis `trophees` : un prix spécial par joueur tiré des statistiques de la partie (`TROPHEES`,
+      `_prix_speciaux` dans server.py, répliques `trophee.<clé>`), différent à chaque partie.
+    - Classement entre deux manches animé (validé par le propriétaire sur une démonstration, vitesse « rapide ») : on part des points
+      d'avant la manche, les compteurs montent en 2,5 s et les lignes se doublent (`vueScores`, `T_COMPTE` dans ecran.html).
+    - Équilibre voulu : chaque manche compte, la finale ne doit pas tout renverser. Pesée : 150 au plus proche, 300 pile dessus,
+      −50 au plus loin, puis ×2 en finale. Consignes complètes du Menteur à la première question seulement (`annonce.ecrireCourt`).
+    - Préréglages de l'accueil : Courte 4 manches × 4 questions, Normale 6 × 5, Longue 8 × 6 (environ 13, 22 et 33 min si on répond
+      vite, d'après simulation.py). Les durées citées plus haut dans « État » datent d'avant ces changements.
+    - Rendu logiciel (sans carte graphique, mesuré dans Chrome SwiftShader) : environ 3 images/s, podium ou non. À vérifier sur l'i5.
+    - Il confirme : pas de Blender, le plateau actuel lui plaît (« hyper drôle »).
+  - Après avoir refait des voix : RELANCER server.py (les durées des étapes sont lues dans web/voix/index.json au démarrage).
+  - `python outils/robots.py 4 --lancer` : joueurs robots par l'API, pour regarder seul l'écran télé. playwright-core n'est pas
+    installé dans le projet : `npm i playwright-core` dans un dossier à part, puis NODE_PATH et CHROMIUM (chrome.exe) pour partie_son.js.
+  - `python outils/simulation.py` : parties entières sans navigateur (fausse horloge), vérifie l'enchaînement et donne les durées.
 - Son (19 décembre 2026) : 153 répliques dites, 6 musiques, public, effets. Voir ci-dessous.
 
 ## Son : comment ça marche

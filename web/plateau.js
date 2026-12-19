@@ -176,28 +176,29 @@ window.Plateau = (function () {
       hostParts[s < 0 ? 'armMic' : 'armFree'] = arm;
     });
     // son pupitre reste en place
-    const desk = mesh(new THREE.CylinderGeometry(0.75, 0.55, 1.25, 6), toon('#ffd23f'), -3.4, 0.62, 2.2);
+    const desk = hostParts.desk = mesh(new THREE.CylinderGeometry(0.75, 0.55, 1.25, 6), toon('#ffd23f'), -3.4, 0.62, 2.2);
     mesh(new THREE.CylinderGeometry(0.9, 0.9, 0.1, 6), toon('#ff3d8b'), 0, 0.67, 0, desk);
   }
   function animerHote(t, dt) {
-    const h = P.h;
-    host.position.x += (h.x - host.position.x) * Math.min(1, dt * 12);
-    host.position.z = 1.6;
-    const cible = h.court ? Math.PI / 2 : 0.5 + h.tourne;
-    host.rotation.y += (cible - host.rotation.y) * Math.min(1, dt * 7);
-    const pas = h.court ? Math.sin(t * 16) : 0;
+    const h = P.h, pd = PD ? hotePodium(dt) : null;   // pendant le podium, c'est le plateau qui place le présentateur
+    if (!pd) { host.position.x += (h.x - host.position.x) * Math.min(1, dt * 12); host.position.z = 1.6; }
+    const court = pd ? pd.marche : h.court, cible = pd ? pd.rot : h.court ? Math.PI / 2 : 0.5 + h.tourne;
+    const ecart = ((cible - host.rotation.y + Math.PI) % (2 * Math.PI) + 2 * Math.PI) % (2 * Math.PI) - Math.PI;
+    host.rotation.y += ecart * Math.min(1, dt * 7);
+    const pas = court ? Math.sin(t * 16) : 0;
     hostParts.jambes[0].rotation.x = pas * 0.9; hostParts.jambes[1].rotation.x = -pas * 0.9;
-    hostParts.body.position.y = h.court ? Math.abs(Math.sin(t * 16)) * 0.16 : Math.abs(Math.sin(t * 2.4)) * 0.06;
+    hostParts.body.position.y = court ? Math.abs(Math.sin(t * 16)) * 0.16 : Math.abs(Math.sin(t * 2.4)) * 0.06;
     hostParts.body.rotation.z = Math.sin(t * 1.2) * 0.05;
     hostParts.head.rotation.set(Math.sin(t * 1.7) * 0.06, Math.sin(t * 0.9) * 0.25, Math.sin(t * 1.3) * 0.08);
     hostParts.smile.scale.y = h.parle ? 0.5 + (0.5 + 0.5 * Math.sin(t * 13)) * 0.9 : 0.75;
-    const c = h.coiffe;                                   // 0..1 : il se recoiffe
+    const c = pd ? 0 : h.coiffe;                          // 0..1 : il se recoiffe
     hostParts.banane.scale.set(1, 1 + c * 0.35 + Math.sin(t * 5) * 0.02, 1 + c * 0.1);
     hostParts.banane.rotation.x = -c * 0.18;
     hostParts.armMic.rotation.set(-1.6 + Math.sin(t * 2) * 0.05, 0, 0.35);
     const libre = hostParts.armFree.rotation;
-    if (c > 0.02) libre.set(-0.5 * c, 0, 2.75 * c + Math.sin(t * 9) * 0.12 * c);
-    else if (h.brasHaut) libre.set(0, 0, 2.5 + Math.sin(t * 7) * 0.35);
+    if (pd && pd.porte >= 0) libre.set(-2.3 - 0.45 * pd.porte, 0, 0.12);      // il porte la coupe bien haut, puis la tend
+    else if (c > 0.02) libre.set(-0.5 * c, 0, 2.75 * c + Math.sin(t * 9) * 0.12 * c);
+    else if (h.brasHaut || (pd && pd.haut)) libre.set(0, 0, 2.5 + Math.sin(t * 7) * 0.35);
     else libre.set(-0.4, 0, 0.5 + Math.sin(t * 2.2) * 0.35);
   }
 
@@ -252,8 +253,9 @@ window.Plateau = (function () {
         const mats = []; g.traverse(o => { if (o.material) { mats.push(o.material); o.userData.ombre = o.castShadow; } });
         const aura = new THREE.Sprite(new THREE.SpriteMaterial({ map: lueur, color: new THREE.Color(col).lerp(new THREE.Color('#ffffff'), 0.45), transparent: true, opacity: 0, depthWrite: false }));
         aura.position.set(0, 1.75, -1.5); g.add(aura);
-        candidats[j.id] = { g, guy, bras, tex, col, mats, aura, op: 1, saute: 0, salue: 0, ph: k * 1.3, texte: '' };
+        candidats[j.id] = { g, guy, bras, tex, col, mats, aura, op: 1, saute: 0, salue: 0, ph: k * 1.3, texte: '', pod, hd, av: j.avatar, siege: s };
       });
+      if (PD) placerPodium();   // les candidats viennent d'être refaits : on les remet sur le podium
     }
     liste.forEach(j => {
       const c = candidats[j.id], texte = j.nom + '|' + (j.ligne || '');
@@ -270,6 +272,196 @@ window.Plateau = (function () {
   P.salue = (id, duree) => { if (candidats[id]) candidats[id].salue = temps + (duree || 2); };
   P.sauteTous = duree => Object.keys(candidats).forEach(id => P.saute(id, duree));
 
+  // ───────── remise des prix : podium, médailles, coupe ─────────
+  // Usage (depuis ecran.html) :
+  //   P.podium(ids)       ids = candidats du 1er au dernier. Installe le podium (1 au centre, 2 à gauche, 3 à droite), cache les
+  //                       pupitres, met les suivants debout à droite du podium et le présentateur à gauche. À rappeler sans crainte.
+  //   P.plan('podium')    plan d'ensemble (calculé selon le nombre de candidats) ; P.plan('joueur:<id>') cadre le candidat là où il est.
+  //   P.medaille(id, r)   médaille autour du cou : 1 or, 2 argent, 3 bronze, 4 chocolat, 5 carton, 6 cuillère en bois.
+  //   P.coupe(id)         séquence de 5 s : le présentateur apporte la coupe, le candidat la brandit, une couronne se pose, confettis.
+  //   P.podium(null)      range tout (pupitres, places, médailles, coupe, couronne, présentateur).
+  // Tant que le podium est installé, P.h.x, P.h.court, P.h.tourne et P.h.coiffe sont ignorés (P.h.parle et P.h.brasHaut restent lus).
+  // Les animations suivent l'horloge réelle : elles durent le même temps sur une machine lente.
+  const POD = { x: 0.4, z: 3, H: [1.95, 1.5, 1.2], DX: [0, -1.5, 1.5], L: 1.5, PROF: 1.3, COUL: ['#ffd23f', '#ff3d8b', '#18c8b0'] };
+  const POD_HOTE = [POD.x - 3.95, POD.z - 0.1], POD_DON = [POD.x - 1.3, POD.z + 1.75];   // où se tient le présentateur ; où il donne la coupe
+  // [disque, ruban, relief] par rang
+  const MEDAILLES = [null, ['#ffc400', '#e0202a', '#e89a00'], ['#c3ccdc', '#5b8cff', '#99a5ba'], ['#d2691e', '#18c8b0', '#a84d12'],
+    ['#4a2511', '#ff7a3d', '#7a4322'], ['#cfa873', '#8a6a3c', '#e6c79a'], ['#c08a4a', '#8a6a3c', '#c08a4a']];
+  let PD = null, podG = null, coupeG = null, couronneG = null, reel = 0, geoMed = null;
+  const vTmp = new THREE.Vector3(), vTmp2 = new THREE.Vector3();
+  const vif = (col, f) => toon(col, { emissive: col, emissiveIntensity: f === undefined ? 0.3 : f });
+  function sansOmbre(o) { o.traverse(m => { m.castShadow = false; m.userData.ombre = false; }); return o; }
+
+  function construirePodium() {
+    podG = new THREE.Group(); podG.position.set(POD.x, 0, POD.z); scene.add(podG);
+    POD.H.forEach((h, r) => {
+      mesh(new THREE.BoxGeometry(POD.L, h, POD.PROF), toon(POD.COUL[r]), POD.DX[r], h / 2, 0, podG);
+      mesh(new THREE.BoxGeometry(POD.L + 0.1, 0.08, POD.PROF + 0.1), toon('#fff'), POD.DX[r], h - 0.04, 0, podG).castShadow = false;
+      const tex = canvasTex(128, 128, (g, w) => {
+        g.clearRect(0, 0, w, w); g.textAlign = 'center'; g.textBaseline = 'middle'; g.font = '112px ' + DISPLAY;
+        g.lineJoin = 'round'; g.lineWidth = 14; g.strokeStyle = '#2a1245'; g.strokeText(r + 1, w / 2, w / 2 + 6); g.fillStyle = '#fff'; g.fillText(r + 1, w / 2, w / 2 + 6);
+      });
+      const cote = Math.min(0.85, h - 0.75);            // le bas de la marche porte la plaque du candidat
+      mesh(new THREE.PlaneGeometry(cote, cote), new THREE.MeshBasicMaterial({ map: tex, transparent: true }), POD.DX[r], (0.63 + h - 0.08) / 2, POD.PROF / 2 + 0.012, podG).castShadow = false;
+    });
+    // la coupe (origine : sous le pied)
+    const or = vif('#ffcc1f', 0.35), orM = () => or;
+    coupeG = new THREE.Group();
+    mesh(new THREE.CylinderGeometry(0.17, 0.21, 0.08, 16), toon('#b3166b'), 0, 0.04, 0, coupeG);
+    mesh(new THREE.CylinderGeometry(0.05, 0.08, 0.24, 8), orM(), 0, 0.2, 0, coupeG);
+    mesh(new THREE.SphereGeometry(0.075, 10, 8), orM(), 0, 0.3, 0, coupeG);
+    mesh(new THREE.CylinderGeometry(0.3, 0.1, 0.42, 18, 1, true), vif('#ffcc1f', 0.35), 0, 0.52, 0, coupeG).material.side = THREE.DoubleSide;
+    mesh(new THREE.TorusGeometry(0.3, 0.03, 6, 18), orM(), 0, 0.73, 0, coupeG).rotation.x = Math.PI / 2;
+    [-1, 1].forEach(s => { mesh(new THREE.TorusGeometry(0.14, 0.03, 6, 10, Math.PI), orM(), s * 0.27, 0.53, 0, coupeG).rotation.z = -s * Math.PI / 2; });
+    sansOmbre(coupeG);
+    // la couronne (origine : là où elle touche la tête)
+    couronneG = new THREE.Group();
+    mesh(new THREE.CylinderGeometry(0.25, 0.21, 0.14, 14, 1, true), vif('#ffcc1f', 0.35), 0, 0.07, 0, couronneG).material.side = THREE.DoubleSide;
+    mesh(new THREE.SphereGeometry(0.21, 12, 8, 0, 7, 0, Math.PI / 2), toon('#d81b72'), 0, 0.06, 0, couronneG).scale.y = 0.75;
+    const pointe = new THREE.ConeGeometry(0.06, 0.16, 6), perle = new THREE.SphereGeometry(0.045, 8, 6), rouge = vif('#ff2d2d', 0.4);
+    for (let k = 0; k < 5; k++) {
+      const a = k * Math.PI * 2 / 5 + Math.PI / 2, x = Math.cos(a) * 0.24, z = Math.sin(a) * 0.24;
+      mesh(pointe, or, x, 0.21, z, couronneG); mesh(perle, rouge, x, 0.31, z, couronneG);
+    }
+    sansOmbre(couronneG);
+  }
+
+  function placerPodium() {
+    PD.rangs = {};
+    PD.ids.forEach((id, k) => {
+      const c = candidats[id]; if (!c) return;
+      PD.rangs[id] = k + 1;
+      const marche = k < 3, x = marche ? POD.x + POD.DX[k] : POD.x + 3.15 + (k - 3) * 1.25, z = marche ? POD.z : POD.z + 0.3;
+      c.hPod = marche ? POD.H[k] : 0;
+      c.pod.visible = false;
+      c.g.rotation.set(0, 0, 0); c.g.position.set(x, c.hPod, z + 0.75);   // le personnage est 0,75 derrière l'origine du groupe
+      if (!c.jambes) {                                                   // derrière son pupitre il n'avait pas besoin de jambes
+        c.jambes = new THREE.Group(); c.guy.add(c.jambes);
+        [-1, 1].forEach(s => {
+          mesh(new THREE.CylinderGeometry(0.09, 0.08, 0.4, 8), toon('#1c1033'), s * 0.17, 0.22, 0, c.jambes);
+          mesh(new THREE.SphereGeometry(0.13, 10, 8), toon('#fff'), s * 0.17, 0.065, 0.07, c.jambes).scale.set(1, 0.5, 1.6);
+        });
+        sansOmbre(c.jambes);
+        c.plaque = sansOmbre(mesh(new THREE.PlaneGeometry(0.8, 0.6), new THREE.MeshBasicMaterial({ map: c.tex }), 0, 0, 0, c.g));
+      }
+      c.jambes.visible = c.plaque.visible = true;
+      if (marche) { c.plaque.position.set(0, 0.33 - c.hPod, -0.75 + POD.PROF / 2 + 0.012); c.plaque.rotation.x = 0; }
+      else { c.plaque.position.set(0, 0.2, 0.05); c.plaque.rotation.x = -0.95; }
+    });
+    // plan d'ensemble : du présentateur (à gauche) au dernier candidat (à droite)
+    const n = Math.min(6, PD.ids.length), g = POD_HOTE[0] - 0.8, d = n > 3 ? POD.x + 3.15 + (n - 4) * 1.25 + 0.7 : POD.x + 2.4, cx = (g + d) / 2;
+    const dist = Math.max(9.4, ((d - g) / 2 + 0.5) / 0.68);
+    PLANS.podium = { pos: [cx, 3.5, POD.z + dist], look: [cx, 1.95, POD.z] };
+    recadrer();
+  }
+  // Les places ont changé : le plan en cours (podium ou gros plan) est visé de nouveau.
+  function recadrer() { const nom = cam.nom; cam.nom = ''; if (nom === 'podium' || nom.indexOf('joueur:') === 0) P.plan(nom, false, cam.v); }
+
+  P.podium = function (ids) {
+    if (!P.ok) return;
+    const sig = ids && ids.length ? ids.join('|') : '';
+    if (PD && PD.sig === sig) return;
+    if (PD) {                                             // on range tout
+      Object.keys(PD.med).forEach(id => { const m = PD.med[id].g; if (m.parent) m.parent.remove(m); });
+      [coupeG, couronneG].forEach(o => { if (o.parent) o.parent.remove(o); });
+      podG.visible = false; hostParts.desk.visible = true;
+      Object.keys(candidats).forEach(id => {
+        const c = candidats[id]; if (c.hPod === undefined) return;
+        delete c.hPod; c.pod.visible = true; c.jambes.visible = c.plaque.visible = false;
+        c.g.position.set(c.siege[0], 0, c.siege[1]); c.g.lookAt(2.5, 0, 16);
+      });
+      PD = null; recadrer();
+    }
+    if (!sig) return;
+    if (!podG) construirePodium();
+    PD = { sig, ids: ids.slice(), rangs: {}, med: {}, coupe: null, t0: performance.now() / 1000 };
+    podG.visible = true; hostParts.desk.visible = false;
+    placerPodium();
+  };
+
+  P.medaille = function (id, rang) {
+    if (!P.ok || !PD || !candidats[id] || PD.med[id]) return;
+    rang = Math.max(1, Math.min(6, rang | 0));
+    if (!geoMed) geoMed = { ruban: new THREE.TorusGeometry(0.33, 0.032, 6, 20), disque: new THREE.CylinderGeometry(0.17, 0.17, 0.045, 20), relief: new THREE.CylinderGeometry(0.11, 0.11, 0.065, 16),
+      carton: new THREE.BoxGeometry(0.3, 0.045, 0.3), manche: new THREE.CylinderGeometry(0.03, 0.04, 0.46, 8), creux: new THREE.SphereGeometry(0.15, 12, 10) };
+    const coul = MEDAILLES[rang], g = new THREE.Group();
+    // Le ruban fait le tour du cou et descend sur la poitrine ; le disque est posé à plat sur le torse.
+    const ruban = mesh(geoMed.ruban, vif(coul[1]), 0, 1.325, 0.125, g); ruban.rotation.x = -1.0; ruban.scale.z = 1.6;
+    if (rang === 6) {                                     // la cuillère en bois pend au ruban
+      const bois = vif(coul[0], 0.25);
+      mesh(geoMed.manche, bois, 0, 0.96, 0.43, g).rotation.x = -0.12;
+      mesh(geoMed.creux, bois, 0, 0.66, 0.44, g).scale.set(0.95, 1.25, 0.4);
+      mesh(geoMed.creux, vif('#8a5a2b', 0.25), 0, 0.66, 0.475, g).scale.set(0.68, 0.95, 0.25);
+    } else {
+      const d = new THREE.Group(); d.position.set(0, 1.08, 0.415); d.rotation.x = Math.PI / 2 - 0.22; g.add(d);
+      mesh(rang === 5 ? geoMed.carton : geoMed.disque, vif(coul[0]), 0, 0, 0, d).rotation.y = rang === 5 ? 0.2 : 0;
+      mesh(geoMed.relief, vif(coul[2]), 0, 0, 0, d);
+    }
+    sansOmbre(g);
+    PD.med[id] = { g, rang, t0: performance.now() / 1000 };
+  };
+
+  P.coupe = function (id) {
+    if (!P.ok || !PD || PD.coupe || !candidats[id]) return;
+    PD.coupe = { id, t0: performance.now() / 1000, dep: [host.position.x, host.position.z], lance: false };
+  };
+
+  // Place du présentateur pendant le podium. Rend { marche, rot, porte (-1 ou 0..1 : il tend la coupe), haut }.
+  function hotePodium(dt) {
+    const q = PD.coupe, tc = q ? reel - q.t0 : -1, p = host.position, r = { marche: false, rot: 0.45, porte: -1, haut: false };
+    const entre = (a, b, e) => { p.x = a[0] + (b[0] - a[0]) * e; p.z = a[1] + (b[1] - a[1]) * e; };
+    if (q && tc < 1.9) { entre(q.dep, POD_DON, ease(tc / 1.9)); r.marche = true; r.porte = 0; r.rot = Math.atan2(POD_DON[0] - q.dep[0], POD_DON[1] - q.dep[1]); }
+    else if (q && tc < 3.1) { entre(q.dep, POD_DON, 1); r.porte = ease((tc - 1.9) / 0.5); r.rot = Math.atan2(POD.x - POD_DON[0], POD.z - POD_DON[1]); }
+    else if (q && tc < 4.4) { entre(POD_DON, POD_HOTE, ease((tc - 3.1) / 1.3)); r.marche = true; r.haut = true; r.rot = 0.25; }
+    else {
+      const dx = POD_HOTE[0] - p.x, dz = POD_HOTE[1] - p.z, d = Math.hypot(dx, dz);
+      if (d > 0.03) { const pas = Math.min(d, 4.5 * dt); p.x += dx / d * pas; p.z += dz / d * pas; r.marche = d > 0.15; if (r.marche) r.rot = Math.atan2(dx, dz); }
+      r.haut = !!q;
+    }
+    return r;
+  }
+
+  function animerPodium(t) {
+    if (!PD) return;
+    const k = ease((reel - PD.t0) / 0.6);                 // le podium sort du sol
+    podG.scale.y = Math.max(0.001, k);
+    Object.keys(PD.rangs).forEach(id => { const c = candidats[id]; if (c && c.hPod !== undefined) c.g.position.y = c.hPod * k; });
+    Object.keys(PD.med).forEach(id => {
+      const m = PD.med[id], c = candidats[id]; if (!c) return;
+      if (m.g.parent !== c.guy) c.guy.add(m.g);
+      const e = (reel - m.t0) / 0.7, f = ease(e), s = e < 1 ? 0.5 + 0.5 * f + Math.sin(Math.max(0, e) * Math.PI) * 0.3 : 1;
+      m.g.position.y = (1 - f) * 0.95 + 1.3 * (1 - s); m.g.scale.setScalar(s);
+    });
+    const q = PD.coupe, c = q && candidats[q.id]; if (!c) return;
+    const tc = reel - q.t0, a = ease((tc - 2.2) / 0.5), b = ease((tc - 3.0) / 0.5);
+    // Le candidat tend le bras, reçoit la coupe, puis la brandit (ses bras : priorité sur le salut et les sauts).
+    const th = 0.35 + a * 1.1 + b * 1.4 + (b >= 1 ? Math.sin(t * 5) * 0.07 : 0);
+    c.bras[1].rotation.z = th;
+    if (b > 0) c.bras[0].rotation.z = -0.35 - b * (2.2 + Math.sin(t * 9) * 0.25);
+    const main = vTmp.set(0.42 + 0.52 * Math.sin(th), 1.4 - 0.52 * Math.cos(th), 0.05);
+    const S = 1.2;
+    if (tc < 3.0) {
+      if (coupeG.parent !== scene) scene.add(coupeG);
+      host.updateMatrixWorld(true);
+      const dep = hostParts.armFree.localToWorld(vTmp2.set(0, -0.86, 0)); dep.y += 0.14;
+      if (tc > 2.5) {                                     // elle passe d'une main à l'autre, avec un petit saut
+        const e = ease((tc - 2.5) / 0.5); c.guy.updateWorldMatrix(true, false);
+        dep.lerp(c.guy.localToWorld(main), e); dep.y += Math.sin(e * Math.PI) * 0.45;
+      }
+      coupeG.position.copy(dep); coupeG.rotation.set(0, host.rotation.y, 0); coupeG.scale.setScalar(S * ease(tc / 0.3));
+    } else {
+      if (coupeG.parent !== c.guy) c.guy.add(coupeG);
+      coupeG.position.copy(main); coupeG.rotation.set(0, 0, -0.28 * b); coupeG.scale.setScalar(S);
+      if (!q.lance) { q.lance = true; P.confettis(c.g.position.x, c.g.position.y + 3.6, c.g.position.z - 0.75); c.saute = Math.max(c.saute, temps + 1.5); }
+    }
+    if (tc >= 3.5) {
+      if (couronneG.parent !== c.hd) c.hd.add(couronneG);
+      const e = ease((tc - 3.5) / 0.6), haut = [0.29, 0.39, 0.29, 0.35, 0.29, 0.6][c.av] || 0.29;
+      couronneG.position.set(0, haut + (1 - e) * 0.7, 0); couronneG.rotation.set(0, (1 - e) * 7, 0.12 * e);
+      couronneG.scale.setScalar((c.av === 5 ? 0.85 : 1) * (0.3 + 0.7 * e + Math.sin(e * Math.PI) * 0.25));
+    }
+  }
+
   // ───────── caméra ─────────
   const PLANS = {
     large: { pos: [0, 7.5, 23], look: [0, 4.4, -2] },
@@ -281,6 +473,7 @@ window.Plateau = (function () {
     zoomEcran: { pos: [0, 6.4, -4.4], look: [0, 6.4, -11] },
     joueurs: { pos: [5.5, 3.6, 14.5], look: [5.2, 1.5, 2.4] },
     scores: { pos: [1.5, 4.2, 15.5], look: [3.2, 1.6, 2.4] },
+    podium: { pos: [1.6, 3.5, 12.4], look: [1.6, 1.95, 3] },   // recalculé par P.podium selon le nombre de candidats
   };
   const cam = { pos: new THREE.Vector3(), look: new THREE.Vector3(), posG: new THREE.Vector3(), lookG: new THREE.Vector3(), v: 2.6, nom: '' };
   P.plan = function (nom, instant, vitesse) {
@@ -289,6 +482,8 @@ window.Plateau = (function () {
     if (!s && nom.indexOf('joueur:') === 0) {
       const c = candidats[nom.slice(7)]; if (!c) return;
       const p = c.g.position;
+      // Sur le podium : cadré sur sa place (marche comprise), un peu plus large pour voir la médaille et la coupe.
+      if (PD && c.hPod !== undefined) s = { pos: [p.x - 1.25, c.hPod + 2.5, p.z + 3.75], look: [p.x - 0.95, c.hPod + 1.62, p.z - 0.75] }; else
       // Le candidat est cadré dans la moitié droite : son carton (nom, avatar) occupe la gauche de l'écran.
       // Caméra proche et un peu à gauche : le voisin de gauche (plus près de l'objectif) reste presque hors champ.
       s = { pos: [p.x - 1.3, 2.75, p.z + 3.3], look: [p.x - 1.0, 1.95, p.z - 0.5] };
@@ -306,12 +501,12 @@ window.Plateau = (function () {
     if (!P.ok) return;
     confP.forEach(c => { c.x = x; c.y = y; c.z = z; const a = Math.random() * 6.28, sp = 1.5 + Math.random() * 4; c.vx = Math.cos(a) * sp; c.vz = Math.sin(a) * sp; c.vy = 5 + Math.random() * 7; });
   };
-  P.confettisSur = id => { const c = candidats[id]; if (c) P.confettis(c.g.position.x, 3.4, c.g.position.z); };
+  P.confettisSur = id => { const c = candidats[id]; if (c) P.confettis(c.g.position.x, c.g.position.y + 3.4, c.g.position.z); };
   P.actif = v => { actif = v; };
 
   function image(ms) {
     requestAnimationFrame(image);
-    const dt = Math.min((ms - tPrec) / 1000 || 0, 0.05); tPrec = ms;
+    const dt = Math.min((ms - tPrec) / 1000 || 0, 0.05); tPrec = ms; reel = ms / 1000;
     if (!actif) return;
     temps += dt; const t = temps;
     if (P.surImage) P.surImage(t, dt);
@@ -328,7 +523,7 @@ window.Plateau = (function () {
     Object.keys(candidats).forEach(id => {
       const c = candidats[id];
       // Gros plan : le candidat en vedette garde son aura, les autres deviennent presque transparents.
-      const moi = vedette === id, cible = vedette && candidats[vedette] && !moi ? 0.07 : 1;
+      const moi = vedette === id, cible = vedette && candidats[vedette] && !moi && !PD ? 0.07 : 1;   // sur le podium, personne ne s'efface
       if (Math.abs(c.op - cible) > 0.004) {
         c.op += (cible - c.op) * 0.14; if (Math.abs(c.op - cible) <= 0.004) c.op = cible;
         const plein = c.op >= 1;
@@ -337,13 +532,14 @@ window.Plateau = (function () {
       }
       const am = c.aura.material; am.opacity += ((moi ? 0.95 : 0) - am.opacity) * 0.12; c.aura.visible = am.opacity > 0.01;
       const ta = 4.3 + Math.sin(t * 3) * 0.3; c.aura.scale.set(ta, ta, 1);
-      let y = Math.abs(Math.sin(t * 2 + c.ph)) * 0.05;
+      let y = PD ? 0 : Math.abs(Math.sin(t * 2 + c.ph)) * 0.05;   // sur le podium, les pieds restent posés
       if (c.saute > t) y += Math.abs(Math.sin(t * 8 + c.ph)) * 0.45;
       c.guy.position.y = y;
       const salut = c.salue > t;
       c.bras[0].rotation.z = -0.35; c.bras[1].rotation.z = salut ? 2.6 + Math.sin(t * 12) * 0.4 : c.saute > t ? 2.7 : 0.35;
       if (c.saute > t) c.bras[0].rotation.z = -2.7;
     });
+    animerPodium(t);
     confP.forEach((c, i) => {
       if (c.y > -5) { c.vy -= 6 * dt; c.vx *= 0.99; c.vz *= 0.99; c.x += c.vx * dt; c.y += Math.max(c.vy, -2.2) * dt; c.z += c.vz * dt; }
       dummy.position.set(c.x, c.y, c.z); dummy.rotation.set(t * c.s, c.r + t * c.s * 0.7, c.r); dummy.updateMatrix(); conf.setMatrixAt(i, dummy.matrix);

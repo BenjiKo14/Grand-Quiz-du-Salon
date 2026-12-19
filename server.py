@@ -6,8 +6,8 @@ Aucune installation : uniquement la bibliothèque standard de Python 3.
 - L'écran télé s'ouvre sur http://localhost:8000/
 - Les téléphones (même wifi) scannent le QR code affiché, ou ouvrent l'adresse indiquée.
 
-Une partie = 4 manches : le QCM Éclair, deux manches choisies au vote par les joueurs,
-puis la finale « La Pesée » à points doublés.
+Une partie : le QCM Éclair, des manches choisies au vote par les joueurs ou imposées par le présentateur,
+puis la finale « La Pesée ». Les points montent de manche en manche, jusqu'à doubler en finale.
 """
 import hashlib
 import json
@@ -29,35 +29,48 @@ from urllib.parse import parse_qs, urlparse
 PORT = int(os.environ.get("QUIZ_PORT", "8000"))
 MAX_JOUEURS = 6          # un avatar par joueur
 
-# Les types de manche. n = nombre de questions, t = secondes pour répondre.
+# Les types de manche. t = secondes pour répondre. Le nombre de questions par manche se règle sur l'écran d'accueil
+# (n ne sert plus qu'à vérifier qu'une banque a assez de questions pour être utilisable).
 MANCHES = {
-    "qcm": dict(nom="Le QCM Éclair", n=6, t=20, t_reveal=7,
-                regle="Quatre réponses, une seule bonne. Plus vous êtes rapide, plus ça rapporte."),
-    "vf": dict(nom="Vrai ou Faux Express", n=6, t=10, t_reveal=6,
+    "qcm": dict(nom="Le QCM Éclair", n=6, t=20, t_reveal=10,
+                regle="Plusieurs réponses, une seule bonne. Plus vous êtes rapide, plus ça rapporte."),
+    "vf": dict(nom="Vrai ou Faux Express", n=6, t=10, t_reveal=9,
                regle="Vrai ou faux ? Dix secondes, pas une de plus."),
-    "intrus": dict(nom="L'Intrus", n=4, t=20, t_reveal=7,
+    "intrus": dict(nom="L'Intrus", n=4, t=20, t_reveal=10,
                    regle="Trois vont ensemble, un s'est incrusté. Trouvez-le, et vite."),
-    "menteur": dict(nom="Le Menteur", n=3, t=25, t_ecrire=45, t_reveal=11,
+    "menteur": dict(nom="Le Menteur", n=3, t=25, t_ecrire=45, t_reveal=14,
                     regle="Inventez une fausse réponse crédible. Des points si vous trouvez la vraie, "
                           "et pour chaque joueur piégé par votre mensonge."),
-    "qui": dict(nom="Qui dans le salon ?", n=4, t=15, t_reveal=8,
+    "qui": dict(nom="Qui dans le salon ?", n=4, t=15, t_reveal=10, min_joueurs=3,   # sans intérêt à deux
                 regle="Votez pour un joueur. Ceux qui votent comme la majorité marquent des points."),
-    "carte": dict(nom="Le QCM à la carte", n=6, t=20, t_reveal=7, banque="qcm",
+    "carte": dict(nom="Le QCM à la carte", n=6, t=20, t_reveal=10, banque="qcm",
                   regle="Le dernier du classement choisit le thème. Ensuite, c'est du QCM : rapide et juste."),
-    "pesee": dict(nom="La Pesée", n=4, t=30, t_reveal=14,
+    "pesee": dict(nom="La Pesée", n=4, t=30, t_reveal=16,
                   regle="Estimez un nombre. Le plus proche gagne gros, le plus loin perd des points."),
 }
-# Déroulé d'une partie : "vote" = les joueurs choisissent parmi 3 manches tirées au sort.
+# Déroulé d'une partie : "vote" = les joueurs choisissent parmi 3 manches tirées au sort ;
+# "impose" = le présentateur choisit lui-même (tiré au sort au lancement, pour varier les parties).
 # Le nombre de manches et de questions se règle sur l'écran d'accueil (voir CONFIG_DEFAUT plus bas).
 VOTABLES = ["vf", "intrus", "menteur", "qui", "carte"]
-MULT_FINALE = 2          # la dernière manche compte double
+MULT_FINALE = 2          # la dernière manche compte double ; les autres montent régulièrement de ×1 à ×2
+P_IMPOSE = 0.35          # chance qu'une manche du milieu soit imposée par le présentateur plutôt que votée
+P_INTERMEDE = 0.6        # chance d'un intermède (blague, licorne…) après un classement
 
-T_VOTE = 15
-T_THEME = 15             # le dernier choisit le thème du QCM à la carte
+T_VOTE = 25
+T_RESULTAT_VOTE = 6      # résultat du vote affiché avant la présentation de la manche
+T_THEME = 20             # le dernier choisit le thème du QCM à la carte
+T_COMPLET = 2.5          # tout le monde a répondu : on laisse ce délai avant d'enchaîner
 MIN_PAR_THEME = 8        # un thème n'est proposé que s'il a au moins autant de questions
 T_TIRAGE = 6             # égalité au vote : tirage au sort animé entre les manches à égalité
-T_INTRO = 7              # carton de présentation d'une manche
-T_SCORES = 8             # classement entre deux manches
+T_SCORES = 12            # classement entre deux manches
+# Prix spéciaux de fin de partie : (clé, titre). Un par joueur, tirés des statistiques de la partie ; les quatre
+# derniers servent à ceux qui n'ont rien décroché. Chaque clé a sa réplique « trophee.<clé> » dans web/repliques.js.
+TROPHEES = [("eclair", "Prix de l'éclair"), ("tortue", "Prix de la tortue"), ("cerveau", "Prix du cerveau"),
+            ("boulette", "Prix de la boulette"), ("pifometre", "Prix du pifomètre déréglé"), ("lynx", "Prix de l'œil de lynx"),
+            ("baratin", "Prix du baratin"), ("poire", "Prix de la bonne poire"), ("distrait", "Prix de la tête en l'air"),
+            ("sprint", "Prix de la plus belle manche")]
+CONSOLATIONS = [("humeur", "Prix de la bonne humeur"), ("fairplay", "Prix du fair-play"), ("sourire", "Prix du plus beau sourire"),
+                ("mystere", "Prix mystère")]
 T_VERITE = 3             # Pesée : la jauge part vers la bonne réponse
 T_VERDICT = 7            # Pesée : annonce du plus proche / du plus loin
 _ACC = float(os.environ.get("QUIZ_ACCELERE", "1"))   # > 1 pour accélérer (tests)
@@ -69,10 +82,27 @@ FICHIER_DEJA = BASE / "deja_posees.json"
 # Un avatar = une couleur (même ordre que dans web/avatars.js).
 COULEURS = ["#ff3d8b", "#18c8b0", "#ffd23f", "#5b8cff", "#ff7a3d", "#a56bff"]
 # Réglages de la partie, modifiables sur l'écran d'accueil et gardés dans config.json.
-# manches : de 3 à 6 (QCM d'ouverture, manches votées, finale). rythme : multiplie le nombre de questions.
-CONFIG_DEFAUT = {"manches": 6, "rythme": 1.0}        # « Normale » : 6 questions en manche 1, une vingtaine de minutes
+# manches : de 1 à 12 (QCM d'ouverture, manches votées ou imposées, finale). questions : de 1 à 12, le même nombre
+# pour toutes les manches, exactement celui qui est affiché (rien d'autre ne le modifie).
+# explications : le présentateur lit la règle de chaque manche (à décocher quand tout le monde connaît le jeu).
+CONFIG_DEFAUT = {"manches": 6, "questions": 5, "explications": True}       # « Normale »
+MAXI_REGLAGE = 12
 FICHIER_CONFIG = BASE / "config.json"
 N_MAX = int(os.environ.get("QUIZ_N_MAX", "0"))       # > 0 : limite le nombre de questions par manche (démo)
+
+
+# Durée des voix (web/voix/index.json) : les étapes où le présentateur explique durent le temps de sa réplique.
+try:
+    VOIX = json.loads((WEB / "voix" / "index.json").read_text(encoding="utf-8"))
+    VOIX = VOIX if isinstance(VOIX, dict) else {}
+except (OSError, ValueError):
+    VOIX = {}
+
+
+def duree_voix(cle, defaut):
+    """Durée de la plus longue variante d'une réplique (« intro.qcm », « regle.vf »…), ou la valeur par défaut."""
+    d = [v for k, v in VOIX.items() if k.rsplit(".", 1)[0] == cle and isinstance(v, (int, float))]
+    return max(d) if d else defaut
 
 
 def duree_ouverture(n):
@@ -196,7 +226,16 @@ class Jeu:
 
     def _remise_a_zero(self):
         self.n_ouverture = 0
-        self.phase = "lobby"           # lobby | ouverture | vote | intro | theme | ecrire | question | reveal | scores | final
+        # lobby | ouverture | vote | intro | theme | annonce | ecrire | question | reveal | vedette | scores | intermede | prix | final
+        self.phase = "lobby"
+        self.annonce = None            # ce que le présentateur annonce avant de donner la main aux téléphones
+        self.impose = False            # manche choisie par le présentateur (sans vote)
+        self.vedette = None            # meilleur score de la manche qui vient de finir
+        self.intermede = None          # petite animation entre deux manches
+        self.intermedes_faits = []
+        self.prix = None               # remise des prix
+        self.trophees = None           # prix spéciaux (un par joueur), montrés après le podium
+        self.prets = set()             # joueurs qui ont touché « Continuer » pendant la pause entre deux manches
         self.themes_vus = set()        # thèmes déjà sortis dans la manche en cours
         self.theme = None              # thème choisi pour le QCM à la carte
         self.themes = None
@@ -211,21 +250,55 @@ class Jeu:
         self.vote = None
         self.points_debut_manche = {}
         for j in self.joueurs.values():
-            j.update(points=0, reponse=None, t_reponse=None, mensonge=None, gain=0)
+            j.update(points=0, reponse=None, t_reponse=None, mensonge=None, gain=0, stats={"bonnes": 0, "fausses": 0, "t_total": 0.0, "t_n": 0, "proche": 0, "loin": 0, "pieges": 0, "piege": 0, "muet": 0, "manche": 0})
 
     # ── réglages de la partie ──
-    def _plan(self):
-        return ["qcm"] + ["vote"] * (self.config["manches"] - 2) + ["pesee"]
+    def _plan(self, tirage=False):
+        if self.config["manches"] <= 1:
+            return ["qcm"]
+        milieu = ["vote"] * (self.config["manches"] - 2)
+        if tirage and len(milieu) >= 2:                # au lancement : quelques manches imposées, jamais toutes
+            milieu = ["impose" if random.random() < P_IMPOSE else "vote" for _ in milieu]
+            if "vote" not in milieu:
+                milieu[random.randrange(len(milieu))] = "vote"
+        return ["qcm"] + milieu + ["pesee"]
+
+    def _jouable(self, type_):
+        """Banque présente et assez de joueurs (« Qui dans le salon ? » n'a pas de sens à deux)."""
+        return type_ in self.banques and max(2, len(self.joueurs)) >= MANCHES[type_].get("min_joueurs", 2)
+
+    def _t_intro(self, type_, impose=False):
+        """Présentation d'une manche : son annonce puis sa règle, dites en entier par le présentateur."""
+        return ((duree_voix("impose", 5) + 0.6 if impose else 0) + duree_voix("intro." + type_, 5)
+                + (duree_voix("regle." + type_, 9) if self.config.get("explications", True) else 0) + 3)
+
+    def _t_annonce(self, cle):
+        return duree_voix(cle, 6 if cle in ("annonce.ecrire", "annonce.voter") else 2.5) + 1.0
+
+    def _t_vedette(self):
+        return duree_voix("vedette", 7) + 2.5
+
+    def _t_prix(self, n):
+        """Heure de début de chaque prix (du dernier au premier), puis heure de fin : chacun dure le temps de sa réplique."""
+        t = [duree_voix("prix.debut", 6) + 1.5]
+        for rang in range(n, 0, -1):
+            # le premier : sa médaille, puis le présentateur lui apporte la coupe
+            t.append(t[-1] + duree_voix("prix.%d" % rang, 7) + (duree_voix("prix.coupe", 6) + 5 if rang == 1 else 2.5))
+        return t
 
     def regler(self, d, sauver=True):
         if self.phase_courante() != "lobby":
             return "On ne change pas les règles en pleine émission !"
         try:
             m = int(d.get("manches", self.config["manches"]))
-            r = float(d.get("rythme", self.config["rythme"]))
+            if "questions" not in d and "rythme" in d:     # ancien config.json : un multiplicateur
+                q = int(round(6 * float(d["rythme"])))
+            else:
+                q = int(d.get("questions", self.config["questions"]))
         except (TypeError, ValueError):
             return "Réglage illisible."
-        self.config = {"manches": max(3, min(6, m)), "rythme": max(0.5, min(3.0, round(r * 2) / 2))}
+        self.config = {"manches": max(1, min(MAXI_REGLAGE, m)), "questions": max(1, min(MAXI_REGLAGE, q)),
+                       "explications": bool(d.get("explications", self.config.get("explications", True)))}
         self.plan = self._plan()
         if sauver and self.memoire:
             try:
@@ -238,7 +311,7 @@ class Jeu:
         return getattr(self, "phase", "lobby")
 
     def _n(self, type_):
-        n = max(2, int(round(MANCHES[type_]["n"] * self.config["rythme"])))
+        n = self.config["questions"]
         n = min(n, len(self.banques.get(type_, [])) or n)
         return min(n, N_MAX) if N_MAX > 0 else n
 
@@ -246,15 +319,20 @@ class Jeu:
         """Durée d'une manche si chaque chrono va au bout : présentation, questions, révélations, classement."""
         m = MANCHES[type_]
         # + 0,6 s par question et 1 s par manche : le délai des écrans, qui sondent le serveur toutes les 400 ms.
-        s = T_INTRO + T_SCORES + 1 + self._n(type_) * (m["t"] + m.get("t_ecrire", 0) + m["t_reveal"] + 0.6)
+        par_q = m["t"] + m.get("t_ecrire", 0) + m["t_reveal"] + self._t_annonce("annonce.question") + 0.8
+        if type_ == "menteur":
+            par_q += self._t_annonce("annonce.ecrire") + self._t_annonce("annonce.voter") - self._t_annonce("annonce.question") + 0.4
+        s = self._t_intro(type_) + self._t_vedette() + T_SCORES + 1.5 + self._n(type_) * par_q
         return s + (T_THEME if type_ == "carte" else 0)
 
     def minutes_estimees(self):
         """(mini, maxi) en minutes, chronos complets : selon que le salon vote pour les manches courtes ou longues."""
-        votables = sorted(self._secondes_manche(t) for t in VOTABLES if t in self.banques) or [self._secondes_manche("qcm")]
+        votables = sorted(self._secondes_manche(t) for t in VOTABLES if self._jouable(t)) or [self._secondes_manche("qcm")]
         nv = self.config["manches"] - 2
-        fixe = duree_ouverture(max(2, len(self.joueurs))) + self._secondes_manche("qcm") + self._secondes_manche("pesee")
-        fixe += nv * (T_VOTE + 3)                       # le vote, puis son résultat avant la présentation
+        nj = max(2, len(self.joueurs))
+        fixe = duree_ouverture(nj) + self._secondes_manche("qcm") + self._secondes_manche("pesee") - T_SCORES + self._t_prix(nj)[-1] + 8 + 8 * nj
+        fixe += nv * (T_VOTE + T_RESULTAT_VOTE)         # le vote, puis son résultat avant la présentation
+        fixe += (nv + 1) * (P_INTERMEDE * 12 + 8)       # les intermèdes, en moyenne, et la pause « Continuer »
         court = sum(votables[i % len(votables)] for i in range(nv))
         long_ = sum(votables[-1 - i % len(votables)] for i in range(nv)) + nv * T_TIRAGE   # au pire, égalité à chaque vote
         return int(round((fixe + court) / 60.0)), int(round((fixe + long_) / 60.0))
@@ -291,7 +369,8 @@ class Jeu:
         self.prochain_id += 1
         a, _ = self._avatar_libre(avatar)
         self.joueurs[jid] = {"id": jid, "nom": self._nom_unique(nom, jid), "couleur": COULEURS[a], "avatar": a, "points": 0,
-                             "reponse": None, "t_reponse": None, "mensonge": None, "gain": 0}
+                             "reponse": None, "t_reponse": None, "mensonge": None, "gain": 0,
+                             "stats": {"bonnes": 0, "fausses": 0, "t_total": 0.0, "t_n": 0, "proche": 0, "loin": 0, "pieges": 0, "piege": 0, "muet": 0, "manche": 0}}
         jeton = secrets.token_urlsafe(12)
         self.jetons[jeton] = jid
         return jeton, None
@@ -326,6 +405,7 @@ class Jeu:
         if len(self.joueurs) < 2:
             return "Il faut au moins 2 joueurs."
         self._remise_a_zero()
+        self.plan = self._plan(tirage=True)
         self.n_ouverture = len(self.joueurs)
         self._phase("ouverture", duree_ouverture(self.n_ouverture))
         return None
@@ -334,32 +414,143 @@ class Jeu:
         """Bouton « Passer » de l'écran télé : abrège le générique ou la présentation d'une manche."""
         if self.phase in ("ouverture", "intro"):
             self.fin = time.time()
+        elif self.phase == "pause":                    # bouton « Continuer » de la télé : on n'attend plus les téléphones
+            self._manche_suivante()
 
     def finir_manche(self):
         """Menu de l'écran télé : arrête la manche en cours (la question affichée ne compte pas) et montre le classement."""
-        if self.phase in ("theme", "ecrire", "question", "reveal"):
-            self._phase("scores", T_SCORES)
+        if self.phase in ("theme", "annonce", "ecrire", "question", "reveal"):
+            self._fin_manche()
 
     def retour_lobby(self):
         self._remise_a_zero()
+        self.plan = self._plan()
+
+    def finale(self):
+        return self.i_manche >= len(self.plan) - 1
+
+    def _fin_manche(self):
+        """La manche est finie : gros plan sur son meilleur score, puis le classement (ou la remise des prix)."""
+        gains = {j["id"]: j["points"] - self.points_debut_manche.get(j["id"], 0) for j in self.joueurs.values()}
+        for j in self.joueurs.values():
+            j["stats"]["manche"] = max(j["stats"]["manche"], gains[j["id"]])
+        meilleur = max(gains.values()) if gains else 0
+        if meilleur <= 0:
+            self.vedette = None
+            return self._apres_vedette()
+        ids = [i for i in self.classement() if gains[i] == meilleur]
+        self.vedette = {"id": ids[0], "gain": meilleur, "ex_aequo": ids[1:]}
+        self._phase("vedette", self._t_vedette())
+
+    def _apres_vedette(self):
+        if self.finale():
+            return self._remise_des_prix()
+        self._phase("scores", T_SCORES)
+
+    def _remise_des_prix(self):
+        ordre = list(reversed(self.classement()))      # du dernier au premier
+        t = self._t_prix(len(ordre))
+        self.prix = {"ordre": ordre, "debuts": t[:-1]}  # debuts[i] : secondes (temps de jeu) avant le prix de ordre[i]
+        self._phase("prix", t[-1])
+
+    def _prix_speciaux(self):
+        """Après le podium : un prix rigolo par joueur, d'après ce qu'il a fait pendant la partie (jamais le même tirage)."""
+        js = list(self.joueurs.values())
+        st = lambda j: j["stats"]
+        moy = lambda j: st(j)["t_total"] / st(j)["t_n"] if st(j)["t_n"] >= 2 else None
+        s1 = lambda n, mot: "%d %s%s" % (n, mot, "s" if n > 1 else "")
+        # clé -> (valeur à maximiser ou None si le joueur n'est pas concerné, texte du détail)
+        regles = {
+            "eclair": (lambda j: None if moy(j) is None else -moy(j), lambda j: ("%.1f s de moyenne pour répondre" % moy(j)).replace(".", ",")),
+            "tortue": (lambda j: moy(j), lambda j: ("%.1f s de moyenne pour répondre" % moy(j)).replace(".", ",")),
+            "cerveau": (lambda j: st(j)["bonnes"] or None, lambda j: s1(st(j)["bonnes"], "bonne") + " réponse" + ("s" if st(j)["bonnes"] > 1 else "")),
+            "boulette": (lambda j: st(j)["fausses"] or None, lambda j: s1(st(j)["fausses"], "erreur")),
+            "pifometre": (lambda j: st(j)["loin"] or None, lambda j: "%d fois le plus loin de la bonne valeur" % st(j)["loin"]),
+            "lynx": (lambda j: st(j)["proche"] or None, lambda j: "%d fois le plus près de la bonne valeur" % st(j)["proche"]),
+            "baratin": (lambda j: st(j)["pieges"] or None, lambda j: s1(st(j)["pieges"], "victime") + " de ses mensonges"),
+            "poire": (lambda j: st(j)["piege"] or None, lambda j: "%d fois dans le panneau" % st(j)["piege"]),
+            "distrait": (lambda j: st(j)["muet"] or None, lambda j: s1(st(j)["muet"], "question") + " sans réponse"),
+            "sprint": (lambda j: st(j)["manche"] or None, lambda j: "%d points en une seule manche" % st(j)["manche"]),
+        }
+        titres, libres, liste = dict(TROPHEES + CONSOLATIONS), list(js), []
+        ordre = [c for c, _ in TROPHEES]
+        random.shuffle(ordre)
+        for cle in ordre:
+            valeur, detail = regles[cle]
+            # Le prix dit « le plus… du salon » : il ne va qu'au vrai premier de TOUS les joueurs, s'il n'a pas déjà un prix.
+            notes = [(valeur(j), j) for j in js if valeur(j) is not None]
+            if not notes:
+                continue
+            maxi = max(n for n, _ in notes)
+            gagnants = [j for n, j in notes if n == maxi and j in libres]
+            if not gagnants:
+                continue
+            j = random.choice(gagnants)
+            libres.remove(j)
+            liste.append({"id": j["id"], "cle": cle, "titre": titres[cle], "detail": detail(j)})
+        lots = [c for c, _ in CONSOLATIONS]
+        random.shuffle(lots)
+        for j, cle in zip(libres, lots + lots):
+            liste.append({"id": j["id"], "cle": cle, "titre": titres[cle], "detail": ""})
+        random.shuffle(liste)
+        t = [duree_voix("trophees.debut", 6) + 1.5]
+        for x in liste:
+            t.append(t[-1] + duree_voix("trophee." + x["cle"], 6) + 2)
+        self.trophees = {"liste": liste, "debuts": t[:-1]}
+        self._phase("trophees", t[-1] + 1)
+
+    def _apres_scores(self):
+        """De temps en temps, une petite animation avant la manche suivante : jamais deux fois la même dans une partie."""
+        c = self.classement()
+        pts = lambda i: self.joueurs[i]["points"]
+        possibles = []
+        if len(c) >= 2 and pts(c[0]) > pts(c[1]) and "premier" not in self.intermedes_faits:
+            possibles.append(("premier", c[0], None))
+        if len(c) >= 2 and pts(c[-1]) < pts(c[-2]) and not {"licorne", "chaton"} & set(self.intermedes_faits):
+            genre = random.choice(["licorne", "chaton"])
+            if (WEB / "images" / (genre + ".svg")).is_file():
+                possibles.append((genre, c[-1], genre + ".svg"))
+        if self.intermedes_faits.count("blague") < 2:
+            possibles.append(("blague", None, None))
+        if not possibles or random.random() > P_INTERMEDE:
+            return self._pause()
+        genre, jid, image = random.choice(possibles)
+        self.intermedes_faits.append(genre)
+        self.intermede = {"genre": genre, "id": jid, "image": image}
+        self._phase("intermede", duree_voix("blague" if genre == "blague" else "intermede." + genre, 9) + 3)
+
+    def _pause(self):
+        """Entre deux manches, rien n'avance tout seul : ce sont les joueurs qui touchent « Continuer » sur leur téléphone."""
+        self.prets = set()
+        for j in self.joueurs.values():
+            j.update(reponse=None, t_reponse=None)
+        self._phase("pause", 24 * 3600)
 
     def _manche_suivante(self):
         self.i_manche += 1
+        self.intermede = None
         if self.i_manche >= len(self.plan):
-            return self._phase("final", 0)
+            return self._remise_des_prix()
         case = self.plan[self.i_manche]
-        if case != "vote":
+        if case not in ("vote", "impose"):
             if case not in self.banques:               # banque absente : on passe à la suite
                 return self._manche_suivante()
             return self._intro(case)
-        dispo = [t for t in VOTABLES if t in self.banques and t not in self.jouees]
+        jouables = [t for t in VOTABLES if self._jouable(t)]
+        # tout a déjà été joué (partie longue) : on rejoue, mais pas la manche qui vient de finir
+        dispo = [t for t in jouables if t not in self.jouees] or [t for t in jouables if t != self.type] or jouables
         if not dispo:
             return self._manche_suivante()
         if len(dispo) == 1:
             return self._intro(dispo[0])
+        if case == "impose":                           # le présentateur décide, sans vote
+            return self._intro(random.choice(dispo), impose=True)
         candidats = random.sample(dispo, min(3, len(dispo)))
-        self.vote = {"candidats": candidats, "voix": {}, "choisi": None, "comptes": None}
-        self.saisie = {"type": "choix", "options": [{"id": t, "texte": MANCHES[t]["nom"]} for t in candidats]}
+        # la voix du dernier compte double, mais seulement à partir de 3 joueurs (à deux, cela déciderait de tout)
+        self.vote = {"candidats": candidats, "voix": {}, "choisi": None, "comptes": None, "double": len(self.joueurs) >= 3}
+        # la règle de chaque manche est aussi affichée sur le téléphone, sous son nom
+        self.saisie = {"type": "choix", "options": [{"id": t, "texte": MANCHES[t]["nom"], "sous": MANCHES[t]["regle"]}
+                                                    for t in candidats]}
         for j in self.joueurs.values():
             j.update(reponse=None, t_reponse=None)
         self._phase("vote", T_VOTE)
@@ -369,7 +560,7 @@ class Jeu:
         dernier = self.classement()[-1] if self.joueurs else None
         comptes = {t: 0 for t in v["candidats"]}
         for jid, t in v["voix"].items():
-            comptes[t] += 2 if jid == dernier else 1   # la voix du dernier compte double
+            comptes[t] += 2 if jid == dernier and v.get("double") else 1
         maxi = max(comptes.values())
         v["comptes"] = comptes
         ex_aequo = [t for t, n in comptes.items() if n == maxi]
@@ -378,8 +569,11 @@ class Jeu:
         v["dernier"] = dernier
         self._intro(v["choisi"])
 
-    def _intro(self, type_):
+    def _intro(self, type_, impose=False):
         self.type = type_
+        self.impose = impose
+        if impose:
+            self.vote = None
         self.jouees.append(type_)
         self.i_q = 0
         self.q = self.saisie = self.resultat = None
@@ -389,15 +583,32 @@ class Jeu:
         # Après un vote, l'écran montre d'abord le résultat (et le tirage au sort s'il y a égalité).
         vote = self.vote if self.vote and self.vote.get("choisi") == type_ else None
         tirage = T_TIRAGE if vote and vote.get("egalite") else 0
-        self._phase("intro", T_INTRO + (3 + tirage if vote else 0))
+        self._phase("intro", self._t_intro(type_, impose) + (T_RESULTAT_VOTE + tirage if vote else 0))
         if vote:
-            vote["t_intro"] = self.debut + (3.3 + tirage) / _ACC   # heure à laquelle la manche est présentée
+            vote["t_intro"] = self.debut + (T_RESULTAT_VOTE + 0.3 + tirage) / _ACC   # heure à laquelle la manche est présentée
 
     def n_questions(self):
         return self._n(self.type)
 
     def mult(self):
-        return MULT_FINALE if self.i_manche == len(self.plan) - 1 else 1
+        """Les points montent régulièrement de manche en manche : ×1 à la première, ×2 à la finale."""
+        n = len(self.plan)
+        if n < 2 or self.i_manche <= 0:
+            return 1
+        return round(1 + (MULT_FINALE - 1) * min(self.i_manche, n - 1) / (n - 1.0), 1)
+
+    def _annoncer(self, genre=None):
+        """Avant chaque question, le présentateur prévient : personne ne doit être surpris par le changement d'écran."""
+        if genre is None:
+            genre = "ecrire" if self.type == "menteur" else "question"
+        cle = "annonce." + genre
+        if genre in ("ecrire", "voter") and self.i_q > 0:      # la consigne complète n'est dite qu'à la première question
+            cle += "Court"
+        if genre == "question":
+            n = self.n_questions()
+            cle = "annonce.premiere" if self.i_q == 0 else "annonce.derniere" if self.i_q == n - 1 else cle
+        self.annonce = {"genre": genre, "cle": cle}
+        self._phase("annonce", self._t_annonce(cle))
 
     def _par_theme(self):
         groupes = {}
@@ -412,7 +623,7 @@ class Jeu:
         """QCM à la carte : le dernier du classement choisit parmi 6 thèmes tirés au sort."""
         groupes = self._par_theme()
         if len(groupes) < 2:
-            return self._question()
+            return self._annoncer()
         self.themes = random.sample(sorted(groupes), min(6, len(groupes)))
         self.decideur = self.classement()[-1]
         self.saisie = {"type": "choix", "pour": self.decideur,
@@ -471,7 +682,13 @@ class Jeu:
                            "options": [{"id": j["id"], "texte": j["nom"], "couleur": j["couleur"]}
                                        for j in self.joueurs.values()]}
         elif self.type == "menteur":
-            self.saisie = {"type": "texte"}
+            # Pour que les mensonges ressemblent à la vraie réponse : même longueur, et une indication de forme.
+            modeles = [brut["vrai"]] + list(brut["leurres"])
+            maxi = max(12, min(40, int(max(len(x) for x in modeles) * 1.4) + 4))
+            mots = max(len(x.split()) for x in modeles)
+            forme = brut.get("forme") if _texte(brut.get("forme"), 120) else (
+                "une réponse courte, %s" % ("un seul mot ou deux" if mots <= 2 else "%d mots au plus" % (mots + 1)))
+            self.saisie = {"type": "texte", "forme": forme, "max": maxi}
             self.q = q
             return self._phase("ecrire", m["t_ecrire"])
         self.q = q
@@ -514,6 +731,10 @@ class Jeu:
             self.vote["voix"][j["id"]] = valeur
             j["reponse"] = valeur
             return None
+        if self.phase == "pause":
+            self.prets.add(j["id"])
+            j["reponse"] = "pret"
+            return None
         if self.phase == "theme":
             if j["id"] != self.decideur:
                 return "Ce n'est pas à vous de choisir."
@@ -525,9 +746,11 @@ class Jeu:
             self.fin = min(self.fin, time.time() + 2.5 / _ACC)   # le temps d'annoncer le thème
             return None
         if self.phase == "ecrire":
-            texte = " ".join(str(valeur).split())[:40]
+            texte = " ".join(str(valeur).split()).strip(" .!?…;:,«»\"")
             if not texte:
                 return "Écrivez quelque chose !"
+            if len(texte) > self.saisie.get("max", 40):
+                return "Trop long ! Faites court, comme une vraie réponse."
             if normaliser(texte) == normaliser(self.q["brut"]["vrai"]):
                 return "Trop proche de la vérité… inventez autre chose !"
             j["mensonge"] = texte[0].upper() + texte[1:]
@@ -565,17 +788,17 @@ class Jeu:
             if t >= self.fin:
                 if not self.theme:                     # pas de choix à temps : tirage au sort
                     self.theme = random.choice(self.themes)
-                self._question()
+                self._annoncer()
             return
         if self.phase in ("vote", "ecrire", "question"):
             if self.joueurs and all(j["reponse"] is not None for j in self.joueurs.values()):
-                self.fin = min(self.fin, t + 1.5 / _ACC)      # tout le monde a répondu : on abrège
+                self.fin = min(self.fin, t + T_COMPLET / _ACC)   # tout le monde a répondu : on abrège
             if t < self.fin:
                 return
             if self.phase == "vote":
                 self._fin_vote()
             elif self.phase == "ecrire":
-                self._menteur_options()
+                self._annoncer("voter")
             else:
                 self._reveler()
         elif self.phase == "ouverture" and t >= self.fin:
@@ -584,15 +807,31 @@ class Jeu:
             if self.type == "carte":
                 self._choix_theme()
             else:
+                self._annoncer()
+        elif self.phase == "annonce" and t >= self.fin:
+            if self.annonce["genre"] == "voter":
+                self._menteur_options()
+            else:
                 self._question()
         elif self.phase == "reveal" and t >= self.fin:
             self.i_q += 1
             if self.i_q < self.n_questions():
-                self._question()
+                self._annoncer()
             else:
-                self._phase("scores", T_SCORES)
+                self._fin_manche()
+        elif self.phase == "vedette" and t >= self.fin:
+            self._apres_vedette()
         elif self.phase == "scores" and t >= self.fin:
-            self._manche_suivante()
+            self._apres_scores()
+        elif self.phase == "intermede" and t >= self.fin:
+            self._pause()
+        elif self.phase == "pause":
+            if self.joueurs and all(i in self.prets for i in self.joueurs) and t >= self.debut + 1.2 / _ACC:
+                self._manche_suivante()
+        elif self.phase == "prix" and t >= self.fin:
+            self._prix_speciaux()
+        elif self.phase == "trophees" and t >= self.fin:
+            self._phase("final", 0)
 
     # ── calcul des points ──
     def _reveler(self):
@@ -605,10 +844,11 @@ class Jeu:
             return max(0.0, min(1.0, 1 - (j["t_reponse"] - self.debut) / duree))
 
         if self.type in ("qcm", "intrus", "carte", "vf"):
-            bonus = 50 if self.type == "vf" else 100
+            # Juste à la dernière seconde : 50 points. Juste tout de suite : 200 (150 au Vrai ou Faux). La rapidité pèse lourd.
+            bonus = 100 if self.type == "vf" else 150
             for j in js:
                 if j["reponse"] == self.q["bonne"]:
-                    gains[j["id"]] = int(round((100 + bonus * rapidite(j)) / 10.0)) * 10
+                    gains[j["id"]] = int(round((50 + bonus * rapidite(j)) / 10.0)) * 10
             res = {"bonne": self.q["bonne"], "choix": {j["id"]: j["reponse"] for j in js}, "info": self.q.get("info", "")}
 
         elif self.type == "pesee":
@@ -626,7 +866,7 @@ class Jeu:
             for l in sans:                             # ne pas répondre, c'est être le plus loin
                 l["perd"] = True
             for l in lignes:
-                gains[l["id"]] = (300 if l["ecart"] == 0 else 200) if l["proche"] else (-100 if l["perd"] else 0)
+                gains[l["id"]] = (300 if l["ecart"] == 0 else 150) if l["proche"] else (-50 if l["perd"] else 0)   # doublés en finale
             res = {"verite": verite, "lignes": lignes,
                    "t_verite": time.time() + T_VERITE / _ACC, "t_verdict": time.time() + T_VERDICT / _ACC}
 
@@ -654,8 +894,30 @@ class Jeu:
                     gains[j["id"]] = 100
             res = {"comptes": comptes, "elus": elus, "choix": {j["id"]: j["reponse"] for j in js}}
 
+        for j in js:                                   # de quoi décerner les prix spéciaux de fin de partie
+            s = j["stats"]
+            if j["reponse"] is None:
+                s["muet"] += 1
+                continue
+            if j["t_reponse"] and self.type != "menteur":
+                s["t_total"] += max(0.0, j["t_reponse"] - self.debut) * _ACC
+                s["t_n"] += 1
+            if self.type in ("qcm", "intrus", "carte", "vf", "menteur"):
+                s["bonnes" if j["reponse"] == self.q["bonne"] else "fausses"] += 1
+        if self.type == "pesee":
+            for l in res["lignes"]:
+                if l["reponse"] is not None and (l["proche"] or l["perd"]):
+                    self.joueurs[l["id"]]["stats"]["proche" if l["proche"] else "loin"] += 1
+        if self.type == "menteur":
+            for o in self.q["options"]:
+                if not o["vrai"]:
+                    for a in o["auteurs"]:
+                        self.joueurs[a]["stats"]["pieges"] += len(o["votants"])
+                    if o["auteurs"]:
+                        for v in o["votants"]:
+                            self.joueurs[v]["stats"]["piege"] += 1
         for j in js:
-            g = gains[j["id"]] * mult
+            g = int(round(gains[j["id"]] * mult / 10.0)) * 10
             avant = j["points"]
             j["points"] = max(0, avant + g)            # jamais en dessous de zéro
             j["gain"] = j["points"] - avant
@@ -665,10 +927,10 @@ class Jeu:
 
     # ── ce que voient les écrans ──
     def etat(self, jeton, adresse):
-        en_jeu = self.phase not in ("lobby", "ouverture", "final")
+        en_jeu = self.phase not in ("lobby", "ouverture", "prix", "trophees", "final")
         e = {
             "maintenant": time.time(), "phase": self.phase, "debut": self.debut, "fin": self.fin, "adresse": adresse,
-            "acc": _ACC, "config": dict(self.config, minutes=self.minutes_estimees()[1], minutes_min=self.minutes_estimees()[0], n_qcm=self._n("qcm")), "n_ouverture": self.n_ouverture, "max_joueurs": MAX_JOUEURS,
+            "acc": _ACC, "config": dict(self.config, minutes=self.minutes_estimees()[1], minutes_min=self.minutes_estimees()[0], maxi=MAXI_REGLAGE), "n_ouverture": self.n_ouverture, "max_joueurs": MAX_JOUEURS,
             "joueurs": [{"id": j["id"], "nom": j["nom"], "couleur": j["couleur"], "avatar": j["avatar"], "points": j["points"],
                          "a_repondu": j["reponse"] is not None} for j in self.joueurs.values()],
             "classement": self.classement(),
@@ -679,23 +941,34 @@ class Jeu:
             m = MANCHES[self.type]
             e["manche"] = {"numero": self.i_manche + 1, "total": len(self.plan), "type": self.type, "nom": m["nom"],
                            "regle": m["regle"], "mult": self.mult(), "i_q": self.i_q + 1, "n_q": self.n_questions(),
-                           "finale": self.i_manche == len(self.plan) - 1, "theme": self.theme}
+                           "finale": self.finale(), "theme": self.theme, "impose": self.impose,
+                           "explications": self.config.get("explications", True)}
         if self.phase == "vote" or (self.phase == "intro" and self.vote and self.vote.get("choisi") == self.type):
             v = self.vote
             e["vote"] = {"candidats": [{"id": t, "nom": MANCHES[t]["nom"], "regle": MANCHES[t]["regle"]}
                                        for t in v["candidats"]],
                          "comptes": v["comptes"], "choisi": v["choisi"], "dernier": v.get("dernier"),
-                         "egalite": v.get("egalite"), "t_intro": v.get("t_intro"),
+                         "egalite": v.get("egalite"), "t_intro": v.get("t_intro"), "double": v.get("double", False),
                          "numero": self.i_manche + 1}
         if self.q and self.phase in ("ecrire", "question", "reveal"):
             e["question"] = {"texte": self.q["texte"], "unite": self.q["unite"], "image": self.q.get("image")}
+        if self.phase == "annonce":
+            e["annonce"] = self.annonce
+        if self.phase == "vedette":
+            e["vedette"] = self.vedette
+        if self.phase == "intermede":
+            e["intermede"] = self.intermede
+        if self.phase in ("prix", "trophees", "final") and self.prix:
+            e["prix"] = self.prix
+        if self.phase in ("trophees", "final") and self.trophees:
+            e["trophees"] = self.trophees
         if self.phase == "theme":
             e["theme"] = {"decideur": self.decideur, "themes": self.themes, "choisi": self.theme}
         if self.saisie and self.phase in ("vote", "theme", "ecrire", "question", "reveal"):
             e["saisie"] = self.saisie
         if self.resultat and self.phase == "reveal":
             e["resultat"] = self.resultat
-        if self.phase in ("scores", "final"):
+        if self.phase in ("vedette", "scores", "intermede", "pause", "prix", "trophees", "final"):
             e["gains_manche"] = {j["id"]: j["points"] - self.points_debut_manche.get(j["id"], 0)
                                  for j in self.joueurs.values()}
         jid = self.jetons.get(jeton)

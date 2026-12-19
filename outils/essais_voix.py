@@ -230,6 +230,22 @@ def repliques():
 
 # Indication de jeu par famille de répliques (le premier préfixe qui correspond gagne).
 STYLES_JEU = [
+    ('regle', 'Explaining the rules of the round clearly and warmly, articulate, a little slower than usual so everyone understands, still playful'),
+    ('annonce.ecrire', 'Giving a clear instruction to the players, like a ringmaster giving the signal, energetic and articulate'),
+    ('annonce.voter', 'Calling a halt then giving a clear instruction to the players, energetic and articulate'),
+    ('annonce', 'Short, punchy call announcing the next question, energetic'),
+    ('vedette', 'Jubilant, celebrating the best player of the round, whipping up the applause'),
+    ('impose', 'Mischievous, bossy for comic effect, delighted to decide for everyone'),
+    ('blague', 'Telling a little joke about himself between two rounds, relaxed, self-satisfied, perfect comic timing on the punchline'),
+    ('intermede.premier', 'Teasing the leader with mock concern, conspiratorial with the other players'),
+    ('intermede', 'Mock compassion, tender and over the top, like comforting a child, then delighted with his own idea'),
+    ('pause', 'Relaxed and friendly, giving one simple instruction, no hurry'),
+    ('pesee.pile', 'Amazed and thrilled, shouting with admiration'),
+    ('prix.coupe', 'Triumphant, handing over a trophy with a flourish, then a cheeky aside'),
+    ('trophee', 'Award ceremony host announcing a funny special prize, playful, teasing but kind, punchy'),
+    ('prix.debut', 'Solemn and grand, opening an award ceremony, building excitement'),
+    ('prix.1', 'Drawn-out suspense then explosive, triumphant joy, shouting over the crowd'),
+    ('prix', 'Award ceremony host, mock-solemn, teasing but kind'),
     ('pesee.jauge', 'Whispering, slow, unbearable suspense, almost holding his breath'),
     ('reveal.personne', 'Theatrically appalled, long-suffering, dry and disappointed'),
     ('menteur.personne', 'Delighted by the disaster, gloating, savouring every word'),

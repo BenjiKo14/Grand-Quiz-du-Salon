@@ -1,0 +1,24 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 300">
+<rect width="400" height="300" fill="#ffe2a8"/>
+<circle cx="60" cy="50" r="22" fill="#ffc96b"/><circle cx="350" cy="250" r="30" fill="#ffc96b"/>
+<ellipse cx="200" cy="285" rx="150" ry="20" fill="#f2c27b"/>
+<path d="M290 250 Q370 240 350 170 Q340 150 325 165 Q340 200 285 215 Z" fill="#f4a24c" stroke="#c97a22" stroke-width="3"/>
+<ellipse cx="200" cy="225" rx="85" ry="55" fill="#f4a24c" stroke="#c97a22" stroke-width="3"/>
+<ellipse cx="200" cy="235" rx="45" ry="35" fill="#fff0d6"/>
+<ellipse cx="160" cy="272" rx="24" ry="12" fill="#fff0d6" stroke="#c97a22" stroke-width="3"/>
+<ellipse cx="240" cy="272" rx="24" ry="12" fill="#fff0d6" stroke="#c97a22" stroke-width="3"/>
+<path d="M120 100 L130 35 L175 75 Z" fill="#f4a24c" stroke="#c97a22" stroke-width="3" stroke-linejoin="round"/>
+<path d="M280 100 L270 35 L225 75 Z" fill="#f4a24c" stroke="#c97a22" stroke-width="3" stroke-linejoin="round"/>
+<path d="M133 80 L137 52 L158 74 Z" fill="#ffb3c6"/><path d="M267 80 L263 52 L242 74 Z" fill="#ffb3c6"/>
+<ellipse cx="200" cy="140" rx="98" ry="80" fill="#f4a24c" stroke="#c97a22" stroke-width="3"/>
+<g stroke="#c97a22" stroke-width="6" stroke-linecap="round"><path d="M200 62v22"/><path d="M178 66l4 18"/><path d="M222 66l-4 18"/></g>
+<ellipse cx="200" cy="165" rx="42" ry="30" fill="#fff0d6"/>
+<ellipse cx="160" cy="130" rx="17" ry="21" fill="#fff"/><ellipse cx="240" cy="130" rx="17" ry="21" fill="#fff"/>
+<ellipse cx="162" cy="134" rx="11" ry="15" fill="#2e2a24"/><ellipse cx="238" cy="134" rx="11" ry="15" fill="#2e2a24"/>
+<circle cx="166" cy="128" r="4.5" fill="#fff"/><circle cx="242" cy="128" r="4.5" fill="#fff"/>
+<path d="M192 152 L208 152 L200 162 Z" fill="#ff7a93"/>
+<path d="M200 162 Q200 176 186 174 M200 162 Q200 176 214 174" fill="none" stroke="#7a4a1c" stroke-width="3" stroke-linecap="round"/>
+<g stroke="#7a4a1c" stroke-width="2.5" stroke-linecap="round"><path d="M165 160l-40-6M165 168l-38 8M235 160l40-6M235 168l38 8"/></g>
+<circle cx="132" cy="160" r="0" fill="none"/>
+<g fill="#ff6b8b"><path d="M70 200c-8-10-22 0-12 12l12 10 12-10c10-12-4-22-12-12z"/><path d="M340 100c-6-8-17 0-9 9l9 8 9-8c8-9-3-17-9-9z"/></g>
+</svg>

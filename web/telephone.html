@@ -34,6 +34,17 @@
   .avatars button svg { width: 100%; height: 84px; display: block; }
   .avatars button.choisi { border-color: #ffd23f; background: #50298c; }
   .avatars button:disabled { opacity: .25; }
+  button, .pave { touch-action: manipulation; }
+  .sous { display: block; font-size: 14px; font-weight: normal; opacity: .85; line-height: 1.25; margin-top: 2px; }
+  .choix button .txt { flex: 1; }
+  .attendu { background: #50298c; border-radius: 14px; padding: 10px 12px; font-size: 18px; color: #fff; }
+  .attendu b { color: #ffd23f; }
+  .compteur { font-size: 16px; color: #d9c8ff; text-align: right; }
+  .aff { background: #fff; color: #1a0b2e; border-radius: 16px; padding: 12px; font-size: 38px; font-weight: bold; min-height: 66px; border: 3px solid #50298c; word-break: break-all; }
+  .aff small { font-size: 18px; color: #50298c; }
+  .pave { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
+  .pave button { padding: 14px 0; font-size: 28px; border-radius: 18px; background: #50298c; box-shadow: 0 5px 0 #2a1245; }
+  .image { max-width: 70%; max-height: 38vh; margin: 0 auto; border-radius: 18px; }
   #err { color: #ff8a8a; font-weight: bold; min-height: 22px; }
 </style>
 </head>
@@ -45,6 +56,7 @@
 'use strict';
 const vue = document.getElementById('vue');
 let jeton = '', etat = null, decalage = 0, cle = '', modifier = false, nomSaisi = '', avatarVoulu = null;
+let nbChiffres = '', nbNeg = false, nbQ = '';   // pavé numérique : chiffres tapés, signe, question en cours
 try { jeton = localStorage.getItem('quiz_jeton') || ''; } catch (e) {}
 const TUILES = [['#ff3d8b', '#fff'], ['#5b8cff', '#fff'], ['#ffd23f', '#1a0b2e'], ['#18c8b0', '#06302a'], ['#a56bff', '#fff'], ['#ff7a3d', '#fff']];
 
@@ -68,7 +80,7 @@ async function repondre(valeur) {
 }
 function boutons(options, interdit, lettres) {
   return '<div class="choix">' + options.map((o, i) => { const c = o.couleur ? [o.couleur, '#1a0b2e'] : TUILES[i % TUILES.length];
-    return '<button data-v="' + esc(o.id) + '" style="--c:' + c[0] + ';--t:' + c[1] + '"' + (o.id === interdit ? ' disabled' : '') + '>' + (lettres ? '<span>' + 'ABCDEF'[i % 6] + '</span>' : '') + esc(o.texte) + '</button>'; }).join('') + '</div><div id="err"></div>';
+    return '<button data-v="' + esc(o.id) + '" style="--c:' + c[0] + ';--t:' + c[1] + '"' + (o.id === interdit ? ' disabled' : '') + '>' + (lettres ? '<span>' + 'ABCDEF'[i % 6] + '</span>' : '') + '<div class="txt">' + esc(o.texte) + (o.sous ? '<small class="sous">' + esc(o.sous) + '</small>' : '') + '</div></button>'; }).join('') + '</div><div id="err"></div>';
 }
 function brancher(numerique) {
   vue.querySelectorAll('.choix button').forEach(b => b.onclick = () => repondre(numerique ? +b.dataset.v : b.dataset.v));
@@ -102,9 +114,12 @@ function vueLobby(moi) {
 function vueOuverture() { vue.innerHTML = '<h1>Le show commence !</h1><p>Regardez la télé : Jean-Mi Paillettes entre en scène.</p>'; }
 function vueVote(moi) {
   const choisi = etat.moi.reponse, c = etat.vote.candidats;
-  if (choisi) { vue.innerHTML = '<h1>A voté !</h1><div class="carte"><div class="gros">' + esc((c.find(x => x.id === choisi) || {}).nom || '') + '</div></div><p>Résultat sur la télé.</p>'; return; }
+  if (choisi) {
+    const o = c.find(x => x.id === choisi) || {};
+    vue.innerHTML = '<h1>A voté !</h1><div class="carte"><div class="gros">' + esc(o.nom || '') + '</div><p>' + esc(o.regle || '') + '</p></div><p>Résultat sur la télé.</p>'; return;
+  }
   const dernier = etat.classement[etat.classement.length - 1] === moi.id;
-  vue.innerHTML = '<h1>Quelle manche ?</h1><p>' + (dernier ? 'Vous êtes dernier : votre voix compte double !' : 'Votez pour la prochaine manche.') + '</p>' + boutons(etat.saisie.options, null, false);
+  vue.innerHTML = '<h1>Quelle manche ?</h1><p>' + (dernier && etat.vote.double ? 'Vous êtes à la dernière place : votre voix compte double !' : 'Votez pour la prochaine manche.') + '</p>' + boutons(etat.saisie.options, null, false);
   brancher(false);
 }
 // Égalité au vote : tant que la télé tire au sort, le téléphone ne dévoile pas la manche.
@@ -112,7 +127,65 @@ function tirageEnCours() { const v = etat.vote; return !!(etat.phase === 'intro'
 function vueIntro() {
   const m = etat.manche;
   if (tirageEnCours()) { vue.innerHTML = '<h1>Égalité !</h1><p>Tirage au sort sur la télé…</p>'; return; }
-  vue.innerHTML = '<p>' + (m.finale ? 'La finale' : 'Manche ' + m.numero + ' sur ' + m.total) + '</p><h1>' + esc(m.nom) + '</h1><p>' + esc(m.regle) + '</p>' + (m.mult > 1 ? '<div class="carte gros">Points ×' + m.mult + '</div>' : '');
+  vue.innerHTML = '<p>' + (m.finale ? 'La finale' : 'Manche ' + m.numero + ' sur ' + m.total) + '</p>' + (m.impose ? '<p class="gros" style="color:#ffd23f">Choix de Jean-Mi</p>' : '') + '<h1>' + esc(m.nom) + '</h1><p>' + esc(m.regle) + '</p>' +
+    (m.mult > 1 ? '<div class="carte gros">Points ×' + nb(m.mult) + '</div>' : '') + '<p class="gros" style="font-size:22px">Écoutez Jean-Mi, il explique tout</p>';
+}
+const PRIX = { 1: ['Médaille d\'or', '🥇'], 2: ['Médaille d\'argent', '🥈'], 3: ['Médaille de bronze', '🥉'], 4: ['Médaille en chocolat', '🍫'], 5: ['Médaille en carton', '📦'], 6: ['Cuillère en bois', '🥄'] };
+function cartePrix(place) {
+  const p = PRIX[place] || ['', ''];
+  return '<div class="carte"><div class="gros">' + (place === 1 ? '1re' : place + 'e') + ' place</div><div class="enorme">' + p[1] + '</div><div class="gros" style="font-size:24px">' + p[0] + '</div></div>';
+}
+function vueAnnonce() {
+  const a = etat.annonce || {}, m = etat.manche || {};
+  if (a.genre === 'ecrire') vue.innerHTML = '<h1>Préparez-vous à mentir !</h1><p class="gros" style="font-size:22px">Vous allez écrire une fausse réponse</p>';
+  else if (a.genre === 'voter') vue.innerHTML = '<h1>Maintenant, trouvez la vérité !</h1><p class="gros" style="font-size:22px">Les réponses arrivent</p>';
+  else vue.innerHTML = '<h1>Question ' + m.i_q + ' sur ' + m.n_q + '</h1><p class="gros" style="font-size:22px">La question arrive…</p>';
+}
+function vueVedette(moi) {
+  const v = etat.vedette || {}, g = (etat.gains_manche || {})[moi.id] || 0, star = joueur(v.id);
+  const moiVedette = v.id === moi.id || (v.ex_aequo || []).includes(moi.id);
+  const mien = '<p>Vous avez ' + (g < 0 ? 'perdu −' + nb(-g) : 'gagné +' + nb(g)) + ' point' + (Math.abs(g) > 1 ? 's' : '') + ' dans cette manche</p>';
+  vue.innerHTML = moiVedette
+    ? '<h1>Meilleur score de la manche !</h1><div class="carte bon"><div class="enorme">+' + nb(v.gain) + '</div></div>' + mien
+    : '<h1>Fin de la manche</h1><p class="gros" style="font-size:22px">Meilleur score : ' + esc(star ? star.nom : '') + ' (+' + nb(v.gain) + ')</p>' + mien;
+}
+// Pause entre deux manches : la suite ne démarre que lorsque tout le monde a touché « Continuer ».
+function vuePause(moi) {
+  const rang = etat.classement.indexOf(moi.id) + 1, g = (etat.gains_manche || {})[moi.id] || 0;
+  const carte = '<div class="carte"><div class="gros">' + rang + (rang === 1 ? 're' : 'e') + ' place sur ' + etat.joueurs.length + '</div><p>' + nb(moi.points) + ' points' + (g ? ' (' + (g > 0 ? '+' : '−') + nb(Math.abs(g)) + ' dans cette manche)' : '') + '</p></div>';
+  if (etat.moi.reponse !== null) {
+    const reste = etat.joueurs.filter(j => !j.a_repondu).map(j => j.nom);
+    vue.innerHTML = '<h1>C\'est noté !</h1>' + carte + '<p>' + (reste.length ? 'On attend : ' + esc(reste.join(', ')) : 'C\'est reparti !') + '</p>'; return;
+  }
+  vue.innerHTML = '<h1>Manche terminée</h1>' + carte + '<p class="gros" style="font-size:22px">Prêt·e pour la suite ?</p><div id="err"></div><button id="continuer">Continuer ▸</button>';
+  document.getElementById('continuer').onclick = () => repondre('ok');
+}
+function vueIntermede(moi) {
+  const i = etat.intermede || {}, moiC = i.id === moi.id, c = joueur(i.id);
+  if ((i.genre === 'licorne' || i.genre === 'chaton') && moiC && i.image) vue.innerHTML = '<img class="image" alt="" src="/web/images/' + esc(i.image) + '"><h1>Courage !</h1><p class="gros" style="font-size:22px">C\'est pour vous.</p>';
+  else if (i.genre === 'premier') vue.innerHTML = moiC ? '<h1>Tout le monde veut votre place !</h1>' : '<h1>Objectif : détrôner ' + esc(c ? c.nom : 'le premier') + '</h1>';
+  else vue.innerHTML = '<h1>Regardez la télé</h1>';
+}
+function prixRevele(moi) {
+  const p = etat.prix;
+  if (etat.phase !== 'prix' || !p || !moi) return false;
+  const i = p.ordre.indexOf(moi.id);
+  return i < 0 || (maintenant() - etat.debut) * (etat.acc || 1) >= p.debuts[i];
+}
+function vuePrix(moi) {
+  if (!prixRevele(moi)) { vue.innerHTML = '<h1>Remise des prix</h1><p class="gros" style="font-size:22px">Regardez la télé !</p>'; return; }
+  vue.innerHTML = '<h1>Remise des prix</h1>' + cartePrix(etat.classement.indexOf(moi.id) + 1);
+}
+// Prix spéciaux : chacun découvre le sien quand la télé le dévoile.
+function monTrophee(moi) {
+  const x = etat.trophees; if (!x || !moi) return null;
+  const i = x.liste.findIndex(y => y.id === moi.id); if (i < 0) return null;
+  return etat.phase === 'final' || (maintenant() - etat.debut) * (etat.acc || 1) >= x.debuts[i] ? x.liste[i] : null;
+}
+function carteTrophee(p) { return p ? '<div class="carte bon"><div class="enorme">🏅</div><div class="gros">' + esc(p.titre) + '</div>' + (p.detail ? '<p>' + esc(p.detail) + '</p>' : '') + '</div>' : ''; }
+function vueTrophees(moi) {
+  const p = monTrophee(moi);
+  vue.innerHTML = '<h1>Prix spéciaux du jury</h1>' + (p ? carteTrophee(p) : '<p class="gros" style="font-size:22px">Chacun le sien… patience !</p>');
 }
 function vueTheme(moi) {
   const t = etat.theme, d = joueur(t.decideur);
@@ -127,9 +200,12 @@ function vueEcrire() {
     document.getElementById('mod').onclick = () => { modifier = true; cle = ''; afficher(); };
     return;
   }
-  vue.innerHTML = '<p class="gros" style="font-size:21px">' + esc(etat.question.texte) + '</p><form id="f"><input id="val" maxlength="40" autocomplete="off" placeholder="Votre mensonge">' +
-    '<div class="unite">Inventez une fausse réponse crédible</div><div id="err"></div><button>Valider</button></form><p id="chrono"></p>';
-  const champ = document.getElementById('val'); champ.focus();
+  const max = etat.saisie.max || 40;
+  vue.innerHTML = '<p class="gros" style="font-size:21px">' + esc(etat.question.texte) + '</p>' + (etat.saisie.forme ? '<div class="attendu">Réponse attendue : <b>' + esc(etat.saisie.forme) + '</b></div>' : '') +
+    '<form id="f"><input id="val" maxlength="' + max + '" autocomplete="off" placeholder="Votre mensonge"><div class="compteur" id="reste">' + max + '</div>' +
+    '<div class="unite">Écrivez un mensonge de la même forme que la vraie réponse</div><div id="err"></div><button>Valider</button></form><p id="chrono"></p>';
+  const champ = document.getElementById('val'), reste = document.getElementById('reste'); champ.focus();
+  champ.oninput = () => { reste.textContent = max - champ.value.length; };
   document.getElementById('f').onsubmit = ev => { ev.preventDefault(); if (!champ.value.trim()) return erreur('Écrivez quelque chose !'); repondre(champ.value); };
 }
 function vueQuestion() {
@@ -142,17 +218,34 @@ function vueQuestion() {
   }
   if (rep !== null && !modifier) {
     vue.innerHTML = '<p>' + esc(etat.question.texte) + '</p><div class="carte"><p>Votre réponse</p><div class="gros">' + avecUnite(rep, u) + '</div></div><button class="second" id="mod">Changer d\'avis</button>';
-    document.getElementById('mod').onclick = () => { modifier = true; cle = ''; afficher(); };
+    document.getElementById('mod').onclick = () => {
+      const r = Math.round(Math.abs(Number(rep)));
+      nbQ = etat.manche.numero + '.' + etat.manche.i_q; nbChiffres = String(r).slice(0, 12); nbNeg = Number(rep) < 0 && r !== 0;
+      modifier = true; cle = ''; afficher();
+    };
     return;
   }
-  vue.innerHTML = '<p class="gros" style="font-size:22px">' + esc(etat.question.texte) + '</p><form id="f"><input id="val" inputmode="decimal" autocomplete="off" placeholder="Votre estimation">' +
-    '<div class="unite">' + (u ? 'en ' + esc(u) : '&nbsp;') + '</div><div id="err"></div><button>Valider</button></form><p id="chrono"></p>';
-  const champ = document.getElementById('val'); champ.focus();
-  document.getElementById('f').onsubmit = ev => {
-    ev.preventDefault();
-    const v = champ.value.replace(/[\s\u202f\u00a0]/g, '').replace(',', '.');
-    if (v === '' || isNaN(Number(v))) return erreur('Entrez un nombre.');
-    repondre(v);
+  if (nbQ !== etat.manche.numero + '.' + etat.manche.i_q) { nbQ = etat.manche.numero + '.' + etat.manche.i_q; nbChiffres = ''; nbNeg = false; }
+  vue.innerHTML = '<p class="gros" style="font-size:22px">' + esc(etat.question.texte) + '</p><div class="aff" id="affNb"></div>' +
+    '<div class="pave">' + ['1', '2', '3', '4', '5', '6', '7', '8', '9', 'pm', '0', 'del'].map(t => '<button type="button" data-k="' + t + '">' + (t === 'pm' ? '\u00b1' : t === 'del' ? '\u232b' : t) + '</button>').join('') + '</div>' +
+    '<div id="err"></div><button type="button" id="okNb">Valider</button><p id="chrono"></p>';
+  const aff = document.getElementById('affNb');
+  const maj = () => {
+    const txt = nbChiffres === '' ? (nbNeg ? '\u2212' : '') : (nbNeg && nbChiffres !== '0' ? '\u2212' : '') + nb(nbChiffres);
+    aff.innerHTML = txt ? esc(txt) + (u ? ' <small>' + esc(u) + '</small>' : '') : '<small>Tapez votre estimation' + (u ? ' en ' + esc(u) : '') + '</small>';
+  };
+  maj();
+  vue.querySelectorAll('.pave button').forEach(b => b.onclick = () => {
+    const t = b.dataset.k;
+    if (t === 'pm') nbNeg = !nbNeg;
+    else if (t === 'del') nbChiffres = nbChiffres.slice(0, -1);
+    else if (nbChiffres === '0') { if (t !== '0') nbChiffres = t; }
+    else if (nbChiffres.length < 12) nbChiffres += t;
+    erreur(''); maj();
+  });
+  document.getElementById('okNb').onclick = () => {
+    if (nbChiffres === '') return erreur('Tapez un nombre');
+    repondre((nbNeg ? '-' : '') + nbChiffres);
   };
 }
 function vueReveal(moi) {
@@ -169,7 +262,8 @@ function vueScores(moi) {
 }
 function vueFinal(moi) {
   const gagne = etat.classement[0] === moi.id, g = joueur(etat.classement[0]);
-  vue.innerHTML = '<h1>' + (gagne ? 'Victoire ! 🏆' : 'Partie terminée') + '</h1><p>' + (gagne ? 'Vous remportez le Grand Quiz du Salon.' : esc(g.nom) + ' l\'emporte.') + '</p><div class="carte"><div class="gros">' + nb(moi.points) + ' points</div></div><button id="re">Rejouer</button>';
+  vue.innerHTML = '<h1>' + (gagne ? 'Victoire ! 🏆' : 'Partie terminée') + '</h1><p>' + (gagne ? 'Vous remportez le Grand Quiz du Salon.' : esc(g.nom) + ' l\'emporte.') + '</p>' + cartePrix(etat.classement.indexOf(moi.id) + 1) + carteTrophee(monTrophee(moi)) +
+    '<p>' + nb(moi.points) + ' points</p><button id="re">Rejouer</button>';
   document.getElementById('re').onclick = async () => { await envoyer('/api/lobby'); sonder(); };
 }
 
@@ -180,11 +274,14 @@ function afficher() {
   document.getElementById('mesPoints').textContent = moi && !['lobby', 'ouverture'].includes(etat.phase) ? nb(moi.points) + ' pts' : '';
   const verdict = etat.phase === 'reveal' && etat.resultat && etat.resultat.t_verdict && maintenant() >= etat.resultat.t_verdict;
   const k = [moi ? moi.id : 'x', etat.phase, m ? m.numero + '.' + m.i_q : '', etat.phase === 'lobby' ? etat.joueurs.map(j => j.avatar).join('') : '', etat.moi ? etat.moi.reponse : '', verdict,
-    etat.theme ? etat.theme.choisi : '', etat.vote ? etat.vote.numero : '', tirageEnCours()].join('/');
+    etat.theme ? etat.theme.choisi : '', etat.vote ? etat.vote.numero : '', tirageEnCours(), etat.annonce ? etat.annonce.genre : '',
+    etat.intermede ? etat.intermede.genre + '.' + etat.intermede.id : '', etat.vedette ? etat.vedette.id : '', prixRevele(moi), m ? m.impose : '', etat.phase === 'trophees' ? !!monTrophee(moi) : '', etat.phase === 'pause' ? etat.joueurs.map(j => +j.a_repondu).join('') : ''].join('/');
   if (k === cle) return; cle = k;
   if (!['question', 'ecrire'].includes(etat.phase)) modifier = false;
   if (!moi) return vueRejoindre();
-  ({ lobby: vueLobby, ouverture: vueOuverture, vote: vueVote, intro: vueIntro, theme: vueTheme, ecrire: vueEcrire, question: vueQuestion, reveal: vueReveal, scores: vueScores, final: vueFinal })[etat.phase](moi);
+  const vues = { lobby: vueLobby, ouverture: vueOuverture, vote: vueVote, intro: vueIntro, annonce: vueAnnonce, theme: vueTheme, ecrire: vueEcrire, question: vueQuestion, reveal: vueReveal,
+    vedette: vueVedette, intermede: vueIntermede, pause: vuePause, trophees: vueTrophees, scores: vueScores, prix: vuePrix, final: vueFinal };
+  (vues[etat.phase] || (() => { vue.innerHTML = '<h1>Regardez la télé</h1>'; }))(moi);
 }
 async function sonder() {
   try {
@@ -195,7 +292,8 @@ async function sonder() {
 }
 setInterval(sonder, 500); sonder();
 setInterval(() => {
-  const c = document.getElementById('chrono');
+  if (etat && (etat.phase === 'prix' || etat.phase === 'trophees')) afficher();
+  const c =document.getElementById('chrono');
   if (c && etat && ['question', 'ecrire'].includes(etat.phase)) c.textContent = 'Encore ' + Math.max(0, Math.ceil(etat.fin - maintenant())) + ' s';
 }, 250);
 </script>
