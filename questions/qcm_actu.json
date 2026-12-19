@@ -1,0 +1,541 @@
+[
+ {
+  "q": "En 2025, qui a remporté le Ballon d'Or masculin ?",
+  "bonne": "Ousmane Dembélé",
+  "fausses": [
+   "Lamine Yamal",
+   "Vitinha",
+   "Kylian Mbappé"
+  ],
+  "theme": "Actualité",
+  "source": "https://www.uefa.com/uefachampionsleague/news/029d-1ec96c30aa3f-f6868c869cbd-1000--ousmane-dembele-wins-2025-mens-ballon-d-or/"
+ },
+ {
+  "q": "En 2025, qui a décroché son 3e Ballon d'Or féminin d'affilée ?",
+  "bonne": "Aitana Bonmatí",
+  "fausses": [
+   "Alexia Putellas",
+   "Ada Hegerberg",
+   "Lucy Bronze"
+  ],
+  "theme": "Actualité",
+  "source": "https://www.uefa.com/news-media/news/029d-1ec9af5d0295-419f208aca97-1000--aitana-bonmati-and-ousmane-dembele-win-2025-ballon-d-or-a"
+ },
+ {
+  "q": "En 2026, quel film a remporté l'Oscar du meilleur film ?",
+  "bonne": "Une bataille après l'autre",
+  "fausses": [
+   "Sinners",
+   "Marty Supreme",
+   "Sentimental Value"
+  ],
+  "theme": "Actualité",
+  "source": "https://www.rtbf.be/article/oscars-une-bataille-apres-l-autre-triomphe-avec-six-statuettes-michael-b-jordan-sacre-meilleur-acteur-11694926"
+ },
+ {
+  "q": "En 2026, qui a reçu l'Oscar du meilleur acteur pour « Sinners » ?",
+  "bonne": "Michael B. Jordan",
+  "fausses": [
+   "Timothée Chalamet",
+   "Leonardo DiCaprio",
+   "Ethan Hawke"
+  ],
+  "theme": "Actualité",
+  "source": "https://www.rtbf.be/article/oscars-une-bataille-apres-l-autre-triomphe-avec-six-statuettes-michael-b-jordan-sacre-meilleur-acteur-11694926"
+ },
+ {
+  "q": "En 2026, quel film d'animation a gagné l'Oscar du meilleur film d'animation ?",
+  "bonne": "KPop Demon Hunters",
+  "fausses": [
+   "Zootopie 2",
+   "Arco",
+   "Elio"
+  ],
+  "theme": "Actualité",
+  "source": "https://leclaireur.fnac.com/article/661998-oscars-2026-qui-sont-les-gagnants-de-la-98e-ceremonie/"
+ },
+ {
+  "q": "En 2025, quel film a remporté l'Oscar du meilleur film ?",
+  "bonne": "Anora",
+  "fausses": [
+   "The Brutalist",
+   "Emilia Pérez",
+   "Wicked"
+  ],
+  "theme": "Actualité",
+  "source": "https://www.npr.org/2025/03/02/nx-s1-5315323/2025-oscars-anora-wins-best-picture"
+ },
+ {
+  "q": "En 2026, quel pays a remporté l'Eurovision à Vienne ?",
+  "bonne": "La Bulgarie",
+  "fausses": [
+   "Israël",
+   "La Roumanie",
+   "L'Autriche"
+  ],
+  "theme": "Actualité",
+  "source": "https://www.npr.org/2026/05/16/nx-s1-5824393/eurovision-winner-dara-bangaranga-bulgaria-vienna-austria"
+ },
+ {
+  "q": "En 2026, quelle est la chanson de la Bulgarie, victorieuse à l'Eurovision ?",
+  "bonne": "« Bangaranga »",
+  "fausses": [
+   "« Michelle »",
+   "« Choke Me »",
+   "« Regarde ! »"
+  ],
+  "theme": "Actualité",
+  "source": "https://www.npr.org/2026/05/16/nx-s1-5824393/eurovision-winner-dara-bangaranga-bulgaria-vienna-austria"
+ },
+ {
+  "q": "En 2026, à quelle place la France a-t-elle fini à l'Eurovision ?",
+  "bonne": "11e",
+  "fausses": [
+   "3e",
+   "7e",
+   "18e"
+  ],
+  "theme": "Actualité",
+  "source": "https://www.europe1.fr/culture/eurovision-2026-la-bulgarie-remporte-le-concours-la-france-termine-a-la-11e-place-935453"
+ },
+ {
+  "q": "En 2025, quel chanteur a gagné l'Eurovision avec « Wasted Love » ?",
+  "bonne": "JJ (Autriche)",
+  "fausses": [
+   "Tommy Cash (Estonie)",
+   "Yuval Raphael (Israël)",
+   "Louane (France)"
+  ],
+  "theme": "Actualité",
+  "source": "https://www.ebu.ch/news/2025/05/eurovision-song-contest-winner"
+ },
+ {
+  "q": "En 2026, quelle équipe a gagné la Coupe du monde de football ?",
+  "bonne": "L'Espagne",
+  "fausses": [
+   "L'Argentine",
+   "L'Angleterre",
+   "La France"
+  ],
+  "theme": "Actualité",
+  "source": "https://www.inside.fifa.com/fr/news/espagne-remporte-coupe-du-monde-2026-new-york-new-jersey"
+ },
+ {
+  "q": "En 2026, qui a marqué l'unique but de la finale de la Coupe du monde ?",
+  "bonne": "Ferran Torres",
+  "fausses": [
+   "Lamine Yamal",
+   "Lautaro Martínez",
+   "Mikel Oyarzabal"
+  ],
+  "theme": "Actualité",
+  "source": "https://info.fr/coupe-du-monde-2026-espagne-bat-argentine-1-0-offre-2e-titre/"
+ },
+ {
+  "q": "En 2026, contre quelle équipe l'Espagne a-t-elle gagné la finale du Mondial ?",
+  "bonne": "L'Argentine",
+  "fausses": [
+   "L'Angleterre",
+   "Le Brésil",
+   "La France"
+  ],
+  "theme": "Actualité",
+  "source": "https://info.fr/coupe-du-monde-2026-espagne-bat-argentine-1-0-offre-2e-titre/"
+ },
+ {
+  "q": "En 2026, quel film a reçu la Palme d'or à Cannes ?",
+  "bonne": "« Fjord »",
+  "fausses": [
+   "« Minotaur »",
+   "« Soudain »",
+   "« Coward »"
+  ],
+  "theme": "Actualité",
+  "source": "https://fr.euronews.com/2026/05/23/cannes-2026-le-drame-politique-fjord-de-cristian-mungiu-remporte-la-palme-dor"
+ },
+ {
+  "q": "En 2026, quel réalisateur roumain a obtenu sa 2e Palme d'or à Cannes ?",
+  "bonne": "Cristian Mungiu",
+  "fausses": [
+   "Corneliu Porumboiu",
+   "Radu Jude",
+   "Cristi Puiu"
+  ],
+  "theme": "Actualité",
+  "source": "https://fr.euronews.com/2026/05/23/cannes-2026-le-drame-politique-fjord-de-cristian-mungiu-remporte-la-palme-dor"
+ },
+ {
+  "q": "En 2026, qui présidait le jury du Festival de Cannes ?",
+  "bonne": "Park Chan-wook",
+  "fausses": [
+   "Bong Joon-ho",
+   "Juliette Binoche",
+   "Greta Gerwig"
+  ],
+  "theme": "Actualité",
+  "source": "https://www.thewrap.com/industry-news/awards/cannes-film-festival-2026-winners-fjord/"
+ },
+ {
+  "q": "En 2025, quel réalisateur iranien a reçu la Palme d'or à Cannes ?",
+  "bonne": "Jafar Panahi",
+  "fausses": [
+   "Asghar Farhadi",
+   "Mohammad Rasoulof",
+   "Abbas Kiarostami"
+  ],
+  "theme": "Actualité",
+  "source": "https://fr.euronews.com/2026/05/23/cannes-2026-le-drame-politique-fjord-de-cristian-mungiu-remporte-la-palme-dor"
+ },
+ {
+  "q": "En 2026, qui a gagné Roland-Garros chez les hommes ?",
+  "bonne": "Alexander Zverev",
+  "fausses": [
+   "Carlos Alcaraz",
+   "Flavio Cobolli",
+   "Jannik Sinner"
+  ],
+  "theme": "Actualité",
+  "source": "https://www.sortiraparis.com/loisirs/sport/articles/253879-roland-garros-2026-alexander-zverev-est-le-vainqueur-de-cette-edition-son-premier-grand-chelem"
+ },
+ {
+  "q": "En 2026, qui a gagné Roland-Garros chez les dames ?",
+  "bonne": "Mirra Andreeva",
+  "fausses": [
+   "Iga Świątek",
+   "Aryna Sabalenka",
+   "Coco Gauff"
+  ],
+  "theme": "Actualité",
+  "source": "https://www.rolandgarros.com/fr-fr/article/recap-samedi-6-juin-finale-dames-andreeva-victoire-chwalinska-double-messieurs-juniors-tennis-fauteuil-quad"
+ },
+ {
+  "q": "En 2026, qui a remporté le Tour de France pour la 5e fois ?",
+  "bonne": "Tadej Pogačar",
+  "fausses": [
+   "Jonas Vingegaard",
+   "Remco Evenepoel",
+   "Isaac Del Toro"
+  ],
+  "theme": "Actualité",
+  "source": "https://www.lalibre.be/dernieres-depeches/2026/07/26/tour-de-france-pogacar-remporte-un-5e-tour-de-france-et-rejoint-anquetil-merckx-hinault-et-indurain-7BQDAJQX3REFVNQTWUT2HZPVRU/"
+ },
+ {
+  "q": "En 2026, qui a gagné la dernière étape du Tour sur les Champs-Élysées ?",
+  "bonne": "Mathieu van der Poel",
+  "fausses": [
+   "Jasper Philipsen",
+   "Tadej Pogačar",
+   "Biniam Girmay"
+  ],
+  "theme": "Actualité",
+  "source": "https://www.lalibre.be/dernieres-depeches/2026/07/26/tour-de-france-tadej-pogacar-gagne-un-5e-tour-de-france-mathieu-van-der-poel-simpose-sur-les-champs-JB4KTKERTZHNNBHPRDS35RQXAU/"
+ },
+ {
+  "q": "En 2026, de quel pays vient Isaac Del Toro, 3e du Tour de France ?",
+  "bonne": "Le Mexique",
+  "fausses": [
+   "L'Espagne",
+   "La Colombie",
+   "L'Argentine"
+  ],
+  "theme": "Actualité",
+  "source": "https://www.lalibre.be/dernieres-depeches/2026/07/26/tour-de-france-pogacar-remporte-un-5e-tour-de-france-et-rejoint-anquetil-merckx-hinault-et-indurain-7BQDAJQX3REFVNQTWUT2HZPVRU/"
+ },
+ {
+  "q": "En 2026, quel club a gagné la Ligue des champions à Budapest ?",
+  "bonne": "Le PSG",
+  "fausses": [
+   "Arsenal",
+   "Le Bayern Munich",
+   "Le Real Madrid"
+  ],
+  "theme": "Actualité",
+  "source": "https://fr.euronews.com/my-europe/2026/05/30/paris-saint-germain-remporte-la-ligue-des-champions-aux-tirs-au-but-contre-arsenal"
+ },
+ {
+  "q": "En 2026, comment le PSG a-t-il battu Arsenal en finale de C1 ?",
+  "bonne": "Aux tirs au but",
+  "fausses": [
+   "Par 2-0",
+   "Par 3-1",
+   "Grâce à un but en prolongation"
+  ],
+  "theme": "Actualité",
+  "source": "https://fr.euronews.com/my-europe/2026/05/30/paris-saint-germain-remporte-la-ligue-des-champions-aux-tirs-au-but-contre-arsenal"
+ },
+ {
+  "q": "En 2026, qui a gagné Wimbledon chez les hommes ?",
+  "bonne": "Jannik Sinner",
+  "fausses": [
+   "Alexander Zverev",
+   "Novak Djokovic",
+   "Carlos Alcaraz"
+  ],
+  "theme": "Actualité",
+  "source": "https://www.atptour.com/en/news/top-10-takeaways-wimbledon-2026"
+ },
+ {
+  "q": "En 2026, quelle Tchèque a remporté Wimbledon chez les dames ?",
+  "bonne": "Linda Nosková",
+  "fausses": [
+   "Karolína Muchová",
+   "Barbora Krejčíková",
+   "Markéta Vondroušová"
+  ],
+  "theme": "Actualité",
+  "source": "https://info.fr/wimbledon-2026-sinner-noskova-fery-bilan/"
+ },
+ {
+  "q": "En 2026, qui a gagné l'Open d'Australie chez les hommes ?",
+  "bonne": "Carlos Alcaraz",
+  "fausses": [
+   "Jannik Sinner",
+   "Novak Djokovic",
+   "Alexander Zverev"
+  ],
+  "theme": "Actualité",
+  "source": "https://www.europe1.fr/sport/open-daustralie-2026-carlos-alcaraz-domine-novak-djokovic-et-devient-le-plus-jeune-joueur-a-remporter-les-quatre-majeurs-888277"
+ },
+ {
+  "q": "En 2026, qui a gagné l'Open d'Australie chez les dames ?",
+  "bonne": "Elena Rybakina",
+  "fausses": [
+   "Aryna Sabalenka",
+   "Coco Gauff",
+   "Iga Świątek"
+  ],
+  "theme": "Actualité",
+  "source": "https://www.dhnet.be/sports/tennis/2026/02/01/australian-open-carlos-alcaraz-depasse-rafael-nadal-roger-federer-et-novak-djokovic-cest-une-sensation-incroyable-W4B3WKF52ZFPFGZFLUPWCBQ3X4/"
+ },
+ {
+  "q": "En 2026, qui a reçu le Grammy de l'album de l'année ?",
+  "bonne": "Bad Bunny",
+  "fausses": [
+   "Kendrick Lamar",
+   "Lady Gaga",
+   "Sabrina Carpenter"
+  ],
+  "theme": "Actualité",
+  "source": "https://www.npr.org/2026/02/02/nx-s1-5693043/grammys-2026-bad-bunny-album"
+ },
+ {
+  "q": "En 2026, quel album de Bad Bunny a remporté le Grammy de l'album de l'année ?",
+  "bonne": "DeBÍ TiRAR MáS FOToS",
+  "fausses": [
+   "Un Verano Sin Ti",
+   "Nadie Sabe Lo Que Va a Pasar",
+   "YHLQMDLG"
+  ],
+  "theme": "Actualité",
+  "source": "https://www.npr.org/2026/02/02/nx-s1-5693043/grammys-2026-bad-bunny-album"
+ },
+ {
+  "q": "En 2026, quelle équipe a gagné le Super Bowl LX ?",
+  "bonne": "Les Seattle Seahawks",
+  "fausses": [
+   "Les New England Patriots",
+   "Les Kansas City Chiefs",
+   "Les Eagles de Philadelphie"
+  ],
+  "theme": "Actualité",
+  "source": "https://www.wsoctv.com/news/trending/super-bowl-lx-bad-bunny-turns-halftime-show-into-dance-party/PKRYFJKOABA7NG4D5X5AGQYPBQ/?outputType=amp"
+ },
+ {
+  "q": "En 2026, qui a assuré le spectacle de mi-temps du Super Bowl LX ?",
+  "bonne": "Bad Bunny",
+  "fausses": [
+   "Rihanna",
+   "Kendrick Lamar",
+   "The Weeknd"
+  ],
+  "theme": "Actualité",
+  "source": "https://www.cbsnews.com/news/bad-bunny-super-bowl-halftime-show"
+ },
+ {
+  "q": "En 2026, quelle équipe NBA a gagné le titre, son premier depuis 1973 ?",
+  "bonne": "Les New York Knicks",
+  "fausses": [
+   "Les San Antonio Spurs",
+   "Les Boston Celtics",
+   "Les Lakers"
+  ],
+  "theme": "Actualité",
+  "source": "https://nbcsports.com/nba/news/knicks-end-53-year-title-drought-behind-masterpiece-by-jalen-brunson"
+ },
+ {
+  "q": "En 2026, qui a été élu MVP des finales NBA ?",
+  "bonne": "Jalen Brunson",
+  "fausses": [
+   "Victor Wembanyama",
+   "Karl-Anthony Towns",
+   "Shai Gilgeous-Alexander"
+  ],
+  "theme": "Actualité",
+  "source": "https://www.tsn.ca/nba/article/knicks-brunson-named-nba-finals-mvp/"
+ },
+ {
+  "q": "En 2026, quelle nation a gagné le Tournoi des Six Nations masculin ?",
+  "bonne": "La France",
+  "fausses": [
+   "L'Irlande",
+   "L'Angleterre",
+   "L'Écosse"
+  ],
+  "theme": "Actualité",
+  "source": "https://www.rugbyworld.com/tournaments/rugby-six-nations/six-nations-winners-106318"
+ },
+ {
+  "q": "En 2026, quel film a remporté le César du meilleur film ?",
+  "bonne": "« L'Attachement »",
+  "fausses": [
+   "« Nouvelle Vague »",
+   "« Le Chant des forêts »",
+   "« Sirât »"
+  ],
+  "theme": "Actualité",
+  "source": "https://www.offi.fr/tendances/cinema/cesar-2026-962.html"
+ },
+ {
+  "q": "En 2026, combien de médailles la France a-t-elle gagnées aux JO d'hiver ?",
+  "bonne": "23 médailles",
+  "fausses": [
+   "15 médailles",
+   "18 médailles",
+   "30 médailles"
+  ],
+  "theme": "Actualité",
+  "source": "https://www.europe1.fr/sport/jo-dhiver-2026-decouvrez-le-tableau-des-medailles-de-lequipe-de-france-891400"
+ },
+ {
+  "q": "En 2026, quel biathlète est devenu le Français le plus médaillé des JO ?",
+  "bonne": "Quentin Fillon Maillet",
+  "fausses": [
+   "Martin Fourcade",
+   "Émilien Jacquelin",
+   "Antoine Dénériaz"
+  ],
+  "theme": "Actualité",
+  "source": "https://cnosf.franceolympique.com/api/media/sites/default/files/2026-02/1702.pdf"
+ },
+ {
+  "q": "En 2025, quel auteur a reçu le prix Goncourt pour « La Maison vide » ?",
+  "bonne": "Laurent Mauvignier",
+  "fausses": [
+   "Nathacha Appanah",
+   "Caroline Lamarche",
+   "Kamel Daoud"
+  ],
+  "theme": "Actualité",
+  "source": "https://actualitte.com/article/127275/prix-litteraires/laurent-mauvignier-prix-goncourt-2025"
+ },
+ {
+  "q": "En 2025, qui a été sacré champion du monde de Formule 1 ?",
+  "bonne": "Lando Norris",
+  "fausses": [
+   "Max Verstappen",
+   "Oscar Piastri",
+   "Charles Leclerc"
+  ],
+  "theme": "Actualité",
+  "source": "https://www.fia.com/news/f1-norris-crowned-fia-formula-one-world-champion-verstappen-takes-abu-dhabi-win"
+ },
+ {
+  "q": "En 2025, quelle écurie a gagné le championnat constructeurs de F1 ?",
+  "bonne": "McLaren",
+  "fausses": [
+   "Ferrari",
+   "Red Bull",
+   "Mercedes"
+  ],
+  "theme": "Actualité",
+  "source": "https://www.formula1.com/fr-FR/latest/article/norris-secures-maiden-f1-title-in-abu-dhabi-with-podium-finish-behind.EMJtmvRA0uzmzUC4MZgmw"
+ },
+ {
+  "q": "En 2026, quel astronaute a commandé la mission Artemis II autour de la Lune ?",
+  "bonne": "Reid Wiseman",
+  "fausses": [
+   "Victor Glover",
+   "Jeremy Hansen",
+   "Neil Armstrong"
+  ],
+  "theme": "Actualité",
+  "source": "https://cnes.fr/actualites/artemis-ii-un-nouveau-depart-vers-lune"
+ },
+ {
+  "q": "En 2026, quel astronaute non américain a volé sur Artemis II ?",
+  "bonne": "Jeremy Hansen (Canada)",
+  "fausses": [
+   "Thomas Pesquet (France)",
+   "Samantha Cristoforetti (Italie)",
+   "Matthias Maurer (Allemagne)"
+  ],
+  "theme": "Actualité",
+  "source": "https://www.nasa.gov/image-article/sendoff-for-artemis-ii-crew/"
+ },
+ {
+  "q": "En 2025, quelle série a remporté l'Emmy de la meilleure comédie ?",
+  "bonne": "« The Studio »",
+  "fausses": [
+   "« The Bear »",
+   "« Hacks »",
+   "« Abbott Elementary »"
+  ],
+  "theme": "Actualité",
+  "source": "https://www.rollingstone.com/tv-movies/tv-movie-news/the-studio-outstanding-comedy-series-winner-2025-emmys-1235426822/"
+ },
+ {
+  "q": "En 2025, quelle série a remporté l'Emmy de la meilleure série dramatique ?",
+  "bonne": "« The Pitt »",
+  "fausses": [
+   "« Severance »",
+   "« The White Lotus »",
+   "« Andor »"
+  ],
+  "theme": "Actualité",
+  "source": "https://abc7.com/post/2025-emmy-winners-list-see-won-77th-primetime-emmys-including-outstanding-comedy-drama-series-more/17802665/"
+ },
+ {
+  "q": "En 2025, quelle console Nintendo est sortie le 5 juin ?",
+  "bonne": "La Switch 2",
+  "fausses": [
+   "La Switch Pro",
+   "La Wii U 2",
+   "La Switch Lite 2"
+  ],
+  "theme": "Actualité",
+  "source": "https://www.animenewsnetwork.com/press-release/2025-06-11/nintendo-switch-2-sets-record-selling-over-3.5-million-units-globally-in-first-four-days/.225435"
+ },
+ {
+  "q": "En 2025, quel Français a reçu le Nobel de physique avec Clarke et Martinis ?",
+  "bonne": "Michel Devoret",
+  "fausses": [
+   "Alain Aspect",
+   "Serge Haroche",
+   "Gérard Mourou"
+  ],
+  "theme": "Actualité",
+  "source": "https://www.futura-sciences.com/sciences/actualites/physique-prix-nobel-physique-2025-mecanique-quantique-honneur-nouveau-laureat-francais-126239/"
+ },
+ {
+  "q": "En 2025, quel club a battu le PSG en finale de la Coupe du monde des clubs ?",
+  "bonne": "Chelsea",
+  "fausses": [
+   "Manchester City",
+   "Real Madrid",
+   "Inter Miami"
+  ],
+  "theme": "Actualité",
+  "source": "https://www.beinsports.com/en-mena/football/fifa-club-world-cup/articles-video/chelsea-beat-psg-3-0-in-final-to-win-club-world-cup-2025-07-13"
+ },
+ {
+  "q": "En 2025, quelle équipe a gagné l'Euro féminin face à l'Espagne ?",
+  "bonne": "L'Angleterre",
+  "fausses": [
+   "L'Allemagne",
+   "La France",
+   "Les Pays-Bas"
+  ],
+  "theme": "Actualité",
+  "source": "https://fr.uefa.com/news-media/news/029b-1e5c5338f034-64cc9a2bb067-1000--2025-l-angleterre-conserve-son-titre-a-l-euro-feminin/"
+ }
+]

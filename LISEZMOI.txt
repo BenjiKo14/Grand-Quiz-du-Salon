@@ -1,0 +1,55 @@
+LE GRAND QUIZ DU SALON — version de test (graphismes provisoires)
+
+Lancer le jeu
+  Windows : double-cliquez sur lancer.bat
+  Mac / Linux : python3 server.py
+  Il faut Python 3 installe. Rien d'autre a installer.
+
+Jouer
+  1. L'ecran du jeu s'ouvre dans le navigateur de l'ordinateur (a brancher sur la tele).
+  2. Chaque joueur scanne le QR code avec son telephone (meme wifi que l'ordinateur).
+  3. Au premier lancement, Windows peut demander d'autoriser Python sur le reseau : acceptez,
+     sinon les telephones ne pourront pas se connecter.
+
+Le show
+  Chaque joueur choisit son prenom et son avatar (6 avatars, 6 joueurs maximum).
+  Au lancement : generique, entree de Jean-Mi Paillettes sous les applaudissements,
+  presentation des candidats, puis la camera zoome sur l'ecran du plateau pour les questions.
+  Les repliques du presentateur sont en sous-titres. Bouton « Passer » pour abreger le generique.
+  Son (applaudissements) : cliquer une fois sur « Activer le son » sur l'ecran tele.
+  Le plateau 3D est provisoire et calcule en direct ; il sera remplace par des videos Blender.
+
+Duree de la partie (reglable sur l'ecran d'accueil, avant de lancer)
+  Courte : 4 manches, environ 11 minutes.   Normale : 6 manches, environ 30 minutes.
+  Longue : 6 manches, environ 36 minutes.   On peut aussi regler a la main le nombre de
+  manches (3 a 6) et la quantite de questions par manche. Le reglage est garde (config.json).
+
+Deroule d'une partie (2 a 6 joueurs)
+  Premiere manche : le QCM Eclair (points a la vitesse).
+  Manches suivantes : les joueurs votent parmi 3 manches tirees au sort.
+                   La voix du dernier du classement compte double.
+  Derniere manche : la finale « La Pesee », points doubles.
+
+Les manches
+  QCM Eclair            4 reponses ; 100 points + jusqu'a 100 de bonus de vitesse.
+  Vrai ou Faux Express  10 secondes ; 100 points + jusqu'a 50 de bonus.
+  L'Intrus              trouver celui qui ne va pas avec les autres.
+  Le Menteur            chacun invente une fausse reponse ; 200 points si on trouve la vraie,
+                        100 points par joueur piege par son mensonge.
+  Qui dans le salon ?   on vote pour un joueur ; 100 points si on vote comme la majorite.
+  QCM a la carte        le dernier du classement choisit le theme parmi 6.
+  La Pesee              estimer un nombre ; le plus proche +200 (pile : +300),
+                        le plus loin -100. Ne pas repondre = etre le plus loin.
+
+Questions
+  Dossier « questions ». Tous les fichiers d'un meme type sont reunis :
+  qcm.json + qcm_bible.json + qcm_plus.json + qcm_actu.json, vf.json + vf_bible.json, etc.
+  Pour ajouter des questions, creez un fichier du meme format (ex. qcm_famille.json).
+  Pour retirer un lot (ex. l'actualite quand elle aura vieilli), supprimez son fichier.
+  Le jeu retient les questions deja posees (deja_posees.json) pour ne pas les reposer
+  d'une partie a l'autre ; supprimez ce fichier pour repartir de zero.
+
+Reglages
+  Haut de server.py : deroule de la partie (PLAN), nombre de questions et durees par manche.
+
+IDEES.md : catalogue d'idees de manches, de rebondissements et de finales pour la suite.

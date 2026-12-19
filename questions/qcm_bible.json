@@ -1,0 +1,992 @@
+[
+ {
+  "q": "Quelle juge d'Israël siégeait sous un palmier ?",
+  "bonne": "Débora",
+  "fausses": [
+   "Jaël",
+   "Myriam",
+   "Hulda"
+  ],
+  "theme": "Bible",
+  "ref": "Juges 4:4-5"
+ },
+ {
+  "q": "Qui a tué Sisera en lui enfonçant un piquet de tente dans la tempe ?",
+  "bonne": "Jaël",
+  "fausses": [
+   "Débora",
+   "Rahab",
+   "Abigaïl"
+  ],
+  "theme": "Bible",
+  "ref": "Juges 4:21"
+ },
+ {
+  "q": "Quel serviteur d'Élisée fut frappé de la lèpre de Naaman pour sa cupidité ?",
+  "bonne": "Guéhazi",
+  "fausses": [
+   "Ziba",
+   "Baruc",
+   "Joab"
+  ],
+  "theme": "Bible",
+  "ref": "2 Rois 5:20-27"
+ },
+ {
+  "q": "Qui écrivit sous la dictée de Jérémie les paroles du rouleau ?",
+  "bonne": "Baruc",
+  "fausses": [
+   "Esdras",
+   "Guéhazi",
+   "Schaphan"
+  ],
+  "theme": "Bible",
+  "ref": "Jérémie 36:4"
+ },
+ {
+  "q": "Quel roi découpa et jeta au feu le rouleau de Jérémie ?",
+  "bonne": "Jojakim",
+  "fausses": [
+   "Sédécias",
+   "Josias",
+   "Manassé"
+  ],
+  "theme": "Bible",
+  "ref": "Jérémie 36:21-23"
+ },
+ {
+  "q": "Près de quel torrent Élie était-il nourri par des corbeaux ?",
+  "bonne": "Le torrent de Kerith",
+  "fausses": [
+   "Le torrent de Kison",
+   "Le Jabbok",
+   "Le torrent du Cédron"
+  ],
+  "theme": "Bible",
+  "ref": "1 Rois 17:3-6"
+ },
+ {
+  "q": "Qui soutint les bras de Moïse avec Aaron pendant la bataille contre Amalek ?",
+  "bonne": "Hur",
+  "fausses": [
+   "Josué",
+   "Caleb",
+   "Éléazar"
+  ],
+  "theme": "Bible",
+  "ref": "Exode 17:12"
+ },
+ {
+  "q": "Quel roi de Moab fit appel à Balaam pour maudire Israël ?",
+  "bonne": "Balak",
+  "fausses": [
+   "Églon",
+   "Méscha",
+   "Og"
+  ],
+  "theme": "Bible",
+  "ref": "Nombres 22:4-6"
+ },
+ {
+  "q": "Quel juge gaucher tua Églon, le roi de Moab ?",
+  "bonne": "Éhud",
+  "fausses": [
+   "Othniel",
+   "Schamgar",
+   "Jephthé"
+  ],
+  "theme": "Bible",
+  "ref": "Juges 3:15-21"
+ },
+ {
+  "q": "Avec quoi Schamgar tua-t-il six cents Philistins ?",
+  "bonne": "Un aiguillon à bœufs",
+  "fausses": [
+   "Une mâchoire d'âne",
+   "Une fronde",
+   "Un piquet de tente"
+  ],
+  "theme": "Bible",
+  "ref": "Juges 3:31"
+ },
+ {
+  "q": "Comment s'appelait le premier mari de Ruth ?",
+  "bonne": "Machlon",
+  "fausses": [
+   "Kiljon",
+   "Élimélec",
+   "Boaz"
+  ],
+  "theme": "Bible",
+  "ref": "Ruth 4:10"
+ },
+ {
+  "q": "Quelle rivale d'Anne, la mère de Samuel, la mortifiait ?",
+  "bonne": "Peninna",
+  "fausses": [
+   "Orpa",
+   "Abigaïl",
+   "Mérab"
+  ],
+  "theme": "Bible",
+  "ref": "1 Samuel 1:2-6"
+ },
+ {
+  "q": "Comment s'appelaient les deux fils du prêtre Éli ?",
+  "bonne": "Hophni et Phinées",
+  "fausses": [
+   "Nadab et Abihu",
+   "Joël et Abija",
+   "Machlon et Kiljon"
+  ],
+  "theme": "Bible",
+  "ref": "1 Samuel 1:3"
+ },
+ {
+  "q": "Quel fils de Jonathan, infirme des pieds, mangea à la table de David ?",
+  "bonne": "Mephiboscheth",
+  "fausses": [
+   "Isch-Boscheth",
+   "Ziba",
+   "Abner"
+  ],
+  "theme": "Bible",
+  "ref": "2 Samuel 9:6-13"
+ },
+ {
+  "q": "Quelle femme apaisa David en lui apportant des vivres, à l'insu de son mari Nabal ?",
+  "bonne": "Abigaïl",
+  "fausses": [
+   "Bath-Schéba",
+   "Mical",
+   "Tamar"
+  ],
+  "theme": "Bible",
+  "ref": "1 Samuel 25:3, 18-19"
+ },
+ {
+  "q": "Qui raconta à David la parabole de la brebis du pauvre ?",
+  "bonne": "Le prophète Nathan",
+  "fausses": [
+   "Le prophète Gad",
+   "Samuel",
+   "Élie"
+  ],
+  "theme": "Bible",
+  "ref": "2 Samuel 12:1-7"
+ },
+ {
+  "q": "Qui transperça Absalom resté suspendu à un térébinthe ?",
+  "bonne": "Joab",
+  "fausses": [
+   "Abner",
+   "Amasa",
+   "Benaja"
+  ],
+  "theme": "Bible",
+  "ref": "2 Samuel 18:9-14"
+ },
+ {
+  "q": "Quel fils de David se proclama roi pendant que son père était vieux ?",
+  "bonne": "Adonija",
+  "fausses": [
+   "Amnon",
+   "Kileab",
+   "Isch-Boscheth"
+  ],
+  "theme": "Bible",
+  "ref": "1 Rois 1:5"
+ },
+ {
+  "q": "Quel roi de Tyr fournit à Salomon le bois de cèdre pour le temple ?",
+  "bonne": "Hiram",
+  "fausses": [
+   "Ben-Hadad",
+   "Néco",
+   "Hazaël"
+  ],
+  "theme": "Bible",
+  "ref": "1 Rois 5:1-10"
+ },
+ {
+  "q": "Qu'est-ce que Jéroboam installa à Béthel et à Dan ?",
+  "bonne": "Deux veaux d'or",
+  "fausses": [
+   "Deux lions d'or",
+   "Deux serpents d'airain",
+   "Deux chérubins"
+  ],
+  "theme": "Bible",
+  "ref": "1 Rois 12:28-29"
+ },
+ {
+  "q": "Quel intendant d'Achab cacha cent prophètes dans des cavernes ?",
+  "bonne": "Abdias",
+  "fausses": [
+   "Naboth",
+   "Michée",
+   "Jéhu"
+  ],
+  "theme": "Bible",
+  "ref": "1 Rois 18:3-4"
+ },
+ {
+  "q": "Dans quelle ville vivait la veuve qui nourrit Élie pendant la famine ?",
+  "bonne": "Sarepta",
+  "fausses": [
+   "Sunem",
+   "Jéricho",
+   "Béthel"
+  ],
+  "theme": "Bible",
+  "ref": "1 Rois 17:9"
+ },
+ {
+  "q": "Quel chef de l'armée syrienne fut guéri de la lèpre dans le Jourdain ?",
+  "bonne": "Naaman",
+  "fausses": [
+   "Ben-Hadad",
+   "Hazaël",
+   "Retsin"
+  ],
+  "theme": "Bible",
+  "ref": "2 Rois 5:1, 14"
+ },
+ {
+  "q": "Quelle reine fit périr la descendance royale de Juda pour régner ?",
+  "bonne": "Athalie",
+  "fausses": [
+   "Jézabel",
+   "Maaca",
+   "Vasthi"
+  ],
+  "theme": "Bible",
+  "ref": "2 Rois 11:1-3"
+ },
+ {
+  "q": "Quelle prophétesse consulta-t-on quand on retrouva le livre de la loi sous Josias ?",
+  "bonne": "Hulda",
+  "fausses": [
+   "Débora",
+   "Anne",
+   "Noadia"
+  ],
+  "theme": "Bible",
+  "ref": "2 Rois 22:14"
+ },
+ {
+  "q": "Quel signe Ézéchias reçut-il pour confirmer sa guérison ?",
+  "bonne": "L'ombre recula de dix degrés",
+  "fausses": [
+   "Le soleil s'arrêta",
+   "Une toison fut mouillée",
+   "Un bâton fleurit"
+  ],
+  "theme": "Bible",
+  "ref": "2 Rois 20:8-11"
+ },
+ {
+  "q": "Quel roi fut frappé de lèpre pour avoir voulu brûler l'encens dans le temple ?",
+  "bonne": "Ozias",
+  "fausses": [
+   "Ézéchias",
+   "Achaz",
+   "Joas"
+  ],
+  "theme": "Bible",
+  "ref": "2 Chroniques 26:16-21"
+ },
+ {
+  "q": "Qui fut l'échanson du roi perse avant de rebâtir les murailles de Jérusalem ?",
+  "bonne": "Néhémie",
+  "fausses": [
+   "Esdras",
+   "Zorobabel",
+   "Mardochée"
+  ],
+  "theme": "Bible",
+  "ref": "Néhémie 1:11 - 2:1"
+ },
+ {
+  "q": "Quel était le lien de parenté entre Mardochée et Esther ?",
+  "bonne": "Ils étaient cousins",
+  "fausses": [
+   "Il était son oncle",
+   "Il était son frère",
+   "Il était son beau-père"
+  ],
+  "theme": "Bible",
+  "ref": "Esther 2:7"
+ },
+ {
+  "q": "Quel nom babylonien fut donné à Daniel ?",
+  "bonne": "Beltschatsar",
+  "fausses": [
+   "Schadrac",
+   "Méschac",
+   "Abed-Nego"
+  ],
+  "theme": "Bible",
+  "ref": "Daniel 1:7"
+ },
+ {
+  "q": "Quel prophète était berger à Tekoa ?",
+  "bonne": "Amos",
+  "fausses": [
+   "Michée",
+   "Osée",
+   "Joël"
+  ],
+  "theme": "Bible",
+  "ref": "Amos 1:1"
+ },
+ {
+  "q": "Quel prophète reçut l'ordre d'épouser Gomer ?",
+  "bonne": "Osée",
+  "fausses": [
+   "Amos",
+   "Ézéchiel",
+   "Jérémie"
+  ],
+  "theme": "Bible",
+  "ref": "Osée 1:2-3"
+ },
+ {
+  "q": "Quel prophète annonce que le chef d'Israël sortira de Bethléhem Éphrata ?",
+  "bonne": "Michée",
+  "fausses": [
+   "Ésaïe",
+   "Malachie",
+   "Zacharie"
+  ],
+  "theme": "Bible",
+  "ref": "Michée 5:1"
+ },
+ {
+  "q": "Comment s'appelait l'épouse égyptienne de Joseph ?",
+  "bonne": "Asnath",
+  "fausses": [
+   "Séphora",
+   "Dina",
+   "Tamar"
+  ],
+  "theme": "Bible",
+  "ref": "Genèse 41:45"
+ },
+ {
+  "q": "Quel frère proposa de jeter Joseph dans une citerne plutôt que de le tuer ?",
+  "bonne": "Ruben",
+  "fausses": [
+   "Juda",
+   "Siméon",
+   "Lévi"
+  ],
+  "theme": "Bible",
+  "ref": "Genèse 37:21-22"
+ },
+ {
+  "q": "Comment Jacob nomma-t-il le lieu où il lutta avec Dieu ?",
+  "bonne": "Peniel",
+  "fausses": [
+   "Béthel",
+   "Mamré",
+   "Sichem"
+  ],
+  "theme": "Bible",
+  "ref": "Genèse 32:30"
+ },
+ {
+  "q": "Quelle Débora fut enterrée sous un chêne près de Béthel ?",
+  "bonne": "La nourrice de Rebecca",
+  "fausses": [
+   "La juge d'Israël",
+   "La sœur de Rachel",
+   "La femme d'Ésaü"
+  ],
+  "theme": "Bible",
+  "ref": "Genèse 35:8"
+ },
+ {
+  "q": "Quel roi de Salem, prêtre du Dieu Très-Haut, bénit Abram ?",
+  "bonne": "Melchisédek",
+  "fausses": [
+   "Abimélec",
+   "Jéthro",
+   "Amraphel"
+  ],
+  "theme": "Bible",
+  "ref": "Genèse 14:18-19"
+ },
+ {
+  "q": "Quel petit-fils de Noé fut maudit après l'ivresse de son grand-père ?",
+  "bonne": "Canaan",
+  "fausses": [
+   "Cham",
+   "Nimrod",
+   "Cusch"
+  ],
+  "theme": "Bible",
+  "ref": "Genèse 9:24-25"
+ },
+ {
+  "q": "Comment s'appelaient les sages-femmes qui désobéirent à Pharaon ?",
+  "bonne": "Schiphra et Pua",
+  "fausses": [
+   "Myriam et Jokébed",
+   "Bilha et Zilpa",
+   "Orpa et Ruth"
+  ],
+  "theme": "Bible",
+  "ref": "Exode 1:15-17"
+ },
+ {
+  "q": "Quel artisan Dieu remplit-il de son Esprit pour fabriquer le tabernacle ?",
+  "bonne": "Betsaleel",
+  "fausses": [
+   "Hur",
+   "Éléazar",
+   "Hiram"
+  ],
+  "theme": "Bible",
+  "ref": "Exode 31:2-3"
+ },
+ {
+  "q": "Qui cacha sous sa tente un manteau et de l'or pris à Jéricho ?",
+  "bonne": "Acan",
+  "fausses": [
+   "Coré",
+   "Guéhazi",
+   "Ziba"
+  ],
+  "theme": "Bible",
+  "ref": "Josué 7:20-21"
+ },
+ {
+  "q": "Quel mot les Éphraïmites ne savaient-ils pas prononcer correctement ?",
+  "bonne": "Schibboleth",
+  "fausses": [
+   "Hosanna",
+   "Maranatha",
+   "Sélah"
+  ],
+  "theme": "Bible",
+  "ref": "Juges 12:5-6"
+ },
+ {
+  "q": "Quel roi reçut de sa mère les paroles du chapitre 31 des Proverbes ?",
+  "bonne": "Lemuel",
+  "fausses": [
+   "Salomon",
+   "Agur",
+   "Ézéchias"
+  ],
+  "theme": "Bible",
+  "ref": "Proverbes 31:1"
+ },
+ {
+  "q": "Quel jeune homme prit la parole après les trois amis de Job ?",
+  "bonne": "Élihu",
+  "fausses": [
+   "Éliphaz",
+   "Bildad",
+   "Tsophar"
+  ],
+  "theme": "Bible",
+  "ref": "Job 32:2-4"
+ },
+ {
+  "q": "Quel prophète a écrit « Le juste vivra par sa foi » ?",
+  "bonne": "Habacuc",
+  "fausses": [
+   "Ésaïe",
+   "Joël",
+   "Michée"
+  ],
+  "theme": "Bible",
+  "ref": "Habacuc 2:4"
+ },
+ {
+  "q": "Dans quelle ville Jésus ressuscita-t-il le fils unique d'une veuve ?",
+  "bonne": "Naïn",
+  "fausses": [
+   "Cana",
+   "Béthanie",
+   "Sarepta"
+  ],
+  "theme": "Bible",
+  "ref": "Luc 7:11-15"
+ },
+ {
+  "q": "Quel disciple de Jean-Baptiste amena son frère Simon à Jésus ?",
+  "bonne": "André",
+  "fausses": [
+   "Philippe",
+   "Jean",
+   "Jacques"
+  ],
+  "theme": "Bible",
+  "ref": "Jean 1:40-42"
+ },
+ {
+  "q": "Qui demanda : « Peut-il venir de Nazareth quelque chose de bon ? »",
+  "bonne": "Nathanaël",
+  "fausses": [
+   "Thomas",
+   "Matthias",
+   "Lévi"
+  ],
+  "theme": "Bible",
+  "ref": "Jean 1:45-46"
+ },
+ {
+  "q": "Quel disciple dit : « Allons aussi, afin de mourir avec lui » ?",
+  "bonne": "Thomas",
+  "fausses": [
+   "Pierre",
+   "Jean",
+   "Philippe"
+  ],
+  "theme": "Bible",
+  "ref": "Jean 11:16"
+ },
+ {
+  "q": "Quel grand prêtre conseilla qu'un seul homme meure pour le peuple ?",
+  "bonne": "Caïphe",
+  "fausses": [
+   "Anne",
+   "Gamaliel",
+   "Nicodème"
+  ],
+  "theme": "Bible",
+  "ref": "Jean 11:49-50"
+ },
+ {
+  "q": "Comment s'appelait le serviteur dont Pierre trancha l'oreille ?",
+  "bonne": "Malchus",
+  "fausses": [
+   "Barabbas",
+   "Alexandre",
+   "Rufus"
+  ],
+  "theme": "Bible",
+  "ref": "Jean 18:10"
+ },
+ {
+  "q": "Quel chef des Juifs vint trouver Jésus de nuit ?",
+  "bonne": "Nicodème",
+  "fausses": [
+   "Joseph d'Arimathée",
+   "Gamaliel",
+   "Jaïrus"
+  ],
+  "theme": "Bible",
+  "ref": "Jean 3:1-2"
+ },
+ {
+  "q": "Qui fut contraint de porter la croix de Jésus ?",
+  "bonne": "Simon de Cyrène",
+  "fausses": [
+   "Joseph d'Arimathée",
+   "Simon le Zélote",
+   "Barabbas"
+  ],
+  "theme": "Bible",
+  "ref": "Marc 15:21"
+ },
+ {
+  "q": "Selon Marc, comment s'appelaient les fils de Simon de Cyrène ?",
+  "bonne": "Alexandre et Rufus",
+  "fausses": [
+   "Jacques et Joses",
+   "Aquilas et Apollos",
+   "Tite et Timothée"
+  ],
+  "theme": "Bible",
+  "ref": "Marc 15:21"
+ },
+ {
+  "q": "Que signifie le nom « Golgotha » ?",
+  "bonne": "Lieu du crâne",
+  "fausses": [
+   "Lieu des oliviers",
+   "Maison du pain",
+   "Pressoir à huile"
+  ],
+  "theme": "Bible",
+  "ref": "Marc 15:22"
+ },
+ {
+  "q": "À qui Jésus dit-il « Talitha koumi » ?",
+  "bonne": "À la fille de Jaïrus",
+  "fausses": [
+   "À la fille de la Cananéenne",
+   "Au fils de la veuve de Naïn",
+   "À Tabitha"
+  ],
+  "theme": "Bible",
+  "ref": "Marc 5:22, 41"
+ },
+ {
+  "q": "Quelle disciple de Joppé, aussi appelée Dorcas, Pierre ressuscita-t-il ?",
+  "bonne": "Tabitha",
+  "fausses": [
+   "Lydie",
+   "Priscille",
+   "Rhode"
+  ],
+  "theme": "Bible",
+  "ref": "Actes 9:36-40"
+ },
+ {
+  "q": "Quelle servante, toute à sa joie, laissa Pierre dehors au lieu d'ouvrir ?",
+  "bonne": "Rhode",
+  "fausses": [
+   "Lydie",
+   "Damaris",
+   "Tabitha"
+  ],
+  "theme": "Bible",
+  "ref": "Actes 12:13-14"
+ },
+ {
+  "q": "Quelle marchande de pourpre de Thyatire Paul rencontra-t-il à Philippes ?",
+  "bonne": "Lydie",
+  "fausses": [
+   "Priscille",
+   "Phœbé",
+   "Chloé"
+  ],
+  "theme": "Bible",
+  "ref": "Actes 16:14"
+ },
+ {
+  "q": "Quel couple faisait des tentes comme Paul à Corinthe ?",
+  "bonne": "Aquilas et Priscille",
+  "fausses": [
+   "Ananias et Saphira",
+   "Zacharie et Élisabeth",
+   "Andronicus et Junias"
+  ],
+  "theme": "Bible",
+  "ref": "Actes 18:2-3"
+ },
+ {
+  "q": "Quel jeune homme tomba d'une fenêtre du 3e étage pendant un sermon de Paul ?",
+  "bonne": "Eutychus",
+  "fausses": [
+   "Énée",
+   "Tychique",
+   "Onésime"
+  ],
+  "theme": "Bible",
+  "ref": "Actes 20:9"
+ },
+ {
+  "q": "Quel esclave Paul renvoya-t-il à son maître Philémon ?",
+  "bonne": "Onésime",
+  "fausses": [
+   "Tychique",
+   "Épaphras",
+   "Eutychus"
+  ],
+  "theme": "Bible",
+  "ref": "Philémon 1:10-12"
+ },
+ {
+  "q": "Qui fut tiré au sort pour remplacer Judas parmi les apôtres ?",
+  "bonne": "Matthias",
+  "fausses": [
+   "Joseph Barsabas",
+   "Barnabas",
+   "Silas"
+  ],
+  "theme": "Bible",
+  "ref": "Actes 1:23-26"
+ },
+ {
+  "q": "Quel surnom, signifiant « fils d'exhortation », fut donné à Joseph de Chypre ?",
+  "bonne": "Barnabas",
+  "fausses": [
+   "Barsabas",
+   "Silas",
+   "Marc"
+  ],
+  "theme": "Bible",
+  "ref": "Actes 4:36"
+ },
+ {
+  "q": "Quel apôtre Hérode fit-il mourir par l'épée ?",
+  "bonne": "Jacques, frère de Jean",
+  "fausses": [
+   "Pierre",
+   "André",
+   "Thomas"
+  ],
+  "theme": "Bible",
+  "ref": "Actes 12:1-2"
+ },
+ {
+  "q": "De quel pays venait l'eunuque baptisé par Philippe ?",
+  "bonne": "D'Éthiopie",
+  "fausses": [
+   "D'Égypte",
+   "De Libye",
+   "D'Arabie"
+  ],
+  "theme": "Bible",
+  "ref": "Actes 8:27"
+ },
+ {
+  "q": "Comment s'appelait le centurion de Césarée chez qui Pierre fut envoyé ?",
+  "bonne": "Corneille",
+  "fausses": [
+   "Julius",
+   "Lysias",
+   "Sergius Paulus"
+  ],
+  "theme": "Bible",
+  "ref": "Actes 10:1"
+ },
+ {
+  "q": "Dans quelle rue de Damas Saul attendait-il, aveugle ?",
+  "bonne": "La rue Droite",
+  "fausses": [
+   "La rue du Marché",
+   "La rue des Potiers",
+   "La porte Belle"
+  ],
+  "theme": "Bible",
+  "ref": "Actes 9:11"
+ },
+ {
+  "q": "Quel magicien de Chypre Paul frappa-t-il de cécité ?",
+  "bonne": "Élymas",
+  "fausses": [
+   "Simon",
+   "Démétrius",
+   "Scéva"
+  ],
+  "theme": "Bible",
+  "ref": "Actes 13:6-11"
+ },
+ {
+  "q": "Aux pieds de quel maître Paul fut-il instruit ?",
+  "bonne": "Gamaliel",
+  "fausses": [
+   "Caïphe",
+   "Nicodème",
+   "Anne"
+  ],
+  "theme": "Bible",
+  "ref": "Actes 22:3"
+ },
+ {
+  "q": "Où les disciples furent-ils appelés chrétiens pour la première fois ?",
+  "bonne": "À Antioche",
+  "fausses": [
+   "À Jérusalem",
+   "À Éphèse",
+   "À Damas"
+  ],
+  "theme": "Bible",
+  "ref": "Actes 11:26"
+ },
+ {
+  "q": "Dans quelle ville prit-on Paul et Barnabas pour Mercure et Jupiter ?",
+  "bonne": "Lystre",
+  "fausses": [
+   "Derbe",
+   "Iconium",
+   "Athènes"
+  ],
+  "theme": "Bible",
+  "ref": "Actes 14:8-12"
+ },
+ {
+  "q": "Quel proconsul d'Achaïe refusa de juger Paul à Corinthe ?",
+  "bonne": "Gallion",
+  "fausses": [
+   "Félix",
+   "Festus",
+   "Sergius Paulus"
+  ],
+  "theme": "Bible",
+  "ref": "Actes 18:12-16"
+ },
+ {
+  "q": "Qui dit à Paul : « Encore un peu, et tu vas me persuader de devenir chrétien ! »",
+  "bonne": "Le roi Agrippa",
+  "fausses": [
+   "Le gouverneur Félix",
+   "Le gouverneur Festus",
+   "Hérode Antipas"
+  ],
+  "theme": "Bible",
+  "ref": "Actes 26:28"
+ },
+ {
+  "q": "À qui Luc adresse-t-il son Évangile et les Actes ?",
+  "bonne": "Théophile",
+  "fausses": [
+   "Timothée",
+   "Tite",
+   "Philémon"
+  ],
+  "theme": "Bible",
+  "ref": "Actes 1:1"
+ },
+ {
+  "q": "Quel collaborateur Paul avait-il laissé en Crète ?",
+  "bonne": "Tite",
+  "fausses": [
+   "Timothée",
+   "Tychique",
+   "Apollos"
+  ],
+  "theme": "Bible",
+  "ref": "Tite 1:4-5"
+ },
+ {
+  "q": "Comment s'appelait la grand-mère de Timothée ?",
+  "bonne": "Loïs",
+  "fausses": [
+   "Eunice",
+   "Lydie",
+   "Chloé"
+  ],
+  "theme": "Bible",
+  "ref": "2 Timothée 1:5"
+ },
+ {
+  "q": "À qui est adressée la troisième épître de Jean ?",
+  "bonne": "Gaïus",
+  "fausses": [
+   "Diotrèphe",
+   "Démétrius",
+   "Théophile"
+  ],
+  "theme": "Bible",
+  "ref": "3 Jean 1:1"
+ },
+ {
+  "q": "Quelle Église de l'Apocalypse est reprise pour être « tiède » ?",
+  "bonne": "Laodicée",
+  "fausses": [
+   "Sardes",
+   "Pergame",
+   "Thyatire"
+  ],
+  "theme": "Bible",
+  "ref": "Apocalypse 3:14-16"
+ },
+ {
+  "q": "Sur quelle île Jean reçut-il la révélation de l'Apocalypse ?",
+  "bonne": "Patmos",
+  "fausses": [
+   "Malte",
+   "Chypre",
+   "Crète"
+  ],
+  "theme": "Bible",
+  "ref": "Apocalypse 1:9"
+ },
+ {
+  "q": "Quelle prophétesse âgée parla de l'enfant Jésus au temple ?",
+  "bonne": "Anne",
+  "fausses": [
+   "Élisabeth",
+   "Hulda",
+   "Marie de Magdala"
+  ],
+  "theme": "Bible",
+  "ref": "Luc 2:36-38"
+ },
+ {
+  "q": "Quel aveugle de Jéricho criait « Fils de David, aie pitié de moi ! » ?",
+  "bonne": "Bartimée",
+  "fausses": [
+   "Malchus",
+   "Énée",
+   "Jaïrus"
+  ],
+  "theme": "Bible",
+  "ref": "Marc 10:46-47"
+ },
+ {
+  "q": "Près de quelle piscine un homme malade depuis 38 ans fut-il guéri ?",
+  "bonne": "Béthesda",
+  "fausses": [
+   "Siloé",
+   "Gihon",
+   "Énon"
+  ],
+  "theme": "Bible",
+  "ref": "Jean 5:2-9"
+ },
+ {
+  "q": "Quel fils d'Hérode régnait en Judée au retour d'Égypte de Joseph ?",
+  "bonne": "Archélaüs",
+  "fausses": [
+   "Hérode Antipas",
+   "Agrippa",
+   "Philippe"
+  ],
+  "theme": "Bible",
+  "ref": "Matthieu 2:22"
+ },
+ {
+  "q": "Qui demanda à Jésus : « Qu'est-ce que la vérité ? »",
+  "bonne": "Pilate",
+  "fausses": [
+   "Hérode",
+   "Caïphe",
+   "Nicodème"
+  ],
+  "theme": "Bible",
+  "ref": "Jean 18:38"
+ },
+ {
+  "q": "Quel surnom Jésus donna-t-il à Jacques et Jean, fils de Zébédée ?",
+  "bonne": "Boanergès",
+  "fausses": [
+   "Barjona",
+   "Maranatha",
+   "Didyme"
+  ],
+  "theme": "Bible",
+  "ref": "Marc 3:17"
+ },
+ {
+  "q": "Que signifie « Éphphatha », dit par Jésus à un sourd-muet ?",
+  "bonne": "Ouvre-toi",
+  "fausses": [
+   "Lève-toi",
+   "Sors dehors",
+   "Sois pur"
+  ],
+  "theme": "Bible",
+  "ref": "Marc 7:32-34"
+ },
+ {
+  "q": "Les Juifs de quelle ville examinaient chaque jour les Écritures ?",
+  "bonne": "Bérée",
+  "fausses": [
+   "Thessalonique",
+   "Philippes",
+   "Corinthe"
+  ],
+  "theme": "Bible",
+  "ref": "Actes 17:10-11"
+ },
+ {
+  "q": "Avec qui Jésus s'entretint-il lors de la transfiguration ?",
+  "bonne": "Moïse et Élie",
+  "fausses": [
+   "Abraham et David",
+   "Élie et Élisée",
+   "Moïse et Aaron"
+  ],
+  "theme": "Bible",
+  "ref": "Matthieu 17:3"
+ }
+]

@@ -1,0 +1,565 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Le Grand Quiz du Salon — écran</title>
+<style>
+  * { box-sizing: border-box; }
+  html, body { margin: 0; height: 100%; }
+  body { background: #1a0b2e; color: #fff; font-family: "Trebuchet MS", "Segoe UI", system-ui, sans-serif; overflow: hidden; }
+  #bandeau { position: fixed; top: 0; left: 0; right: 0; height: 6vh; display: flex; align-items: center; justify-content: center; gap: 2vw; font-size: 2.4vh; font-weight: bold; letter-spacing: .12em; text-transform: uppercase; color: #18c8b0; background: #120622; }
+  #bandeau b { color: #ffd23f; }
+  #vue { position: fixed; inset: 6vh 0 15vh 0; display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 2vh 4vw; text-align: center; }
+  h1 { font-size: 7vh; margin: 0 0 2vh; color: #ffd23f; text-shadow: 0 .5vh 0 #b3166b; letter-spacing: .03em; text-transform: uppercase; }
+  .petit { font-size: 2.6vh; color: #d9c8ff; }
+  .bouton { font: inherit; font-weight: bold; font-size: 3.4vh; border: 0; border-radius: 99vh; padding: 1.6vh 4vh; background: #ff3d8b; color: #fff; cursor: pointer; box-shadow: 0 .6vh 0 #a3134f; margin-top: 3vh; }
+  .bouton:disabled { background: #50298c; box-shadow: 0 .6vh 0 #2a1245; color: #a892d6; cursor: default; }
+  /* salle d'attente */
+  .lobby { display: flex; gap: 6vw; align-items: center; justify-content: center; }
+  .qr { background: #fff; padding: 1.5vh; border-radius: 2vh; width: 36vh; height: 36vh; }
+  .qr svg { width: 100%; height: 100%; display: block; }
+  .adresse { font-size: 3.2vh; font-weight: bold; color: #ffd23f; margin-top: 1.5vh; word-break: break-all; }
+  .liste { display: flex; flex-direction: column; gap: 1.2vh; min-width: 34vw; align-items: stretch; }
+  .puce { display: flex; align-items: center; gap: 1.5vh; background: #2a1245; border-radius: 99vh; padding: 1.1vh 2.4vh; font-size: 3.2vh; font-weight: bold; white-space: nowrap; }
+  .puce i { width: 3vh; height: 3vh; border-radius: 50%; flex: none; }
+  .puce button { margin-left: auto; background: none; border: 0; color: #a892d6; font-size: 3vh; cursor: pointer; }
+  .puce .droite { margin-left: auto; padding-left: 3vh; color: #ffd23f; }
+  .puce .plus { color: #7bd94e; font-size: 2.4vh; margin-left: 1.5vh; }
+  .puce .moins { color: #ff6b6b; font-size: 2.4vh; margin-left: 1.5vh; }
+  .puce.ok { outline: .4vh solid #18c8b0; }
+  .puce.mini { font-size: 2.3vh; padding: .6vh 1.5vh; gap: .8vh; }
+  .puce.mini i { width: 2vh; height: 2vh; }
+  .rang { display: flex; flex-wrap: wrap; gap: 1.2vh; justify-content: center; margin-top: 3vh; max-width: 92vw; }
+  /* question */
+  .q { font-size: 6vh; font-weight: bold; line-height: 1.15; margin: 1vh 0 3vh; max-width: 90vw; }
+  .q.moyen { font-size: 4.6vh; }
+  .temps { width: 70vw; height: 2.4vh; background: #2a1245; border-radius: 99vh; overflow: hidden; margin-top: 2.5vh; }
+  .temps b { display: block; height: 100%; background: #ffd23f; border-radius: 99vh; width: 100%; }
+  .grille { display: grid; grid-template-columns: 1fr 1fr; gap: 1.8vh; width: 86vw; }
+  .grille.une { grid-template-columns: 1fr; width: 70vw; }
+  .grille.serre { gap: 1.2vh; width: 92vw; }
+  .grille.serre .tuile { font-size: 2.8vh; min-height: 7vh; padding: 1vh 1.6vh; }
+  .grille.serre .tuile .lettre { width: 4.4vh; height: 4.4vh; font-size: 2.4vh; }
+  .tuile { position: relative; display: flex; align-items: center; gap: 2vh; text-align: left; border-radius: 2.2vh; padding: 1.6vh 2.4vh; font-size: 3.6vh; font-weight: bold; min-height: 9vh; background: var(--c); color: var(--t, #fff); transition: opacity .4s, transform .4s; }
+  .tuile .lettre { flex: none; width: 5.4vh; height: 5.4vh; border-radius: 50%; background: rgba(0,0,0,.25); display: grid; place-items: center; font-size: 3vh; }
+  .tuile .qui { margin-left: auto; display: flex; flex-wrap: wrap; gap: .6vh; justify-content: flex-end; }
+  .tuile .qui i { width: 3vh; height: 3vh; border-radius: 50%; border: .4vh solid #fff; }
+  .tuile small { display: block; font-size: 2.1vh; font-weight: normal; opacity: .9; }
+  .reveal .tuile:not(.bonne) { opacity: .35; }
+  .reveal .tuile.bonne { outline: .8vh solid #fff; transform: scale(1.03); }
+  .info { font-size: 3vh; color: #ffd23f; margin-top: 2vh; min-height: 3.5vh; }
+  /* cartes (vote, thème) */
+  .cartes { display: flex; flex-wrap: wrap; gap: 2.5vh 2.5vw; justify-content: center; align-items: stretch; margin-top: 2vh; }
+  .carte { width: 26vw; background: #2a1245; border-radius: 3vh; padding: 3vh 2vw; border: .6vh solid transparent; transition: opacity .4s, transform .4s; }
+  .carte h2 { margin: 0 0 1.5vh; font-size: 4vh; color: #ffd23f; }
+  .carte p { margin: 0; font-size: 2.5vh; color: #d9c8ff; line-height: 1.3; }
+  .carte .voix { font-size: 3.4vh; font-weight: bold; margin-top: 1.5vh; color: #18c8b0; min-height: 4vh; }
+  .carte.choisie { border-color: #ffd23f; transform: scale(1.06); }
+  .cartes.fini .carte:not(.choisie) { opacity: .35; }
+  .manche-nom { font-size: 11vh; font-weight: bold; color: #ffd23f; text-shadow: 0 .7vh 0 #b3166b; text-transform: uppercase; line-height: 1; margin: 2vh 0 3vh; }
+  .double { display: inline-block; background: #ff3d8b; border-radius: 99vh; padding: 1vh 3vh; font-size: 3.4vh; font-weight: bold; margin-top: 3vh; transform: rotate(-3deg); }
+  /* barres (Qui dans le salon) */
+  .barres { width: 70vw; display: flex; flex-direction: column; gap: 1.2vh; }
+  .barre { display: flex; align-items: center; gap: 2vh; font-size: 3.2vh; font-weight: bold; }
+  .barre span { width: 22vw; text-align: right; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .barre div { height: 5vh; border-radius: 99vh; min-width: 1vh; transition: width .8s; }
+  .barre.elu { color: #ffd23f; }
+  /* jauge (La Pesée) */
+  .jauge { position: relative; width: 84vw; height: 36vh; margin-top: 1vh; }
+  .axe { position: absolute; left: 0; right: 0; top: 62%; height: 1.6vh; border-radius: 99vh; background: linear-gradient(90deg, #18c8b0, #ffd23f, #ff3d8b); }
+  .rep { position: absolute; top: 62%; transform: translate(-50%, -160%) scale(0); transition: transform .5s cubic-bezier(.3,1.6,.5,1), opacity .4s; text-align: center; white-space: nowrap; }
+  .rep .nom { font-size: 2.4vh; font-weight: bold; padding: .5vh 1.4vh; border-radius: 99vh; color: #1a0b2e; }
+  .rep .val { font-size: 2.6vh; font-weight: bold; margin-top: .4vh; }
+  .rep::after { content: ""; display: block; width: .5vh; margin: .4vh auto 0; background: currentColor; height: var(--tige, 2vh); }
+  .voir-rep .rep { transform: translate(-50%, -100%) scale(1); }
+  .rep.proche .nom { outline: .6vh solid #7bd94e; }
+  .rep.perd { animation: tremble .35s 4; }
+  .rep.perd .nom { outline: .6vh solid #ff2d2d; }
+  .voir-verdict .rep:not(.proche):not(.perd) { opacity: .45; }
+  @keyframes tremble { 25% { margin-left: -1vh; } 75% { margin-left: 1vh; } }
+  .aiguille { position: absolute; top: 40%; bottom: 0; left: 0; width: 1vh; margin-left: -.5vh; background: #fff; border-radius: 99vh; opacity: 0; box-shadow: 0 0 3vh #fff; }
+  .voir-verite .aiguille { opacity: 1; left: var(--x); transition: left 3.4s cubic-bezier(.2,1.25,.4,1), opacity .3s; }
+  .verite { position: absolute; top: 102%; left: var(--x); transform: translateX(-50%) scale(0); font-size: 5vh; font-weight: bold; color: #ffd23f; white-space: nowrap; transition: transform .4s cubic-bezier(.3,1.6,.5,1); }
+  .voir-verdict .verite { transform: translateX(-50%) scale(1); }
+  /* classement */
+  .podium { display: flex; flex-direction: column; gap: 1.2vh; width: 60vw; }
+  .gagnant { font-size: 11vh; font-weight: bold; margin: 1vh 0 3vh; }
+  /* présentateur */
+  #animateur { position: fixed; left: 0; right: 0; bottom: 0; height: 15vh; display: flex; align-items: center; gap: 2vw; padding: 0 3vw; background: #120622; border-top: .6vh solid #ff3d8b; }
+  #tete { width: 11vh; height: 11vh; flex: none; }
+  #bulle { background: #fff; color: #2a1245; border-radius: 2.5vh; padding: 1.4vh 2.5vh; font-size: 3.1vh; font-weight: bold; line-height: 1.2; }
+  #bulle small { display: block; font-size: 1.9vh; color: #d81b72; text-transform: uppercase; letter-spacing: .1em; }
+  #erreur { position: fixed; top: 8vh; left: 50%; transform: translateX(-50%); background: #ff2d2d; padding: 1vh 3vh; border-radius: 99vh; font-weight: bold; font-size: 2.4vh; display: none; z-index: 5; }
+  /* ── plateau 3D derrière l'interface ── */
+  #scene { position: fixed; inset: 0; z-index: 0; }
+  #scene canvas { display: block; }
+  #bandeau, #vue, #animateur, #erreur { z-index: 2; }
+  #vue { background: radial-gradient(ellipse at 50% 30%, #3a1d66, #1a0b2e 75%); transition: opacity .6s; box-shadow: inset 0 0 0 1vh #ffd23f, inset 0 0 0 1.6vh #b3166b; }
+  body.plateau #vue { background: none; box-shadow: none; }
+  body.plateau #bandeau { background: rgba(18,6,34,.55); }
+  body.plateau #animateur { background: linear-gradient(transparent, rgba(10,3,25,.9)); border-top: 0; justify-content: center; }
+  body.plateau #tete { display: none; }
+  body.plateau #bulle { text-align: center; max-width: 80vw; box-shadow: 0 .6vh 0 #ff3d8b; }
+  body.plateau #vue.p-lobby, body.plateau #vue.p-scores, body.plateau #vue.p-final { align-items: flex-start; justify-content: flex-start; }
+  body.plateau .p-lobby h1 { font-size: 5vh; margin-bottom: 1.5vh; }
+  body.plateau .p-lobby .lobby { background: rgba(18,6,34,.82); padding: 2.5vh; border-radius: 3vh; gap: 2vw; align-items: flex-start; text-align: left; }
+  body.plateau .p-lobby .qr { width: 25vh; height: 25vh; }
+  body.plateau .p-lobby .adresse { font-size: 2.6vh; }
+  body.plateau .p-lobby .liste { min-width: 21vw; }
+  body.plateau .p-lobby .puce { font-size: 2.6vh; padding: .8vh 1.8vh; }
+  body.plateau .p-lobby .bouton { font-size: 2.8vh; margin-top: 2vh; }
+  body.plateau .p-scores h1, body.plateau .p-final .gagnant { text-align: left; }
+  body.plateau .p-scores h1 { font-size: 5vh; margin: 0 0 1.5vh; background: rgba(18,6,34,.82); padding: 1vh 2.5vh; border-radius: 2vh; }
+  body.plateau .p-scores .podium, body.plateau .p-final .podium { width: 40vw; background: rgba(18,6,34,.82); padding: 2vh; border-radius: 3vh; }
+  body.plateau .p-final .gagnant { font-size: 9vh; text-shadow: 0 .6vh 0 #1a0b2e; }
+  .reglages { margin-top: 2vh; text-align: left; font-size: 2.3vh; }
+  .reglages button { font: inherit; font-weight: bold; border: 0; border-radius: 99vh; background: #50298c; color: #fff; cursor: pointer; padding: .6vh 1.6vh; }
+  .reglages .presets { display: flex; gap: 1vh; margin-bottom: 1.2vh; }
+  .reglages .presets button.actif { background: #ffd23f; color: #2a1245; }
+  .reglages .ligne { display: flex; align-items: center; gap: 1.2vh; margin-bottom: .8vh; color: #d9c8ff; }
+  .reglages .ligne span { flex: 1; }
+  .reglages .ligne b { min-width: 11vh; text-align: center; color: #fff; }
+  #carton { position: fixed; left: 5vw; top: 16vh; z-index: 3; display: none; align-items: center; gap: 2vw; background: rgba(18,6,34,.85); border-radius: 4vh; padding: 2vh 4vh 2vh 2vh; border: .8vh solid var(--c, #ffd23f); animation: pop .45s cubic-bezier(.3,1.6,.5,1); }
+  #carton svg { width: 20vh; height: 24vh; }
+  #carton b { font-size: 9vh; color: var(--c, #ffd23f); text-transform: uppercase; }
+  #carton small { display: block; font-size: 2.6vh; color: #d9c8ff; letter-spacing: .15em; text-transform: uppercase; }
+  @keyframes pop { from { transform: scale(.3) rotate(-8deg); opacity: 0; } }
+  #passer { position: fixed; top: 8vh; right: 2vw; z-index: 4; display: none; font: inherit; font-size: 2.2vh; font-weight: bold; border: 0; border-radius: 99vh; padding: 1vh 2.4vh; background: rgba(42,18,69,.85); color: #d9c8ff; cursor: pointer; }
+  #son { position: fixed; top: 8vh; right: 2vw; z-index: 4; font: inherit; font-size: 2.2vh; font-weight: bold; border: 0; border-radius: 99vh; padding: 1vh 2.4vh; background: #ffd23f; color: #2a1245; cursor: pointer; }
+</style>
+</head>
+<body>
+<div id="scene"></div>
+<div id="bandeau"></div>
+<div id="vue"></div>
+<div id="animateur">
+  <svg id="tete" viewBox="0 0 100 100" aria-hidden="true">
+    <circle cx="50" cy="58" r="30" fill="#ffc9a3"/>
+    <path d="M18 50 Q14 8 62 10 Q98 12 84 46 Q70 26 40 34 Q26 38 18 50Z" fill="#2b1608"/>
+    <circle cx="40" cy="55" r="5" fill="#fff"/><circle cx="62" cy="55" r="5" fill="#fff"/>
+    <circle cx="41" cy="56" r="2.2" fill="#16233f"/><circle cx="63" cy="56" r="2.2" fill="#16233f"/>
+    <path id="bouche" d="M36 68 Q51 84 66 68Z" fill="#fff" stroke="#7a2b2b" stroke-width="2"/>
+  </svg>
+  <div id="bulle"><small id="quiParle">Jean-Mi Paillettes</small><span id="dit"></span></div>
+</div>
+<div id="carton"></div>
+<button id="passer">Passer ▸▸</button>
+<button id="son">🔊 Activer le son</button>
+<div id="erreur"></div>
+<script src="/web/qrcode.js"></script>
+<script src="/web/three.min.js"></script>
+<script src="/web/avatars.js"></script>
+<script src="/web/repliques.js"></script>
+<script src="/web/plateau.js"></script>
+<script>
+'use strict';
+const vue = document.getElementById('vue'), dit = document.getElementById('dit'), erreur = document.getElementById('erreur'), bandeau = document.getElementById('bandeau');
+let etat = null, decalage = 0, cle = '', derniereReplique = '';
+const TUILES = [['#ff3d8b', '#fff'], ['#5b8cff', '#fff'], ['#ffd23f', '#1a0b2e'], ['#18c8b0', '#06302a'], ['#a56bff', '#fff'], ['#ff7a3d', '#fff']];
+
+const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const nb = v => Number(v).toLocaleString('fr-FR', { maximumFractionDigits: 2 });
+const avecUnite = (v, u) => nb(v) + (u ? ' ' + u : '');
+const maintenant = () => Date.now() / 1000 + decalage;
+const joueur = id => etat.joueurs.find(j => j.id === id);
+const nom = id => joueur(id) ? joueur(id).nom : '?';
+const auHasard = (liste, graine) => liste[Math.abs(graine | 0) % liste.length];
+const noms = ids => { const n = ids.map(nom); return n.length > 1 ? n.slice(0, -1).join(', ') + ' et ' + n[n.length - 1] : (n[0] || ''); };
+const graine = () => etat.manche ? etat.manche.numero * 7 + etat.manche.i_q : 0;
+const puce = (j, extra, cls) => '<div class="puce ' + (cls || '') + '"><i style="background:' + j.couleur + '"></i>' + esc(j.nom) + (extra || '') + '</div>';
+const signe = g => g > 0 ? '<span class="plus">+' + g + '</span>' : g < 0 ? '<span class="moins">−' + (-g) + '</span>' : '';
+
+async function envoyer(chemin, corps) {
+  try {
+    const r = await fetch(chemin, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(corps || {}) });
+    const d = await r.json();
+    if (d.erreur) montrerErreur(d.erreur);
+  } catch (e) { montrerErreur('Serveur injoignable.'); }
+  sonder();
+}
+function montrerErreur(m) { erreur.textContent = m; erreur.style.display = 'block'; clearTimeout(montrerErreur.t); montrerErreur.t = setTimeout(() => erreur.style.display = 'none', 3000); }
+function parler(texte, qui) {
+  if (texte === derniereReplique) return;
+  derniereReplique = texte; dit.textContent = texte;
+  document.getElementById('quiParle').textContent = qui || 'Jean-Mi Paillettes';
+  document.getElementById('bulle').style.visibility = texte ? 'visible' : 'hidden';
+}
+
+// Dit une réplique du catalogue (repliques.js) : sous-titre, et voix si le fichier audio existe.
+let voixDispo = {}, voixEnCours = null, derniereCle = '';
+fetch('/web/voix/index.json').then(r => r.ok ? r.json() : []).then(l => { (l || []).forEach(id => { voixDispo[id] = 1; }); }).catch(() => {});
+function dire(cle, g, qui) {
+  const variantes = REPLIQUES[cle] || [cle], i = Math.abs(g | 0) % variantes.length, id = cle + '.' + (i + 1);
+  parler(variantes[i], qui);
+  if (id === derniereCle) return;
+  derniereCle = id;
+  if (!voixDispo[id] || !audio) return;
+  try { if (voixEnCours) voixEnCours.pause(); voixEnCours = new Audio('/web/voix/' + id + '.mp3'); voixEnCours.play().catch(() => {}); } catch (e) {}
+}
+
+// ───────── le plateau 3D, le son et le générique ─────────
+const P = window.Plateau || { ok: false, h: {} };
+const avec3D = !!(P.init && P.init(document.getElementById('scene')));
+const carton = document.getElementById('carton');
+let faits = {}, audio = null;
+const une = (k, fn) => { if (!faits[k]) { faits[k] = 1; fn(); } };
+document.getElementById('son').onclick = () => {
+  try { audio = audio || new (window.AudioContext || window.webkitAudioContext)(); audio.resume(); } catch (e) {}
+  document.getElementById('son').style.display = 'none';
+};
+document.getElementById('passer').onclick = () => envoyer('/api/passer');
+function applaudir(duree) {
+  if (avec3D) P.applaudir(duree);
+  if (!audio) return;
+  try {   // applaudissements synthétiques : une pluie de petits claquements
+    const n = Math.floor(audio.sampleRate * duree), buf = audio.createBuffer(1, n, audio.sampleRate), d = buf.getChannelData(0);
+    for (let c = 0; c < duree * 90; c++) {
+      const debut = Math.floor(Math.random() * (n - 800)), force = 0.25 + Math.random() * 0.5;
+      for (let i = 0; i < 700; i++) d[debut + i] += (Math.random() * 2 - 1) * force * Math.exp(-i / 90);
+    }
+    for (let i = 0; i < n; i++) d[i] *= Math.min(1, i / 8000, (n - i) / 30000) * 0.5;
+    const src = audio.createBufferSource(), filtre = audio.createBiquadFilter();
+    filtre.type = 'bandpass'; filtre.frequency.value = 2200; filtre.Q.value = 0.6;
+    src.buffer = buf; src.connect(filtre); filtre.connect(audio.destination); src.start();
+  } catch (e) {}
+}
+function montrerCarton(j) {
+  if (!j) { carton.style.display = 'none'; carton.dataset.id = ''; return; }
+  if (carton.dataset.id === String(j.id)) return;
+  carton.dataset.id = j.id; carton.style.setProperty('--c', j.couleur);
+  carton.innerHTML = avatarSVG(j.avatar) + '<div><small>Candidat n° ' + (etat.joueurs.indexOf(j) + 1) + '</small><b>' + esc(j.nom) + '</b></div>';
+  carton.style.display = 'none'; void carton.offsetWidth; carton.style.display = 'flex';
+}
+const PRESENTATIONS = ['{n} ! On me dit que ça a révisé toute la semaine. On m\'a menti.', '{n}, le regard du champion. Ou de la sieste, on verra.', '{n} ! Applaudissez tant que ça dure.',
+  '{n}, déjà dangereux rien qu\'à la coiffure.', '{n} ! Ici pour gagner. Ou pour les chips.', '{n}, légende vivante du canapé.'];
+function tempsJeu() { return (maintenant() - etat.debut) * (etat.acc || 1); }
+function majOuverture() {
+  const t = tempsJeu(), h = P.h, n = etat.n_ouverture || etat.joueurs.length, js = etat.joueurs.slice(0, n), tE = 13.5, tF = tE + 3.2 * n;
+  h.court = false; h.brasHaut = false; h.coiffe = 0; h.parle = false; h.tourne = 0;
+  let c = null;
+  if (t < 2.5) {
+    P.plan && P.plan('large', t < 0.3); h.x = -17; P.ecran && P.ecran('LE GRAND QUIZ', ['DU SALON']);
+    une('a', () => applaudir(7));
+    dire('ouverture.voixoff', 0, VOIX_OFF);
+  } else if (t < 6) {
+    P.plan('entree'); const k = Math.min(1, (t - 2.5) / 2.6);
+    h.x = -17 + 12 * k; h.court = k < 1; h.brasHaut = k >= 1;
+    dire('ouverture.nom', 0, VOIX_OFF);
+  } else if (t < 8.5) {
+    P.plan('hoteGros'); h.x = -5; h.coiffe = Math.sin(Math.PI * Math.min(1, (t - 6.2) / 2.1));
+    dire('ouverture.merci');
+  } else if (t < 11.5) {
+    P.plan('hote'); h.x = -5; h.parle = true;
+    dire('ouverture.bienvenue');
+  } else if (t < tE) {
+    P.plan('joueurs'); h.parle = true; h.tourne = 0.8;
+    une('b', () => { applaudir(2.5); P.sauteTous && P.sauteTous(1.6); });
+    dire('ouverture.candidats');
+  } else if (t < tF) {
+    const i = Math.min(n - 1, Math.floor((t - tE) / 3.2)); c = js[i]; h.parle = true; h.tourne = 0.8;
+    if (c) { P.plan('joueur:' + c.id, false, 4); une('j' + i, () => { P.salue(c.id, 3); applaudir(1.8); }); dire('ouverture.presentation', i + (etat.debut | 0)); }
+  } else {
+    const r = t - tF; h.parle = true; h.brasHaut = r > 3.6;
+    P.plan(r < 3.6 ? 'hote' : 'large');
+    if (r > 3.6) une('f', () => { applaudir(4); P.sauteTous(2.5); });
+    dire(r < 3.6 ? 'ouverture.programme' : 'ouverture.prets');
+  }
+  montrerCarton(c);
+}
+function vueOuverture() {
+  if (avec3D) { vue.innerHTML = ''; return majOuverture(); }
+  vue.innerHTML = '<h1>Le Grand Quiz du Salon</h1><div class="rang">' + etat.joueurs.map(j => puce(j)).join('') + '</div>';
+  dire('ouverture.sans3d');
+}
+function couper(texte, max) {   // découpe un texte en lignes pour l'écran du plateau
+  const lignes = []; let l = '';
+  texte.split(' ').forEach(m => { if ((l + ' ' + m).trim().length > max) { lignes.push(l); l = m; } else l = (l + ' ' + m).trim(); });
+  if (l) lignes.push(l); return lignes.slice(0, 4);
+}
+function votePasFini() { const v = etat.vote; return !!(v && v.choisi && maintenant() < etat.debut + (etat.fin - etat.debut) * 0.33); }
+function modePlateau() {
+  if (!avec3D) return false;
+  if (['lobby', 'ouverture', 'scores', 'final'].includes(etat.phase)) return true;
+  return etat.phase === 'intro' && !votePasFini();
+}
+let modePrec = null, arret = 0;
+function majMode() {
+  const mp = modePlateau();
+  document.body.classList.toggle('plateau', mp);
+  document.getElementById('passer').style.display = etat.phase === 'ouverture' ? 'block' : 'none';
+  if (etat.phase !== 'lobby') document.getElementById('son').style.display = 'none';
+  if (!avec3D) return;
+  if (mp !== modePrec) {
+    modePrec = mp; clearTimeout(arret);
+    if (mp) P.actif(true); else { P.plan('zoomEcran', false, 4); arret = setTimeout(() => P.actif(false), 900); }
+  }
+  if (etat.phase !== 'ouverture') { montrerCarton(null); P.h.x = -5; P.h.court = false; P.h.coiffe = 0; P.h.tourne = 0; P.h.parle = etat.phase !== 'lobby'; P.h.brasHaut = etat.phase === 'final'; }
+  P.joueurs(etat.joueurs.map(j => ({ id: j.id, nom: j.nom, avatar: j.avatar, couleur: j.couleur, ligne: etat.phase === 'lobby' || etat.phase === 'ouverture' ? '' : nb(j.points) + ' pts' })));
+  if (etat.phase === 'lobby') { P.plan('lobby'); etat.joueurs.forEach(j => une('salut' + j.id + '.' + j.avatar, () => P.salue(j.id, 2.5))); }
+  if (etat.phase === 'scores') P.plan('scores');
+  if (etat.phase === 'final') { const g = etat.classement[0]; P.plan('joueur:' + g); une('fin', () => { P.confettisSur(g); P.saute(g, 60); applaudir(6); }); }
+  if (etat.phase === 'intro' && mp) {
+    const m = etat.manche, r = (etat.fin - maintenant()) * (etat.acc || 1);
+    une('ecran' + m.numero, () => P.ecran(m.nom.toUpperCase(), couper(m.regle, 38), { size: 46, step: 62 }));
+    P.plan(r > 3.4 ? 'hote' : r > 1.3 ? 'ecran' : 'zoomEcran', false, r > 1.3 ? 2.6 : 4.5);
+  }
+}
+function majBandeau() {
+  const m = etat.manche;
+  if (etat.phase === 'lobby' || etat.phase === 'ouverture') bandeau.innerHTML = 'Le Grand Quiz du Salon';
+  else if (etat.phase === 'final') bandeau.innerHTML = 'Fin de la partie';
+  else if (etat.phase === 'vote') bandeau.innerHTML = 'Manche ' + etat.vote.numero + ' / ' + etat.manches_prevues + ' · <b>le vote</b>';
+  else if (m) bandeau.innerHTML = 'Manche ' + m.numero + ' / ' + m.total + ' · <b>' + esc(m.nom) + (m.theme ? ' — ' + esc(m.theme) : '') + '</b>' +
+    (['question', 'ecrire', 'reveal'].includes(etat.phase) ? ' · question ' + m.i_q + ' / ' + m.n_q : '') + (m.mult > 1 ? ' · <b>points ×' + m.mult + '</b>' : '');
+}
+
+// ───────── salle d'attente ─────────
+function vueLobby() {
+  const qr = qrcode(0, 'M'); qr.addData(etat.adresse); qr.make();
+  vue.innerHTML = '<h1>Le Grand Quiz du Salon</h1><div class="lobby"><div><div class="qr">' + qr.createSvgTag({ cellSize: 8, margin: 2, scalable: true }) +
+    '</div><div class="petit" style="margin-top:1.5vh">Scannez avec votre téléphone, ou ouvrez</div><div class="adresse">' + esc(etat.adresse.replace('http://', '')) + '</div></div>' +
+    '<div><div class="liste" id="liste"></div><button class="bouton" id="go">Lancer la partie</button>' +
+    '<div class="reglages"><div class="presets"><button data-m="4" data-r="1">Courte</button><button data-m="6" data-r="2">Normale</button><button data-m="6" data-r="2.5">Longue</button></div>' +
+    '<div class="ligne"><span>Manches</span><button data-dm="-1">−</button><b id="cfgM"></b><button data-dm="1">+</button></div>' +
+    '<div class="ligne"><span>Questions par manche</span><button data-dr="-0.5">−</button><b id="cfgR"></b><button data-dr="0.5">+</button></div>' +
+    '<div class="petit" id="cfgT"></div></div></div></div>';
+  document.getElementById('go').onclick = () => envoyer('/api/lancer');
+  vue.querySelectorAll('.reglages button').forEach(b => b.onclick = () => {
+    const c = etat.config, d = b.dataset;
+    envoyer('/api/config', d.m ? { manches: +d.m, rythme: +d.r } : { manches: c.manches + (+d.dm || 0), rythme: c.rythme + (+d.dr || 0) });
+  });
+  majLobby();
+}
+function majLobby() {
+  const l = document.getElementById('liste'); if (!l) return;
+  const sig = etat.joueurs.map(j => j.id + j.nom).join('|');
+  if (l.dataset.sig !== sig) {
+    l.dataset.sig = sig;
+    l.innerHTML = etat.joueurs.length ? etat.joueurs.map(j => puce(j, '<button title="Retirer" data-id="' + j.id + '">✕</button>')).join('') : '<div class="petit">En attente des joueurs…</div>';
+    l.querySelectorAll('button').forEach(b => b.onclick = () => envoyer('/api/retirer', { id: +b.dataset.id }));
+  }
+  const c = etat.config;
+  document.getElementById('cfgM').textContent = c.manches;
+  document.getElementById('cfgR').textContent = c.rythme <= 0.5 ? 'très peu' : c.rythme <= 1 ? 'peu' : c.rythme <= 1.5 ? 'moyen' : c.rythme <= 2 ? 'beaucoup' : 'énormément';
+  document.getElementById('cfgT').textContent = 'Durée estimée : environ ' + c.minutes + ' minutes';
+  vue.querySelectorAll('.presets button').forEach(b => b.classList.toggle('actif', +b.dataset.m === c.manches && +b.dataset.r === c.rythme));
+  const go = document.getElementById('go'); go.disabled = etat.joueurs.length < 2;
+  go.textContent = etat.joueurs.length < 2 ? 'Il faut au moins 2 joueurs' : 'Lancer la partie (' + etat.joueurs.length + ' joueurs)';
+  dire(etat.joueurs.length ? 'lobby.arrivee' : 'lobby.vide', etat.joueurs.length);
+}
+
+// ───────── vote et présentation des manches ─────────
+function cartesVote(fini) {
+  const v = etat.vote;
+  return '<div class="cartes' + (fini ? ' fini' : '') + '">' + v.candidats.map(c => '<div class="carte' + (fini && v.choisi === c.id ? ' choisie' : '') + '"><h2>' + esc(c.nom) +
+    '</h2><p>' + esc(c.regle) + '</p><div class="voix">' + (fini && v.comptes ? v.comptes[c.id] + ' voix' : '') + '</div></div>').join('') + '</div>';
+}
+function vueVote() {
+  vue.innerHTML = '<h1>Quelle manche maintenant ?</h1><div class="petit">Votez sur votre téléphone. La voix du dernier compte double.</div>' + cartesVote(false) +
+    '<div class="temps"><b id="barre"></b></div><div class="rang" id="rang"></div>';
+  majVote();
+}
+function majVote() {
+  const r = document.getElementById('rang'); if (!r) return;
+  r.innerHTML = etat.joueurs.map(j => puce(j, j.a_repondu ? ' ✓' : ' …', 'mini' + (j.a_repondu ? ' ok' : ''))).join('');
+  const dernier = joueur(etat.classement[etat.classement.length - 1]);
+  dire('vote.debut', etat.vote.numero);
+}
+function vueIntro() {
+  const m = etat.manche, v = etat.vote;
+  if (v && v.choisi && maintenant() < etat.debut + (etat.fin - etat.debut) * 0.33) {
+    vue.innerHTML = '<h1>Le salon a voté</h1>' + cartesVote(true);
+    dire('vote.clos', m.numero);
+    return;
+  }
+  if (avec3D) vue.innerHTML = m.mult > 1 ? '<div class="double" style="margin-top:42vh">Points ×' + m.mult + ' !</div>' : '';
+  else vue.innerHTML = '<div class="petit" style="font-size:3.4vh">' + (m.finale ? 'La finale' : 'Manche ' + m.numero + ' sur ' + m.total) + '</div><div class="manche-nom">' + esc(m.nom) +
+    '</div><div class="q moyen" style="max-width:70vw">' + esc(m.regle) + '</div>' + (m.mult > 1 ? '<div class="double">Points ×' + m.mult + ' !</div>' : '');
+  const premier = joueur(etat.classement[0]);
+  dire('intro.' + m.type, m.numero + (etat.debut | 0));
+}
+function majIntro() {
+  const v = etat.vote;
+  const k = v && v.choisi && maintenant() < etat.debut + (etat.fin - etat.debut) * 0.33 ? 'a' : 'b';
+  if (majIntro.k !== k + cle) { majIntro.k = k + cle; vueIntro(); }
+}
+function vueTheme() {
+  const t = etat.theme, d = joueur(t.decideur);
+  vue.innerHTML = '<h1>' + esc(d ? d.nom : '?') + ' choisit le thème</h1><div class="petit">Le privilège du dernier du classement.</div><div class="cartes" id="themes" style="margin-top:4vh">' +
+    t.themes.map(x => '<div class="carte" data-t="' + esc(x) + '" style="width:26vw;padding:2.2vh 1vw"><h2 style="margin:0;font-size:3.4vh">' + esc(x) + '</h2></div>').join('') + '</div><div class="temps"><b id="barre"></b></div>';
+  majTheme();
+}
+function majTheme() {
+  const t = etat.theme, d = joueur(t.decideur), c = document.getElementById('themes'); if (!c) return;
+  c.classList.toggle('fini', !!t.choisi);
+  c.querySelectorAll('.carte').forEach(e => e.classList.toggle('choisie', e.dataset.t === t.choisi));
+  dire(t.choisi ? 'theme.choisi' : 'theme.attente', graine());
+}
+
+// ───────── questions ─────────
+function tuiles(reveal) {
+  const s = etat.saisie, res = etat.resultat, opts = s.options;
+  const une = opts.length <= 4 && opts.some(o => o.texte.length > 28), serre = opts.length > 4;
+  return '<div class="grille' + (une ? ' une' : '') + (serre ? ' serre' : '') + (reveal ? ' reveal' : '') + '">' + opts.map((o, i) => {
+    const c = TUILES[i % TUILES.length];
+    let qui = '', bonne = false, sous = '';
+    if (reveal) {
+      bonne = res.bonne === o.id;
+      const src = res.options ? (res.options.find(x => x.id === o.id) || {}).votants || [] : etat.joueurs.filter(j => res.choix[j.id] === o.id).map(j => j.id);
+      qui = src.map(id => joueur(id) ? '<i title="' + esc(nom(id)) + '" style="background:' + joueur(id).couleur + '"></i>' : '').join('');
+      if (res.options) { const x = res.options.find(y => y.id === o.id);
+        sous = x.vrai ? 'La vérité' : x.auteurs.length ? 'Mensonge de ' + noms(x.auteurs) + (x.votants.length ? ' — a piégé ' + noms(x.votants) : '') : 'Leurre de Jean-Mi' + (x.votants.length ? ' — a piégé ' + noms(x.votants) : ''); }
+    }
+    return '<div class="tuile' + (bonne ? ' bonne' : '') + '" style="--c:' + c[0] + ';--t:' + c[1] + '"><span class="lettre">' + 'ABCDEF'[i % 6] + '</span><span>' + esc(o.texte) +
+      (sous ? '<small>' + esc(sous) + '</small>' : '') + '</span><span class="qui">' + qui + '</span></div>'; }).join('') + '</div>';
+}
+function rangReponses() { return etat.joueurs.map(j => puce(j, j.a_repondu ? ' ✓' : ' …', 'mini' + (j.a_repondu ? ' ok' : ''))).join(''); }
+function rangGains() {
+  const g = etat.resultat.gains;
+  return etat.joueurs.map(j => puce(j, signe(g[j.id]) || '<span class="petit" style="margin-left:1.5vh">0</span>', 'mini')).join('');
+}
+function vueEcrire() {
+  vue.innerHTML = '<div class="q">' + esc(etat.question.texte) + '</div><div class="petit" style="font-size:3.2vh">Inventez une fausse réponse crédible sur votre téléphone.</div>' +
+    '<div class="temps"><b id="barre"></b></div><div class="rang" id="rang"></div>';
+  majQuestion();
+}
+function vueQuestion() {
+  const s = etat.saisie, type = etat.manche.type;
+  let corps = '';
+  if (s.type === 'choix' && !s.joueurs) corps = tuiles(false);
+  else if (s.joueurs) corps = '<div class="petit" style="font-size:3.2vh">Votez pour un joueur sur votre téléphone.</div>';
+  else corps = '<div class="petit" style="font-size:3.2vh">Tapez votre estimation' + (s.unite ? ' en ' + esc(s.unite) : '') + ' sur votre téléphone.</div>';
+  vue.innerHTML = '<div class="q' + (s.type === 'choix' && !s.joueurs ? ' moyen' : '') + '">' + (type === 'vf' ? '« ' + esc(etat.question.texte) + ' »' : esc(etat.question.texte)) + '</div>' + corps +
+    '<div class="temps"><b id="barre"></b></div><div class="rang" id="rang"></div>';
+  majQuestion();
+}
+function majQuestion() {
+  const r = document.getElementById('rang'); if (!r) return;
+  r.innerHTML = rangReponses();
+  const reste = etat.joueurs.filter(j => !j.a_repondu), t = etat.fin - maintenant(), type = etat.manche.type;
+  if (!reste.length) return dire('question.complet', graine());
+  if (t < 6 && reste.length <= 2) return dire('question.presse', graine());
+  if (etat.phase === 'ecrire') return dire('question.ecrire', graine());
+  const R = {
+    qcm: ['Le plus rapide empoche le plus de points. Pas de pression.', 'Une seule bonne réponse. Les trois autres sont là pour vous embêter.', 'On ne copie pas sur le voisin, je vous vois !'],
+    carte: ['Thème choisi par le dernier : méfiance, il a sûrement révisé.', 'Vite et bien, comme d\'habitude !'],
+    vf: ['Vrai ou faux ? Une chance sur deux, même en dormant.', 'Faites confiance à votre instinct. Ou pas.'],
+    intrus: ['Un intrus s\'est glissé dans la liste. Démasquez-le !', 'Trois vont ensemble, le quatrième fait semblant.'],
+    menteur: ['La vérité est là, quelque part, au milieu de vos bêtises.', 'Qui ment le mieux dans ce salon ? On va vite le savoir.'],
+    qui: ['Soyez honnêtes. Enfin… soyez drôles.', 'On dénonce, on balance, c\'est le moment !'],
+    pesee: ['Tapez votre estimation. Le plus loin perd des points !', 'Pas de panique, personne ne connaît la réponse. Enfin… presque personne.'],
+  }[type] || ['À vous de jouer !'];
+  dire('question.' + type, graine());
+}
+
+// ───────── révélations ─────────
+function vueReveal() {
+  const type = etat.manche.type;
+  if (type === 'pesee') return vuePesee();
+  if (type === 'qui') return vueQui();
+  const res = etat.resultat;
+  vue.innerHTML = '<div class="q moyen">' + esc(etat.question.texte) + '</div>' + tuiles(true) + '<div class="info">' + esc(res.info || '') + '</div><div class="rang">' + rangGains() + '</div>';
+  const g = res.gains, gagnants = etat.joueurs.filter(j => g[j.id] > 0).sort((a, b) => g[b.id] - g[a.id]);
+  if (type === 'menteur') {
+    const pieges = res.options.filter(o => !o.vrai && o.auteurs.length && o.votants.length).sort((a, b) => b.votants.length - a.votants.length)[0];
+    const trouve = (res.options.find(o => o.vrai) || {}).votants || [];
+    dire(pieges ? 'menteur.pieges' : trouve.length ? 'menteur.sage' : 'menteur.personne', graine());
+
+  } else if (!gagnants.length) dire('reveal.personne', graine());
+  else if (gagnants.length === etat.joueurs.length) dire('reveal.tous', graine());
+  else dire(gagnants.length === 1 && etat.joueurs.length > 2 ? 'reveal.unSeul' : 'reveal.certains', graine());
+}
+function vueQui() {
+  const res = etat.resultat, max = Math.max(1, ...Object.values(res.comptes));
+  vue.innerHTML = '<div class="q moyen">' + esc(etat.question.texte) + '</div><div class="barres">' + etat.joueurs.slice().sort((a, b) => res.comptes[b.id] - res.comptes[a.id]).map(j =>
+    '<div class="barre' + (res.elus.includes(j.id) ? ' elu' : '') + '"><span>' + esc(j.nom) + '</span><div style="background:' + j.couleur + ';width:' + (res.comptes[j.id] / max * 40) + 'vw"></div>' + res.comptes[j.id] + '</div>').join('') +
+    '</div><div class="rang">' + rangGains() + '</div>';
+  dire(res.elus.length === 1 ? 'qui.unique' : res.elus.length ? 'qui.egalite' : 'qui.personne', graine());
+}
+function vuePesee() {
+  const res = etat.resultat, u = etat.question.unite;
+  const lignes = res.lignes.filter(l => l.reponse !== null);
+  const muets = res.lignes.filter(l => l.reponse === null).map(l => l.id);
+  const vals = lignes.map(l => l.reponse).concat([res.verite]);
+  let lo = Math.min(...vals), hi = Math.max(...vals);
+  if (hi === lo) { hi += 1; lo -= 1; }
+  const marge = (hi - lo) * 0.08; lo -= marge; hi += marge;
+  const x = v => ((v - lo) / (hi - lo) * 100).toFixed(2) + '%';
+  const tri = lignes.slice().sort((a, b) => a.reponse - b.reponse);
+  vue.innerHTML = '<div class="q moyen" style="margin-bottom:0">' + esc(etat.question.texte) + '</div>' +
+    '<div class="jauge" id="jauge" style="--x:' + x(res.verite) + '"><div class="axe"></div>' +
+    tri.map((l, i) => { const j = joueur(l.id) || { nom: '?', couleur: '#888' };
+      return '<div class="rep' + (l.proche ? ' est-proche' : '') + (l.perd ? ' est-perd' : '') + '" style="left:' + x(l.reponse) + ';color:' + j.couleur + ';--tige:' + (2 + (i % 3) * 7) + 'vh"><div class="nom" style="background:' + j.couleur + '">' + esc(j.nom) + '</div><div class="val">' + avecUnite(l.reponse, u) + '</div></div>'; }).join('') +
+    '<div class="aiguille"></div><div class="verite">' + avecUnite(res.verite, u) + ' !</div></div>' +
+    '<div class="rang" id="gains" style="margin-top:9vh;visibility:hidden">' + rangGains() + (muets.length ? '<span class="petit">Sans réponse : ' + esc(noms(muets)) + '</span>' : '') + '</div>';
+  majPesee();
+}
+function majPesee() {
+  const j = document.getElementById('jauge'); if (!j) return;
+  const res = etat.resultat, t = maintenant();
+  j.classList.toggle('voir-rep', t > etat.debut + 0.4);
+  j.classList.toggle('voir-verite', t > res.t_verite);
+  const verdict = t > res.t_verdict;
+  if (verdict && !j.classList.contains('voir-verdict')) {
+    j.classList.add('voir-verdict');
+    j.querySelectorAll('.est-proche').forEach(e => e.classList.add('proche'));
+    j.querySelectorAll('.est-perd').forEach(e => e.classList.add('perd'));
+    document.getElementById('gains').style.visibility = 'visible';
+  }
+  const proches = res.lignes.filter(l => l.proche).map(l => l.id), perdants = res.lignes.filter(l => l.perd).map(l => l.id);
+  if (!verdict) dire(t > res.t_verite ? 'pesee.jauge' : 'pesee.reponses', graine());
+  else dire(!proches.length ? 'pesee.personne' : perdants.length ? 'pesee.verdict' : 'pesee.sansPerdant', graine());
+}
+function majReveal() { if (etat.manche.type === 'pesee') majPesee(); }
+
+// ───────── classements ─────────
+function lignesClassement() {
+  const g = etat.gains_manche || {};
+  return etat.classement.map((id, i) => { const j = joueur(id);
+    return puce(j, '<span class="droite">' + nb(j.points) + ' pts</span>' + signe(g[id])).replace('</i>', '</i>' + (i + 1) + '. '); }).join('');
+}
+function vueScores() {
+  vue.innerHTML = '<h1>Classement</h1><div class="podium">' + lignesClassement() + '</div>';
+  const c = etat.classement, premier = joueur(c[0]), dernier = joueur(c[c.length - 1]), reste = etat.manche.total - etat.manche.numero;
+  dire(reste > 1 ? 'scores.milieu' : reste === 1 ? 'scores.avantFinale' : 'scores.fin', etat.manche.numero);
+}
+function vueFinal() {
+  const g = joueur(etat.classement[0]);
+  vue.innerHTML = '<div class="petit" style="font-size:3.4vh">Et la victoire revient à…</div><div class="gagnant" style="color:' + g.couleur + '">' + esc(g.nom) + ' 🏆</div><div class="podium">' + lignesClassement() +
+    '</div><button class="bouton" id="re">Rejouer</button>';
+  document.getElementById('re').onclick = () => envoyer('/api/lobby');
+  dire('final', etat.debut | 0);
+}
+
+const VUES = { lobby: [vueLobby, majLobby], ouverture: [vueOuverture, null], vote: [vueVote, majVote], intro: [vueIntro, majIntro], theme: [vueTheme, majTheme], ecrire: [vueEcrire, majQuestion],
+  question: [vueQuestion, majQuestion], reveal: [vueReveal, majReveal], scores: [vueScores, null], final: [vueFinal, null] };
+function afficher() {
+  const m = etat.manche;
+  const k = [etat.phase, m ? m.numero + '.' + m.i_q : '', etat.adresse, etat.vote ? etat.vote.numero : ''].join('/');
+  const v = VUES[etat.phase];
+  majBandeau();
+  if (k !== cle) { if (etat.phase !== cle.split('/')[0]) faits = {}; cle = k; vue.className = 'p-' + etat.phase; v[0](); } else if (v[1]) v[1]();
+  majMode();
+}
+async function sonder() {
+  try {
+    const r = await fetch('/api/etat'); etat = await r.json();
+    decalage = etat.maintenant - Date.now() / 1000;
+    afficher();
+  } catch (e) { dire('panne'); }
+}
+setInterval(sonder, 400); sonder();
+// animations fluides entre deux sondages
+setInterval(() => {
+  if (!etat) return;
+  const b = document.getElementById('barre');
+  if (b) b.style.width = Math.max(0, Math.min(100, (etat.fin - maintenant()) / (etat.fin - etat.debut) * 100)) + '%';
+  if (etat.phase === 'reveal' && etat.manche && etat.manche.type === 'pesee') majPesee();
+  if (etat.phase === 'intro') { majIntro(); majMode(); }
+  if (etat.phase === 'ouverture' && avec3D) majOuverture();
+  document.getElementById('bouche').setAttribute('d', Math.floor(Date.now() / 160) % 2 ? 'M36 68 Q51 84 66 68Z' : 'M38 70 Q51 76 64 70Z');
+}, 100);
+</script>
+</body>
+</html>

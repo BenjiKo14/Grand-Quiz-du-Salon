@@ -1,0 +1,592 @@
+[
+ {
+  "q": "Combien pèse un hippopotame adulte, en moyenne ?",
+  "answer": 1500,
+  "unit": "kg"
+ },
+ {
+  "q": "Quelle est la hauteur de la tour Eiffel, antennes comprises ?",
+  "answer": 330,
+  "unit": "m"
+ },
+ {
+  "q": "Combien de marches faut-il monter pour atteindre le sommet de la tour Eiffel ?",
+  "answer": 1665,
+  "unit": "marches"
+ },
+ {
+  "q": "En quelle année la tour Eiffel a-t-elle été inaugurée ?",
+  "answer": 1889,
+  "unit": ""
+ },
+ {
+  "q": "Quelle est la distance moyenne entre la Terre et la Lune ?",
+  "answer": 384400,
+  "unit": "km"
+ },
+ {
+  "q": "En quelle année Graham Bell a-t-il breveté le téléphone ?",
+  "answer": 1876,
+  "unit": ""
+ },
+ {
+  "q": "Combien d'os compte le squelette d'un adulte ?",
+  "answer": 206,
+  "unit": "os"
+ },
+ {
+  "q": "Quelle est la longueur de la Seine ?",
+  "answer": 777,
+  "unit": "km"
+ },
+ {
+  "q": "Quelle est l'altitude du mont Blanc, environ ?",
+  "answer": 4806,
+  "unit": "m"
+ },
+ {
+  "q": "Quelle est l'altitude de l'Everest ?",
+  "answer": 8849,
+  "unit": "m"
+ },
+ {
+  "q": "Combien de touches compte un piano classique ?",
+  "answer": 88,
+  "unit": "touches"
+ },
+ {
+  "q": "À quelle vitesse un guépard peut-il courir en pointe, environ ?",
+  "answer": 110,
+  "unit": "km/h"
+ },
+ {
+  "q": "Combien de pays sont membres de l'ONU ?",
+  "answer": 193,
+  "unit": "pays"
+ },
+ {
+  "q": "Combien de mois dure la gestation d'une éléphante, environ ?",
+  "answer": 22,
+  "unit": "mois"
+ },
+ {
+  "q": "Quelle est la longueur totale de la Grande Muraille de Chine, toutes sections comprises, selon le relevé chinois de 2012 ?",
+  "answer": 21196,
+  "unit": "km"
+ },
+ {
+  "q": "Quelle est la température à la surface du Soleil, environ ?",
+  "answer": 5500,
+  "unit": "°C"
+ },
+ {
+  "q": "En quelle année l'homme a-t-il marché sur la Lune pour la première fois ?",
+  "answer": 1969,
+  "unit": ""
+ },
+ {
+  "q": "Combien y a-t-il de départements français ?",
+  "answer": 101,
+  "unit": "départements"
+ },
+ {
+  "q": "Combien de cordes compte une harpe de concert ?",
+  "answer": 47,
+  "unit": "cordes"
+ },
+ {
+  "q": "Quelle est la distance d'un marathon, en mètres ?",
+  "answer": 42195,
+  "unit": "m"
+ },
+ {
+  "q": "Quelle est la vitesse du son dans l'air, environ ?",
+  "answer": 340,
+  "unit": "m/s"
+ },
+ {
+  "q": "En quelle année le mur de Berlin est-il tombé ?",
+  "answer": 1989,
+  "unit": ""
+ },
+ {
+  "q": "Quelle est la profondeur maximale de la fosse des Mariannes, environ ?",
+  "answer": 10935,
+  "unit": "m"
+ },
+ {
+  "q": "Combien de cœurs possède une pieuvre ?",
+  "answer": 3,
+  "unit": "cœurs"
+ },
+ {
+  "q": "Quel âge avait Jeanne Calment, doyenne de l'humanité, à sa mort ?",
+  "answer": 122,
+  "unit": "ans"
+ },
+ {
+  "q": "Combien de fuseaux horaires couvre la Russie ?",
+  "answer": 11,
+  "unit": "fuseaux"
+ },
+ {
+  "q": "Combien de lettres compte l'alphabet grec ?",
+  "answer": 24,
+  "unit": "lettres"
+ },
+ {
+  "q": "En quelle année la Révolution française a-t-elle commencé ?",
+  "answer": 1789,
+  "unit": ""
+ },
+ {
+  "q": "En quelle année a eu lieu la bataille de Hastings, qui a vu Guillaume le Conquérant s'emparer de l'Angleterre ?",
+  "answer": 1066,
+  "unit": ""
+ },
+ {
+  "q": "En quelle année Christophe Colomb a-t-il atteint l'Amérique pour la première fois ?",
+  "answer": 1492,
+  "unit": ""
+ },
+ {
+  "q": "En quelle année le Titanic a-t-il coulé ?",
+  "answer": 1912,
+  "unit": ""
+ },
+ {
+  "q": "En quelle année la Première Guerre mondiale a-t-elle commencé ?",
+  "answer": 1914,
+  "unit": ""
+ },
+ {
+  "q": "En quelle année la Seconde Guerre mondiale s'est-elle terminée en Europe ?",
+  "answer": 1945,
+  "unit": ""
+ },
+ {
+  "q": "En quelle année Napoléon s'est-il couronné empereur ?",
+  "answer": 1804,
+  "unit": ""
+ },
+ {
+  "q": "En quelle année l'équipe de France a-t-elle gagné sa première Coupe du monde de football ?",
+  "answer": 1998,
+  "unit": ""
+ },
+ {
+  "q": "En quelle année ont eu lieu les premiers Jeux olympiques modernes, à Athènes ?",
+  "answer": 1896,
+  "unit": ""
+ },
+ {
+  "q": "En quelle année le grand incendie de Londres a-t-il eu lieu ?",
+  "answer": 1666,
+  "unit": ""
+ },
+ {
+  "q": "En quelle année Youri Gagarine est-il devenu le premier homme dans l'espace ?",
+  "answer": 1961,
+  "unit": ""
+ },
+ {
+  "q": "En quelle année le satellite Spoutnik 1 a-t-il été lancé ?",
+  "answer": 1957,
+  "unit": ""
+ },
+ {
+  "q": "En quelle année les pièces et billets en euros sont-ils entrés en circulation ?",
+  "answer": 2002,
+  "unit": ""
+ },
+ {
+  "q": "En quelle année les frères Lumière ont-ils organisé la première projection publique et payante de cinéma ?",
+  "answer": 1895,
+  "unit": ""
+ },
+ {
+  "q": "En quelle année les frères Wright ont-ils réalisé le premier vol motorisé ?",
+  "answer": 1903,
+  "unit": ""
+ },
+ {
+  "q": "En quelle année a eu lieu la bataille de Waterloo ?",
+  "answer": 1815,
+  "unit": ""
+ },
+ {
+  "q": "En quelle année la peine de mort a-t-elle été abolie en France ?",
+  "answer": 1981,
+  "unit": ""
+ },
+ {
+  "q": "En quelle année les Françaises ont-elles obtenu le droit de vote ?",
+  "answer": 1944,
+  "unit": ""
+ },
+ {
+  "q": "En quelle année est né Wolfgang Amadeus Mozart ?",
+  "answer": 1756,
+  "unit": ""
+ },
+ {
+  "q": "En quelle année est mort Léonard de Vinci ?",
+  "answer": 1519,
+  "unit": ""
+ },
+ {
+  "q": "En quelle année est mort Napoléon Ier ?",
+  "answer": 1821,
+  "unit": ""
+ },
+ {
+  "q": "En quelle année Jeanne d'Arc a-t-elle été brûlée à Rouen ?",
+  "answer": 1431,
+  "unit": ""
+ },
+ {
+  "q": "En quelle année la première édition du Tour de France cycliste a-t-elle eu lieu ?",
+  "answer": 1903,
+  "unit": ""
+ },
+ {
+  "q": "En quelle année le musée du Louvre a-t-il ouvert ses portes au public ?",
+  "answer": 1793,
+  "unit": ""
+ },
+ {
+  "q": "En quelle année ont eu lieu à Chamonix les premiers Jeux olympiques d'hiver ?",
+  "answer": 1924,
+  "unit": ""
+ },
+ {
+  "q": "Pendant combien d'années a duré la guerre de Cent Ans, de 1337 à 1453 ?",
+  "answer": 116,
+  "unit": "ans"
+ },
+ {
+  "q": "Combien d'années a duré le règne de Louis XIV, de 1643 à 1715 ?",
+  "answer": 72,
+  "unit": "ans"
+ },
+ {
+  "q": "Combien de temps a duré le vol de Youri Gagarine autour de la Terre, le 12 avril 1961 ?",
+  "answer": 108,
+  "unit": "minutes"
+ },
+ {
+  "q": "Combien de temps met la lumière du Soleil pour arriver jusqu'à la Terre, environ ?",
+  "answer": 8,
+  "unit": "minutes"
+ },
+ {
+  "q": "Combien de jours dure en moyenne la gestation d'une chienne ?",
+  "answer": 63,
+  "unit": "jours"
+ },
+ {
+  "q": "Combien d'heures y a-t-il dans une semaine ?",
+  "answer": 168,
+  "unit": "heures"
+ },
+ {
+  "q": "Quelle est la hauteur de la statue de la Liberté, du sol du piédestal à la torche ?",
+  "answer": 93,
+  "unit": "m"
+ },
+ {
+  "q": "Quelle était la hauteur d'origine de la grande pyramide de Khéops, environ ?",
+  "answer": 146,
+  "unit": "m"
+ },
+ {
+  "q": "Quelle est la hauteur de l'Arc de Triomphe de l'Étoile, à Paris, environ ?",
+  "answer": 50,
+  "unit": "m"
+ },
+ {
+  "q": "Quelle est la hauteur des tours de la cathédrale Notre-Dame de Paris, environ ?",
+  "answer": 69,
+  "unit": "m"
+ },
+ {
+  "q": "Quelle est la hauteur de la statue du Christ Rédempteur de Rio, sans son piédestal ?",
+  "answer": 30,
+  "unit": "m"
+ },
+ {
+  "q": "Quelle est la hauteur maximale du viaduc de Millau, pylône compris ?",
+  "answer": 343,
+  "unit": "m"
+ },
+ {
+  "q": "Quelle est la hauteur de l'Atomium, à Bruxelles ?",
+  "answer": 102,
+  "unit": "m"
+ },
+ {
+  "q": "Quelle est la longueur du tunnel sous la Manche, environ ?",
+  "answer": 50,
+  "unit": "km"
+ },
+ {
+  "q": "Quelle est la longueur de la Loire, le plus long fleuve de France, environ ?",
+  "answer": 1006,
+  "unit": "km"
+ },
+ {
+  "q": "Quelle est la profondeur maximale du lac Léman ?",
+  "answer": 310,
+  "unit": "m"
+ },
+ {
+  "q": "Quelle est l'altitude du mont Fuji, au Japon ?",
+  "answer": 3776,
+  "unit": "m"
+ },
+ {
+  "q": "Quelle est l'altitude du Kilimandjaro, en Tanzanie ?",
+  "answer": 5895,
+  "unit": "m"
+ },
+ {
+  "q": "Quelle est l'altitude du puy de Dôme, en Auvergne ?",
+  "answer": 1465,
+  "unit": "m"
+ },
+ {
+  "q": "Quelle est la hauteur d'Olympus Mons, le plus grand volcan de Mars, environ ?",
+  "answer": 22,
+  "unit": "km"
+ },
+ {
+  "q": "Quelle est la distance moyenne entre la Terre et le Soleil, environ ?",
+  "answer": 150,
+  "unit": "millions de km"
+ },
+ {
+  "q": "À quelle vitesse la lumière voyage-t-elle dans le vide, environ ?",
+  "answer": 300000,
+  "unit": "km/s"
+ },
+ {
+  "q": "À quelle altitude la Station spatiale internationale orbite-t-elle, environ ?",
+  "answer": 400,
+  "unit": "km"
+ },
+ {
+  "q": "À quelle vitesse la Station spatiale internationale fait-elle le tour de la Terre, environ ?",
+  "answer": 28000,
+  "unit": "km/h"
+ },
+ {
+  "q": "Quel est le diamètre de la Lune, environ ?",
+  "answer": 3474,
+  "unit": "km"
+ },
+ {
+  "q": "Quel est le diamètre de la Terre, en moyenne ?",
+  "answer": 12742,
+  "unit": "km"
+ },
+ {
+  "q": "À quelle température se situe le zéro absolu, environ ?",
+  "answer": -273,
+  "unit": "°C"
+ },
+ {
+  "q": "Quel est le numéro atomique de l'or, c'est-à-dire son nombre de protons ?",
+  "answer": 79,
+  "unit": ""
+ },
+ {
+  "q": "Quelle est la température normale du corps humain ?",
+  "answer": 37,
+  "unit": "°C"
+ },
+ {
+  "q": "Combien de dents compte un adulte, dents de sagesse comprises ?",
+  "answer": 32,
+  "unit": "dents"
+ },
+ {
+  "q": "Combien de côtes compte le thorax d'un être humain adulte ?",
+  "answer": 24,
+  "unit": "côtes"
+ },
+ {
+  "q": "Combien de litres de sang contient le corps d'un adulte, environ ?",
+  "answer": 5,
+  "unit": "litres"
+ },
+ {
+  "q": "Combien de dents de lait compte un enfant ?",
+  "answer": 20,
+  "unit": "dents"
+ },
+ {
+  "q": "Combien d'os compte une main humaine ?",
+  "answer": 27,
+  "unit": "os"
+ },
+ {
+  "q": "Combien de chromosomes possède une cellule humaine ordinaire (hors ovules et spermatozoïdes) ?",
+  "answer": 46,
+  "unit": "chromosomes"
+ },
+ {
+  "q": "Combien de vertèbres cervicales compte le cou d'une girafe ?",
+  "answer": 7,
+  "unit": "vertèbres"
+ },
+ {
+  "q": "À quelle vitesse une autruche peut-elle courir en pointe, environ ?",
+  "answer": 70,
+  "unit": "km/h"
+ },
+ {
+  "q": "Combien de compartiments compte l'estomac d'une vache ?",
+  "answer": 4,
+  "unit": "compartiments"
+ },
+ {
+  "q": "Combien pèse en moyenne un œuf de poule ?",
+  "answer": 60,
+  "unit": "g"
+ },
+ {
+  "q": "Combien pèse en moyenne un chat domestique adulte ?",
+  "answer": 4,
+  "unit": "kg"
+ },
+ {
+  "q": "À quelle hauteur se trouve un panier de basket, en centimètres ?",
+  "answer": 305,
+  "unit": "cm"
+ },
+ {
+  "q": "À quelle hauteur se trouve le haut du filet de volley-ball masculin, en centimètres ?",
+  "answer": 243,
+  "unit": "cm"
+ },
+ {
+  "q": "Quelle est la largeur d'un but de football, en centimètres ?",
+  "answer": 732,
+  "unit": "cm"
+ },
+ {
+  "q": "À quelle distance du but se trouve le point de penalty ?",
+  "answer": 11,
+  "unit": "m"
+ },
+ {
+  "q": "Quel est le diamètre d'une balle de tennis de table, en millimètres ?",
+  "answer": 40,
+  "unit": "mm"
+ },
+ {
+  "q": "Combien de minutes dure un match de rugby à XV ?",
+  "answer": 80,
+  "unit": "minutes"
+ },
+ {
+  "q": "Combien de pièces compte un jeu d'échecs au complet, les deux camps réunis ?",
+  "answer": 32,
+  "unit": "pièces"
+ },
+ {
+  "q": "Combien de cases compte le plateau du Scrabble ?",
+  "answer": 225,
+  "unit": "cases"
+ },
+ {
+  "q": "Combien de jetons contient un jeu de Scrabble en français ?",
+  "answer": 102,
+  "unit": "jetons"
+ },
+ {
+  "q": "Combien de petits carrés colorés compte la surface d'un Rubik's Cube classique 3×3 ?",
+  "answer": 54,
+  "unit": "carrés"
+ },
+ {
+  "q": "Combien de cases compte le jeu de l'oie traditionnel ?",
+  "answer": 63,
+  "unit": "cases"
+ },
+ {
+  "q": "Combien de cases compte le plateau d'un Monopoly classique ?",
+  "answer": 40,
+  "unit": "cases"
+ },
+ {
+  "q": "Combien de points compte un dé à six faces, en additionnant toutes ses faces ?",
+  "answer": 21,
+  "unit": "points"
+ },
+ {
+  "q": "Combien de dominos contient un jeu classique double-six ?",
+  "answer": 28,
+  "unit": "dominos"
+ },
+ {
+  "q": "Combien pèse un javelot masculin en compétition, en grammes ?",
+  "answer": 800,
+  "unit": "g"
+ },
+ {
+  "q": "Combien de cases compte une grille de sudoku classique ?",
+  "answer": 81,
+  "unit": "cases"
+ },
+ {
+  "q": "Quelle est la longueur d'une feuille A4, en millimètres ?",
+  "answer": 297,
+  "unit": "mm"
+ },
+ {
+  "q": "Quel est le diamètre d'un CD, en millimètres ?",
+  "answer": 120,
+  "unit": "mm"
+ },
+ {
+  "q": "Combien de centilitres contient une bouteille de vin standard ?",
+  "answer": 75,
+  "unit": "cl"
+ },
+ {
+  "q": "Quelle est la contenance d'une barrique bordelaise ?",
+  "answer": 225,
+  "unit": "litres"
+ },
+ {
+  "q": "Combien d'étoiles figurent sur le drapeau de l'Union européenne ?",
+  "answer": 12,
+  "unit": "étoiles"
+ },
+ {
+  "q": "Quel est l'écartement standard des rails de chemin de fer, en millimètres ?",
+  "answer": 1435,
+  "unit": "mm"
+ },
+ {
+  "q": "À quelle hauteur du sol se trouve le plateau d'une table de tennis de table, en centimètres ?",
+  "answer": 76,
+  "unit": "cm"
+ },
+ {
+  "q": "Quelle est la longueur d'un tour de piste d'athlétisme ?",
+  "answer": 400,
+  "unit": "m"
+ },
+ {
+  "q": "Combien de trous compte un parcours de golf complet ?",
+  "answer": 18,
+  "unit": "trous"
+ },
+ {
+  "q": "Quelle est la hauteur du tableau de la Joconde, en centimètres ?",
+  "answer": 77,
+  "unit": "cm"
+ }
+]

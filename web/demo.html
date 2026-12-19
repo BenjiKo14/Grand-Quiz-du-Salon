@@ -1,0 +1,20 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<title>Le Grand Quiz du Salon — démonstration</title>
+<style>
+  html, body { margin: 0; height: 100%; background: #0b0414; overflow: hidden; font-family: "Trebuchet MS", sans-serif; color: #d9c8ff; }
+  .tv { position: fixed; left: 1.2vw; top: 50%; transform: translateY(-50%); width: 76vw; aspect-ratio: 16 / 9; border: .5vw solid #000; border-radius: 1vw; box-shadow: 0 0 0 .2vw #333; overflow: hidden; }
+  .tel { position: fixed; right: 1.6vw; top: 50%; transform: translateY(-50%); width: 18.5vw; aspect-ratio: 9 / 18.5; border: .6vw solid #000; border-radius: 2.2vw; box-shadow: 0 0 0 .2vw #333; overflow: hidden; }
+  iframe { width: 100%; height: 100%; border: 0; display: block; }
+  p { position: fixed; margin: 0; font-size: 1.2vw; font-weight: bold; letter-spacing: .1em; text-transform: uppercase; }
+</style>
+</head>
+<body>
+<p style="left:1.6vw;top:1.6vh">L'écran télé</p>
+<p style="right:1.6vw;top:1.6vh">Le téléphone d'un joueur</p>
+<div class="tv"><iframe id="tv" src="/"></iframe></div>
+<div class="tel"><iframe id="tel" src="/jouer"></iframe></div>
+</body>
+</html>

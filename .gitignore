@@ -1,0 +1,15 @@
+# Fichiers locaux du jeu
+config.json
+deja_posees.json
+__pycache__/
+*.pyc
+
+# Secrets : ne jamais les ajouter au dépôt
+.env
+.env.*
+*.key
+cle*.txt
+secrets*
+
+# Voix et sons générés en cours d'essai
+essais-voix/

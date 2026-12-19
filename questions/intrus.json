@@ -1,0 +1,1002 @@
+[
+ {
+  "q": "Trois de ces villes sont des capitales. Laquelle ne l'est pas ?",
+  "bonne": "Sydney",
+  "fausses": [
+   "Canberra",
+   "Ottawa",
+   "Wellington"
+  ],
+  "theme": "géographie"
+ },
+ {
+  "q": "Trois de ces fleuves traversent la France. Lequel non ?",
+  "bonne": "Danube",
+  "fausses": [
+   "Loire",
+   "Seine",
+   "Garonne"
+  ],
+  "theme": "géographie"
+ },
+ {
+  "q": "Trois de ces pays sont en Afrique. Lequel est en Asie ?",
+  "bonne": "Vietnam",
+  "fausses": [
+   "Kenya",
+   "Ghana",
+   "Sénégal"
+  ],
+  "theme": "géographie"
+ },
+ {
+  "q": "Trois de ces îles font partie des Baléares. Laquelle non ?",
+  "bonne": "Corse",
+  "fausses": [
+   "Majorque",
+   "Minorque",
+   "Ibiza"
+  ],
+  "theme": "géographie"
+ },
+ {
+  "q": "Trois de ces pays n'ont pas de côte. Lequel en a une ?",
+  "bonne": "Slovénie",
+  "fausses": [
+   "Autriche",
+   "Hongrie",
+   "Slovaquie"
+  ],
+  "theme": "géographie"
+ },
+ {
+  "q": "Trois de ces sommets sont dans les Alpes. Lequel non ?",
+  "bonne": "Aconcagua",
+  "fausses": [
+   "Mont Blanc",
+   "Cervin",
+   "Eiger"
+  ],
+  "theme": "géographie"
+ },
+ {
+  "q": "Trois de ces étendues d'eau sont des océans. Laquelle non ?",
+  "bonne": "Méditerranée",
+  "fausses": [
+   "Atlantique",
+   "Pacifique",
+   "Indien"
+  ],
+  "theme": "géographie"
+ },
+ {
+  "q": "Trois de ces villes sont en Italie. Laquelle est en Espagne ?",
+  "bonne": "Séville",
+  "fausses": [
+   "Naples",
+   "Turin",
+   "Bologne"
+  ],
+  "theme": "géographie"
+ },
+ {
+  "q": "Trois de ces pays sont en Amérique du Sud. Lequel non ?",
+  "bonne": "Mexique",
+  "fausses": [
+   "Chili",
+   "Pérou",
+   "Bolivie"
+  ],
+  "theme": "géographie"
+ },
+ {
+  "q": "Trois de ces lacs touchent la Suisse. Lequel non ?",
+  "bonne": "Lac de Garde",
+  "fausses": [
+   "Léman",
+   "Neuchâtel",
+   "Constance"
+  ],
+  "theme": "géographie"
+ },
+ {
+  "q": "Trois de ces animaux sont des mammifères. Lequel non ?",
+  "bonne": "Requin",
+  "fausses": [
+   "Dauphin",
+   "Baleine",
+   "Phoque"
+  ],
+  "theme": "animaux"
+ },
+ {
+  "q": "Trois de ces animaux sont des oiseaux. Lequel non ?",
+  "bonne": "Chauve-souris",
+  "fausses": [
+   "Autruche",
+   "Manchot",
+   "Kiwi"
+  ],
+  "theme": "animaux"
+ },
+ {
+  "q": "Trois de ces animaux sont des insectes. Lequel non ?",
+  "bonne": "Araignée",
+  "fausses": [
+   "Fourmi",
+   "Coccinelle",
+   "Libellule"
+  ],
+  "theme": "animaux"
+ },
+ {
+  "q": "Trois de ces animaux sont des reptiles. Lequel non ?",
+  "bonne": "Grenouille",
+  "fausses": [
+   "Lézard",
+   "Tortue",
+   "Crocodile"
+  ],
+  "theme": "animaux"
+ },
+ {
+  "q": "Trois de ces animaux sont herbivores. Lequel est carnivore ?",
+  "bonne": "Lion",
+  "fausses": [
+   "Girafe",
+   "Zèbre",
+   "Gazelle"
+  ],
+  "theme": "animaux"
+ },
+ {
+  "q": "Trois de ces animaux sont des poissons. Lequel non ?",
+  "bonne": "Méduse",
+  "fausses": [
+   "Thon",
+   "Sardine",
+   "Hareng"
+  ],
+  "theme": "animaux"
+ },
+ {
+  "q": "Trois de ces animaux sont des marsupiaux. Lequel non ?",
+  "bonne": "Paresseux",
+  "fausses": [
+   "Koala",
+   "Kangourou",
+   "Wombat"
+  ],
+  "theme": "animaux"
+ },
+ {
+  "q": "Trois de ces animaux pondent des œufs. Lequel non ?",
+  "bonne": "Lapin",
+  "fausses": [
+   "Poule",
+   "Crocodile",
+   "Tortue"
+  ],
+  "theme": "animaux"
+ },
+ {
+  "q": "Trois de ces animaux sont des félins. Lequel non ?",
+  "bonne": "Hyène",
+  "fausses": [
+   "Guépard",
+   "Lynx",
+   "Panthère"
+  ],
+  "theme": "animaux"
+ },
+ {
+  "q": "Trois de ces fromages sont français. Lequel est italien ?",
+  "bonne": "Parmesan",
+  "fausses": [
+   "Camembert",
+   "Roquefort",
+   "Comté"
+  ],
+  "theme": "cuisine"
+ },
+ {
+  "q": "Trois de ces légumes sont des racines. Lequel non ?",
+  "bonne": "Brocoli",
+  "fausses": [
+   "Carotte",
+   "Navet",
+   "Radis"
+  ],
+  "theme": "cuisine"
+ },
+ {
+  "q": "Trois de ces mots désignent des pâtes. Lequel non ?",
+  "bonne": "Risotto",
+  "fausses": [
+   "Penne",
+   "Fusilli",
+   "Tagliatelle"
+  ],
+  "theme": "cuisine"
+ },
+ {
+  "q": "Trois de ces produits sont des épices. Lequel est une herbe ?",
+  "bonne": "Basilic",
+  "fausses": [
+   "Cannelle",
+   "Paprika",
+   "Cumin"
+  ],
+  "theme": "cuisine"
+ },
+ {
+  "q": "Trois de ces boissons contiennent de l'alcool. Laquelle non ?",
+  "bonne": "Limonade",
+  "fausses": [
+   "Vin",
+   "Bière",
+   "Cidre"
+  ],
+  "theme": "cuisine"
+ },
+ {
+  "q": "Trois de ces produits sont des viennoiseries. Lequel est un pain ?",
+  "bonne": "Baguette",
+  "fausses": [
+   "Croissant",
+   "Brioche",
+   "Pain au chocolat"
+  ],
+  "theme": "cuisine"
+ },
+ {
+  "q": "Trois de ces plats sont japonais. Lequel est chinois ?",
+  "bonne": "Dim sum",
+  "fausses": [
+   "Sushi",
+   "Tempura",
+   "Sashimi"
+  ],
+  "theme": "cuisine"
+ },
+ {
+  "q": "Trois de ces fruits sont des agrumes. Lequel non ?",
+  "bonne": "Kiwi",
+  "fausses": [
+   "Citron",
+   "Orange",
+   "Pamplemousse"
+  ],
+  "theme": "cuisine"
+ },
+ {
+  "q": "Trois de ces astres sont des planètes. Lequel non ?",
+  "bonne": "Pluton",
+  "fausses": [
+   "Mars",
+   "Vénus",
+   "Saturne"
+  ],
+  "theme": "sciences"
+ },
+ {
+  "q": "Trois de ces gaz sont des gaz nobles. Lequel non ?",
+  "bonne": "Oxygène",
+  "fausses": [
+   "Néon",
+   "Argon",
+   "Hélium"
+  ],
+  "theme": "sciences"
+ },
+ {
+  "q": "Trois de ces éléments sont des métaux. Lequel non ?",
+  "bonne": "Soufre",
+  "fausses": [
+   "Fer",
+   "Cuivre",
+   "Zinc"
+  ],
+  "theme": "sciences"
+ },
+ {
+  "q": "Trois de ces unités mesurent le temps. Laquelle non ?",
+  "bonne": "Mètre",
+  "fausses": [
+   "Seconde",
+   "Minute",
+   "Heure"
+  ],
+  "theme": "sciences"
+ },
+ {
+  "q": "Trois de ces unités mesurent une longueur. Laquelle non ?",
+  "bonne": "Kilogramme",
+  "fausses": [
+   "Mètre",
+   "Kilomètre",
+   "Centimètre"
+  ],
+  "theme": "sciences"
+ },
+ {
+  "q": "Trois de ces noms désignent des éléments chimiques. Lequel non ?",
+  "bonne": "Bronze",
+  "fausses": [
+   "Or",
+   "Argent",
+   "Étain"
+  ],
+  "theme": "sciences"
+ },
+ {
+  "q": "Trois de ces hommes ont été rois de France. Lequel non ?",
+  "bonne": "Napoléon Bonaparte",
+  "fausses": [
+   "Louis XIV",
+   "Henri IV",
+   "Charles VII"
+  ],
+  "theme": "histoire"
+ },
+ {
+  "q": "Trois de ces hommes ont été empereurs romains. Lequel non ?",
+  "bonne": "Périclès",
+  "fausses": [
+   "Auguste",
+   "Néron",
+   "Trajan"
+  ],
+  "theme": "histoire"
+ },
+ {
+  "q": "Trois de ces hommes ont été présidents des États-Unis. Lequel non ?",
+  "bonne": "Winston Churchill",
+  "fausses": [
+   "Abraham Lincoln",
+   "George Washington",
+   "Theodore Roosevelt"
+  ],
+  "theme": "histoire"
+ },
+ {
+  "q": "Trois de ces monuments sont en Égypte. Lequel non ?",
+  "bonne": "Parthénon",
+  "fausses": [
+   "Sphinx de Gizeh",
+   "Pyramide de Khéops",
+   "Abou Simbel"
+  ],
+  "theme": "histoire"
+ },
+ {
+  "q": "Trois de ces hommes ont été pharaons. Lequel non ?",
+  "bonne": "Jules César",
+  "fausses": [
+   "Ramsès II",
+   "Toutânkhamon",
+   "Khéops"
+  ],
+  "theme": "histoire"
+ },
+ {
+  "q": "Trois de ces châteaux sont dans le Val de Loire. Lequel non ?",
+  "bonne": "Versailles",
+  "fausses": [
+   "Chambord",
+   "Chenonceau",
+   "Amboise"
+  ],
+  "theme": "histoire"
+ },
+ {
+  "q": "Trois de ces périodes sont préhistoriques. Laquelle non ?",
+  "bonne": "Moyen Âge",
+  "fausses": [
+   "Paléolithique",
+   "Néolithique",
+   "Mésolithique"
+  ],
+  "theme": "histoire"
+ },
+ {
+  "q": "Trois de ces films sont signés Pixar. Lequel non ?",
+  "bonne": "Shrek",
+  "fausses": [
+   "Toy Story",
+   "Cars",
+   "Là-haut"
+  ],
+  "theme": "cinéma"
+ },
+ {
+  "q": "Trois de ces films sont de Steven Spielberg. Lequel non ?",
+  "bonne": "Star Wars",
+  "fausses": [
+   "E.T.",
+   "Les Dents de la mer",
+   "Jurassic Park"
+  ],
+  "theme": "cinéma"
+ },
+ {
+  "q": "Trois de ces personnages sont dans Harry Potter. Lequel non ?",
+  "bonne": "Gandalf",
+  "fausses": [
+   "Hermione",
+   "Dumbledore",
+   "Hagrid"
+  ],
+  "theme": "cinéma"
+ },
+ {
+  "q": "Trois de ces acteurs sont français. Lequel est américain ?",
+  "bonne": "Tom Hanks",
+  "fausses": [
+   "Jean Dujardin",
+   "Omar Sy",
+   "Gérard Depardieu"
+  ],
+  "theme": "cinéma"
+ },
+ {
+  "q": "Trois de ces films sont de James Cameron. Lequel non ?",
+  "bonne": "Gladiator",
+  "fausses": [
+   "Titanic",
+   "Avatar",
+   "Terminator"
+  ],
+  "theme": "cinéma"
+ },
+ {
+  "q": "Trois de ces personnages sont dans Le Seigneur des anneaux. Lequel non ?",
+  "bonne": "Dumbledore",
+  "fausses": [
+   "Frodon",
+   "Gollum",
+   "Aragorn"
+  ],
+  "theme": "cinéma"
+ },
+ {
+  "q": "Trois de ces films sont français. Lequel est américain ?",
+  "bonne": "Pulp Fiction",
+  "fausses": [
+   "Les Visiteurs",
+   "Intouchables",
+   "Le Dîner de cons"
+  ],
+  "theme": "cinéma"
+ },
+ {
+  "q": "Trois de ces acteurs ont incarné James Bond. Lequel non ?",
+  "bonne": "Tom Cruise",
+  "fausses": [
+   "Sean Connery",
+   "Roger Moore",
+   "Daniel Craig"
+  ],
+  "theme": "cinéma"
+ },
+ {
+  "q": "Trois de ces instruments sont à cordes. Lequel non ?",
+  "bonne": "Trompette",
+  "fausses": [
+   "Violon",
+   "Guitare",
+   "Harpe"
+  ],
+  "theme": "musique"
+ },
+ {
+  "q": "Trois de ces instruments sont à vent. Lequel non ?",
+  "bonne": "Violoncelle",
+  "fausses": [
+   "Flûte",
+   "Clarinette",
+   "Hautbois"
+  ],
+  "theme": "musique"
+ },
+ {
+  "q": "Trois de ces musiciens étaient des Beatles. Lequel non ?",
+  "bonne": "Mick Jagger",
+  "fausses": [
+   "John Lennon",
+   "Paul McCartney",
+   "George Harrison"
+  ],
+  "theme": "musique"
+ },
+ {
+  "q": "Trois de ces hommes sont des compositeurs. Lequel est peintre ?",
+  "bonne": "Claude Monet",
+  "fausses": [
+   "Mozart",
+   "Beethoven",
+   "Bach"
+  ],
+  "theme": "musique"
+ },
+ {
+  "q": "Trois de ces chanteurs sont français. Lequel non ?",
+  "bonne": "Elvis Presley",
+  "fausses": [
+   "Johnny Hallyday",
+   "Serge Gainsbourg",
+   "Édith Piaf"
+  ],
+  "theme": "musique"
+ },
+ {
+  "q": "Trois de ces instruments sont à percussion. Lequel non ?",
+  "bonne": "Saxophone",
+  "fausses": [
+   "Tambour",
+   "Xylophone",
+   "Timbale"
+  ],
+  "theme": "musique"
+ },
+ {
+  "q": "Trois de ces groupes sont britanniques. Lequel non ?",
+  "bonne": "ABBA",
+  "fausses": [
+   "Queen",
+   "Oasis",
+   "Coldplay"
+  ],
+  "theme": "musique"
+ },
+ {
+  "q": "Trois de ces instruments ont un clavier. Lequel non ?",
+  "bonne": "Banjo",
+  "fausses": [
+   "Piano",
+   "Orgue",
+   "Clavecin"
+  ],
+  "theme": "musique"
+ },
+ {
+  "q": "Trois de ces sports se jouent avec une raquette. Lequel non ?",
+  "bonne": "Golf",
+  "fausses": [
+   "Tennis",
+   "Badminton",
+   "Squash"
+  ],
+  "theme": "sport"
+ },
+ {
+  "q": "Trois de ces sports sont des sports d'hiver. Lequel non ?",
+  "bonne": "Surf",
+  "fausses": [
+   "Ski",
+   "Curling",
+   "Biathlon"
+  ],
+  "theme": "sport"
+ },
+ {
+  "q": "Trois de ces sports se jouent avec un ballon rond. Lequel non ?",
+  "bonne": "Rugby",
+  "fausses": [
+   "Football",
+   "Basket-ball",
+   "Volley-ball"
+  ],
+  "theme": "sport"
+ },
+ {
+  "q": "Trois de ces maillots existent sur le Tour de France. Lequel non ?",
+  "bonne": "Maillot rose",
+  "fausses": [
+   "Maillot jaune",
+   "Maillot vert",
+   "Maillot à pois"
+  ],
+  "theme": "sport"
+ },
+ {
+  "q": "Trois de ces tournois sont du Grand Chelem. Lequel non ?",
+  "bonne": "Coupe Davis",
+  "fausses": [
+   "Wimbledon",
+   "Roland-Garros",
+   "US Open"
+  ],
+  "theme": "sport"
+ },
+ {
+  "q": "Trois de ces mots sont des nages. Lequel non ?",
+  "bonne": "Plongeon",
+  "fausses": [
+   "Crawl",
+   "Brasse",
+   "Papillon"
+  ],
+  "theme": "sport"
+ },
+ {
+  "q": "Trois de ces villes ont accueilli les JO d'été. Laquelle non ?",
+  "bonne": "Genève",
+  "fausses": [
+   "Paris",
+   "Londres",
+   "Tokyo"
+  ],
+  "theme": "sport"
+ },
+ {
+  "q": "Trois de ces sports sont des arts martiaux. Lequel non ?",
+  "bonne": "Escalade",
+  "fausses": [
+   "Judo",
+   "Karaté",
+   "Taekwondo"
+  ],
+  "theme": "sport"
+ },
+ {
+  "q": "Trois de ces épreuves sont de l'athlétisme. Laquelle non ?",
+  "bonne": "Slalom",
+  "fausses": [
+   "100 mètres",
+   "Saut en longueur",
+   "Lancer du javelot"
+  ],
+  "theme": "sport"
+ },
+ {
+  "q": "Trois de ces noms sont masculins. Lequel est féminin ?",
+  "bonne": "Plage",
+  "fausses": [
+   "Orage",
+   "Nuage",
+   "Village"
+  ],
+  "theme": "langue française"
+ },
+ {
+  "q": "Trois de ces mots sont des synonymes de « content ». Lequel non ?",
+  "bonne": "Furieux",
+  "fausses": [
+   "Heureux",
+   "Ravi",
+   "Joyeux"
+  ],
+  "theme": "langue française"
+ },
+ {
+  "q": "Trois de ces verbes sont du premier groupe. Lequel non ?",
+  "bonne": "Finir",
+  "fausses": [
+   "Chanter",
+   "Danser",
+   "Manger"
+  ],
+  "theme": "langue française"
+ },
+ {
+  "q": "Trois de ces mots sont des palindromes. Lequel non ?",
+  "bonne": "Moteur",
+  "fausses": [
+   "Radar",
+   "Kayak",
+   "Rotor"
+  ],
+  "theme": "langue française"
+ },
+ {
+  "q": "Trois de ces mots sont des figures de style. Lequel non ?",
+  "bonne": "Alinéa",
+  "fausses": [
+   "Métaphore",
+   "Comparaison",
+   "Hyperbole"
+  ],
+  "theme": "langue française"
+ },
+ {
+  "q": "Trois de ces mots sont des conjonctions de coordination. Lequel non ?",
+  "bonne": "Puisque",
+  "fausses": [
+   "Mais",
+   "Donc",
+   "Car"
+  ],
+  "theme": "langue française"
+ },
+ {
+  "q": "Trois de ces noms prennent un x au pluriel. Lequel prend un s ?",
+  "bonne": "Clou",
+  "fausses": [
+   "Bijou",
+   "Caillou",
+   "Genou"
+  ],
+  "theme": "langue française"
+ },
+ {
+  "q": "Trois de ces mots sont des synonymes de « voiture ». Lequel non ?",
+  "bonne": "Wagon",
+  "fausses": [
+   "Auto",
+   "Bagnole",
+   "Automobile"
+  ],
+  "theme": "langue française"
+ },
+ {
+  "q": "Trois de ces mots sont des adverbes. Lequel non ?",
+  "bonne": "Table",
+  "fausses": [
+   "Vite",
+   "Souvent",
+   "Jamais"
+  ],
+  "theme": "langue française"
+ },
+ {
+  "q": "Trois de ces mots ont un accent circonflexe. Lequel non ?",
+  "bonne": "Café",
+  "fausses": [
+   "Forêt",
+   "Hôpital",
+   "Fête"
+  ],
+  "theme": "langue française"
+ },
+ {
+  "q": "Trois de ces auteurs sont français. Lequel non ?",
+  "bonne": "Shakespeare",
+  "fausses": [
+   "Victor Hugo",
+   "Molière",
+   "Balzac"
+  ],
+  "theme": "littérature"
+ },
+ {
+  "q": "Trois de ces romans sont de Victor Hugo. Lequel non ?",
+  "bonne": "Germinal",
+  "fausses": [
+   "Les Misérables",
+   "Notre-Dame de Paris",
+   "Quatrevingt-treize"
+  ],
+  "theme": "littérature"
+ },
+ {
+  "q": "Trois de ces personnages sont dans Astérix. Lequel non ?",
+  "bonne": "Lucky Luke",
+  "fausses": [
+   "Obélix",
+   "Idéfix",
+   "Panoramix"
+  ],
+  "theme": "littérature"
+ },
+ {
+  "q": "Trois de ces contes sont de Perrault. Lequel non ?",
+  "bonne": "Blanche-Neige",
+  "fausses": [
+   "Cendrillon",
+   "Le Petit Chaperon rouge",
+   "La Belle au bois dormant"
+  ],
+  "theme": "littérature"
+ },
+ {
+  "q": "Trois de ces titres sont des fables de La Fontaine. Lequel non ?",
+  "bonne": "Le Vilain Petit Canard",
+  "fausses": [
+   "La Cigale et la Fourmi",
+   "Le Corbeau et le Renard",
+   "Le Lièvre et la Tortue"
+  ],
+  "theme": "littérature"
+ },
+ {
+  "q": "Trois de ces auteurs ont écrit des romans policiers. Lequel non ?",
+  "bonne": "Jean de La Fontaine",
+  "fausses": [
+   "Agatha Christie",
+   "Georges Simenon",
+   "Arthur Conan Doyle"
+  ],
+  "theme": "littérature"
+ },
+ {
+  "q": "Trois de ces romans sont de Jules Verne. Lequel non ?",
+  "bonne": "L'Île au trésor",
+  "fausses": [
+   "Vingt mille lieues sous les mers",
+   "Le Tour du monde en 80 jours",
+   "Voyage au centre de la Terre"
+  ],
+  "theme": "littérature"
+ },
+ {
+  "q": "Trois de ces noms sont ceux des trois mousquetaires. Lequel non ?",
+  "bonne": "Cyrano",
+  "fausses": [
+   "Athos",
+   "Porthos",
+   "Aramis"
+  ],
+  "theme": "littérature"
+ },
+ {
+  "q": "Trois de ces prix récompensent des livres. Lequel non ?",
+  "bonne": "César",
+  "fausses": [
+   "Goncourt",
+   "Renaudot",
+   "Femina"
+  ],
+  "theme": "littérature"
+ },
+ {
+  "q": "Trois de ces hommes sont des poètes. Lequel non ?",
+  "bonne": "Émile Zola",
+  "fausses": [
+   "Baudelaire",
+   "Rimbaud",
+   "Verlaine"
+  ],
+  "theme": "littérature"
+ },
+ {
+  "q": "Trois de ces éléments sont des os. Lequel est un muscle ?",
+  "bonne": "Biceps",
+  "fausses": [
+   "Fémur",
+   "Tibia",
+   "Humérus"
+  ],
+  "theme": "corps humain"
+ },
+ {
+  "q": "Trois de ces éléments sont des organes. Lequel est un os ?",
+  "bonne": "Rotule",
+  "fausses": [
+   "Foie",
+   "Rein",
+   "Poumon"
+  ],
+  "theme": "corps humain"
+ },
+ {
+  "q": "Trois de ces mots sont des sens. Lequel non ?",
+  "bonne": "Mémoire",
+  "fausses": [
+   "Vue",
+   "Ouïe",
+   "Odorat"
+  ],
+  "theme": "corps humain"
+ },
+ {
+  "q": "Trois de ces éléments sont des muscles. Lequel est un os ?",
+  "bonne": "Cubitus",
+  "fausses": [
+   "Biceps",
+   "Triceps",
+   "Deltoïde"
+  ],
+  "theme": "corps humain"
+ },
+ {
+  "q": "Trois de ces parties sont dans l'œil. Laquelle est dans l'oreille ?",
+  "bonne": "Enclume",
+  "fausses": [
+   "Iris",
+   "Pupille",
+   "Rétine"
+  ],
+  "theme": "corps humain"
+ },
+ {
+  "q": "Trois de ces organes sont digestifs. Lequel non ?",
+  "bonne": "Trachée",
+  "fausses": [
+   "Estomac",
+   "Intestin",
+   "Œsophage"
+  ],
+  "theme": "corps humain"
+ },
+ {
+  "q": "Trois de ces éléments sont des vitamines. Lequel est un minéral ?",
+  "bonne": "Calcium",
+  "fausses": [
+   "Vitamine C",
+   "Vitamine D",
+   "Vitamine A"
+  ],
+  "theme": "corps humain"
+ },
+ {
+  "q": "Trois de ces parties sont des doigts de la main. Laquelle non ?",
+  "bonne": "Orteil",
+  "fausses": [
+   "Pouce",
+   "Index",
+   "Majeur"
+  ],
+  "theme": "corps humain"
+ },
+ {
+  "q": "Trois de ces objets sont des couverts. Lequel non ?",
+  "bonne": "Tournevis",
+  "fausses": [
+   "Fourchette",
+   "Cuillère",
+   "Couteau"
+  ],
+  "theme": "vie quotidienne"
+ },
+ {
+  "q": "Trois de ces objets sont des meubles. Lequel non ?",
+  "bonne": "Aspirateur",
+  "fausses": [
+   "Chaise",
+   "Table",
+   "Armoire"
+  ],
+  "theme": "vie quotidienne"
+ },
+ {
+  "q": "Trois de ces mots sont des jours de la semaine. Lequel non ?",
+  "bonne": "Juillet",
+  "fausses": [
+   "Mardi",
+   "Jeudi",
+   "Samedi"
+  ],
+  "theme": "vie quotidienne"
+ },
+ {
+  "q": "Trois de ces mois ont 31 jours. Lequel non ?",
+  "bonne": "Avril",
+  "fausses": [
+   "Janvier",
+   "Mars",
+   "Juillet"
+  ],
+  "theme": "vie quotidienne"
+ },
+ {
+  "q": "Trois de ces lieux sont des pièces d'une maison. Lequel non ?",
+  "bonne": "Terrasse",
+  "fausses": [
+   "Cuisine",
+   "Salon",
+   "Chambre"
+  ],
+  "theme": "vie quotidienne"
+ },
+ {
+  "q": "Trois de ces vêtements se portent aux pieds. Lequel non ?",
+  "bonne": "Écharpe",
+  "fausses": [
+   "Chaussette",
+   "Basket",
+   "Botte"
+  ],
+  "theme": "vie quotidienne"
+ },
+ {
+  "q": "Trois de ces appareils fonctionnent à l'électricité. Lequel non ?",
+  "bonne": "Balai",
+  "fausses": [
+   "Grille-pain",
+   "Mixeur",
+   "Bouilloire"
+  ],
+  "theme": "vie quotidienne"
+ }
+]

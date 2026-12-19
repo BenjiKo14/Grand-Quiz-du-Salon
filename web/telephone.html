@@ -1,0 +1,201 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1">
+<title>Le Grand Quiz du Salon</title>
+<style>
+  * { box-sizing: border-box; }
+  html, body { margin: 0; min-height: 100%; }
+  body { background: #1a0b2e; color: #fff; font-family: "Trebuchet MS", "Segoe UI", system-ui, sans-serif; display: flex; flex-direction: column; min-height: 100vh; min-height: 100dvh; }
+  header { padding: 12px 16px; display: flex; align-items: center; gap: 10px; background: #120622; font-weight: bold; }
+  header i { width: 18px; height: 18px; border-radius: 50%; background: #50298c; }
+  header span:last-child { margin-left: auto; color: #ffd23f; }
+  main { flex: 1; display: flex; flex-direction: column; justify-content: center; gap: 14px; padding: 18px; text-align: center; }
+  h1 { font-size: 26px; margin: 0; color: #ffd23f; text-transform: uppercase; }
+  p { margin: 0; font-size: 18px; line-height: 1.35; color: #d9c8ff; }
+  .gros { font-size: 30px; font-weight: bold; color: #fff; }
+  .enorme { font-size: 64px; font-weight: bold; }
+  input { font: inherit; font-size: 26px; font-weight: bold; text-align: center; width: 100%; padding: 14px; border-radius: 16px; border: 3px solid #50298c; background: #fff; color: #1a0b2e; }
+  input:focus { outline: none; border-color: #ffd23f; }
+  button { font: inherit; font-size: 21px; font-weight: bold; width: 100%; padding: 16px; border: 0; border-radius: 99px; background: #ff3d8b; color: #fff; box-shadow: 0 5px 0 #a3134f; }
+  button:active { transform: translateY(3px); box-shadow: 0 2px 0 #a3134f; }
+  button.second { background: #50298c; box-shadow: 0 5px 0 #2a1245; }
+  .choix { display: flex; flex-direction: column; gap: 12px; }
+  .choix button { border-radius: 18px; display: flex; align-items: center; gap: 12px; text-align: left; background: var(--c); color: var(--t, #fff); box-shadow: 0 5px 0 rgba(0,0,0,.35); min-height: 62px; }
+  .choix button span { flex: none; width: 34px; height: 34px; border-radius: 50%; background: rgba(0,0,0,.25); display: grid; place-items: center; font-size: 17px; }
+  .choix button:disabled { opacity: .3; }
+  .carte { background: #2a1245; border-radius: 18px; padding: 18px; }
+  .bon { background: #0b4d43; } .mauvais { background: #5a0f1c; }
+  .unite { font-size: 18px; color: #d9c8ff; }
+  .avatars { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
+  .avatars button { padding: 6px; border-radius: 18px; background: #2a1245; box-shadow: none; border: 4px solid transparent; }
+  .avatars button svg { width: 100%; height: 84px; display: block; }
+  .avatars button.choisi { border-color: #ffd23f; background: #50298c; }
+  .avatars button:disabled { opacity: .25; }
+  #err { color: #ff8a8a; font-weight: bold; min-height: 22px; }
+</style>
+</head>
+<body>
+<header><i id="pastille"></i><span id="monNom">Le Grand Quiz du Salon</span><span id="mesPoints"></span></header>
+<main id="vue"></main>
+<script src="/web/avatars.js"></script>
+<script>
+'use strict';
+const vue = document.getElementById('vue');
+let jeton = '', etat = null, decalage = 0, cle = '', modifier = false, nomSaisi = '', avatarVoulu = null;
+try { jeton = localStorage.getItem('quiz_jeton') || ''; } catch (e) {}
+const TUILES = [['#ff3d8b', '#fff'], ['#5b8cff', '#fff'], ['#ffd23f', '#1a0b2e'], ['#18c8b0', '#06302a'], ['#a56bff', '#fff'], ['#ff7a3d', '#fff']];
+
+const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const nb = v => Number(v).toLocaleString('fr-FR', { maximumFractionDigits: 2 });
+const avecUnite = (v, u) => nb(v) + (u ? ' ' + u : '');
+const maintenant = () => Date.now() / 1000 + decalage;
+const joueur = id => etat.joueurs.find(j => j.id === id);
+
+async function envoyer(chemin, corps) {
+  try {
+    const r = await fetch(chemin, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(corps || {}) });
+    return await r.json();
+  } catch (e) { return { erreur: 'Connexion perdue. Vérifiez le wifi.' }; }
+}
+function erreur(m) { const e = document.getElementById('err'); if (e) e.textContent = m || ''; }
+async function repondre(valeur) {
+  const d = await envoyer('/api/repondre', { jeton, valeur });
+  if (d.erreur) return erreur(d.erreur);
+  modifier = false; sonder();
+}
+function boutons(options, interdit, lettres) {
+  return '<div class="choix">' + options.map((o, i) => { const c = o.couleur ? [o.couleur, '#1a0b2e'] : TUILES[i % TUILES.length];
+    return '<button data-v="' + esc(o.id) + '" style="--c:' + c[0] + ';--t:' + c[1] + '"' + (o.id === interdit ? ' disabled' : '') + '>' + (lettres ? '<span>' + 'ABCDEF'[i % 6] + '</span>' : '') + esc(o.texte) + '</button>'; }).join('') + '</div><div id="err"></div>';
+}
+function brancher(numerique) {
+  vue.querySelectorAll('.choix button').forEach(b => b.onclick = () => repondre(numerique ? +b.dataset.v : b.dataset.v));
+}
+
+function grilleAvatars(choisi, moiId) {
+  const pris = etat.joueurs.filter(j => j.id !== moiId).map(j => j.avatar);
+  return '<div class="avatars">' + AVATARS.map((a, i) => '<button type="button" data-a="' + i + '" title="' + esc(a.nom) + '"' + (i === choisi ? ' class="choisi"' : '') + (pris.includes(i) ? ' disabled' : '') + '>' + avatarSVG(i) + '</button>').join('') + '</div>';
+}
+function vueRejoindre() {
+  const pris = etat.joueurs.map(j => j.avatar);
+  if (avatarVoulu === null || pris.includes(avatarVoulu)) avatarVoulu = AVATARS.findIndex((a, i) => !pris.includes(i));
+  vue.innerHTML = '<h1>Le Grand Quiz du Salon</h1><form id="f"><input id="nom" maxlength="14" autocomplete="off" autocapitalize="words" placeholder="Votre prénom">' +
+    '<p style="margin:12px 0 8px">Choisissez votre tête :</p>' + grilleAvatars(avatarVoulu, null) + '<div id="err"></div><button>Entrer sur le plateau</button></form>';
+  const champ = document.getElementById('nom'); champ.value = nomSaisi; champ.oninput = () => { nomSaisi = champ.value; };
+  vue.querySelectorAll('.avatars button').forEach(b => b.onclick = () => { avatarVoulu = +b.dataset.a; cle = ''; afficher(); });
+  document.getElementById('f').onsubmit = async ev => {
+    ev.preventDefault();
+    const d = await envoyer('/api/rejoindre', { nom: champ.value, jeton, avatar: avatarVoulu });
+    if (d.erreur) return erreur(d.erreur);
+    jeton = d.jeton; try { localStorage.setItem('quiz_jeton', jeton); } catch (e) {}
+    sonder();
+  };
+}
+function vueLobby(moi) {
+  const n = etat.joueurs.length;
+  vue.innerHTML = '<h1>Bienvenue ' + esc(moi.nom) + ' !</h1><p>' + n + ' candidat' + (n > 1 ? 's' : '') + ' sur le plateau. Vous pouvez encore changer de tête.</p>' + grilleAvatars(moi.avatar, moi.id) + '<div id="err"></div>' +
+    (n >= 2 ? '<button id="go">Tout le monde est là : lancer le show !</button>' : '<p>Il faut au moins 2 joueurs.</p>');
+  vue.querySelectorAll('.avatars button').forEach(b => b.onclick = async () => { const d = await envoyer('/api/rejoindre', { nom: '', jeton, avatar: +b.dataset.a }); if (d.erreur) erreur(d.erreur); sonder(); });
+  const go = document.getElementById('go');
+  if (go) go.onclick = async () => { const d = await envoyer('/api/lancer'); if (d.erreur) erreur(d.erreur); sonder(); };
+}
+function vueOuverture() { vue.innerHTML = '<h1>Le show commence !</h1><p>Regardez la télé : Jean-Mi Paillettes entre en scène.</p>'; }
+function vueVote(moi) {
+  const choisi = etat.moi.reponse, c = etat.vote.candidats;
+  if (choisi) { vue.innerHTML = '<h1>A voté !</h1><div class="carte"><div class="gros">' + esc((c.find(x => x.id === choisi) || {}).nom || '') + '</div></div><p>Résultat sur la télé.</p>'; return; }
+  const dernier = etat.classement[etat.classement.length - 1] === moi.id;
+  vue.innerHTML = '<h1>Quelle manche ?</h1><p>' + (dernier ? 'Vous êtes dernier : votre voix compte double !' : 'Votez pour la prochaine manche.') + '</p>' + boutons(etat.saisie.options, null, false);
+  brancher(false);
+}
+function vueIntro() {
+  const m = etat.manche;
+  vue.innerHTML = '<p>' + (m.finale ? 'La finale' : 'Manche ' + m.numero + ' sur ' + m.total) + '</p><h1>' + esc(m.nom) + '</h1><p>' + esc(m.regle) + '</p>' + (m.mult > 1 ? '<div class="carte gros">Points ×' + m.mult + '</div>' : '');
+}
+function vueTheme(moi) {
+  const t = etat.theme, d = joueur(t.decideur);
+  if (t.choisi) { vue.innerHTML = '<p>Thème choisi</p><h1>' + esc(t.choisi) + '</h1>'; return; }
+  if (t.decideur !== moi.id) { vue.innerHTML = '<h1>Choix du thème</h1><p>' + esc(d ? d.nom : 'Le dernier') + ' choisit le thème des questions.</p>'; return; }
+  vue.innerHTML = '<h1>À vous de choisir !</h1><p>Vous êtes dernier : choisissez le thème qui vous arrange.</p>' + boutons(etat.saisie.options, null, false);
+  brancher(true);
+}
+function vueEcrire() {
+  if (etat.moi.reponse !== null && !modifier) {
+    vue.innerHTML = '<p>' + esc(etat.question.texte) + '</p><div class="carte"><p>Votre mensonge</p><div class="gros">' + esc(etat.moi.reponse) + '</div></div><button class="second" id="mod">Mentir autrement</button>';
+    document.getElementById('mod').onclick = () => { modifier = true; cle = ''; afficher(); };
+    return;
+  }
+  vue.innerHTML = '<p class="gros" style="font-size:21px">' + esc(etat.question.texte) + '</p><form id="f"><input id="val" maxlength="40" autocomplete="off" placeholder="Votre mensonge">' +
+    '<div class="unite">Inventez une fausse réponse crédible</div><div id="err"></div><button>Valider</button></form><p id="chrono"></p>';
+  const champ = document.getElementById('val'); champ.focus();
+  document.getElementById('f').onsubmit = ev => { ev.preventDefault(); if (!champ.value.trim()) return erreur('Écrivez quelque chose !'); repondre(champ.value); };
+}
+function vueQuestion() {
+  const s = etat.saisie, u = s.unite, rep = etat.moi.reponse;
+  if (s.type === 'choix') {
+    if (rep !== null) { const o = s.options.find(x => x.id === rep);
+      vue.innerHTML = '<h1>C\'est noté !</h1><div class="carte"><div class="gros">' + esc(o ? o.texte : '') + '</div></div><p>Regardez la télé.</p>'; return; }
+    vue.innerHTML = '<p class="gros" style="font-size:20px">' + esc(etat.question.texte) + '</p>' + boutons(s.options, etat.moi.interdit, !s.joueurs) + '<p id="chrono"></p>';
+    return brancher(true);
+  }
+  if (rep !== null && !modifier) {
+    vue.innerHTML = '<p>' + esc(etat.question.texte) + '</p><div class="carte"><p>Votre réponse</p><div class="gros">' + avecUnite(rep, u) + '</div></div><button class="second" id="mod">Changer d\'avis</button>';
+    document.getElementById('mod').onclick = () => { modifier = true; cle = ''; afficher(); };
+    return;
+  }
+  vue.innerHTML = '<p class="gros" style="font-size:22px">' + esc(etat.question.texte) + '</p><form id="f"><input id="val" inputmode="decimal" autocomplete="off" placeholder="Votre estimation">' +
+    '<div class="unite">' + (u ? 'en ' + esc(u) : '&nbsp;') + '</div><div id="err"></div><button>Valider</button></form><p id="chrono"></p>';
+  const champ = document.getElementById('val'); champ.focus();
+  document.getElementById('f').onsubmit = ev => {
+    ev.preventDefault();
+    const v = champ.value.replace(/[\s\u202f\u00a0]/g, '').replace(',', '.');
+    if (v === '' || isNaN(Number(v))) return erreur('Entrez un nombre.');
+    repondre(v);
+  };
+}
+function vueReveal(moi) {
+  const res = etat.resultat, g = etat.moi.gain, type = etat.manche.type;
+  if (type === 'pesee' && maintenant() < res.t_verdict) { vue.innerHTML = '<h1>Suspense…</h1><p>Regardez la télé !</p>'; return; }
+  let titre = g > 0 ? 'Bien joué !' : g < 0 ? 'Aïe…' : 'Raté !';
+  if (type === 'qui') titre = g > 0 ? 'Avec la majorité !' : 'Pas comme les autres';
+  if (type === 'pesee') { const l = res.lignes.find(x => x.id === moi.id) || {}; titre = l.proche ? (l.ecart === 0 ? 'Pile dessus !' : 'Le plus proche !') : l.perd ? 'Le plus loin…' : 'Sauvé·e !'; }
+  vue.innerHTML = '<div class="carte ' + (g > 0 ? 'bon' : g < 0 ? 'mauvais' : '') + '"><div class="gros">' + titre + '</div><div class="enorme">' + (g > 0 ? '+' + g : g < 0 ? '−' + (-g) : '0') + '</div><p>point' + (Math.abs(g) > 1 ? 's' : '') + '</p></div>';
+}
+function vueScores(moi) {
+  const rang = etat.classement.indexOf(moi.id) + 1;
+  vue.innerHTML = '<h1>Classement</h1><div class="carte"><div class="gros">' + rang + (rang === 1 ? 'er' : 'e') + ' sur ' + etat.joueurs.length + '</div><p>' + nb(moi.points) + ' points</p></div>';
+}
+function vueFinal(moi) {
+  const gagne = etat.classement[0] === moi.id, g = joueur(etat.classement[0]);
+  vue.innerHTML = '<h1>' + (gagne ? 'Victoire ! 🏆' : 'Partie terminée') + '</h1><p>' + (gagne ? 'Vous remportez le Grand Quiz du Salon.' : esc(g.nom) + ' l\'emporte.') + '</p><div class="carte"><div class="gros">' + nb(moi.points) + ' points</div></div><button id="re">Rejouer</button>';
+  document.getElementById('re').onclick = async () => { await envoyer('/api/lobby'); sonder(); };
+}
+
+function afficher() {
+  const moi = etat.moi && joueur(etat.moi.id), m = etat.manche;
+  document.getElementById('monNom').textContent = moi ? moi.nom : 'Le Grand Quiz du Salon';
+  document.getElementById('pastille').style.background = moi ? moi.couleur : '#50298c';
+  document.getElementById('mesPoints').textContent = moi && !['lobby', 'ouverture'].includes(etat.phase) ? nb(moi.points) + ' pts' : '';
+  const verdict = etat.phase === 'reveal' && etat.resultat && etat.resultat.t_verdict && maintenant() >= etat.resultat.t_verdict;
+  const k = [moi ? moi.id : 'x', etat.phase, m ? m.numero + '.' + m.i_q : '', etat.phase === 'lobby' ? etat.joueurs.map(j => j.avatar).join('') : '', etat.moi ? etat.moi.reponse : '', verdict,
+    etat.theme ? etat.theme.choisi : '', etat.vote ? etat.vote.numero : ''].join('/');
+  if (k === cle) return; cle = k;
+  if (!['question', 'ecrire'].includes(etat.phase)) modifier = false;
+  if (!moi) return vueRejoindre();
+  ({ lobby: vueLobby, ouverture: vueOuverture, vote: vueVote, intro: vueIntro, theme: vueTheme, ecrire: vueEcrire, question: vueQuestion, reveal: vueReveal, scores: vueScores, final: vueFinal })[etat.phase](moi);
+}
+async function sonder() {
+  try {
+    const r = await fetch('/api/etat?jeton=' + encodeURIComponent(jeton)); etat = await r.json();
+    decalage = etat.maintenant - Date.now() / 1000;
+    afficher();
+  } catch (e) {}
+}
+setInterval(sonder, 500); sonder();
+setInterval(() => {
+  const c = document.getElementById('chrono');
+  if (c && etat && ['question', 'ecrire'].includes(etat.phase)) c.textContent = 'Encore ' + Math.max(0, Math.ceil(etat.fin - maintenant())) + ' s';
+}, 250);
+</script>
+</body>
+</html>

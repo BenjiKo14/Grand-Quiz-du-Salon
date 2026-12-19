@@ -1,0 +1,152 @@
+[
+ {
+  "q": "Combien d'années Mathusalem a-t-il vécu ?",
+  "answer": 969,
+  "unit": "ans",
+  "ref": "Genèse 5:27"
+ },
+ {
+  "q": "Combien d'années Hénoc a-t-il vécu avant que Dieu le prenne ?",
+  "answer": 365,
+  "unit": "ans",
+  "ref": "Genèse 5:23-24"
+ },
+ {
+  "q": "Quel âge avait Noé quand le déluge commença ?",
+  "answer": 600,
+  "unit": "ans",
+  "ref": "Genèse 7:6"
+ },
+ {
+  "q": "Quelle était la longueur de l'arche de Noé ?",
+  "answer": 300,
+  "unit": "coudées",
+  "ref": "Genèse 6:15"
+ },
+ {
+  "q": "Quel âge avait Abraham à la naissance d'Isaac ?",
+  "answer": 100,
+  "unit": "ans",
+  "ref": "Genèse 21:5"
+ },
+ {
+  "q": "À quel âge Sara est-elle morte ?",
+  "answer": 127,
+  "unit": "ans",
+  "ref": "Genèse 23:1"
+ },
+ {
+  "q": "Pour combien de sicles d'argent Joseph fut-il vendu aux Ismaélites ?",
+  "answer": 20,
+  "unit": "sicles",
+  "ref": "Genèse 37:28"
+ },
+ {
+  "q": "Combien d'années les Israélites ont-ils séjourné en Égypte ?",
+  "answer": 430,
+  "unit": "ans",
+  "ref": "Exode 12:40"
+ },
+ {
+  "q": "À quel âge Moïse est-il mort ?",
+  "answer": 120,
+  "unit": "ans",
+  "ref": "Deutéronome 34:7"
+ },
+ {
+  "q": "À quel âge Josué est-il mort ?",
+  "answer": 110,
+  "unit": "ans",
+  "ref": "Josué 24:29"
+ },
+ {
+  "q": "Combien d'hommes Gédéon garda-t-il, ceux qui avaient lapé l'eau ?",
+  "answer": 300,
+  "unit": "hommes",
+  "ref": "Juges 7:6-7"
+ },
+ {
+  "q": "Combien d'hommes Samson tua-t-il avec une mâchoire d'âne ?",
+  "answer": 1000,
+  "unit": "hommes",
+  "ref": "Juges 15:15"
+ },
+ {
+  "q": "Combien de prophètes de Baal affrontèrent Élie au Carmel ?",
+  "answer": 450,
+  "unit": "prophètes",
+  "ref": "1 Rois 18:22"
+ },
+ {
+  "q": "Combien Salomon avait-il de femmes princesses (sans les concubines) ?",
+  "answer": 700,
+  "unit": "femmes",
+  "ref": "1 Rois 11:3"
+ },
+ {
+  "q": "Pendant combien d'années le roi Manassé régna-t-il à Jérusalem ?",
+  "answer": 55,
+  "unit": "ans",
+  "ref": "2 Rois 21:1"
+ },
+ {
+  "q": "Quelle était la hauteur de la potence préparée par Haman pour Mardochée ?",
+  "answer": 50,
+  "unit": "coudées",
+  "ref": "Esther 5:14"
+ },
+ {
+  "q": "Quelle était la hauteur de la statue d'or de Nebucadnetsar ?",
+  "answer": 60,
+  "unit": "coudées",
+  "ref": "Daniel 3:1"
+ },
+ {
+  "q": "Combien de fois plus que d'habitude la fournaise fut-elle chauffée ?",
+  "answer": 7,
+  "unit": "fois",
+  "ref": "Daniel 3:19"
+ },
+ {
+  "q": "Combien Ninive comptait-elle d'habitants ne distinguant pas leur droite de leur gauche ?",
+  "answer": 120000,
+  "unit": "personnes",
+  "ref": "Jonas 4:11"
+ },
+ {
+  "q": "Depuis combien d'années l'homme de la piscine de Béthesda était-il malade ?",
+  "answer": 38,
+  "unit": "ans",
+  "ref": "Jean 5:5"
+ },
+ {
+  "q": "Depuis combien de jours Lazare était-il dans le tombeau quand Jésus arriva ?",
+  "answer": 4,
+  "unit": "jours",
+  "ref": "Jean 11:17, 39"
+ },
+ {
+  "q": "Quel âge avait la fille de Jaïrus ?",
+  "answer": 12,
+  "unit": "ans",
+  "ref": "Marc 5:42"
+ },
+ {
+  "q": "Combien de gros poissons les disciples prirent-ils après la résurrection ?",
+  "answer": 153,
+  "unit": "poissons",
+  "ref": "Jean 21:11"
+ },
+ {
+  "q": "Environ combien de personnes furent ajoutées à l'Église le jour de la Pentecôte ?",
+  "answer": 3000,
+  "unit": "personnes",
+  "ref": "Actes 2:41"
+ },
+ {
+  "q": "Combien de personnes se trouvaient sur le navire de Paul avant le naufrage ?",
+  "answer": 276,
+  "unit": "personnes",
+  "ref": "Actes 27:37"
+ }
+]

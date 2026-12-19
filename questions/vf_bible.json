@@ -1,0 +1,242 @@
+[
+ {
+  "q": "Élie fut enlevé au ciel dans un tourbillon.",
+  "vrai": true,
+  "info": "Un char et des chevaux de feu le séparèrent d'Élisée.",
+  "ref": "2 Rois 2:11"
+ },
+ {
+  "q": "Le livre de Jonas précise que c'est une baleine qui l'a avalé.",
+  "vrai": false,
+  "info": "Le texte parle d'« un grand poisson ».",
+  "ref": "Jonas 2:1"
+ },
+ {
+  "q": "La Genèse dit qu'Ève a croqué une pomme.",
+  "vrai": false,
+  "info": "Le texte parle seulement du fruit de l'arbre.",
+  "ref": "Genèse 3:6"
+ },
+ {
+  "q": "Matthieu précise que les mages étaient trois.",
+  "vrai": false,
+  "info": "Leur nombre n'est pas donné ; seuls les trois présents sont cités.",
+  "ref": "Matthieu 2:1, 11"
+ },
+ {
+  "q": "Moïse n'est jamais entré dans le pays de Canaan.",
+  "vrai": true,
+  "info": "Dieu le lui fit voir depuis le mont Nebo, sans qu'il y entre.",
+  "ref": "Deutéronome 34:4"
+ },
+ {
+  "q": "Samson était consacré nazaréen dès le ventre de sa mère.",
+  "vrai": true,
+  "info": "L'ange l'annonce à sa mère avant sa naissance.",
+  "ref": "Juges 13:5"
+ },
+ {
+  "q": "David ramassa trois pierres lisses dans le torrent avant d'affronter Goliath.",
+  "vrai": false,
+  "info": "Il en choisit cinq.",
+  "ref": "1 Samuel 17:40"
+ },
+ {
+  "q": "Le roi Saül était de la tribu de Benjamin.",
+  "vrai": true,
+  "info": "Il le rappelle lui-même : « la plus petite des tribus d'Israël ».",
+  "ref": "1 Samuel 9:21"
+ },
+ {
+  "q": "Paul et Silas chantaient les louanges de Dieu en prison vers minuit.",
+  "vrai": true,
+  "info": "C'était à Philippes, juste avant le tremblement de terre.",
+  "ref": "Actes 16:25-26"
+ },
+ {
+  "q": "Paul appelle Luc « le médecin bien-aimé ».",
+  "vrai": true,
+  "info": "Dans les salutations de l'épître aux Colossiens.",
+  "ref": "Colossiens 4:14"
+ },
+ {
+  "q": "Hérode mourut rongé par les vers, frappé par un ange.",
+  "vrai": true,
+  "info": "Pour n'avoir pas donné gloire à Dieu.",
+  "ref": "Actes 12:23"
+ },
+ {
+  "q": "Matthieu raconte aussi une multiplication pour 4000 hommes.",
+  "vrai": true,
+  "info": "Sans compter les femmes et les enfants, avec sept pains.",
+  "ref": "Matthieu 15:34-38"
+ },
+ {
+  "q": "Dans la parabole, le fils prodigue est le fils aîné.",
+  "vrai": false,
+  "info": "C'est le plus jeune qui réclame sa part.",
+  "ref": "Luc 15:12-13"
+ },
+ {
+  "q": "Zacharie resta muet jusqu'à la naissance de Jean-Baptiste.",
+  "vrai": true,
+  "info": "Pour n'avoir pas cru l'ange Gabriel.",
+  "ref": "Luc 1:20, 63-64"
+ },
+ {
+  "q": "Nicodème était un publicain.",
+  "vrai": false,
+  "info": "C'était un pharisien, un chef des Juifs.",
+  "ref": "Jean 3:1"
+ },
+ {
+  "q": "Le serpent d'airain fut fabriqué par Aaron.",
+  "vrai": false,
+  "info": "C'est Moïse qui le fit et le plaça sur une perche.",
+  "ref": "Nombres 21:9"
+ },
+ {
+  "q": "Ruth était l'arrière-grand-mère du roi David.",
+  "vrai": true,
+  "info": "Ruth, Obed, Isaï, puis David.",
+  "ref": "Ruth 4:13-17"
+ },
+ {
+  "q": "Rachel était la mère de Ruben.",
+  "vrai": false,
+  "info": "Ruben est le premier fils de Léa.",
+  "ref": "Genèse 29:32"
+ },
+ {
+  "q": "Rachel mourut en donnant naissance à Benjamin.",
+  "vrai": true,
+  "info": "Elle l'avait nommé Ben-Oni avant de mourir.",
+  "ref": "Genèse 35:18-19"
+ },
+ {
+  "q": "Élisée fut enlevé au ciel comme son maître Élie.",
+  "vrai": false,
+  "info": "Élisée mourut et fut enterré.",
+  "ref": "2 Rois 13:20"
+ },
+ {
+  "q": "Un mort reprit vie en touchant les os d'Élisée.",
+  "vrai": true,
+  "info": "On l'avait jeté en hâte dans son sépulcre.",
+  "ref": "2 Rois 13:21"
+ },
+ {
+  "q": "Josias devint roi à l'âge de huit ans.",
+  "vrai": true,
+  "info": "Il régna trente et un ans à Jérusalem.",
+  "ref": "2 Rois 22:1"
+ },
+ {
+  "q": "Lazare de Béthanie avait deux frères.",
+  "vrai": false,
+  "info": "Il avait deux sœurs, Marthe et Marie.",
+  "ref": "Jean 11:1-2"
+ },
+ {
+  "q": "Paul fut lapidé à Lystre et laissé pour mort.",
+  "vrai": true,
+  "info": "Il se releva et rentra dans la ville.",
+  "ref": "Actes 14:19-20"
+ },
+ {
+  "q": "Barnabas était originaire de Tarse.",
+  "vrai": false,
+  "info": "Barnabas était un Lévite de Chypre ; Tarse est la ville de Paul.",
+  "ref": "Actes 4:36"
+ },
+ {
+  "q": "Le père de Timothée était grec.",
+  "vrai": true,
+  "info": "Sa mère était une Juive croyante.",
+  "ref": "Actes 16:1"
+ },
+ {
+  "q": "L'Apocalypse est adressée à douze Églises d'Asie.",
+  "vrai": false,
+  "info": "Elle s'adresse à sept Églises.",
+  "ref": "Apocalypse 1:11"
+ },
+ {
+  "q": "Thomas était aussi appelé Didyme.",
+  "vrai": true,
+  "info": "Un surnom qui signifie « jumeau ».",
+  "ref": "Jean 11:16"
+ },
+ {
+  "q": "Salomon demanda à Dieu la richesse et une longue vie.",
+  "vrai": false,
+  "info": "Il demanda un cœur intelligent pour juger le peuple.",
+  "ref": "1 Rois 3:9-11"
+ },
+ {
+  "q": "La généalogie de Jésus dans Matthieu remonte jusqu'à Adam.",
+  "vrai": false,
+  "info": "Matthieu part d'Abraham ; c'est Luc qui remonte jusqu'à Adam.",
+  "ref": "Matthieu 1:1-2"
+ },
+ {
+  "q": "Selon la Genèse, l'arc-en-ciel fut donné à Noé avant le déluge comme avertissement.",
+  "vrai": false,
+  "info": "Il fut donné après, comme signe de l'alliance.",
+  "ref": "Genèse 9:11-13"
+ },
+ {
+  "q": "Moïse reçut la loi sur le mont Carmel.",
+  "vrai": false,
+  "info": "Sur le mont Sinaï ; le Carmel, c'est Élie.",
+  "ref": "Exode 19:20"
+ },
+ {
+  "q": "Agar, la servante de Sara, était égyptienne.",
+  "vrai": true,
+  "info": "Elle fut la mère d'Ismaël.",
+  "ref": "Genèse 16:1"
+ },
+ {
+  "q": "Jacob servit sept ans en tout pour épouser Léa et Rachel.",
+  "vrai": false,
+  "info": "Sept ans pour chacune, soit quatorze ans.",
+  "ref": "Genèse 29:27-30"
+ },
+ {
+  "q": "Moïse avait 80 ans quand il parla à Pharaon.",
+  "vrai": true,
+  "info": "Et Aaron en avait 83.",
+  "ref": "Exode 7:7"
+ },
+ {
+  "q": "Dans Jean, le premier miracle de Jésus est la multiplication des pains.",
+  "vrai": false,
+  "info": "C'est l'eau changée en vin à Cana.",
+  "ref": "Jean 2:11"
+ },
+ {
+  "q": "Zachée promit de rendre le quadruple à ceux qu'il avait lésés.",
+  "vrai": true,
+  "info": "Et de donner la moitié de ses biens aux pauvres.",
+  "ref": "Luc 19:8"
+ },
+ {
+  "q": "Paul écrivit l'épître aux Romains après un long séjour à Rome.",
+  "vrai": false,
+  "info": "Il n'y était pas encore allé et désirait les visiter.",
+  "ref": "Romains 1:10-13"
+ },
+ {
+  "q": "Jean-Baptiste se nourrissait de pain et de poissons au désert.",
+  "vrai": false,
+  "info": "Il mangeait des sauterelles et du miel sauvage.",
+  "ref": "Marc 1:6"
+ },
+ {
+  "q": "Joseph d'Arimathée était un membre distingué du conseil.",
+  "vrai": true,
+  "info": "Il demanda à Pilate le corps de Jésus.",
+  "ref": "Marc 15:43"
+ }
+]

@@ -1,0 +1,1992 @@
+[
+ {
+  "q": "Quel plombier moustachu est la mascotte de Nintendo ?",
+  "bonne": "Mario",
+  "fausses": [
+   "Luigi",
+   "Wario",
+   "Toad"
+  ],
+  "theme": "Jeux vidéo"
+ },
+ {
+  "q": "Dans Pac-Man, que mange-t-il pour pouvoir croquer les fantômes ?",
+  "bonne": "Une super pastille",
+  "fausses": [
+   "Une cerise",
+   "Un champignon",
+   "Une étoile"
+  ],
+  "theme": "Jeux vidéo"
+ },
+ {
+  "q": "Quel jeu consiste à empiler des pièces géométriques qui tombent ?",
+  "bonne": "Tetris",
+  "fausses": [
+   "Pong",
+   "Pac-Man",
+   "Breakout"
+  ],
+  "theme": "Jeux vidéo"
+ },
+ {
+  "q": "Dans la série Zelda, comment s'appelle le héros vêtu de vert ?",
+  "bonne": "Link",
+  "fausses": [
+   "Zelda",
+   "Ganon",
+   "Epona"
+  ],
+  "theme": "Jeux vidéo"
+ },
+ {
+  "q": "Quelle société a créé Sonic le hérisson ?",
+  "bonne": "Sega",
+  "fausses": [
+   "Nintendo",
+   "Sony",
+   "Atari"
+  ],
+  "theme": "Jeux vidéo"
+ },
+ {
+  "q": "Dans Minecraft, quelle créature verte explose près du joueur ?",
+  "bonne": "Le creeper",
+  "fausses": [
+   "Le zombie",
+   "L'enderman",
+   "Le squelette"
+  ],
+  "theme": "Jeux vidéo"
+ },
+ {
+  "q": "Quel Pokémon est le starter de type Feu de la première génération ?",
+  "bonne": "Salamèche",
+  "fausses": [
+   "Bulbizarre",
+   "Carapuce",
+   "Pikachu"
+  ],
+  "theme": "Jeux vidéo"
+ },
+ {
+  "q": "Quelle console portable de Nintendo est sortie en 1989 ?",
+  "bonne": "La Game Boy",
+  "fausses": [
+   "La Nintendo DS",
+   "La Game Boy Advance",
+   "La Nintendo 3DS"
+  ],
+  "theme": "Jeux vidéo"
+ },
+ {
+  "q": "Dans Super Mario, comment s'appelle le dinosaure vert que Mario chevauche ?",
+  "bonne": "Yoshi",
+  "fausses": [
+   "Bowser",
+   "Toad",
+   "Donkey Kong"
+  ],
+  "theme": "Jeux vidéo"
+ },
+ {
+  "q": "Quel studio français a créé Rayman ?",
+  "bonne": "Ubisoft",
+  "fausses": [
+   "Infogrames",
+   "Titus",
+   "Cryo"
+  ],
+  "theme": "Jeux vidéo"
+ },
+ {
+  "q": "Quelle princesse est souvent enlevée par Bowser dans Super Mario ?",
+  "bonne": "Peach",
+  "fausses": [
+   "Daisy",
+   "Zelda",
+   "Rosalina"
+  ],
+  "theme": "Jeux vidéo"
+ },
+ {
+  "q": "Dans quel jeu incarne-t-on l'aventurière Lara Croft ?",
+  "bonne": "Tomb Raider",
+  "fausses": [
+   "Uncharted",
+   "Resident Evil",
+   "Assassin's Creed"
+  ],
+  "theme": "Jeux vidéo"
+ },
+ {
+  "q": "Quelle console Sony est sortie au Japon fin 1994 ?",
+  "bonne": "La PlayStation",
+  "fausses": [
+   "La Dreamcast",
+   "La Saturn",
+   "La Nintendo 64"
+  ],
+  "theme": "Jeux vidéo"
+ },
+ {
+  "q": "Quel jeu d'arcade de 1972 simule un match de tennis de table ?",
+  "bonne": "Pong",
+  "fausses": [
+   "Breakout",
+   "Space Invaders",
+   "Asteroids"
+  ],
+  "theme": "Jeux vidéo"
+ },
+ {
+  "q": "Dans Angry Birds, contre qui les oiseaux se battent-ils ?",
+  "bonne": "Les cochons verts",
+  "fausses": [
+   "Les renards",
+   "Les serpents",
+   "Les rats"
+  ],
+  "theme": "Jeux vidéo"
+ },
+ {
+  "q": "Quel jeu inclus avec la Wii propose tennis et bowling ?",
+  "bonne": "Wii Sports",
+  "fausses": [
+   "Wii Play",
+   "Wii Fit",
+   "Wii Party"
+  ],
+  "theme": "Jeux vidéo"
+ },
+ {
+  "q": "Dans Candy Crush, que faut-il aligner pour les faire disparaître ?",
+  "bonne": "Des bonbons identiques",
+  "fausses": [
+   "Des pièces d'or",
+   "Des cartes",
+   "Des lettres"
+  ],
+  "theme": "Jeux vidéo"
+ },
+ {
+  "q": "Comment s'appelle le roi des Koopas, grand ennemi de Mario ?",
+  "bonne": "Bowser",
+  "fausses": [
+   "Wario",
+   "Ganondorf",
+   "King K. Rool"
+  ],
+  "theme": "Jeux vidéo"
+ },
+ {
+  "q": "Quel jeu Nintendo de 2017 propose d'explorer Hyrule en monde ouvert ?",
+  "bonne": "Zelda : Breath of the Wild",
+  "fausses": [
+   "Zelda : Ocarina of Time",
+   "Zelda : Twilight Princess",
+   "Zelda : Skyward Sword"
+  ],
+  "theme": "Jeux vidéo"
+ },
+ {
+  "q": "De quel pays était originaire Alexey Pajitnov, créateur de Tetris ?",
+  "bonne": "L'URSS (Russie)",
+  "fausses": [
+   "Le Japon",
+   "Les États-Unis",
+   "La Pologne"
+  ],
+  "theme": "Jeux vidéo"
+ },
+ {
+  "q": "Quel footballeur a marqué deux buts de la tête en finale du Mondial 1998 ?",
+  "bonne": "Zinédine Zidane",
+  "fausses": [
+   "Emmanuel Petit",
+   "Didier Deschamps",
+   "Youri Djorkaeff"
+  ],
+  "theme": "People et célébrités"
+ },
+ {
+  "q": "Quel chanteur français est surnommé « l'Idole des jeunes » ?",
+  "bonne": "Johnny Hallyday",
+  "fausses": [
+   "Eddy Mitchell",
+   "Claude François",
+   "Jacques Dutronc"
+  ],
+  "theme": "People et célébrités"
+ },
+ {
+  "q": "Quel acteur joue Obélix dans « Astérix et Obélix contre César » (1999) ?",
+  "bonne": "Gérard Depardieu",
+  "fausses": [
+   "Christian Clavier",
+   "Jean Reno",
+   "Michel Galabru"
+  ],
+  "theme": "People et célébrités"
+ },
+ {
+  "q": "Quel acteur joue Jack Dawson dans « Titanic » ?",
+  "bonne": "Leonardo DiCaprio",
+  "fausses": [
+   "Brad Pitt",
+   "Johnny Depp",
+   "Matt Damon"
+  ],
+  "theme": "People et célébrités"
+ },
+ {
+  "q": "Quelle chanteuse canadienne a chanté « My Heart Will Go On » ?",
+  "bonne": "Céline Dion",
+  "fausses": [
+   "Shania Twain",
+   "Alanis Morissette",
+   "Avril Lavigne"
+  ],
+  "theme": "People et célébrités"
+ },
+ {
+  "q": "Quel tennisman suisse a remporté huit fois Wimbledon ?",
+  "bonne": "Roger Federer",
+  "fausses": [
+   "Rafael Nadal",
+   "Novak Djokovic",
+   "Stan Wawrinka"
+  ],
+  "theme": "People et célébrités"
+ },
+ {
+  "q": "Quel basketteur a porté le numéro 23 aux Chicago Bulls ?",
+  "bonne": "Michael Jordan",
+  "fausses": [
+   "Magic Johnson",
+   "Kobe Bryant",
+   "Larry Bird"
+  ],
+  "theme": "People et célébrités"
+ },
+ {
+  "q": "Quel acteur américain incarne Rocky Balboa au cinéma ?",
+  "bonne": "Sylvester Stallone",
+  "fausses": [
+   "Arnold Schwarzenegger",
+   "Bruce Willis",
+   "Jean-Claude Van Damme"
+  ],
+  "theme": "People et célébrités"
+ },
+ {
+  "q": "Quel chanteur américain est surnommé « le Roi de la pop » ?",
+  "bonne": "Michael Jackson",
+  "fausses": [
+   "Prince",
+   "Elvis Presley",
+   "Stevie Wonder"
+  ],
+  "theme": "People et célébrités"
+ },
+ {
+  "q": "Quel boxeur, né Cassius Clay, est devenu une légende sous un autre nom ?",
+  "bonne": "Mohamed Ali",
+  "fausses": [
+   "Joe Frazier",
+   "George Foreman",
+   "Mike Tyson"
+  ],
+  "theme": "People et célébrités"
+ },
+ {
+  "q": "Quel acteur français a reçu l'Oscar du meilleur acteur pour « The Artist » ?",
+  "bonne": "Jean Dujardin",
+  "fausses": [
+   "Omar Sy",
+   "Gérard Depardieu",
+   "Vincent Cassel"
+  ],
+  "theme": "People et célébrités"
+ },
+ {
+  "q": "Quelle actrice joue Hermione dans la saga Harry Potter au cinéma ?",
+  "bonne": "Emma Watson",
+  "fausses": [
+   "Emma Stone",
+   "Keira Knightley",
+   "Natalie Portman"
+  ],
+  "theme": "People et célébrités"
+ },
+ {
+  "q": "Quel acteur incarne Iron Man dans les films Marvel ?",
+  "bonne": "Robert Downey Jr.",
+  "fausses": [
+   "Chris Evans",
+   "Chris Hemsworth",
+   "Mark Ruffalo"
+  ],
+  "theme": "People et célébrités"
+ },
+ {
+  "q": "Quel chanteur français est l'interprète d'« Alexandrie Alexandra » ?",
+  "bonne": "Claude François",
+  "fausses": [
+   "Michel Sardou",
+   "Joe Dassin",
+   "Michel Polnareff"
+  ],
+  "theme": "People et célébrités"
+ },
+ {
+  "q": "Quel footballeur capitaine de l'Argentine a soulevé la Coupe du monde en 2022 ?",
+  "bonne": "Lionel Messi",
+  "fausses": [
+   "Diego Maradona",
+   "Ángel Di María",
+   "Sergio Agüero"
+  ],
+  "theme": "People et célébrités"
+ },
+ {
+  "q": "Quel nageur français est champion olympique du 200 m nage libre en 2012 ?",
+  "bonne": "Yannick Agnel",
+  "fausses": [
+   "Camille Lacourt",
+   "Florent Manaudou",
+   "Alain Bernard"
+  ],
+  "theme": "People et célébrités"
+ },
+ {
+  "q": "Quel acteur britannique incarne James Bond dans « Casino Royale » (2006) ?",
+  "bonne": "Daniel Craig",
+  "fausses": [
+   "Pierce Brosnan",
+   "Sean Connery",
+   "Roger Moore"
+  ],
+  "theme": "People et célébrités"
+ },
+ {
+  "q": "Quelle chanteuse britannique est l'auteure de l'album « 21 » ?",
+  "bonne": "Adele",
+  "fausses": [
+   "Amy Winehouse",
+   "Rihanna",
+   "Lady Gaga"
+  ],
+  "theme": "People et célébrités"
+ },
+ {
+  "q": "Quel acteur est le célèbre gendarme de Saint-Tropez dans les films ?",
+  "bonne": "Louis de Funès",
+  "fausses": [
+   "Bourvil",
+   "Jean Gabin",
+   "Pierre Richard"
+  ],
+  "theme": "People et célébrités"
+ },
+ {
+  "q": "Quel chanteur est le leader du groupe irlandais U2 ?",
+  "bonne": "Bono",
+  "fausses": [
+   "The Edge",
+   "Sting",
+   "Mick Jagger"
+  ],
+  "theme": "People et célébrités"
+ },
+ {
+  "q": "Quel animateur a présenté « Questions pour un champion » de 1988 à 2016 ?",
+  "bonne": "Julien Lepers",
+  "fausses": [
+   "Jean-Pierre Foucault",
+   "Patrick Sabatier",
+   "Christophe Dechavanne"
+  ],
+  "theme": "Télé et pub"
+ },
+ {
+  "q": "Quel animateur a lancé « Qui veut gagner des millions ? » en France en 2000 ?",
+  "bonne": "Jean-Pierre Foucault",
+  "fausses": [
+   "Arthur",
+   "Julien Courbet",
+   "Laurent Ruquier"
+  ],
+  "theme": "Télé et pub"
+ },
+ {
+  "q": "Dans quel jeu télé achète-t-on des voyelles et fait-on tourner une roue ?",
+  "bonne": "La Roue de la fortune",
+  "fausses": [
+   "Le Juste Prix",
+   "Intervilles",
+   "Fort Boyard"
+  ],
+  "theme": "Télé et pub"
+ },
+ {
+  "q": "Comment s'appelle le vieux barbu qui garde les clés dans Fort Boyard ?",
+  "bonne": "Le père Fouras",
+  "fausses": [
+   "Le père Siméon",
+   "Le père Léon",
+   "Le père Bernard"
+  ],
+  "theme": "Télé et pub"
+ },
+ {
+  "q": "Quelle marque a pour slogan « Parce que vous le valez bien » ?",
+  "bonne": "L'Oréal",
+  "fausses": [
+   "Nivea",
+   "Garnier",
+   "Dove"
+  ],
+  "theme": "Télé et pub"
+ },
+ {
+  "q": "Quelle marque a pour slogan « Just do it » ?",
+  "bonne": "Nike",
+  "fausses": [
+   "Adidas",
+   "Puma",
+   "Reebok"
+  ],
+  "theme": "Télé et pub"
+ },
+ {
+  "q": "Quelle marque de bonbons dit « c'est beau la vie, pour les grands et les petits » ?",
+  "bonne": "Haribo",
+  "fausses": [
+   "Fruit-tella",
+   "Carambar",
+   "Lutti"
+  ],
+  "theme": "Télé et pub"
+ },
+ {
+  "q": "Quelle marque de moutarde a pour slogan « Il n'y a que Maille qui m'aille » ?",
+  "bonne": "Maille",
+  "fausses": [
+   "Amora",
+   "Bornier",
+   "Heinz"
+  ],
+  "theme": "Télé et pub"
+ },
+ {
+  "q": "Quelle chaîne de télévision française a été privatisée en 1987 ?",
+  "bonne": "TF1",
+  "fausses": [
+   "M6",
+   "Canal+",
+   "France 2"
+  ],
+  "theme": "Télé et pub"
+ },
+ {
+  "q": "Quelle chaîne française à abonnement a été lancée en 1984 ?",
+  "bonne": "Canal+",
+  "fausses": [
+   "TF1",
+   "M6",
+   "Arte"
+  ],
+  "theme": "Télé et pub"
+ },
+ {
+  "q": "Dans « Le Juste Prix », que doivent deviner les candidats ?",
+  "bonne": "Le prix d'un produit",
+  "fausses": [
+   "L'âge d'une personne",
+   "Le poids d'un objet",
+   "La date d'un événement"
+  ],
+  "theme": "Télé et pub"
+ },
+ {
+  "q": "Quel feuilleton quotidien de France 3 se déroulait à Marseille, au Mistral ?",
+  "bonne": "Plus belle la vie",
+  "fausses": [
+   "Sous le soleil",
+   "Les Mystères de l'amour",
+   "Un si grand soleil"
+  ],
+  "theme": "Télé et pub"
+ },
+ {
+  "q": "Dans Koh-Lanta, quel objet protège un candidat d'une élimination ?",
+  "bonne": "Le collier d'immunité",
+  "fausses": [
+   "Le totem",
+   "La clé",
+   "L'amulette"
+  ],
+  "theme": "Télé et pub"
+ },
+ {
+  "q": "Sur quelle chaîne passaient « Les Guignols de l'info » ?",
+  "bonne": "Canal+",
+  "fausses": [
+   "TF1",
+   "France 2",
+   "M6"
+  ],
+  "theme": "Télé et pub"
+ },
+ {
+  "q": "Quelle émission jeunesse de TF1 portait le nom de son animatrice Dorothée ?",
+  "bonne": "Le Club Dorothée",
+  "fausses": [
+   "Récré A2",
+   "Hit Machine",
+   "Pop Club"
+  ],
+  "theme": "Télé et pub"
+ },
+ {
+  "q": "Sur quelle chaîne est diffusé « Un dîner presque parfait » ?",
+  "bonne": "M6",
+  "fausses": [
+   "TF1",
+   "France 2",
+   "W9"
+  ],
+  "theme": "Télé et pub"
+ },
+ {
+  "q": "Quel animateur présentait « Le Bigdil » ?",
+  "bonne": "Vincent Lagaf'",
+  "fausses": [
+   "Christophe Dechavanne",
+   "Arthur",
+   "Laurent Ruquier"
+  ],
+  "theme": "Télé et pub"
+ },
+ {
+  "q": "Dans « Des chiffres et des lettres », que cherche-t-on avec les lettres tirées ?",
+  "bonne": "Le mot le plus long",
+  "fausses": [
+   "Le mot le plus court",
+   "Une phrase entière",
+   "Un prénom"
+  ],
+  "theme": "Télé et pub"
+ },
+ {
+  "q": "Quelle marque de chocolat est associée à une vache violette ?",
+  "bonne": "Milka",
+  "fausses": [
+   "Lindt",
+   "Côte d'Or",
+   "Toblerone"
+  ],
+  "theme": "Télé et pub"
+ },
+ {
+  "q": "Quelle marque de café a longtemps eu George Clooney dans ses pubs ?",
+  "bonne": "Nespresso",
+  "fausses": [
+   "Carte Noire",
+   "Senseo",
+   "Tassimo"
+  ],
+  "theme": "Télé et pub"
+ },
+ {
+  "q": "Combien vaut approximativement le nombre pi ?",
+  "bonne": "3,14",
+  "fausses": [
+   "2,71",
+   "1,62",
+   "3,41"
+  ],
+  "theme": "Physique et maths"
+ },
+ {
+  "q": "Quelle unité mesure la force dans le Système international ?",
+  "bonne": "Le newton",
+  "fausses": [
+   "Le joule",
+   "Le watt",
+   "Le pascal"
+  ],
+  "theme": "Physique et maths"
+ },
+ {
+  "q": "Quel savant a découvert la radioactivité naturelle en 1896 ?",
+  "bonne": "Henri Becquerel",
+  "fausses": [
+   "Louis Pasteur",
+   "Ernest Rutherford",
+   "Niels Bohr"
+  ],
+  "theme": "Physique et maths"
+ },
+ {
+  "q": "Quelle est la vitesse de la lumière, environ ?",
+  "bonne": "300 000 km/s",
+  "fausses": [
+   "30 000 km/s",
+   "3 000 000 km/s",
+   "3 000 km/s"
+  ],
+  "theme": "Physique et maths"
+ },
+ {
+  "q": "Quel savant grec aurait crié « Eurêka ! » dans son bain ?",
+  "bonne": "Archimède",
+  "fausses": [
+   "Euclide",
+   "Pythagore",
+   "Thalès"
+  ],
+  "theme": "Physique et maths"
+ },
+ {
+  "q": "Combien de zéros comporte le nombre un milliard (1 000 000 000) ?",
+  "bonne": "9",
+  "fausses": [
+   "6",
+   "8",
+   "12"
+  ],
+  "theme": "Physique et maths"
+ },
+ {
+  "q": "Quelle unité du Système international mesure la puissance ?",
+  "bonne": "Le watt",
+  "fausses": [
+   "Le volt",
+   "L'ampère",
+   "Le joule"
+  ],
+  "theme": "Physique et maths"
+ },
+ {
+  "q": "Que vaut la somme des angles d'un triangle ?",
+  "bonne": "180 degrés",
+  "fausses": [
+   "90 degrés",
+   "270 degrés",
+   "360 degrés"
+  ],
+  "theme": "Physique et maths"
+ },
+ {
+  "q": "Quel est le nombre suivant : 1, 1, 2, 3, 5, 8, … ?",
+  "bonne": "13",
+  "fausses": [
+   "11",
+   "12",
+   "14"
+  ],
+  "theme": "Physique et maths"
+ },
+ {
+  "q": "Quel théorème relie les côtés d'un triangle rectangle ?",
+  "bonne": "Le théorème de Pythagore",
+  "fausses": [
+   "Le théorème de Thalès",
+   "Le théorème d'Euclide",
+   "Le théorème de Fermat"
+  ],
+  "theme": "Physique et maths"
+ },
+ {
+  "q": "Combien de kelvins correspondent à 0 °C ?",
+  "bonne": "273,15 K",
+  "fausses": [
+   "100 K",
+   "0 K",
+   "373,15 K"
+  ],
+  "theme": "Physique et maths"
+ },
+ {
+  "q": "Que mesure un ampèremètre ?",
+  "bonne": "L'intensité du courant",
+  "fausses": [
+   "La tension",
+   "La résistance",
+   "La puissance"
+  ],
+  "theme": "Physique et maths"
+ },
+ {
+  "q": "Quel savant a formulé la loi de la gravitation universelle ?",
+  "bonne": "Isaac Newton",
+  "fausses": [
+   "Galilée",
+   "Johannes Kepler",
+   "Albert Einstein"
+  ],
+  "theme": "Physique et maths"
+ },
+ {
+  "q": "Combien y a-t-il de secondes dans une heure ?",
+  "bonne": "3 600",
+  "fausses": [
+   "360",
+   "6 000",
+   "1 440"
+  ],
+  "theme": "Physique et maths"
+ },
+ {
+  "q": "Quel préfixe désigne un millionième ?",
+  "bonne": "Micro",
+  "fausses": [
+   "Milli",
+   "Nano",
+   "Pico"
+  ],
+  "theme": "Physique et maths"
+ },
+ {
+  "q": "Combien font 15 % de 200 ?",
+  "bonne": "30",
+  "fausses": [
+   "15",
+   "20",
+   "45"
+  ],
+  "theme": "Physique et maths"
+ },
+ {
+  "q": "Un père a trois fois l'âge de son fils, à eux deux 48 ans. Âge du fils ?",
+  "bonne": "12 ans",
+  "fausses": [
+   "8 ans",
+   "16 ans",
+   "10 ans"
+  ],
+  "theme": "Physique et maths"
+ },
+ {
+  "q": "Quelle est la vitesse du son dans l'air, environ ?",
+  "bonne": "340 m/s",
+  "fausses": [
+   "34 m/s",
+   "3 400 m/s",
+   "340 km/s"
+  ],
+  "theme": "Physique et maths"
+ },
+ {
+  "q": "Quelle particule de l'atome porte une charge négative ?",
+  "bonne": "L'électron",
+  "fausses": [
+   "Le proton",
+   "Le neutron",
+   "Le photon"
+  ],
+  "theme": "Physique et maths"
+ },
+ {
+  "q": "Combien vaut 2 puissance 10 ?",
+  "bonne": "1 024",
+  "fausses": [
+   "1 000",
+   "2 048",
+   "512"
+  ],
+  "theme": "Physique et maths"
+ },
+ {
+  "q": "Que signifie le sigle USB ?",
+  "bonne": "Universal Serial Bus",
+  "fausses": [
+   "Universal Silicon Board",
+   "Unified Serial Bridge",
+   "United System Box"
+  ],
+  "theme": "Internet et technologie"
+ },
+ {
+  "q": "Qui a fondé Facebook en 2004 ?",
+  "bonne": "Mark Zuckerberg",
+  "fausses": [
+   "Bill Gates",
+   "Steve Jobs",
+   "Jack Dorsey"
+  ],
+  "theme": "Internet et technologie"
+ },
+ {
+  "q": "Quelle entreprise a créé le système d'exploitation Windows ?",
+  "bonne": "Microsoft",
+  "fausses": [
+   "Apple",
+   "IBM",
+   "Google"
+  ],
+  "theme": "Internet et technologie"
+ },
+ {
+  "q": "Que signifie « HTTP » dans une adresse web ?",
+  "bonne": "HyperText Transfer Protocol",
+  "fausses": [
+   "HighText Transmission Process",
+   "Hyper Terminal Transfer Page",
+   "Home Text Transfer Protocol"
+  ],
+  "theme": "Internet et technologie"
+ },
+ {
+  "q": "Quel moteur de recherche tire son nom du mot « googol » ?",
+  "bonne": "Google",
+  "fausses": [
+   "Bing",
+   "Yahoo",
+   "Qwant"
+  ],
+  "theme": "Internet et technologie"
+ },
+ {
+  "q": "Combien de bits y a-t-il dans un octet ?",
+  "bonne": "8",
+  "fausses": [
+   "4",
+   "16",
+   "10"
+  ],
+  "theme": "Internet et technologie"
+ },
+ {
+  "q": "Que signifie le sigle SMS ?",
+  "bonne": "Short Message Service",
+  "fausses": [
+   "Simple Mobile Signal",
+   "Smart Message System",
+   "Send My Speech"
+  ],
+  "theme": "Internet et technologie"
+ },
+ {
+  "q": "Comment s'appelle l'assistant vocal d'Apple ?",
+  "bonne": "Siri",
+  "fausses": [
+   "Alexa",
+   "Cortana",
+   "Bixby"
+  ],
+  "theme": "Internet et technologie"
+ },
+ {
+  "q": "Quel réseau social avait un oiseau bleu pour logo avant 2023 ?",
+  "bonne": "Twitter",
+  "fausses": [
+   "Facebook",
+   "Instagram",
+   "Snapchat"
+  ],
+  "theme": "Internet et technologie"
+ },
+ {
+  "q": "Que signifie le sigle PDF ?",
+  "bonne": "Portable Document Format",
+  "fausses": [
+   "Printed Data File",
+   "Personal Document Form",
+   "Public Data Format"
+  ],
+  "theme": "Internet et technologie"
+ },
+ {
+  "q": "Quelle encyclopédie en ligne collaborative est née en 2001 ?",
+  "bonne": "Wikipédia",
+  "fausses": [
+   "Larousse en ligne",
+   "Encarta",
+   "Universalis"
+  ],
+  "theme": "Internet et technologie"
+ },
+ {
+  "q": "Que signifie le sigle GPS ?",
+  "bonne": "Global Positioning System",
+  "fausses": [
+   "General Position Signal",
+   "Global Planet Service",
+   "Geo Positioning Satellite"
+  ],
+  "theme": "Internet et technologie"
+ },
+ {
+  "q": "Comment s'appelle le symbole « @ » en français ?",
+  "bonne": "L'arobase",
+  "fausses": [
+   "L'esperluette",
+   "Le dièse",
+   "Le tilde"
+  ],
+  "theme": "Internet et technologie"
+ },
+ {
+  "q": "Comment s'appelle le symbole « & » en français ?",
+  "bonne": "L'esperluette",
+  "fausses": [
+   "L'arobase",
+   "L'antislash",
+   "Le pied-de-mouche"
+  ],
+  "theme": "Internet et technologie"
+ },
+ {
+  "q": "Que désigne le « cloud » en informatique ?",
+  "bonne": "Du stockage sur serveurs distants",
+  "fausses": [
+   "Un antivirus",
+   "Un type d'écran",
+   "Une clé USB"
+  ],
+  "theme": "Internet et technologie"
+ },
+ {
+  "q": "Quelle société a lancé le premier iPhone en 2007 ?",
+  "bonne": "Apple",
+  "fausses": [
+   "Nokia",
+   "Samsung",
+   "Microsoft"
+  ],
+  "theme": "Internet et technologie"
+ },
+ {
+  "q": "Que signifie « QR code » dans « QR » ?",
+  "bonne": "Quick Response",
+  "fausses": [
+   "Quality Rating",
+   "Quantum Reader",
+   "Quick Registry"
+  ],
+  "theme": "Internet et technologie"
+ },
+ {
+  "q": "Quelle entreprise développe le système Android ?",
+  "bonne": "Google",
+  "fausses": [
+   "Samsung",
+   "Microsoft",
+   "Huawei"
+  ],
+  "theme": "Internet et technologie"
+ },
+ {
+  "q": "Comment appelle-t-on l'arnaque par faux e-mail imitant une banque ?",
+  "bonne": "Le hameçonnage",
+  "fausses": [
+   "Le clonage",
+   "La pixellisation",
+   "Le pare-feu"
+  ],
+  "theme": "Internet et technologie"
+ },
+ {
+  "q": "Qui a cofondé Apple avec Steve Wozniak ?",
+  "bonne": "Steve Jobs",
+  "fausses": [
+   "Bill Gates",
+   "Elon Musk",
+   "Larry Page"
+  ],
+  "theme": "Internet et technologie"
+ },
+ {
+  "q": "Comment s'appelle le capitaine ami de Tintin, grand amateur de whisky ?",
+  "bonne": "Le capitaine Haddock",
+  "fausses": [
+   "Le professeur Tournesol",
+   "Dupont",
+   "Rastapopoulos"
+  ],
+  "theme": "BD, mangas et dessins animés"
+ },
+ {
+  "q": "Quel manga raconte les aventures de Son Goku ?",
+  "bonne": "Dragon Ball",
+  "fausses": [
+   "Naruto",
+   "One Piece",
+   "Bleach"
+  ],
+  "theme": "BD, mangas et dessins animés"
+ },
+ {
+  "q": "Quel héros de One Piece rêve de devenir le roi des pirates ?",
+  "bonne": "Monkey D. Luffy",
+  "fausses": [
+   "Zoro",
+   "Sanji",
+   "Nami"
+  ],
+  "theme": "BD, mangas et dessins animés"
+ },
+ {
+  "q": "Qui est le créateur de Lucky Luke ?",
+  "bonne": "Morris",
+  "fausses": [
+   "Peyo",
+   "Franquin",
+   "Uderzo"
+  ],
+  "theme": "BD, mangas et dessins animés"
+ },
+ {
+  "q": "Comment s'appelle le sorcier ennemi des Schtroumpfs ?",
+  "bonne": "Gargamel",
+  "fausses": [
+   "Saroumane",
+   "Maléfique",
+   "Merlin"
+  ],
+  "theme": "BD, mangas et dessins animés"
+ },
+ {
+  "q": "Quel chien est le héros des Peanuts avec Charlie Brown ?",
+  "bonne": "Snoopy",
+  "fausses": [
+   "Pluto",
+   "Milou",
+   "Scooby-Doo"
+  ],
+  "theme": "BD, mangas et dessins animés"
+ },
+ {
+  "q": "Quel animal est enfermé dans le corps de Naruto ?",
+  "bonne": "Un renard à neuf queues",
+  "fausses": [
+   "Un loup géant",
+   "Un tigre blanc",
+   "Un serpent géant"
+  ],
+  "theme": "BD, mangas et dessins animés"
+ },
+ {
+  "q": "Quel animal accompagne Spirou ?",
+  "bonne": "Spip, un écureuil",
+  "fausses": [
+   "Un chien",
+   "Un chat",
+   "Un perroquet"
+  ],
+  "theme": "BD, mangas et dessins animés"
+ },
+ {
+  "q": "Qui a dessiné « Gaston Lagaffe » ?",
+  "bonne": "André Franquin",
+  "fausses": [
+   "Morris",
+   "Peyo",
+   "Hergé"
+  ],
+  "theme": "BD, mangas et dessins animés"
+ },
+ {
+  "q": "Quel animal est Jerry dans « Tom et Jerry » ?",
+  "bonne": "Une souris",
+  "fausses": [
+   "Un rat",
+   "Un hamster",
+   "Un lapin"
+  ],
+  "theme": "BD, mangas et dessins animés"
+ },
+ {
+  "q": "Quel est le métier de Bob l'éponge ?",
+  "bonne": "Cuisinier au Crabe Croustillant",
+  "fausses": [
+   "Plongeur",
+   "Capitaine pirate",
+   "Facteur"
+  ],
+  "theme": "BD, mangas et dessins animés"
+ },
+ {
+  "q": "Comment s'appelle le héros dresseur de la série Pokémon en version française ?",
+  "bonne": "Sacha",
+  "fausses": [
+   "Pierre",
+   "Ondine",
+   "Jessie"
+  ],
+  "theme": "BD, mangas et dessins animés"
+ },
+ {
+  "q": "Dans quelle ville vivent les Simpson ?",
+  "bonne": "Springfield",
+  "fausses": [
+   "Quahog",
+   "South Park",
+   "Bedrock"
+  ],
+  "theme": "BD, mangas et dessins animés"
+ },
+ {
+  "q": "Que mange Bugs Bunny dans ses dessins animés ?",
+  "bonne": "Des carottes",
+  "fausses": [
+   "De la salade",
+   "Du chou",
+   "Des pommes"
+  ],
+  "theme": "BD, mangas et dessins animés"
+ },
+ {
+  "q": "Comment s'appellent les deux détectives jumeaux de Tintin ?",
+  "bonne": "Dupond et Dupont",
+  "fausses": [
+   "Dupont et Durand",
+   "Dubois et Dupré",
+   "Martin et Martin"
+  ],
+  "theme": "BD, mangas et dessins animés"
+ },
+ {
+  "q": "Comment s'appelle le peuple guerrier de Végéta dans Dragon Ball ?",
+  "bonne": "Les Saiyans",
+  "fausses": [
+   "Les Namekians",
+   "Les Kryptoniens",
+   "Les Jedi"
+  ],
+  "theme": "BD, mangas et dessins animés"
+ },
+ {
+  "q": "Quel dessinateur japonais est surnommé « le dieu du manga » ?",
+  "bonne": "Osamu Tezuka",
+  "fausses": [
+   "Akira Toriyama",
+   "Hayao Miyazaki",
+   "Eiichiro Oda"
+  ],
+  "theme": "BD, mangas et dessins animés"
+ },
+ {
+  "q": "Comment s'appelle le druide du village d'Astérix ?",
+  "bonne": "Panoramix",
+  "fausses": [
+   "Abraracourcix",
+   "Assurancetourix",
+   "Cétautomatix"
+  ],
+  "theme": "BD, mangas et dessins animés"
+ },
+ {
+  "q": "De quelle couleur est le Marsupilami ?",
+  "bonne": "Jaune à taches noires",
+  "fausses": [
+   "Vert",
+   "Rouge",
+   "Bleu"
+  ],
+  "theme": "BD, mangas et dessins animés"
+ },
+ {
+  "q": "Comment s'appelle le cheval de Lucky Luke ?",
+  "bonne": "Jolly Jumper",
+  "fausses": [
+   "Silver",
+   "Pégase",
+   "Rantanplan"
+  ],
+  "theme": "BD, mangas et dessins animés"
+ },
+ {
+  "q": "Qui chante « La Vie en rose » ?",
+  "bonne": "Édith Piaf",
+  "fausses": [
+   "Dalida",
+   "Barbara",
+   "Joséphine Baker"
+  ],
+  "theme": "Chanson française"
+ },
+ {
+  "q": "Qui est l'auteur de « Aux Champs-Élysées » ?",
+  "bonne": "Joe Dassin",
+  "fausses": [
+   "Michel Sardou",
+   "Claude François",
+   "Hervé Vilard"
+  ],
+  "theme": "Chanson française"
+ },
+ {
+  "q": "Quel chanteur a écrit « La Montagne » ?",
+  "bonne": "Jean Ferrat",
+  "fausses": [
+   "Georges Brassens",
+   "Léo Ferré",
+   "Gilbert Bécaud"
+  ],
+  "theme": "Chanson française"
+ },
+ {
+  "q": "Quelle chanteuse a interprété « Paroles, paroles » avec Alain Delon ?",
+  "bonne": "Dalida",
+  "fausses": [
+   "Mireille Mathieu",
+   "Sheila",
+   "Françoise Hardy"
+  ],
+  "theme": "Chanson française"
+ },
+ {
+  "q": "Qui a écrit et chanté « Gorille » ?",
+  "bonne": "Georges Brassens",
+  "fausses": [
+   "Boby Lapointe",
+   "Jacques Brel",
+   "Serge Gainsbourg"
+  ],
+  "theme": "Chanson française"
+ },
+ {
+  "q": "Qui chante « Aux armes et cætera » ?",
+  "bonne": "Serge Gainsbourg",
+  "fausses": [
+   "Johnny Hallyday",
+   "Renaud",
+   "Jean-Jacques Goldman"
+  ],
+  "theme": "Chanson française"
+ },
+ {
+  "q": "Qui chante « Il est cinq heures, Paris s'éveille » ?",
+  "bonne": "Jacques Dutronc",
+  "fausses": [
+   "Michel Polnareff",
+   "Alain Souchon",
+   "Eddy Mitchell"
+  ],
+  "theme": "Chanson française"
+ },
+ {
+  "q": "Qui a écrit « Petite Marie » ?",
+  "bonne": "Francis Cabrel",
+  "fausses": [
+   "Alain Souchon",
+   "Jean-Jacques Goldman",
+   "Renaud"
+  ],
+  "theme": "Chanson française"
+ },
+ {
+  "q": "Qui chante « Mistral gagnant » ?",
+  "bonne": "Renaud",
+  "fausses": [
+   "Francis Cabrel",
+   "Alain Souchon",
+   "Jean-Jacques Goldman"
+  ],
+  "theme": "Chanson française"
+ },
+ {
+  "q": "Quelle chanteuse est l'interprète de « Mon mec à moi » ?",
+  "bonne": "Patricia Kaas",
+  "fausses": [
+   "Zazie",
+   "Jenifer",
+   "Vanessa Paradis"
+  ],
+  "theme": "Chanson française"
+ },
+ {
+  "q": "Quel chanteur belge a sorti « Papaoutai » ?",
+  "bonne": "Stromae",
+  "fausses": [
+   "Angèle",
+   "Jacques Brel",
+   "Maître Gims"
+  ],
+  "theme": "Chanson française"
+ },
+ {
+  "q": "Qui chante « Les Lacs du Connemara » ?",
+  "bonne": "Michel Sardou",
+  "fausses": [
+   "Joe Dassin",
+   "Hervé Vilard",
+   "Michel Delpech"
+  ],
+  "theme": "Chanson française"
+ },
+ {
+  "q": "Qui chante « La Bohème » (1965) ?",
+  "bonne": "Charles Aznavour",
+  "fausses": [
+   "Yves Montand",
+   "Gilbert Bécaud",
+   "Georges Moustaki"
+  ],
+  "theme": "Chanson française"
+ },
+ {
+  "q": "Qui chante « L'Aigle noir » ?",
+  "bonne": "Barbara",
+  "fausses": [
+   "Juliette Gréco",
+   "Françoise Hardy",
+   "Mireille Mathieu"
+  ],
+  "theme": "Chanson française"
+ },
+ {
+  "q": "Quel chanteur est surnommé « le Grand Jacques » ?",
+  "bonne": "Jacques Brel",
+  "fausses": [
+   "Jacques Dutronc",
+   "Jacques Higelin",
+   "Jacques Villeret"
+  ],
+  "theme": "Chanson française"
+ },
+ {
+  "q": "Quelle chanteuse a interprété « Il jouait du piano debout » ?",
+  "bonne": "France Gall",
+  "fausses": [
+   "Sheila",
+   "Sylvie Vartan",
+   "Françoise Hardy"
+  ],
+  "theme": "Chanson française"
+ },
+ {
+  "q": "Quel groupe de rap marseillais a chanté « Demain c'est loin » ?",
+  "bonne": "IAM",
+  "fausses": [
+   "NTM",
+   "Assassin",
+   "Les Sages Poètes de la Rue"
+  ],
+  "theme": "Chanson française"
+ },
+ {
+  "q": "Qui a écrit « Le Déserteur » en 1954 ?",
+  "bonne": "Boris Vian",
+  "fausses": [
+   "Georges Brassens",
+   "Léo Ferré",
+   "Jacques Prévert"
+  ],
+  "theme": "Chanson française"
+ },
+ {
+  "q": "Qui a écrit « Quand la musique est bonne » ?",
+  "bonne": "Jean-Jacques Goldman",
+  "fausses": [
+   "Daniel Balavoine",
+   "Francis Cabrel",
+   "Michel Berger"
+  ],
+  "theme": "Chanson française"
+ },
+ {
+  "q": "Qui a chanté « SOS d'un terrien en détresse » ?",
+  "bonne": "Daniel Balavoine",
+  "fausses": [
+   "Michel Berger",
+   "Johnny Hallyday",
+   "Michel Polnareff"
+  ],
+  "theme": "Chanson française"
+ },
+ {
+  "q": "Quel est le premier long métrage d'animation de Disney, sorti en 1937 ?",
+  "bonne": "Blanche-Neige et les sept nains",
+  "fausses": [
+   "Pinocchio",
+   "Bambi",
+   "Cendrillon"
+  ],
+  "theme": "Disney, Pixar et films d'animation"
+ },
+ {
+  "q": "Comment s'appelle le bonhomme de neige de « La Reine des neiges » ?",
+  "bonne": "Olaf",
+  "fausses": [
+   "Kristoff",
+   "Sven",
+   "Hans"
+  ],
+  "theme": "Disney, Pixar et films d'animation"
+ },
+ {
+  "q": "Comment Carl fait-il voler sa maison dans « Là-haut » ?",
+  "bonne": "Avec des ballons",
+  "fausses": [
+   "Avec des hélices",
+   "Avec un cerf-volant",
+   "Avec des fusées"
+  ],
+  "theme": "Disney, Pixar et films d'animation"
+ },
+ {
+  "q": "Quel film Pixar se passe dans la tête d'une adolescente avec Joie et Tristesse ?",
+  "bonne": "Vice-versa",
+  "fausses": [
+   "Soul",
+   "Coco",
+   "Luca"
+  ],
+  "theme": "Disney, Pixar et films d'animation"
+ },
+ {
+  "q": "Comment s'appelle le singe d'Aladdin ?",
+  "bonne": "Abu",
+  "fausses": [
+   "Rafiki",
+   "Iago",
+   "Génie"
+  ],
+  "theme": "Disney, Pixar et films d'animation"
+ },
+ {
+  "q": "Quel animal est Rémy dans « Ratatouille » ?",
+  "bonne": "Un rat",
+  "fausses": [
+   "Une souris",
+   "Un hamster",
+   "Un cochon"
+  ],
+  "theme": "Disney, Pixar et films d'animation"
+ },
+ {
+  "q": "Quel réalisateur japonais a signé « Le Voyage de Chihiro » ?",
+  "bonne": "Hayao Miyazaki",
+  "fausses": [
+   "Isao Takahata",
+   "Makoto Shinkai",
+   "Mamoru Hosoda"
+  ],
+  "theme": "Disney, Pixar et films d'animation"
+ },
+ {
+  "q": "Quel est l'ours ami de Mowgli dans « Le Livre de la jungle » ?",
+  "bonne": "Baloo",
+  "fausses": [
+   "Bagheera",
+   "Kaa",
+   "Shere Khan"
+  ],
+  "theme": "Disney, Pixar et films d'animation"
+ },
+ {
+  "q": "Quel fruit empoisonné croque Blanche-Neige ?",
+  "bonne": "Une pomme",
+  "fausses": [
+   "Une poire",
+   "Une cerise",
+   "Une pêche"
+  ],
+  "theme": "Disney, Pixar et films d'animation"
+ },
+ {
+  "q": "Quel animal est Po dans « Kung Fu Panda » ?",
+  "bonne": "Un panda",
+  "fausses": [
+   "Un ours brun",
+   "Un tigre",
+   "Un koala"
+  ],
+  "theme": "Disney, Pixar et films d'animation"
+ },
+ {
+  "q": "Comment s'appelle le petit dragon de « Mulan » ?",
+  "bonne": "Mushu",
+  "fausses": [
+   "Cri-Kee",
+   "Pascal",
+   "Sébastien"
+  ],
+  "theme": "Disney, Pixar et films d'animation"
+ },
+ {
+  "q": "Comment s'appelle l'héroïne de « La Petite Sirène » ?",
+  "bonne": "Ariel",
+  "fausses": [
+   "Belle",
+   "Jasmine",
+   "Aurore"
+  ],
+  "theme": "Disney, Pixar et films d'animation"
+ },
+ {
+  "q": "Comment s'appelle le cowboy de « Toy Story » ?",
+  "bonne": "Woody",
+  "fausses": [
+   "Buzz l'Éclair",
+   "Rex",
+   "Jessie"
+  ],
+  "theme": "Disney, Pixar et films d'animation"
+ },
+ {
+  "q": "Quel poisson souffre de pertes de mémoire dans « Le Monde de Nemo » ?",
+  "bonne": "Dory",
+  "fausses": [
+   "Marin",
+   "Gill",
+   "Bruce"
+  ],
+  "theme": "Disney, Pixar et films d'animation"
+ },
+ {
+  "q": "Quel studio japonais a produit « Mon voisin Totoro » ?",
+  "bonne": "Le studio Ghibli",
+  "fausses": [
+   "Toei Animation",
+   "Pixar",
+   "Madhouse"
+  ],
+  "theme": "Disney, Pixar et films d'animation"
+ },
+ {
+  "q": "Quel personnage est le patron des Minions dans « Moi, moche et méchant » ?",
+  "bonne": "Gru",
+  "fausses": [
+   "Vector",
+   "Dr Nefario",
+   "Scarlett"
+  ],
+  "theme": "Disney, Pixar et films d'animation"
+ },
+ {
+  "q": "Quel film Disney se déroule au Mexique autour de la fête des Morts ?",
+  "bonne": "Coco",
+  "fausses": [
+   "Encanto",
+   "Vaiana",
+   "Mulan"
+  ],
+  "theme": "Disney, Pixar et films d'animation"
+ },
+ {
+  "q": "Quelle fleur est enchantée dans « La Belle et la Bête » ?",
+  "bonne": "Une rose",
+  "fausses": [
+   "Une tulipe",
+   "Un lys",
+   "Une orchidée"
+  ],
+  "theme": "Disney, Pixar et films d'animation"
+ },
+ {
+  "q": "Comment s'appelle le dragon de « Dragons », ami de Harold ?",
+  "bonne": "Krokmou",
+  "fausses": [
+   "Shrek",
+   "Mushu",
+   "Smaug"
+  ],
+  "theme": "Disney, Pixar et films d'animation"
+ },
+ {
+  "q": "Combien de cases compte un échiquier ?",
+  "bonne": "64",
+  "fausses": [
+   "49",
+   "81",
+   "100"
+  ],
+  "theme": "Jeux de société et loisirs"
+ },
+ {
+  "q": "Dans quel jeu cherche-t-on un meurtrier, une arme et une pièce ?",
+  "bonne": "Cluedo",
+  "fausses": [
+   "Risk",
+   "Monopoly",
+   "Scrabble"
+  ],
+  "theme": "Jeux de société et loisirs"
+ },
+ {
+  "q": "Combien de lettres un joueur de Scrabble a-t-il sur son chevalet ?",
+  "bonne": "7",
+  "fausses": [
+   "5",
+   "8",
+   "10"
+  ],
+  "theme": "Jeux de société et loisirs"
+ },
+ {
+  "q": "Quel jeu de société consiste à conquérir le monde avec des armées ?",
+  "bonne": "Risk",
+  "fausses": [
+   "Cluedo",
+   "Les Colons de Catane",
+   "Le jeu de dames"
+  ],
+  "theme": "Jeux de société et loisirs"
+ },
+ {
+  "q": "Aux échecs, quelle pièce se déplace uniquement en diagonale ?",
+  "bonne": "Le fou",
+  "fausses": [
+   "La tour",
+   "Le cavalier",
+   "La reine"
+  ],
+  "theme": "Jeux de société et loisirs"
+ },
+ {
+  "q": "Avec combien de dés joue-t-on au Yams ?",
+  "bonne": "5",
+  "fausses": [
+   "3",
+   "4",
+   "6"
+  ],
+  "theme": "Jeux de société et loisirs"
+ },
+ {
+  "q": "Combien de cartes compte un jeu classique sans joker ?",
+  "bonne": "52",
+  "fausses": [
+   "48",
+   "54",
+   "32"
+  ],
+  "theme": "Jeux de société et loisirs"
+ },
+ {
+  "q": "Combien de pièces compte un jeu de dominos double-six ?",
+  "bonne": "28",
+  "fausses": [
+   "21",
+   "36",
+   "32"
+  ],
+  "theme": "Jeux de société et loisirs"
+ },
+ {
+  "q": "Au Pictionary, comment fait-on deviner un mot à son équipe ?",
+  "bonne": "En le dessinant",
+  "fausses": [
+   "En le mimant",
+   "En le chantant",
+   "En l'épelant"
+  ],
+  "theme": "Jeux de société et loisirs"
+ },
+ {
+  "q": "Dans quel jeu de cartes dit-on « Belote, rebelote » ?",
+  "bonne": "La belote",
+  "fausses": [
+   "Le tarot",
+   "Le bridge",
+   "La bataille"
+  ],
+  "theme": "Jeux de société et loisirs"
+ },
+ {
+  "q": "Dans Mille Bornes, quel est le but du jeu ?",
+  "bonne": "Atteindre 1 000 bornes",
+  "fausses": [
+   "Faire dix tours de piste",
+   "Doubler tous les adversaires",
+   "Récolter 100 cartes"
+  ],
+  "theme": "Jeux de société et loisirs"
+ },
+ {
+  "q": "Comment appelle-t-on la situation où le roi est menacé sans issue ?",
+  "bonne": "Échec et mat",
+  "fausses": [
+   "Pat",
+   "Roque",
+   "Prise en passant"
+  ],
+  "theme": "Jeux de société et loisirs"
+ },
+ {
+  "q": "Quel jeu de plateau consiste à bâtir routes et colonies sur une île ?",
+  "bonne": "Les Colons de Catane",
+  "fausses": [
+   "Carcassonne",
+   "Dixit",
+   "Mille Bornes"
+  ],
+  "theme": "Jeux de société et loisirs"
+ },
+ {
+  "q": "Quel loisir consiste à plier du papier ?",
+  "bonne": "L'origami",
+  "fausses": [
+   "L'ikebana",
+   "Le bonsaï",
+   "Le shiatsu"
+  ],
+  "theme": "Jeux de société et loisirs"
+ },
+ {
+  "q": "Combien de quilles place-t-on au bowling ?",
+  "bonne": "10",
+  "fausses": [
+   "9",
+   "12",
+   "15"
+  ],
+  "theme": "Jeux de société et loisirs"
+ },
+ {
+  "q": "Quelle taille a le damier des dames internationales ?",
+  "bonne": "10 × 10 cases",
+  "fausses": [
+   "8 × 8 cases",
+   "12 × 12 cases",
+   "9 × 9 cases"
+  ],
+  "theme": "Jeux de société et loisirs"
+ },
+ {
+  "q": "Quelle combinaison bat un full au poker ?",
+  "bonne": "Un carré",
+  "fausses": [
+   "Une couleur",
+   "Une quinte",
+   "Un brelan"
+  ],
+  "theme": "Jeux de société et loisirs"
+ },
+ {
+  "q": "Quel jeu de stratégie asiatique se joue avec des pierres noires et blanches ?",
+  "bonne": "Le go",
+  "fausses": [
+   "Le mah-jong",
+   "Le shogi",
+   "Les échecs chinois"
+  ],
+  "theme": "Jeux de société et loisirs"
+ },
+ {
+  "q": "Au Memory, que cherche-t-on à retrouver ?",
+  "bonne": "Des paires identiques",
+  "fausses": [
+   "Des suites",
+   "Des cartes plus fortes",
+   "Des couleurs"
+  ],
+  "theme": "Jeux de société et loisirs"
+ },
+ {
+  "q": "Au Jenga, que fait-on à tour de rôle ?",
+  "bonne": "Retirer des blocs sans écrouler la tour",
+  "fausses": [
+   "Empiler des briques le plus haut",
+   "Lancer des dés",
+   "Piocher des cartes"
+  ],
+  "theme": "Jeux de société et loisirs"
+ },
+ {
+  "q": "Complétez : « Qui sème le vent récolte… »",
+  "bonne": "La tempête",
+  "fausses": [
+   "La pluie",
+   "La poussière",
+   "Le soleil"
+  ],
+  "theme": "Proverbes et expressions"
+ },
+ {
+  "q": "Complétez : « Petit à petit, l'oiseau fait… »",
+  "bonne": "Son nid",
+  "fausses": [
+   "Son chant",
+   "Sa route",
+   "Son trou"
+  ],
+  "theme": "Proverbes et expressions"
+ },
+ {
+  "q": "Que signifie « tomber dans les pommes » ?",
+  "bonne": "S'évanouir",
+  "fausses": [
+   "Avoir faim",
+   "Tomber amoureux",
+   "Faire une chute à vélo"
+  ],
+  "theme": "Proverbes et expressions"
+ },
+ {
+  "q": "Que signifie « avoir un chat dans la gorge » ?",
+  "bonne": "Être enroué",
+  "fausses": [
+   "Avoir peur",
+   "Aimer les animaux",
+   "Avoir faim"
+  ],
+  "theme": "Proverbes et expressions"
+ },
+ {
+  "q": "Complétez : « Pierre qui roule n'amasse pas… »",
+  "bonne": "Mousse",
+  "fausses": [
+   "Poussière",
+   "Fortune",
+   "Boue"
+  ],
+  "theme": "Proverbes et expressions"
+ },
+ {
+  "q": "Complétez : « Quand on parle du loup, on en voit… »",
+  "bonne": "La queue",
+  "fausses": [
+   "Les dents",
+   "Les yeux",
+   "Les traces"
+  ],
+  "theme": "Proverbes et expressions"
+ },
+ {
+  "q": "Que signifie « casser les pieds » à quelqu'un ?",
+  "bonne": "L'ennuyer",
+  "fausses": [
+   "Le blesser",
+   "Le faire danser",
+   "Le suivre"
+  ],
+  "theme": "Proverbes et expressions"
+ },
+ {
+  "q": "Que signifie « se mettre sur son trente-et-un » ?",
+  "bonne": "S'habiller élégamment",
+  "fausses": [
+   "Se coucher tôt",
+   "Compter ses sous",
+   "Se tromper de jour"
+  ],
+  "theme": "Proverbes et expressions"
+ },
+ {
+  "q": "Que signifie « chercher midi à quatorze heures » ?",
+  "bonne": "Compliquer les choses",
+  "fausses": [
+   "Être en retard",
+   "Avoir faim",
+   "Se perdre"
+  ],
+  "theme": "Proverbes et expressions"
+ },
+ {
+  "q": "Complétez : « L'habit ne fait pas… »",
+  "bonne": "Le moine",
+  "fausses": [
+   "L'homme",
+   "Le prince",
+   "Le roi"
+  ],
+  "theme": "Proverbes et expressions"
+ },
+ {
+  "q": "Que signifie « avoir les dents longues » ?",
+  "bonne": "Être très ambitieux",
+  "fausses": [
+   "Avoir faim",
+   "Être en colère",
+   "Être vieux"
+  ],
+  "theme": "Proverbes et expressions"
+ },
+ {
+  "q": "Que signifie « être aux anges » ?",
+  "bonne": "Être ravi",
+  "fausses": [
+   "Être mort",
+   "Être croyant",
+   "Être fatigué"
+  ],
+  "theme": "Proverbes et expressions"
+ },
+ {
+  "q": "Que signifie « avoir le cœur sur la main » ?",
+  "bonne": "Être généreux",
+  "fausses": [
+   "Être amoureux",
+   "Être cardiaque",
+   "Être timide"
+  ],
+  "theme": "Proverbes et expressions"
+ },
+ {
+  "q": "Complétez : « Après la pluie, … »",
+  "bonne": "Le beau temps",
+  "fausses": [
+   "La sécheresse",
+   "La boue",
+   "Le vent"
+  ],
+  "theme": "Proverbes et expressions"
+ },
+ {
+  "q": "Complétez : « Qui va à la chasse perd… »",
+  "bonne": "Sa place",
+  "fausses": [
+   "Son chien",
+   "Sa chemise",
+   "Son temps"
+  ],
+  "theme": "Proverbes et expressions"
+ },
+ {
+  "q": "Que signifie « mettre son grain de sel » ?",
+  "bonne": "Donner son avis sans qu'on le demande",
+  "fausses": [
+   "Cuisiner trop salé",
+   "Faire une économie",
+   "Partager son repas"
+  ],
+  "theme": "Proverbes et expressions"
+ },
+ {
+  "q": "Que signifie « avoir du pain sur la planche » ?",
+  "bonne": "Avoir beaucoup de travail",
+  "fausses": [
+   "Être gourmand",
+   "Être pauvre",
+   "Être en retard"
+  ],
+  "theme": "Proverbes et expressions"
+ },
+ {
+  "q": "Que signifie « revenons à nos moutons » ?",
+  "bonne": "Revenons au sujet",
+  "fausses": [
+   "Rentrons à la campagne",
+   "Changeons de métier",
+   "Faisons une pause"
+  ],
+  "theme": "Proverbes et expressions"
+ },
+ {
+  "q": "Complétez : « Qui aime bien châtie… »",
+  "bonne": "Bien",
+  "fausses": [
+   "Mal",
+   "Peu",
+   "Tard"
+  ],
+  "theme": "Proverbes et expressions"
+ },
+ {
+  "q": "Que signifie « faire la grasse matinée » ?",
+  "bonne": "Dormir tard",
+  "fausses": [
+   "Manger gras le matin",
+   "Se lever très tôt",
+   "Faire du sport au réveil"
+  ],
+  "theme": "Proverbes et expressions"
+ }
+]

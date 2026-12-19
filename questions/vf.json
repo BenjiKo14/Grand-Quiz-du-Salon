@@ -1,0 +1,792 @@
+[
+ {
+  "q": "Les pieuvres ont trois cœurs.",
+  "vrai": true,
+  "info": "Deux pour les branchies, un pour le reste du corps."
+ },
+ {
+  "q": "Les chauves-souris sont aveugles.",
+  "vrai": false,
+  "info": "Elles voient, parfois très bien, en plus de l'écholocation."
+ },
+ {
+  "q": "Le cœur d'une crevette se trouve dans sa tête.",
+  "vrai": true,
+  "info": "Il est logé dans le céphalothorax, la partie avant du corps."
+ },
+ {
+  "q": "Les chameaux stockent de l'eau dans leur bosse.",
+  "vrai": false,
+  "info": "Ils y stockent de la graisse, pas de l'eau."
+ },
+ {
+  "q": "Les autruches enfouissent leur tête dans le sable quand elles ont peur.",
+  "vrai": false,
+  "info": "Mythe : elles s'allongent au sol ou s'enfuient très vite."
+ },
+ {
+  "q": "Un escargot peut dormir plusieurs mois d'affilée.",
+  "vrai": true,
+  "info": "Il s'enferme dans sa coquille pendant l'hiver ou les périodes sèches."
+ },
+ {
+  "q": "Les poissons rouges n'ont de mémoire que de trois secondes.",
+  "vrai": false,
+  "info": "Ils retiennent des choses pendant des mois."
+ },
+ {
+  "q": "Les vaches ont un estomac à quatre compartiments.",
+  "vrai": true,
+  "info": "Panse, bonnet, feuillet et caillette."
+ },
+ {
+  "q": "Les girafes ont beaucoup plus de vertèbres cervicales que nous.",
+  "vrai": false,
+  "info": "Comme nous, elles en ont sept, mais elles sont très longues."
+ },
+ {
+  "q": "Les dauphins dorment avec la moitié du cerveau éveillée.",
+  "vrai": true,
+  "info": "Un hémisphère veille pendant que l'autre se repose."
+ },
+ {
+  "q": "Les lions vivent surtout dans la jungle.",
+  "vrai": false,
+  "info": "Ils vivent dans la savane, pas dans la jungle."
+ },
+ {
+  "q": "Chez les manchots empereurs, c'est le mâle qui couve l'œuf.",
+  "vrai": true,
+  "info": "Il le garde sur ses pattes pendant des semaines, sans manger."
+ },
+ {
+  "q": "Les araignées sont des insectes.",
+  "vrai": false,
+  "info": "Ce sont des arachnides, avec huit pattes."
+ },
+ {
+  "q": "Les fourmis n'ont pas de poumons.",
+  "vrai": true,
+  "info": "Elles respirent par de minuscules orifices répartis sur le corps."
+ },
+ {
+  "q": "La couleur rouge met les taureaux en colère.",
+  "vrai": false,
+  "info": "Ils ne distinguent pas le rouge : c'est le mouvement de la cape."
+ },
+ {
+  "q": "Les crocodiles ne peuvent pas tirer la langue.",
+  "vrai": true,
+  "info": "Elle est fixée au plancher de la bouche par une membrane."
+ },
+ {
+  "q": "Les requins n'ont pas un seul os dans le corps.",
+  "vrai": true,
+  "info": "Leur squelette est entièrement en cartilage."
+ },
+ {
+  "q": "Les baleines sont des poissons.",
+  "vrai": false,
+  "info": "Ce sont des mammifères : elles respirent de l'air et allaitent."
+ },
+ {
+  "q": "Les abeilles communiquent entre elles en dansant.",
+  "vrai": true,
+  "info": "La danse indique la direction et la distance des fleurs."
+ },
+ {
+  "q": "Les chats ne perçoivent pas le goût sucré.",
+  "vrai": true,
+  "info": "Il leur manque un récepteur du goût sucré."
+ },
+ {
+  "q": "L'ornithorynque est un mammifère qui pond des œufs.",
+  "vrai": true,
+  "info": "Avec l'échidné, c'est l'un des rares mammifères ovipares."
+ },
+ {
+  "q": "À sa naissance, un bébé kangourou est aussi gros qu'un chat.",
+  "vrai": false,
+  "info": "Il mesure environ 2 cm et pèse moins d'un gramme."
+ },
+ {
+  "q": "Les serpents ont la peau visqueuse.",
+  "vrai": false,
+  "info": "Leur peau est sèche et lisse."
+ },
+ {
+  "q": "Le dromadaire a deux bosses.",
+  "vrai": false,
+  "info": "Il n'en a qu'une ; c'est le chameau de Bactriane qui en a deux."
+ },
+ {
+  "q": "Les loutres de mer peuvent se tenir la patte pendant leur sommeil.",
+  "vrai": true,
+  "info": "Cela évite que le courant ne les sépare."
+ },
+ {
+  "q": "Une tortue peut sortir de sa carapace.",
+  "vrai": false,
+  "info": "La carapace fait partie de son squelette."
+ },
+ {
+  "q": "Un escargot possède des milliers de dents.",
+  "vrai": true,
+  "info": "Elles sont disposées sur sa langue râpeuse, la radula."
+ },
+ {
+  "q": "Une abeille domestique peut piquer un mammifère sans en mourir.",
+  "vrai": false,
+  "info": "Son dard reste planté dans la peau et elle meurt."
+ },
+ {
+  "q": "Un adulte a 206 os.",
+  "vrai": true,
+  "info": "Un bébé en compte environ 300, qui se soudent en grandissant."
+ },
+ {
+  "q": "Nous n'utilisons que 10 % de notre cerveau.",
+  "vrai": false,
+  "info": "Mythe : nous utilisons tout notre cerveau."
+ },
+ {
+  "q": "Le fémur est l'os le plus long du corps humain.",
+  "vrai": true,
+  "info": "Il se trouve dans la cuisse."
+ },
+ {
+  "q": "Le plus petit os du corps humain se trouve dans le pied.",
+  "vrai": false,
+  "info": "C'est l'étrier, dans l'oreille."
+ },
+ {
+  "q": "Les cheveux et les ongles continuent de pousser après la mort.",
+  "vrai": false,
+  "info": "C'est une illusion : la peau se rétracte en se déshydratant."
+ },
+ {
+  "q": "L'estomac produit de l'acide chlorhydrique.",
+  "vrai": true,
+  "info": "Cet acide aide à digérer et détruit beaucoup de microbes."
+ },
+ {
+  "q": "Se raser les poils les fait repousser plus drus.",
+  "vrai": false,
+  "info": "Mythe : la repousse est identique, seule la pointe est plus nette."
+ },
+ {
+  "q": "Le cœur humain bat environ 100 000 fois par jour.",
+  "vrai": true,
+  "info": "Cela fait des dizaines de millions de battements par an."
+ },
+ {
+  "q": "La langue a des zones distinctes pour chaque saveur.",
+  "vrai": false,
+  "info": "Mythe : toutes les zones perçoivent toutes les saveurs."
+ },
+ {
+  "q": "Un adulte a environ cinq litres de sang.",
+  "vrai": true,
+  "info": "Entre 4,5 et 5,5 litres selon la taille."
+ },
+ {
+  "q": "Le foie peut se régénérer après une ablation partielle.",
+  "vrai": true,
+  "info": "Il peut retrouver sa taille en quelques semaines."
+ },
+ {
+  "q": "On perd l'essentiel de sa chaleur par la tête.",
+  "vrai": false,
+  "info": "Mythe : la tête ne perd pas plus de chaleur que n'importe quelle autre partie du corps laissée découverte."
+ },
+ {
+  "q": "Craquer ses doigts provoque de l'arthrose.",
+  "vrai": false,
+  "info": "Aucune étude sérieuse n'a démontré ce lien."
+ },
+ {
+  "q": "La cornée de l'œil ne contient aucun vaisseau sanguin.",
+  "vrai": true,
+  "info": "Elle reste transparente et reçoit l'oxygène de l'air."
+ },
+ {
+  "q": "Le sang dans les veines est bleu.",
+  "vrai": false,
+  "info": "Il est toujours rouge, plus sombre quand il manque d'oxygène."
+ },
+ {
+  "q": "Nos empreintes digitales se forment avant la naissance.",
+  "vrai": true,
+  "info": "Elles apparaissent pendant la grossesse."
+ },
+ {
+  "q": "Le poumon gauche est plus grand que le droit.",
+  "vrai": false,
+  "info": "Il est plus petit, pour laisser de la place au cœur."
+ },
+ {
+  "q": "La peau est le plus grand organe du corps humain.",
+  "vrai": true,
+  "info": "Elle couvre environ 1,5 à 2 m² chez un adulte."
+ },
+ {
+  "q": "Un chewing-gum avalé reste sept ans dans l'estomac.",
+  "vrai": false,
+  "info": "Il est évacué en quelques jours, comme le reste."
+ },
+ {
+  "q": "Le corps d'un adulte est composé d'environ 60 % d'eau.",
+  "vrai": true,
+  "info": "Le pourcentage varie un peu selon l'âge et la corpulence."
+ },
+ {
+  "q": "Un adulte a normalement 36 dents.",
+  "vrai": false,
+  "info": "Il en a 32, dents de sagesse comprises."
+ },
+ {
+  "q": "Le pouce n'a que deux phalanges.",
+  "vrai": true,
+  "info": "Les autres doigts en ont trois."
+ },
+ {
+  "q": "Le son ne se propage pas dans le vide.",
+  "vrai": true,
+  "info": "Il a besoin d'air, d'eau ou d'un autre milieu matériel."
+ },
+ {
+  "q": "La foudre ne frappe jamais deux fois au même endroit.",
+  "vrai": false,
+  "info": "Elle retombe souvent aux mêmes endroits, comme sur les grands pylônes."
+ },
+ {
+  "q": "Le diamant et le graphite sont tous deux faits de carbone.",
+  "vrai": true,
+  "info": "Seule la disposition des atomes change."
+ },
+ {
+  "q": "L'eau bout à 100 °C partout sur Terre.",
+  "vrai": false,
+  "info": "La température d'ébullition baisse avec l'altitude."
+ },
+ {
+  "q": "Le miel ne se périme pratiquement jamais.",
+  "vrai": true,
+  "info": "Très sucré, acide et pauvre en eau, il empêche le développement des microbes."
+ },
+ {
+  "q": "Le verre est un liquide qui coule très lentement.",
+  "vrai": false,
+  "info": "Mythe : c'est un solide amorphe, il ne coule pas."
+ },
+ {
+  "q": "Un éclair est plus chaud que la surface du Soleil.",
+  "vrai": true,
+  "info": "Environ 30 000 °C contre 5 500 °C pour la surface solaire."
+ },
+ {
+  "q": "Un atome est essentiellement constitué de matière dense.",
+  "vrai": false,
+  "info": "Il est presque entièrement vide."
+ },
+ {
+  "q": "Le mercure est liquide à température ambiante.",
+  "vrai": true,
+  "info": "C'est le seul métal dans ce cas."
+ },
+ {
+  "q": "L'or est le meilleur conducteur électrique parmi les métaux.",
+  "vrai": false,
+  "info": "C'est l'argent, devant le cuivre puis l'or."
+ },
+ {
+  "q": "Le symbole chimique de l'or est Ag.",
+  "vrai": false,
+  "info": "C'est Au ; Ag est le symbole de l'argent."
+ },
+ {
+  "q": "La lumière du Soleil met environ huit minutes à atteindre la Terre.",
+  "vrai": true,
+  "info": "Environ 8 minutes et 20 secondes."
+ },
+ {
+  "q": "Le son va plus vite dans l'air que dans l'eau.",
+  "vrai": false,
+  "info": "Il va environ quatre fois plus vite dans l'eau."
+ },
+ {
+  "q": "Une boussole indique le pôle Nord géographique exact.",
+  "vrai": false,
+  "info": "Elle indique le pôle Nord magnétique, qui est un peu décalé."
+ },
+ {
+  "q": "Mendeleïev avait laissé des cases vides dans son tableau périodique.",
+  "vrai": true,
+  "info": "Il avait prédit des éléments qui furent découverts ensuite."
+ },
+ {
+  "q": "L'oxygène est le gaz le plus abondant de l'air.",
+  "vrai": false,
+  "info": "C'est l'azote, avec environ 78 % ; l'oxygène en fait 21 %."
+ },
+ {
+  "q": "Une étoile filante n'est pas une étoile.",
+  "vrai": true,
+  "info": "C'est un petit grain de roche qui brûle dans l'atmosphère."
+ },
+ {
+  "q": "Le zéro absolu vaut −273,15 °C.",
+  "vrai": true,
+  "info": "C'est la température la plus basse possible."
+ },
+ {
+  "q": "Les humains entendent les ultrasons.",
+  "vrai": false,
+  "info": "Ils sont trop aigus : au-delà de 20 000 Hz environ."
+ },
+ {
+  "q": "Le Vatican est le plus petit État du monde.",
+  "vrai": true,
+  "info": "Il fait environ 0,44 km²."
+ },
+ {
+  "q": "Sydney est la capitale de l'Australie.",
+  "vrai": false,
+  "info": "C'est Canberra."
+ },
+ {
+  "q": "La Russie s'étend sur onze fuseaux horaires.",
+  "vrai": true,
+  "info": "Record pour un territoire d'un seul tenant ; avec ses outre-mer, la France en compte encore plus."
+ },
+ {
+  "q": "Le Nil se jette dans la mer Rouge.",
+  "vrai": false,
+  "info": "Il se jette dans la Méditerranée."
+ },
+ {
+  "q": "Istanbul est la capitale de la Turquie.",
+  "vrai": false,
+  "info": "C'est Ankara."
+ },
+ {
+  "q": "La Suisse a quatre langues nationales.",
+  "vrai": true,
+  "info": "Allemand, français, italien et romanche."
+ },
+ {
+  "q": "Le Brésil touche tous les pays d'Amérique du Sud sauf deux.",
+  "vrai": true,
+  "info": "Le Chili et l'Équateur."
+ },
+ {
+  "q": "Le lac Baïkal est le lac le plus profond du monde.",
+  "vrai": true,
+  "info": "Il dépasse 1 600 mètres de profondeur."
+ },
+ {
+  "q": "La Seine traverse la ville de Lyon.",
+  "vrai": false,
+  "info": "Lyon est au confluent du Rhône et de la Saône."
+ },
+ {
+  "q": "Le pays l'Équateur est traversé par la ligne de l'équateur.",
+  "vrai": true,
+  "info": "Son nom vient justement de cette ligne."
+ },
+ {
+  "q": "Le détroit de Gibraltar sépare l'Europe de l'Asie.",
+  "vrai": false,
+  "info": "Il sépare l'Europe de l'Afrique."
+ },
+ {
+  "q": "La Mongolie n'a aucun accès à la mer.",
+  "vrai": true,
+  "info": "Elle est coincée entre la Russie et la Chine."
+ },
+ {
+  "q": "La Corse est la plus grande île de la Méditerranée.",
+  "vrai": false,
+  "info": "C'est la Sicile ; la Corse n'arrive qu'en quatrième position."
+ },
+ {
+  "q": "La guerre de Cent Ans a duré 116 ans.",
+  "vrai": true,
+  "info": "De 1337 à 1453."
+ },
+ {
+  "q": "Napoléon était très petit pour son époque.",
+  "vrai": false,
+  "info": "Il mesurait environ 1,69 m, ce qui était dans la moyenne."
+ },
+ {
+  "q": "La tour Eiffel devait être démontée après vingt ans.",
+  "vrai": true,
+  "info": "Elle a été sauvée grâce à son utilité pour la radio."
+ },
+ {
+  "q": "Les Vikings portaient des casques à cornes.",
+  "vrai": false,
+  "info": "Mythe popularisé au XIXe siècle par des costumes d'opéra."
+ },
+ {
+  "q": "Cléopâtre vivait plus près de l'alunissage que de la construction de la grande pyramide.",
+  "vrai": true,
+  "info": "La pyramide a environ 2 500 ans de plus qu'elle."
+ },
+ {
+  "q": "La Révolution française a débuté en 1798.",
+  "vrai": false,
+  "info": "Elle a débuté en 1789."
+ },
+ {
+  "q": "Louis XIV a régné plus de soixante-dix ans.",
+  "vrai": true,
+  "info": "Il a régné 72 ans, de 1643 à 1715."
+ },
+ {
+  "q": "Christophe Colomb a prouvé que la Terre est ronde.",
+  "vrai": false,
+  "info": "Sa rondeur était connue depuis l'Antiquité."
+ },
+ {
+  "q": "Le mur de Berlin est tombé en 1989.",
+  "vrai": true,
+  "info": "Dans la nuit du 9 au 10 novembre."
+ },
+ {
+  "q": "Jeanne d'Arc est morte guillotinée.",
+  "vrai": false,
+  "info": "Elle a été brûlée vive à Rouen en 1431."
+ },
+ {
+  "q": "Charlemagne a été couronné empereur en l'an 800.",
+  "vrai": true,
+  "info": "Le soir de Noël, à Rome."
+ },
+ {
+  "q": "Le premier homme à marcher sur la Lune est Buzz Aldrin.",
+  "vrai": false,
+  "info": "C'est Neil Armstrong, en 1969."
+ },
+ {
+  "q": "Le Titanic a coulé en 1912.",
+  "vrai": true,
+  "info": "Lors de son voyage inaugural, dans la nuit du 14 au 15 avril."
+ },
+ {
+  "q": "La guillotine a été construite par le docteur Guillotin.",
+  "vrai": false,
+  "info": "Il l'a seulement proposée ; elle a été conçue par Antoine Louis."
+ },
+ {
+  "q": "La Statue de la Liberté est un cadeau de la France aux États-Unis.",
+  "vrai": true,
+  "info": "Elle a été offerte en 1886."
+ },
+ {
+  "q": "Marie-Antoinette a dit : « Qu'ils mangent de la brioche ! »",
+  "vrai": false,
+  "info": "Aucune preuve : la phrase lui est attribuée à tort."
+ },
+ {
+  "q": "Les Jeux olympiques modernes ont débuté à Athènes en 1896.",
+  "vrai": true,
+  "info": "Ils ont été relancés par Pierre de Coubertin."
+ },
+ {
+  "q": "Le Moyen Âge a duré environ un siècle.",
+  "vrai": false,
+  "info": "Il a duré environ mille ans."
+ },
+ {
+  "q": "Gutenberg a mis au point l'imprimerie à caractères mobiles au XVe siècle.",
+  "vrai": true,
+  "info": "Sa Bible date des années 1450."
+ },
+ {
+  "q": "Le roquefort est fabriqué avec du lait de brebis.",
+  "vrai": true,
+  "info": "Et il mûrit dans les caves de Roquefort-sur-Soulzon."
+ },
+ {
+  "q": "Le chocolat blanc contient de la poudre de cacao.",
+  "vrai": false,
+  "info": "Il ne contient que du beurre de cacao."
+ },
+ {
+  "q": "La tomate est botaniquement un fruit.",
+  "vrai": true,
+  "info": "Comme le concombre, l'aubergine et le poivron."
+ },
+ {
+  "q": "Les champignons sont des végétaux.",
+  "vrai": false,
+  "info": "Ils forment un règne à part, plus proche des animaux."
+ },
+ {
+  "q": "Le safran est l'une des épices les plus chères du monde.",
+  "vrai": true,
+  "info": "Il faut plus de 100 000 fleurs pour obtenir un kilo de safran."
+ },
+ {
+  "q": "Les trous de l'emmental viennent de petits vers.",
+  "vrai": false,
+  "info": "Ils sont dus à des bulles de gaz produites pendant l'affinage."
+ },
+ {
+  "q": "Les petits grains d'une fraise sont ses vrais fruits.",
+  "vrai": true,
+  "info": "La partie rouge et charnue est le réceptacle de la fleur."
+ },
+ {
+  "q": "Le piquant du piment vient surtout de ses pépins.",
+  "vrai": false,
+  "info": "La capsaïcine se concentre dans les membranes blanches."
+ },
+ {
+  "q": "La vanille est une orchidée.",
+  "vrai": true,
+  "info": "La gousse est le fruit d'une orchidée grimpante."
+ },
+ {
+  "q": "Le thé vert et le thé noir viennent de plantes différentes.",
+  "vrai": false,
+  "info": "Même plante, mais une transformation différente."
+ },
+ {
+  "q": "Le camembert est originaire de Bretagne.",
+  "vrai": false,
+  "info": "Il est originaire de Normandie."
+ },
+ {
+  "q": "Le caviar est fait d'œufs d'esturgeon.",
+  "vrai": true,
+  "info": "Les œufs d'autres poissons sont des succédanés."
+ },
+ {
+  "q": "La cacahuète est un fruit à coque.",
+  "vrai": false,
+  "info": "C'est une légumineuse, comme le haricot."
+ },
+ {
+  "q": "L'ananas pousse sur un arbre.",
+  "vrai": false,
+  "info": "Il pousse sur une plante basse, proche du sol."
+ },
+ {
+  "q": "Le poivre noir et le poivre blanc viennent du même poivrier.",
+  "vrai": true,
+  "info": "La différence vient de la récolte et du traitement."
+ },
+ {
+  "q": "Le mot « oiseau » contient les cinq voyelles a, e, i, o et u.",
+  "vrai": true,
+  "info": "O-I-S-E-A-U : tout y est."
+ },
+ {
+  "q": "Le mot « amour » peut être féminin au pluriel.",
+  "vrai": true,
+  "info": "On dit « de belles amours »."
+ },
+ {
+  "q": "Le mot « œufs » se prononce avec un f final.",
+  "vrai": false,
+  "info": "On dit « eu » : le f ne se prononce pas au pluriel."
+ },
+ {
+  "q": "L'Académie française a été fondée par Napoléon.",
+  "vrai": false,
+  "info": "Elle a été créée par Richelieu, en 1635."
+ },
+ {
+  "q": "Le mot « délice » est masculin au singulier et féminin au pluriel.",
+  "vrai": true,
+  "info": "On dit un délice, mais de grandes délices."
+ },
+ {
+  "q": "En français, la lettre la plus fréquente est le a.",
+  "vrai": false,
+  "info": "C'est le e."
+ },
+ {
+  "q": "Le mot « abricot » vient de l'arabe.",
+  "vrai": true,
+  "info": "Par l'arabe « al-barquq », lui-même issu du latin via le grec."
+ },
+ {
+  "q": "Le mot « ketchup » est d'origine italienne.",
+  "vrai": false,
+  "info": "Il viendrait d'un mot chinois du Sud désignant une sauce de poisson fermenté."
+ },
+ {
+  "q": "On dit « le haricot » car le h est aspiré.",
+  "vrai": true,
+  "info": "On ne fait donc pas la liaison : « les haricots »."
+ },
+ {
+  "q": "Le four à micro-ondes a été découvert par hasard.",
+  "vrai": true,
+  "info": "Percy Spencer a vu une barre chocolatée fondre dans sa poche."
+ },
+ {
+  "q": "Le stylo à bille a été inventé par Marcel Bich.",
+  "vrai": false,
+  "info": "Il a été inventé par le Hongrois László Bíró ; Bich l'a popularisé."
+ },
+ {
+  "q": "Louis Braille a mis au point son alphabet à quinze ans.",
+  "vrai": true,
+  "info": "C'est un système de points en relief pour les aveugles."
+ },
+ {
+  "q": "Les frères Lumière ont projeté leur premier film public en 1925.",
+  "vrai": false,
+  "info": "C'était en 1895, à Paris."
+ },
+ {
+  "q": "Le premier vol humain en ballon a eu lieu en 1783.",
+  "vrai": true,
+  "info": "Grâce aux frères Montgolfier."
+ },
+ {
+  "q": "Le Velcro s'inspire des fruits de la bardane.",
+  "vrai": true,
+  "info": "Georges de Mestral s'en est inspiré en promenant son chien."
+ },
+ {
+  "q": "Internet et le Web, c'est exactement la même chose.",
+  "vrai": false,
+  "info": "Le Web n'est qu'un des services qui fonctionnent sur Internet."
+ },
+ {
+  "q": "Le Rubik's Cube a été inventé par un Hongrois.",
+  "vrai": true,
+  "info": "Ernő Rubik l'a inventé en 1974."
+ },
+ {
+  "q": "La plus ancienne photographie conservée date du XXe siècle.",
+  "vrai": false,
+  "info": "Elle date d'environ 1826, par Nicéphore Niépce."
+ },
+ {
+  "q": "Les briques Lego sont une invention danoise.",
+  "vrai": true,
+  "info": "L'entreprise est née au Danemark."
+ },
+ {
+  "q": "Alexander Fleming a découvert la pénicilline en 1950.",
+  "vrai": false,
+  "info": "C'était en 1928."
+ },
+ {
+  "q": "Un jour sur Vénus dure plus longtemps qu'une année vénusienne.",
+  "vrai": true,
+  "info": "Elle tourne sur elle-même très lentement, en 243 jours."
+ },
+ {
+  "q": "Saturne est la seule planète du système solaire à avoir des anneaux.",
+  "vrai": false,
+  "info": "Jupiter, Uranus et Neptune en ont aussi."
+ },
+ {
+  "q": "La Terre est légèrement aplatie aux pôles.",
+  "vrai": true,
+  "info": "Sa rotation la fait bomber à l'équateur."
+ },
+ {
+  "q": "La Grande Muraille de Chine est visible à l'œil nu depuis la Lune.",
+  "vrai": false,
+  "info": "Elle est bien trop fine pour être vue de si loin."
+ },
+ {
+  "q": "Les astronautes grandissent de quelques centimètres dans l'espace.",
+  "vrai": true,
+  "info": "Sans pesanteur, la colonne vertébrale se détend."
+ },
+ {
+  "q": "La face cachée de la Lune est toujours dans l'obscurité.",
+  "vrai": false,
+  "info": "Elle est éclairée tour à tour ; on ne la voit juste jamais."
+ },
+ {
+  "q": "La Lune s'éloigne de la Terre de quelques centimètres par an.",
+  "vrai": true,
+  "info": "Environ 3,8 cm par an."
+ },
+ {
+  "q": "Pluton est toujours classée parmi les planètes.",
+  "vrai": false,
+  "info": "Elle est une planète naine depuis 2006."
+ },
+ {
+  "q": "Plus d'un million de Terres pourraient tenir dans le Soleil.",
+  "vrai": true,
+  "info": "Environ 1,3 million."
+ },
+ {
+  "q": "Les saisons sont dues à la distance entre la Terre et le Soleil.",
+  "vrai": false,
+  "info": "Elles sont dues à l'inclinaison de l'axe de la Terre."
+ },
+ {
+  "q": "Un marathon fait 42,195 km.",
+  "vrai": true,
+  "info": "Cette distance a été fixée aux JO de Londres en 1908."
+ },
+ {
+  "q": "Une équipe de rugby à XV compte 13 joueurs sur le terrain.",
+  "vrai": false,
+  "info": "Elle en compte 15 ; c'est le rugby à XIII qui en compte 13."
+ },
+ {
+  "q": "Au tennis, « love » signifie zéro.",
+  "vrai": true,
+  "info": "L'origine est discutée : « l'œuf » (le zéro) ou le fait de jouer « pour l'amour » du jeu."
+ },
+ {
+  "q": "Un parcours de golf standard compte 24 trous.",
+  "vrai": false,
+  "info": "Il en compte 18."
+ },
+ {
+  "q": "Le Tour de France a été créé en 1953.",
+  "vrai": false,
+  "info": "La première édition date de 1903."
+ },
+ {
+  "q": "Une partie d'échecs débute avec 32 pièces.",
+  "vrai": true,
+  "info": "Seize par joueur."
+ },
+ {
+  "q": "Le score parfait au bowling est de 200 points.",
+  "vrai": false,
+  "info": "C'est 300 points, soit douze strikes d'affilée."
+ },
+ {
+  "q": "Le bananier est un arbre.",
+  "vrai": false,
+  "info": "C'est une immense plante herbacée, pas un arbre."
+ },
+ {
+  "q": "Les bananes sont très légèrement radioactives.",
+  "vrai": true,
+  "info": "Elles contiennent du potassium 40, sans aucun danger."
+ },
+ {
+  "q": "La tour Eiffel garde la même hauteur été comme hiver.",
+  "vrai": false,
+  "info": "Le métal se dilate avec la chaleur : elle grandit de plusieurs centimètres en été."
+ },
+ {
+  "q": "Les pommes flottent sur l'eau.",
+  "vrai": true,
+  "info": "Environ un quart de leur volume est de l'air."
+ },
+ {
+  "q": "Les premières carottes cultivées étaient violettes ou jaunes.",
+  "vrai": true,
+  "info": "La carotte orange est apparue bien plus tard."
+ }
+]

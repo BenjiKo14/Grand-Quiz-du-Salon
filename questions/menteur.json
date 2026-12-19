@@ -1,0 +1,642 @@
+[
+ {
+  "q": "En 1932, l'armée australienne a mené (et perdu) une « guerre » contre quel animal ?",
+  "vrai": "Les émeus",
+  "leurres": [
+   "Les lapins",
+   "Les kangourous"
+  ]
+ },
+ {
+  "q": "Le mot « silhouette » vient d'Étienne de Silhouette. Quelle fonction occupait-il en 1759 ?",
+  "vrai": "Contrôleur général des finances",
+  "leurres": [
+   "Ministre de la Marine",
+   "Directeur de la Monnaie"
+  ]
+ },
+ {
+  "q": "Charles Boycott, dont le nom a donné le verbe « boycotter », était en Irlande…",
+  "vrai": "Régisseur de domaines agricoles",
+  "leurres": [
+   "Banquier de Dublin",
+   "Maître d'école"
+  ]
+ },
+ {
+  "q": "Eugène Poubelle, qui a imposé le récipient à ordures en 1884, était…",
+  "vrai": "Préfet de la Seine",
+  "leurres": [
+   "Maire de Lyon",
+   "Ministre de l'Intérieur"
+  ]
+ },
+ {
+  "q": "Le bégonia doit son nom à Michel Bégon. Quelle charge exerçait-il ?",
+  "vrai": "Intendant des Antilles françaises",
+  "leurres": [
+   "Jardinier du roi",
+   "Médecin de la Marine"
+  ]
+ },
+ {
+  "q": "Jean Nicot, qui a donné son nom à la nicotine, était…",
+  "vrai": "Ambassadeur de France au Portugal",
+  "leurres": [
+   "Apothicaire à Lyon",
+   "Capitaine de navire"
+  ]
+ },
+ {
+  "q": "Le Post-it est né d'une invention ratée. Quelle sorte de colle avait été mise au point ?",
+  "vrai": "Une colle très peu collante",
+  "leurres": [
+   "Une colle trop liquide",
+   "Une colle qui sèche à la lumière"
+  ]
+ },
+ {
+  "q": "Le Velcro a été inspiré à George de Mestral par quoi, accroché au pelage de son chien ?",
+  "vrai": "Les fruits de la bardane",
+  "leurres": [
+   "Des épines de châtaigne",
+   "Des brins de lierre"
+  ]
+ },
+ {
+  "q": "Le Frisbee doit son nom à une entreprise dont les produits servaient de modèle aux disques. Lesquels ?",
+  "vrai": "Des moules à tarte",
+  "leurres": [
+   "Des couvercles de poêle",
+   "Des plateaux de service"
+  ]
+ },
+ {
+  "q": "Que signifie « leg godt », expression danoise à l'origine du nom Lego ?",
+  "vrai": "Joue bien",
+  "leurres": [
+   "Construis vite",
+   "Petite brique"
+  ]
+ },
+ {
+  "q": "Le Kleenex a d'abord été commercialisé en 1924 pour faire quoi ?",
+  "vrai": "Retirer le maquillage",
+  "leurres": [
+   "Éponger les larmes",
+   "Nettoyer les lunettes"
+  ]
+ },
+ {
+  "q": "Le mot « robot », popularisé par une pièce de Karel Čapek, vient d'un mot tchèque signifiant…",
+  "vrai": "Corvée",
+  "leurres": [
+   "Machine",
+   "Serviteur"
+  ]
+ },
+ {
+  "q": "En hawaïen, que signifie littéralement « ukulele » ?",
+  "vrai": "La puce sauteuse",
+  "leurres": [
+   "La petite harpe",
+   "Le chant joyeux"
+  ]
+ },
+ {
+  "q": "En japonais, que signifie littéralement « karaoké » ?",
+  "vrai": "Orchestre vide",
+  "leurres": [
+   "Chanson facile",
+   "Voix libre"
+  ]
+ },
+ {
+  "q": "Le mot « bikini » vient d'un atoll où ont eu lieu, en 1946…",
+  "vrai": "Des essais nucléaires",
+  "leurres": [
+   "Des fouilles archéologiques",
+   "Des fêtes de pêcheurs"
+  ]
+ },
+ {
+  "q": "Le mot « quiche » vient d'un mot allemand qui signifie…",
+  "vrai": "Gâteau",
+  "leurres": [
+   "Tarte salée",
+   "Œuf battu"
+  ]
+ },
+ {
+  "q": "Le mot « calepin » vient du nom d'Ambrogio Calepino, auteur de quoi ?",
+  "vrai": "Un dictionnaire latin",
+  "leurres": [
+   "Un livre de comptes",
+   "Un traité de calligraphie"
+  ]
+ },
+ {
+  "q": "Quel animal australien produit des crottes en forme de cubes ?",
+  "vrai": "Le wombat",
+  "leurres": [
+   "Le koala",
+   "L'ornithorynque"
+  ]
+ },
+ {
+  "q": "Quel marsupial a des empreintes digitales presque impossibles à distinguer de celles des humains ?",
+  "vrai": "Le koala",
+  "leurres": [
+   "Le kangourou",
+   "Le wombat"
+  ]
+ },
+ {
+  "q": "Pourquoi les loutres de mer se tiennent-elles parfois la patte pendant leur sommeil ?",
+  "vrai": "Pour ne pas se séparer",
+  "leurres": [
+   "Pour se réchauffer",
+   "Pour marquer leur territoire"
+  ]
+ },
+ {
+  "q": "Comment dit-on en anglais un groupe de flamants roses ?",
+  "vrai": "Une « flamboyance »",
+  "leurres": [
+   "Une « parade »",
+   "Une « rosée »"
+  ]
+ },
+ {
+  "q": "Quel minuscule animal a survécu à une exposition directe au vide spatial en 2007 ?",
+  "vrai": "Le tardigrade",
+  "leurres": [
+   "Le rotifère",
+   "Le collembole"
+  ]
+ },
+ {
+  "q": "Comment appelle-t-on le dernier du classement général du Tour de France ?",
+  "vrai": "La lanterne rouge",
+  "leurres": [
+   "Le fanion jaune",
+   "Le cadet vert"
+  ]
+ },
+ {
+  "q": "Quel animal a failli déclencher une guerre entre les États-Unis et le Royaume-Uni en 1859 ?",
+  "vrai": "Un cochon",
+  "leurres": [
+   "Un cheval",
+   "Un chien"
+  ]
+ },
+ {
+  "q": "La guerre de 1739 entre l'Angleterre et l'Espagne porte le nom de quoi ?",
+  "vrai": "L'oreille de Jenkins",
+  "leurres": [
+   "Le nez de Walpole",
+   "Le chapeau de Drake"
+  ]
+ },
+ {
+  "q": "Comment surnomme-t-on le conflit de 1838 entre la France et le Mexique ?",
+  "vrai": "La guerre des Pâtisseries",
+  "leurres": [
+   "La guerre du Sucre",
+   "La guerre des Vins"
+  ]
+ },
+ {
+  "q": "Pierre le Grand a instauré en Russie une taxe sur quoi ?",
+  "vrai": "La barbe",
+  "leurres": [
+   "Les chapeaux",
+   "Les bottes"
+  ]
+ },
+ {
+  "q": "Un impôt anglais de 1696, supprimé en 1851, portait sur quoi ?",
+  "vrai": "Les fenêtres",
+  "leurres": [
+   "Les miroirs",
+   "Les escaliers"
+  ]
+ },
+ {
+  "q": "Les carrés du QR code ont été inspirés à son inventeur par quel jeu ?",
+  "vrai": "Le jeu de go",
+  "leurres": [
+   "Les échecs",
+   "Le mah-jong"
+  ]
+ },
+ {
+  "q": "Ernő Rubik a conçu son cube pour aider ses étudiants à comprendre quoi ?",
+  "vrai": "La géométrie dans l'espace",
+  "leurres": [
+   "La cristallographie",
+   "La résistance des matériaux"
+  ]
+ },
+ {
+  "q": "Quel nom portait le jeu de Lizzie Magie, ancêtre du Monopoly ?",
+  "vrai": "The Landlord's Game",
+  "leurres": [
+   "The Banker's Race",
+   "The Property Club"
+  ]
+ },
+ {
+  "q": "Avant de s'appeler Scrabble, le jeu d'Alfred Butts a porté quel nom ?",
+  "vrai": "Lexiko",
+  "leurres": [
+   "Motorama",
+   "Alphabeto"
+  ]
+ },
+ {
+  "q": "Le Bluetooth doit son nom à un roi viking surnommé comment ?",
+  "vrai": "Harald à la dent bleue",
+  "leurres": [
+   "Harald Main-de-fer",
+   "Erik le Bleu"
+  ]
+ },
+ {
+  "q": "Que fabriquait l'entreprise Nintendo à sa création ?",
+  "vrai": "Des cartes à jouer",
+  "leurres": [
+   "Des jouets en bois",
+   "Des boîtes à musique"
+  ]
+ },
+ {
+  "q": "Outre ses téléphones, quel produit l'entreprise Nokia a-t-elle fabriqué ?",
+  "vrai": "Des bottes en caoutchouc",
+  "leurres": [
+   "Des skis de fond",
+   "Des motoneiges"
+  ]
+ },
+ {
+  "q": "Avant les motos et les voitures, Suzuki fabriquait…",
+  "vrai": "Des métiers à tisser",
+  "leurres": [
+   "Des machines à coudre",
+   "Des moulins à vent"
+  ]
+ },
+ {
+  "q": "Le ketchup descend d'une sauce chinoise à base de quoi ?",
+  "vrai": "Poisson fermenté",
+  "leurres": [
+   "Haricots rouges",
+   "Algues séchées"
+  ]
+ },
+ {
+  "q": "Botaniquement, la cacahuète appartient à quelle famille ?",
+  "vrai": "Les légumineuses",
+  "leurres": [
+   "Les rosacées",
+   "Les solanacées"
+  ]
+ },
+ {
+  "q": "Le mot « pedigree » vient de la forme d'un quoi sur les arbres généalogiques ?",
+  "vrai": "Un pied de grue",
+  "leurres": [
+   "Une patte de lion",
+   "Une corne de bélier"
+  ]
+ },
+ {
+  "q": "Le mot « chandail » vient du nom des marchands de quoi aux Halles ?",
+  "vrai": "D'ail",
+  "leurres": [
+   "De laine",
+   "De lin"
+  ]
+ },
+ {
+  "q": "À Athènes, on votait l'exil d'un citoyen en inscrivant son nom sur quoi ?",
+  "vrai": "Un tesson de poterie",
+  "leurres": [
+   "Une tablette de cire",
+   "Une feuille d'olivier"
+  ]
+ },
+ {
+  "q": "Pourquoi les prétendants aux magistratures romaines ont-ils donné leur nom au « candidat » ?",
+  "vrai": "Ils portaient une toge blanche",
+  "leurres": [
+   "Ils offraient des chandelles",
+   "Ils avaient la tête rasée"
+  ]
+ },
+ {
+  "q": "Quel pionnier français a inventé le mot « avion » ?",
+  "vrai": "Clément Ader",
+  "leurres": [
+   "Louis Blériot",
+   "Henri Giffard"
+  ]
+ },
+ {
+  "q": "Le dollar descend du « thaler », monnaie frappée dans quelle vallée de Bohême ?",
+  "vrai": "Joachimsthal",
+  "leurres": [
+   "Karlsbad",
+   "Pilsen"
+  ]
+ },
+ {
+  "q": "Le mot « denim » vient de quoi ?",
+  "vrai": "De Nîmes",
+  "leurres": [
+   "De Denver",
+   "De Dinan"
+  ]
+ },
+ {
+  "q": "Que signifie littéralement « emoji » en japonais ?",
+  "vrai": "Image-lettre",
+  "leurres": [
+   "Visage-bulle",
+   "Humeur-dessin"
+  ]
+ },
+ {
+  "q": "Comment s'appelle la fleur géante qui sent la chair en décomposition, surnommée « fleur cadavre » ?",
+  "vrai": "L'arum titan",
+  "leurres": [
+   "Le nénuphar géant",
+   "L'orchidée-fantôme"
+  ]
+ },
+ {
+  "q": "Comment s'appelle l'embout en plastique ou en métal au bout d'un lacet ?",
+  "vrai": "Le ferret",
+  "leurres": [
+   "La barrette",
+   "Le fuseau"
+  ]
+ },
+ {
+  "q": "Comment appelle-t-on le signe « ‽ », mélange de point d'interrogation et d'exclamation ?",
+  "vrai": "L'interrobang",
+  "leurres": [
+   "Le point d'ironie",
+   "L'exclamatif"
+  ]
+ },
+ {
+  "q": "Comment s'appelle l'espace lisse situé entre les deux sourcils ?",
+  "vrai": "La glabelle",
+  "leurres": [
+   "Le tragus",
+   "L'hélix"
+  ]
+ },
+ {
+  "q": "Comment s'appelle la petite gouttière entre le nez et la lèvre supérieure ?",
+  "vrai": "Le philtrum",
+  "leurres": [
+   "La lunule",
+   "Le frein"
+  ]
+ },
+ {
+  "q": "Comment nomme-t-on les taches lumineuses qu'on voit en se frottant les yeux ?",
+  "vrai": "Des phosphènes",
+  "leurres": [
+   "Des scotomes",
+   "Des éclairs rétiniens"
+  ]
+ },
+ {
+  "q": "Comment s'appelle l'odeur de la terre sèche après la pluie ?",
+  "vrai": "Le pétrichor",
+  "leurres": [
+   "L'ozonisme",
+   "L'humosphère"
+  ]
+ },
+ {
+  "q": "Comment appelle-t-on une phrase qui contient toutes les lettres de l'alphabet ?",
+  "vrai": "Un pangramme",
+  "leurres": [
+   "Un abécédaire",
+   "Un holorime"
+  ]
+ },
+ {
+  "q": "Quelle lettre Georges Perec a-t-il totalement évitée dans « La Disparition » ?",
+  "vrai": "La lettre e",
+  "leurres": [
+   "La lettre a",
+   "La lettre s"
+  ]
+ },
+ {
+  "q": "Quel pays est le seul à avoir un drapeau national qui n'est pas rectangulaire ?",
+  "vrai": "Le Népal",
+  "leurres": [
+   "Le Bhoutan",
+   "Le Sri Lanka"
+  ]
+ },
+ {
+  "q": "« Canada » vient d'un mot iroquoien signifiant…",
+  "vrai": "Village",
+  "leurres": [
+   "Grande rivière",
+   "Terre froide"
+  ]
+ },
+ {
+  "q": "Hors du sport, quoi a donné lieu à des médailles olympiques de 1912 à 1948 ?",
+  "vrai": "Les concours d'art",
+  "leurres": [
+   "Les concours de cuisine",
+   "Les défilés militaires"
+  ]
+ },
+ {
+  "q": "Quelle épreuve collective de traction a été olympique jusqu'en 1920 ?",
+  "vrai": "Le tir à la corde",
+  "leurres": [
+   "Le lancer de tronc",
+   "La lutte à la ceinture"
+  ]
+ },
+ {
+  "q": "Quel nom le ping-pong a-t-il porté à ses débuts en Angleterre ?",
+  "vrai": "Whiff-whaff",
+  "leurres": [
+   "Tap-tap",
+   "Table-ball"
+  ]
+ },
+ {
+  "q": "Le badminton doit son nom à quoi ?",
+  "vrai": "Un château anglais",
+  "leurres": [
+   "Un inventeur indien",
+   "Un village du Pakistan"
+  ]
+ },
+ {
+  "q": "Dans quels contenants étaient accrochés les premiers « paniers » de basket-ball ?",
+  "vrai": "Des paniers à pêches",
+  "leurres": [
+   "Des seaux de pêcheur",
+   "Des corbeilles à linge"
+  ]
+ },
+ {
+  "q": "Quel instrument de musique à base de verres Benjamin Franklin a-t-il inventé ?",
+  "vrai": "L'harmonica de verre",
+  "leurres": [
+   "Le violon à clé",
+   "La flûte de cristal"
+  ]
+ },
+ {
+  "q": "Le mot « paparazzi » vient du nom d'un personnage de quel film ?",
+  "vrai": "La Dolce Vita",
+  "leurres": [
+   "Huit et demi",
+   "Les Vitelloni"
+  ]
+ },
+ {
+  "q": "Comment dit-on en anglais un groupe de corbeaux ?",
+  "vrai": "Un « murder » (meurtre)",
+  "leurres": [
+   "Une « ombre »",
+   "Un « conseil »"
+  ]
+ },
+ {
+  "q": "Comment dit-on en anglais un groupe de hiboux ?",
+  "vrai": "Un « parlement »",
+  "leurres": [
+   "Un « sénat »",
+   "Une « veillée »"
+  ]
+ },
+ {
+  "q": "Chez les papillons, où se trouvent notamment les récepteurs du goût ?",
+  "vrai": "Sur les pattes",
+  "leurres": [
+   "Sur les ailes",
+   "Dans les yeux"
+  ]
+ },
+ {
+  "q": "Où se trouvent les « oreilles » du grillon ?",
+  "vrai": "Sur les pattes avant",
+  "leurres": [
+   "Sous les ailes",
+   "À la base des antennes"
+  ]
+ },
+ {
+  "q": "Quel perroquet néo-zélandais, nocturne, ne sait pas voler ?",
+  "vrai": "Le kakapo",
+  "leurres": [
+   "Le kéa",
+   "Le takahé"
+  ]
+ },
+ {
+  "q": "Quel oiseau australien peut imiter le bruit d'une tronçonneuse ?",
+  "vrai": "L'oiseau-lyre",
+  "leurres": [
+   "L'émeu",
+   "Le casoar"
+  ]
+ },
+ {
+  "q": "Quel mammifère pond des œufs et possède un éperon venimeux ?",
+  "vrai": "L'ornithorynque",
+  "leurres": [
+   "Le tatou",
+   "Le koala"
+  ]
+ },
+ {
+  "q": "Dans un amphithéâtre romain, que désignait un « vomitorium » ?",
+  "vrai": "Un passage vers les gradins",
+  "leurres": [
+   "Une salle de banquet",
+   "Un puits à eau"
+  ]
+ },
+ {
+  "q": "Quel métier manuel Louis XVI pratiquait-il en passe-temps ?",
+  "vrai": "La serrurerie",
+  "leurres": [
+   "La poterie",
+   "La verrerie"
+  ]
+ },
+ {
+  "q": "Isaac Newton a longtemps dirigé quelle institution, traquant les faux-monnayeurs ?",
+  "vrai": "La Monnaie royale",
+  "leurres": [
+   "La Banque d'Angleterre",
+   "La Poste royale"
+  ]
+ },
+ {
+  "q": "À quoi sert le petit trou dans le capuchon d'un stylo Bic ?",
+  "vrai": "Réduire le risque d'étouffement",
+  "leurres": [
+   "Équilibrer la pression",
+   "Faire sécher l'encre"
+  ]
+ },
+ {
+  "q": "Quel métier exerçait Vincenzo Peruggia, voleur de la Joconde en 1911 ?",
+  "vrai": "Vitrier",
+  "leurres": [
+   "Plombier",
+   "Garçon de café"
+  ]
+ },
+ {
+  "q": "Peyo a inventé le mot « schtroumpf » en demandant de lui passer quoi à table ?",
+  "vrai": "Le sel",
+  "leurres": [
+   "Le beurre",
+   "Le poivre"
+  ]
+ },
+ {
+  "q": "Quel prénom Walt Disney voulait-il d'abord donner à Mickey Mouse ?",
+  "vrai": "Mortimer",
+  "leurres": [
+   "Montgomery",
+   "Maurice"
+  ]
+ },
+ {
+  "q": "Winnie l'ourson doit son nom à une ourse du zoo de Londres, venue de quelle ville ?",
+  "vrai": "Winnipeg",
+  "leurres": [
+   "Winchester",
+   "Vancouver"
+  ]
+ },
+ {
+  "q": "Quel prénom Conan Doyle envisageait-il d'abord pour Sherlock Holmes ?",
+  "vrai": "Sherrinford",
+  "leurres": [
+   "Sherwood",
+   "Shelton"
+  ]
+ }
+]

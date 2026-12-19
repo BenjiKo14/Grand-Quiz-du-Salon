@@ -1,0 +1,2692 @@
+[
+ {
+  "q": "Quelle est la capitale de l'Australie ?",
+  "bonne": "Canberra",
+  "fausses": [
+   "Sydney",
+   "Melbourne",
+   "Perth"
+  ],
+  "theme": "géographie"
+ },
+ {
+  "q": "Quel fleuve traverse Paris ?",
+  "bonne": "La Seine",
+  "fausses": [
+   "La Loire",
+   "La Marne",
+   "Le Rhône"
+  ],
+  "theme": "géographie"
+ },
+ {
+  "q": "Quel est le plus grand océan du monde ?",
+  "bonne": "L'océan Pacifique",
+  "fausses": [
+   "L'océan Atlantique",
+   "L'océan Indien",
+   "L'océan Arctique"
+  ],
+  "theme": "géographie"
+ },
+ {
+  "q": "Dans quel pays se trouve la ville de Marrakech ?",
+  "bonne": "Le Maroc",
+  "fausses": [
+   "La Tunisie",
+   "L'Égypte",
+   "L'Algérie"
+  ],
+  "theme": "géographie"
+ },
+ {
+  "q": "Quelle est la capitale du Canada ?",
+  "bonne": "Ottawa",
+  "fausses": [
+   "Toronto",
+   "Montréal",
+   "Vancouver"
+  ],
+  "theme": "géographie"
+ },
+ {
+  "q": "Quel est le plus haut sommet des Alpes ?",
+  "bonne": "Le mont Blanc",
+  "fausses": [
+   "Le Cervin",
+   "Le mont Rose",
+   "L'Eiger"
+  ],
+  "theme": "géographie"
+ },
+ {
+  "q": "Quel pays a la forme d'une botte ?",
+  "bonne": "L'Italie",
+  "fausses": [
+   "L'Espagne",
+   "La Grèce",
+   "Le Portugal"
+  ],
+  "theme": "géographie"
+ },
+ {
+  "q": "Quelle mer sépare l'Europe de l'Afrique ?",
+  "bonne": "La Méditerranée",
+  "fausses": [
+   "La mer Baltique",
+   "La mer Noire",
+   "La mer du Nord"
+  ],
+  "theme": "géographie"
+ },
+ {
+  "q": "Quel est le plus long fleuve de France ?",
+  "bonne": "La Loire",
+  "fausses": [
+   "La Seine",
+   "Le Rhône",
+   "La Garonne"
+  ],
+  "theme": "géographie"
+ },
+ {
+  "q": "Quelle est la capitale du Brésil ?",
+  "bonne": "Brasilia",
+  "fausses": [
+   "Rio de Janeiro",
+   "São Paulo",
+   "Salvador"
+  ],
+  "theme": "géographie"
+ },
+ {
+  "q": "Dans quelle ville se trouve la tour de Pise ?",
+  "bonne": "Pise",
+  "fausses": [
+   "Florence",
+   "Rome",
+   "Venise"
+  ],
+  "theme": "géographie"
+ },
+ {
+  "q": "Quel désert couvre une grande partie du nord de l'Afrique ?",
+  "bonne": "Le Sahara",
+  "fausses": [
+   "Le Gobi",
+   "Le Kalahari",
+   "L'Atacama"
+  ],
+  "theme": "géographie"
+ },
+ {
+  "q": "Quelle est la capitale de la Turquie ?",
+  "bonne": "Ankara",
+  "fausses": [
+   "Istanbul",
+   "Izmir",
+   "Antalya"
+  ],
+  "theme": "géographie"
+ },
+ {
+  "q": "Quel pays est surnommé « le pays du Soleil-Levant » ?",
+  "bonne": "Le Japon",
+  "fausses": [
+   "La Chine",
+   "La Corée du Sud",
+   "La Thaïlande"
+  ],
+  "theme": "géographie"
+ },
+ {
+  "q": "Quel détroit sépare la France de l'Angleterre ?",
+  "bonne": "Le pas de Calais",
+  "fausses": [
+   "Le détroit de Gibraltar",
+   "Le Bosphore",
+   "Le détroit de Messine"
+  ],
+  "theme": "géographie"
+ },
+ {
+  "q": "Quelle île est la plus grande de la Méditerranée ?",
+  "bonne": "La Sicile",
+  "fausses": [
+   "La Corse",
+   "La Sardaigne",
+   "Chypre"
+  ],
+  "theme": "géographie"
+ },
+ {
+  "q": "Quelle est la capitale de la Suisse ?",
+  "bonne": "Berne",
+  "fausses": [
+   "Zurich",
+   "Genève",
+   "Lausanne"
+  ],
+  "theme": "géographie"
+ },
+ {
+  "q": "Quelle chaîne de montagnes sépare la France de l'Espagne ?",
+  "bonne": "Les Pyrénées",
+  "fausses": [
+   "Les Alpes",
+   "Le Jura",
+   "Les Vosges"
+  ],
+  "theme": "géographie"
+ },
+ {
+  "q": "Quel continent est le plus froid de la planète ?",
+  "bonne": "L'Antarctique",
+  "fausses": [
+   "L'Arctique",
+   "L'Europe",
+   "L'Asie"
+  ],
+  "theme": "géographie"
+ },
+ {
+  "q": "Quel fleuve traverse Le Caire ?",
+  "bonne": "Le Nil",
+  "fausses": [
+   "Le Congo",
+   "Le Niger",
+   "Le Zambèze"
+  ],
+  "theme": "géographie"
+ },
+ {
+  "q": "Dans quelle ville se trouve le Colisée ?",
+  "bonne": "Rome",
+  "fausses": [
+   "Athènes",
+   "Naples",
+   "Milan"
+  ],
+  "theme": "géographie"
+ },
+ {
+  "q": "Quel pays possède la ville de Tombouctou ?",
+  "bonne": "Le Mali",
+  "fausses": [
+   "Le Sénégal",
+   "Le Niger",
+   "Le Tchad"
+  ],
+  "theme": "géographie"
+ },
+ {
+  "q": "Quel est le chef-lieu de la région Bretagne ?",
+  "bonne": "Rennes",
+  "fausses": [
+   "Nantes",
+   "Brest",
+   "Quimper"
+  ],
+  "theme": "géographie"
+ },
+ {
+  "q": "Quel est le plus grand pays du monde par sa superficie ?",
+  "bonne": "La Russie",
+  "fausses": [
+   "Le Canada",
+   "La Chine",
+   "Les États-Unis"
+  ],
+  "theme": "géographie"
+ },
+ {
+  "q": "Qui était le roi de France surnommé « le Roi-Soleil » ?",
+  "bonne": "Louis XIV",
+  "fausses": [
+   "Louis XIII",
+   "Louis XV",
+   "Louis XVI"
+  ],
+  "theme": "histoire"
+ },
+ {
+  "q": "En quelle année a eu lieu la prise de la Bastille ?",
+  "bonne": "1789",
+  "fausses": [
+   "1776",
+   "1799",
+   "1815"
+  ],
+  "theme": "histoire"
+ },
+ {
+  "q": "Quel général français a été sacré empereur en 1804 ?",
+  "bonne": "Napoléon Bonaparte",
+  "fausses": [
+   "Charlemagne",
+   "Louis XVIII",
+   "Charles de Gaulle"
+  ],
+  "theme": "histoire"
+ },
+ {
+  "q": "Quelle civilisation a construit les pyramides de Gizeh ?",
+  "bonne": "Les Égyptiens",
+  "fausses": [
+   "Les Mayas",
+   "Les Romains",
+   "Les Perses"
+  ],
+  "theme": "histoire"
+ },
+ {
+  "q": "Quelle jeune fille a été brûlée à Rouen en 1431 ?",
+  "bonne": "Jeanne d'Arc",
+  "fausses": [
+   "Aliénor d'Aquitaine",
+   "Marie-Antoinette",
+   "Catherine de Médicis"
+  ],
+  "theme": "histoire"
+ },
+ {
+  "q": "En quelle année l'homme a-t-il marché sur la Lune pour la première fois ?",
+  "bonne": "1969",
+  "fausses": [
+   "1957",
+   "1961",
+   "1975"
+  ],
+  "theme": "histoire"
+ },
+ {
+  "q": "Qui a découvert l'Amérique en 1492 ?",
+  "bonne": "Christophe Colomb",
+  "fausses": [
+   "Vasco de Gama",
+   "Magellan",
+   "Jacques Cartier"
+  ],
+  "theme": "histoire"
+ },
+ {
+  "q": "Quel mur est tombé en 1989 ?",
+  "bonne": "Le mur de Berlin",
+  "fausses": [
+   "Le mur d'Hadrien",
+   "La Grande Muraille",
+   "Le mur de l'Atlantique"
+  ],
+  "theme": "histoire"
+ },
+ {
+  "q": "Quelle bataille de 1815 marque la défaite finale de Napoléon ?",
+  "bonne": "Waterloo",
+  "fausses": [
+   "Austerlitz",
+   "Verdun",
+   "Trafalgar"
+  ],
+  "theme": "histoire"
+ },
+ {
+  "q": "Quel roi de France fut guillotiné en 1793 ?",
+  "bonne": "Louis XVI",
+  "fausses": [
+   "Louis XIV",
+   "Louis XV",
+   "Charles X"
+  ],
+  "theme": "histoire"
+ },
+ {
+  "q": "Comment s'appelait le chef gaulois vaincu à Alésia ?",
+  "bonne": "Vercingétorix",
+  "fausses": [
+   "Astérix",
+   "Brennus",
+   "Ambiorix"
+  ],
+  "theme": "histoire"
+ },
+ {
+  "q": "En quelle année a débuté la Première Guerre mondiale ?",
+  "bonne": "1914",
+  "fausses": [
+   "1905",
+   "1918",
+   "1939"
+  ],
+  "theme": "histoire"
+ },
+ {
+  "q": "Quel navire a coulé en 1912 lors de son voyage inaugural ?",
+  "bonne": "Le Titanic",
+  "fausses": [
+   "Le Lusitania",
+   "Le Britannic",
+   "Le Bounty"
+  ],
+  "theme": "histoire"
+ },
+ {
+  "q": "Qui fut le premier président de la Ve République française ?",
+  "bonne": "Charles de Gaulle",
+  "fausses": [
+   "Georges Pompidou",
+   "René Coty",
+   "Vincent Auriol"
+  ],
+  "theme": "histoire"
+ },
+ {
+  "q": "Quelle reine d'Égypte était célèbre pour sa liaison avec Jules César ?",
+  "bonne": "Cléopâtre",
+  "fausses": [
+   "Néfertiti",
+   "Hatchepsout",
+   "Isis"
+  ],
+  "theme": "histoire"
+ },
+ {
+  "q": "Quel empereur chinois a fait relier les premières murailles de la future Grande Muraille ?",
+  "bonne": "Qin Shi Huang",
+  "fausses": [
+   "Kubilai Khan",
+   "Gengis Khan",
+   "Puyi"
+  ],
+  "theme": "histoire"
+ },
+ {
+  "q": "Quelle est la date de la fête nationale française ?",
+  "bonne": "Le 14 juillet",
+  "fausses": [
+   "Le 11 novembre",
+   "Le 8 mai",
+   "Le 1er mai"
+  ],
+  "theme": "histoire"
+ },
+ {
+  "q": "Quel roi de France est surnommé « Saint Louis » ?",
+  "bonne": "Louis IX",
+  "fausses": [
+   "Louis VII",
+   "Louis XI",
+   "Louis XIII"
+  ],
+  "theme": "histoire"
+ },
+ {
+  "q": "Quelle cité grecque était célèbre pour ses guerriers austères ?",
+  "bonne": "Sparte",
+  "fausses": [
+   "Athènes",
+   "Corinthe",
+   "Thèbes"
+  ],
+  "theme": "histoire"
+ },
+ {
+  "q": "Quel traité de 1919 a mis fin officiellement à la Première Guerre mondiale avec l'Allemagne ?",
+  "bonne": "Le traité de Versailles",
+  "fausses": [
+   "Le traité de Rome",
+   "Le traité de Paris",
+   "Le traité de Vienne"
+  ],
+  "theme": "histoire"
+ },
+ {
+  "q": "Quel pharaon a un célèbre tombeau découvert en 1922 ?",
+  "bonne": "Toutânkhamon",
+  "fausses": [
+   "Ramsès II",
+   "Khéops",
+   "Akhénaton"
+  ],
+  "theme": "histoire"
+ },
+ {
+  "q": "De quel pays la statue de la Liberté était-elle un cadeau ?",
+  "bonne": "De la France",
+  "fausses": [
+   "De l'Angleterre",
+   "De l'Italie",
+   "De l'Espagne"
+  ],
+  "theme": "histoire"
+ },
+ {
+  "q": "Quelle est la planète la plus proche du Soleil ?",
+  "bonne": "Mercure",
+  "fausses": [
+   "Vénus",
+   "Mars",
+   "La Terre"
+  ],
+  "theme": "sciences"
+ },
+ {
+  "q": "Quel gaz les plantes absorbent-elles pour la photosynthèse ?",
+  "bonne": "Le dioxyde de carbone",
+  "fausses": [
+   "L'oxygène",
+   "L'azote",
+   "L'hélium"
+  ],
+  "theme": "sciences"
+ },
+ {
+  "q": "Quel est le symbole chimique de l'or ?",
+  "bonne": "Au",
+  "fausses": [
+   "Or",
+   "Ag",
+   "Go"
+  ],
+  "theme": "sciences"
+ },
+ {
+  "q": "À quelle température l'eau bout-elle au niveau de la mer ?",
+  "bonne": "100 °C",
+  "fausses": [
+   "90 °C",
+   "110 °C",
+   "80 °C"
+  ],
+  "theme": "sciences"
+ },
+ {
+  "q": "Quelle planète est surnommée la planète rouge ?",
+  "bonne": "Mars",
+  "fausses": [
+   "Vénus",
+   "Jupiter",
+   "Saturne"
+  ],
+  "theme": "sciences"
+ },
+ {
+  "q": "Quelle est la formule chimique de l'eau ?",
+  "bonne": "H2O",
+  "fausses": [
+   "CO2",
+   "O2",
+   "NaCl"
+  ],
+  "theme": "sciences"
+ },
+ {
+  "q": "Quel scientifique a formulé la théorie de la relativité ?",
+  "bonne": "Albert Einstein",
+  "fausses": [
+   "Isaac Newton",
+   "Niels Bohr",
+   "Galilée"
+  ],
+  "theme": "sciences"
+ },
+ {
+  "q": "Quel est le plus grand satellite naturel de Jupiter ?",
+  "bonne": "Ganymède",
+  "fausses": [
+   "Europe",
+   "Io",
+   "Titan"
+  ],
+  "theme": "sciences"
+ },
+ {
+  "q": "Quelle force fait tomber une pomme de l'arbre ?",
+  "bonne": "La gravité",
+  "fausses": [
+   "Le magnétisme",
+   "La friction",
+   "L'inertie"
+  ],
+  "theme": "sciences"
+ },
+ {
+  "q": "Quel est l'élément chimique le plus léger ?",
+  "bonne": "L'hydrogène",
+  "fausses": [
+   "L'hélium",
+   "L'oxygène",
+   "Le lithium"
+  ],
+  "theme": "sciences"
+ },
+ {
+  "q": "Comment s'appelle notre galaxie ?",
+  "bonne": "La Voie lactée",
+  "fausses": [
+   "Andromède",
+   "Le Grand Nuage",
+   "Le Triangle"
+  ],
+  "theme": "sciences"
+ },
+ {
+  "q": "Quel métal est liquide à température ambiante ?",
+  "bonne": "Le mercure",
+  "fausses": [
+   "Le plomb",
+   "L'étain",
+   "Le zinc"
+  ],
+  "theme": "sciences"
+ },
+ {
+  "q": "Quelle unité mesure la fréquence d'un son ?",
+  "bonne": "Le hertz",
+  "fausses": [
+   "Le watt",
+   "Le décibel",
+   "Le volt"
+  ],
+  "theme": "sciences"
+ },
+ {
+  "q": "Combien de planètes compte le Système solaire ?",
+  "bonne": "8",
+  "fausses": [
+   "7",
+   "9",
+   "10"
+  ],
+  "theme": "sciences"
+ },
+ {
+  "q": "Quel est le symbole chimique du sodium ?",
+  "bonne": "Na",
+  "fausses": [
+   "So",
+   "Sd",
+   "N"
+  ],
+  "theme": "sciences"
+ },
+ {
+  "q": "Quelle planète possède les anneaux les plus célèbres ?",
+  "bonne": "Saturne",
+  "fausses": [
+   "Jupiter",
+   "Neptune",
+   "Mars"
+  ],
+  "theme": "sciences"
+ },
+ {
+  "q": "Quel scientifique a mis au point le vaccin contre la rage en 1885 ?",
+  "bonne": "Louis Pasteur",
+  "fausses": [
+   "Robert Koch",
+   "Alexander Fleming",
+   "Pierre Curie"
+  ],
+  "theme": "sciences"
+ },
+ {
+  "q": "Que mesure un thermomètre ?",
+  "bonne": "La température",
+  "fausses": [
+   "La pression",
+   "L'humidité",
+   "La vitesse"
+  ],
+  "theme": "sciences"
+ },
+ {
+  "q": "Quel est le principal gaz de l'atmosphère terrestre ?",
+  "bonne": "L'azote",
+  "fausses": [
+   "L'oxygène",
+   "Le dioxyde de carbone",
+   "L'argon"
+  ],
+  "theme": "sciences"
+ },
+ {
+  "q": "Quel os protège le cerveau ?",
+  "bonne": "Le crâne",
+  "fausses": [
+   "Le sternum",
+   "Le bassin",
+   "L'omoplate"
+  ],
+  "theme": "corps humain"
+ },
+ {
+  "q": "Combien de dents compte un adulte avec toutes ses dents de sagesse ?",
+  "bonne": "32",
+  "fausses": [
+   "28",
+   "30",
+   "36"
+  ],
+  "theme": "corps humain"
+ },
+ {
+  "q": "Quel organe pompe le sang dans le corps ?",
+  "bonne": "Le cœur",
+  "fausses": [
+   "Le foie",
+   "Les poumons",
+   "Le rein"
+  ],
+  "theme": "corps humain"
+ },
+ {
+  "q": "Quel est le plus grand organe du corps humain ?",
+  "bonne": "La peau",
+  "fausses": [
+   "Le foie",
+   "Le cerveau",
+   "L'intestin"
+  ],
+  "theme": "corps humain"
+ },
+ {
+  "q": "Quel os est le plus long du corps humain ?",
+  "bonne": "Le fémur",
+  "fausses": [
+   "Le tibia",
+   "L'humérus",
+   "Le péroné"
+  ],
+  "theme": "corps humain"
+ },
+ {
+  "q": "Quel organe filtre le sang et produit l'urine ?",
+  "bonne": "Les reins",
+  "fausses": [
+   "Le foie",
+   "La rate",
+   "Le pancréas"
+  ],
+  "theme": "corps humain"
+ },
+ {
+  "q": "Quelle vitamine est produite par la peau grâce au soleil ?",
+  "bonne": "La vitamine D",
+  "fausses": [
+   "La vitamine C",
+   "La vitamine A",
+   "La vitamine B12"
+  ],
+  "theme": "corps humain"
+ },
+ {
+  "q": "Quel groupe sanguin est surnommé « donneur universel » ?",
+  "bonne": "O négatif",
+  "fausses": [
+   "AB positif",
+   "A positif",
+   "B négatif"
+  ],
+  "theme": "corps humain"
+ },
+ {
+  "q": "Comment s'appelle le muscle principal de la respiration ?",
+  "bonne": "Le diaphragme",
+  "fausses": [
+   "Le biceps",
+   "Le deltoïde",
+   "Le grand dorsal"
+  ],
+  "theme": "corps humain"
+ },
+ {
+  "q": "Combien de chambres compte le cœur humain ?",
+  "bonne": "4",
+  "fausses": [
+   "2",
+   "3",
+   "6"
+  ],
+  "theme": "corps humain"
+ },
+ {
+  "q": "Quelle partie de l'œil détermine sa couleur ?",
+  "bonne": "L'iris",
+  "fausses": [
+   "La pupille",
+   "La cornée",
+   "La rétine"
+  ],
+  "theme": "corps humain"
+ },
+ {
+  "q": "Quel est le plus petit os du corps humain ?",
+  "bonne": "L'étrier",
+  "fausses": [
+   "Le marteau",
+   "Le coccyx",
+   "L'enclume"
+  ],
+  "theme": "corps humain"
+ },
+ {
+  "q": "Quel liquide circule dans les artères ?",
+  "bonne": "Le sang",
+  "fausses": [
+   "La lymphe",
+   "La bile",
+   "Le sérum"
+  ],
+  "theme": "corps humain"
+ },
+ {
+  "q": "Comment s'appelle le tube qui relie la gorge à l'estomac ?",
+  "bonne": "L'œsophage",
+  "fausses": [
+   "La trachée",
+   "Le larynx",
+   "Le duodénum"
+  ],
+  "theme": "corps humain"
+ },
+ {
+  "q": "Quel est le seul mammifère capable de voler vraiment ?",
+  "bonne": "La chauve-souris",
+  "fausses": [
+   "L'écureuil volant",
+   "Le colugo",
+   "Le lémurien"
+  ],
+  "theme": "animaux"
+ },
+ {
+  "q": "Combien de pattes a une araignée ?",
+  "bonne": "8",
+  "fausses": [
+   "6",
+   "10",
+   "12"
+  ],
+  "theme": "animaux"
+ },
+ {
+  "q": "Quel animal est le plus rapide sur terre sur courte distance ?",
+  "bonne": "Le guépard",
+  "fausses": [
+   "Le lion",
+   "L'antilope",
+   "Le cheval"
+  ],
+  "theme": "animaux"
+ },
+ {
+  "q": "Comment appelle-t-on le petit de la vache ?",
+  "bonne": "Le veau",
+  "fausses": [
+   "Le poulain",
+   "L'agneau",
+   "Le chevreau"
+  ],
+  "theme": "animaux"
+ },
+ {
+  "q": "Quel insecte l'apiculteur élève-t-il pour récolter du miel ?",
+  "bonne": "L'abeille",
+  "fausses": [
+   "La guêpe",
+   "Le frelon",
+   "La fourmi"
+  ],
+  "theme": "animaux"
+ },
+ {
+  "q": "Quel est le plus grand animal terrestre ?",
+  "bonne": "L'éléphant d'Afrique",
+  "fausses": [
+   "Le rhinocéros",
+   "La girafe",
+   "L'hippopotame"
+  ],
+  "theme": "animaux"
+ },
+ {
+  "q": "Quel oiseau ne vole pas et vit en Antarctique ?",
+  "bonne": "Le manchot",
+  "fausses": [
+   "Le pélican",
+   "Le kiwi",
+   "L'autruche"
+  ],
+  "theme": "animaux"
+ },
+ {
+  "q": "De quoi se nourrit principalement le panda géant ?",
+  "bonne": "De bambou",
+  "fausses": [
+   "D'eucalyptus",
+   "De poisson",
+   "De fruits"
+  ],
+  "theme": "animaux"
+ },
+ {
+  "q": "Comment appelle-t-on le mâle de la poule ?",
+  "bonne": "Le coq",
+  "fausses": [
+   "Le jars",
+   "Le dindon",
+   "Le canard"
+  ],
+  "theme": "animaux"
+ },
+ {
+  "q": "Combien de cœurs possède une pieuvre ?",
+  "bonne": "3",
+  "fausses": [
+   "1",
+   "2",
+   "4"
+  ],
+  "theme": "animaux"
+ },
+ {
+  "q": "Quel est le plus grand animal de la planète ?",
+  "bonne": "La baleine bleue",
+  "fausses": [
+   "Le cachalot",
+   "L'éléphant",
+   "Le requin-baleine"
+  ],
+  "theme": "animaux"
+ },
+ {
+  "q": "Comment s'appelle le petit du kangourou ?",
+  "bonne": "Le joey",
+  "fausses": [
+   "Le cub",
+   "Le kit",
+   "Le pup"
+  ],
+  "theme": "animaux"
+ },
+ {
+  "q": "Quel animal est connu pour construire des barrages ?",
+  "bonne": "Le castor",
+  "fausses": [
+   "La loutre",
+   "Le rat musqué",
+   "Le ragondin"
+  ],
+  "theme": "animaux"
+ },
+ {
+  "q": "Que mange le koala presque exclusivement ?",
+  "bonne": "Des feuilles d'eucalyptus",
+  "fausses": [
+   "Du bambou",
+   "Des fruits",
+   "Des insectes"
+  ],
+  "theme": "animaux"
+ },
+ {
+  "q": "Combien de bosses a un dromadaire ?",
+  "bonne": "Une",
+  "fausses": [
+   "Deux",
+   "Trois",
+   "Aucune"
+  ],
+  "theme": "animaux"
+ },
+ {
+  "q": "Quel animal marin possède huit bras et projette de l'encre ?",
+  "bonne": "La pieuvre",
+  "fausses": [
+   "L'oursin",
+   "La méduse",
+   "L'étoile de mer"
+  ],
+  "theme": "animaux"
+ },
+ {
+  "q": "Quel est l'ingrédient principal du guacamole ?",
+  "bonne": "L'avocat",
+  "fausses": [
+   "La courgette",
+   "Le concombre",
+   "Le poivron"
+  ],
+  "theme": "cuisine"
+ },
+ {
+  "q": "Avec quoi fait-on traditionnellement la pâte du pain ?",
+  "bonne": "De la farine",
+  "fausses": [
+   "Du riz",
+   "De la semoule de maïs",
+   "De la fécule"
+  ],
+  "theme": "cuisine"
+ },
+ {
+  "q": "Quel est le principal ingrédient du houmous ?",
+  "bonne": "Les pois chiches",
+  "fausses": [
+   "Les lentilles",
+   "Les haricots blancs",
+   "Les fèves"
+  ],
+  "theme": "cuisine"
+ },
+ {
+  "q": "De quelle ville italienne vient la pizza ?",
+  "bonne": "Naples",
+  "fausses": [
+   "Rome",
+   "Milan",
+   "Florence"
+  ],
+  "theme": "cuisine"
+ },
+ {
+  "q": "Quel plat japonais est fait de riz vinaigré et de poisson cru ?",
+  "bonne": "Le sushi",
+  "fausses": [
+   "Le ramen",
+   "Le tempura",
+   "Le yakitori"
+  ],
+  "theme": "cuisine"
+ },
+ {
+  "q": "Quel fromage est utilisé dans une vraie salade grecque ?",
+  "bonne": "La feta",
+  "fausses": [
+   "Le chèvre",
+   "Le comté",
+   "Le roquefort"
+  ],
+  "theme": "cuisine"
+ },
+ {
+  "q": "Quelle épice donne sa couleur jaune au curry ?",
+  "bonne": "Le curcuma",
+  "fausses": [
+   "Le paprika",
+   "Le cumin",
+   "La cannelle"
+  ],
+  "theme": "cuisine"
+ },
+ {
+  "q": "Avec quoi prépare-t-on traditionnellement la choucroute ?",
+  "bonne": "Du chou",
+  "fausses": [
+   "De la betterave",
+   "De la carotte",
+   "Du navet"
+  ],
+  "theme": "cuisine"
+ },
+ {
+  "q": "Quel pays est célèbre pour le plat « paella » ?",
+  "bonne": "L'Espagne",
+  "fausses": [
+   "L'Italie",
+   "Le Portugal",
+   "Le Mexique"
+  ],
+  "theme": "cuisine"
+ },
+ {
+  "q": "Quel fruit est à la base du cidre ?",
+  "bonne": "La pomme",
+  "fausses": [
+   "La poire",
+   "Le raisin",
+   "La cerise"
+  ],
+  "theme": "cuisine"
+ },
+ {
+  "q": "Dans quelle ville est née la salade Niçoise ?",
+  "bonne": "Nice",
+  "fausses": [
+   "Marseille",
+   "Cannes",
+   "Toulon"
+  ],
+  "theme": "cuisine"
+ },
+ {
+  "q": "Quelle spécialité lorraine est une tarte salée aux lardons et à la crème ?",
+  "bonne": "La quiche lorraine",
+  "fausses": [
+   "La tarte tatin",
+   "Le far breton",
+   "Le clafoutis"
+  ],
+  "theme": "cuisine"
+ },
+ {
+  "q": "Quel dessert est un gâteau tendre en forme de petit coquillage ?",
+  "bonne": "La madeleine",
+  "fausses": [
+   "Le financier",
+   "Le canelé",
+   "Le macaron"
+  ],
+  "theme": "cuisine"
+ },
+ {
+  "q": "De quel fruit est tirée l'huile d'olive ?",
+  "bonne": "De l'olive",
+  "fausses": [
+   "De la noix",
+   "Du tournesol",
+   "Du colza"
+  ],
+  "theme": "cuisine"
+ },
+ {
+  "q": "Quelle boisson est obtenue en infusant des feuilles séchées ?",
+  "bonne": "Le thé",
+  "fausses": [
+   "Le café",
+   "Le chocolat chaud",
+   "Le sirop"
+  ],
+  "theme": "cuisine"
+ },
+ {
+  "q": "Quel fromage français est un fromage bleu fabriqué au lait de brebis ?",
+  "bonne": "Le roquefort",
+  "fausses": [
+   "Le brie",
+   "Le camembert",
+   "Le comté"
+  ],
+  "theme": "cuisine"
+ },
+ {
+  "q": "Quel réalisateur a tourné « Les Dents de la mer » ?",
+  "bonne": "Steven Spielberg",
+  "fausses": [
+   "George Lucas",
+   "James Cameron",
+   "Ridley Scott"
+  ],
+  "theme": "cinéma"
+ },
+ {
+  "q": "Comment s'appelle le petit poisson clown héros d'un film Pixar de 2003 ?",
+  "bonne": "Nemo",
+  "fausses": [
+   "Dory",
+   "Marlin",
+   "Bruce"
+  ],
+  "theme": "cinéma"
+ },
+ {
+  "q": "Quel acteur joue le rôle du Joker dans « The Dark Knight » (2008) ?",
+  "bonne": "Heath Ledger",
+  "fausses": [
+   "Joaquin Phoenix",
+   "Jared Leto",
+   "Jack Nicholson"
+  ],
+  "theme": "cinéma"
+ },
+ {
+  "q": "Quel film d'animation met en scène un lion nommé Simba ?",
+  "bonne": "Le Roi lion",
+  "fausses": [
+   "Madagascar",
+   "Le Livre de la jungle",
+   "Tarzan"
+  ],
+  "theme": "cinéma"
+ },
+ {
+  "q": "Dans « Star Wars », comment s'appelle le père de Luke Skywalker ?",
+  "bonne": "Anakin Skywalker",
+  "fausses": [
+   "Obi-Wan Kenobi",
+   "Han Solo",
+   "Yoda"
+  ],
+  "theme": "cinéma"
+ },
+ {
+  "q": "Quel film français de 2001 suit une serveuse de Montmartre ?",
+  "bonne": "Le Fabuleux Destin d'Amélie Poulain",
+  "fausses": [
+   "Intouchables",
+   "Taxi",
+   "Les Visiteurs"
+  ],
+  "theme": "cinéma"
+ },
+ {
+  "q": "Quel acteur français joue Driss dans « Intouchables » ?",
+  "bonne": "Omar Sy",
+  "fausses": [
+   "Jamel Debbouze",
+   "Kad Merad",
+   "Gad Elmaleh"
+  ],
+  "theme": "cinéma"
+ },
+ {
+  "q": "Qui est le réalisateur de « Titanic » (1997) ?",
+  "bonne": "James Cameron",
+  "fausses": [
+   "Steven Spielberg",
+   "Ridley Scott",
+   "Christopher Nolan"
+  ],
+  "theme": "cinéma"
+ },
+ {
+  "q": "Quel studio a produit « Toy Story » ?",
+  "bonne": "Pixar",
+  "fausses": [
+   "DreamWorks",
+   "Illumination",
+   "Blue Sky"
+  ],
+  "theme": "cinéma"
+ },
+ {
+  "q": "Dans « Le Seigneur des anneaux », quel hobbit est chargé de détruire l'anneau ?",
+  "bonne": "Frodon",
+  "fausses": [
+   "Bilbon",
+   "Sam",
+   "Pippin"
+  ],
+  "theme": "cinéma"
+ },
+ {
+  "q": "Quel film met en scène des dinosaures recréés génétiquement dans un parc ?",
+  "bonne": "Jurassic Park",
+  "fausses": [
+   "King Kong",
+   "Godzilla",
+   "Alien"
+  ],
+  "theme": "cinéma"
+ },
+ {
+  "q": "Quel sorcier est héros d'une saga écrite par J. K. Rowling ?",
+  "bonne": "Harry Potter",
+  "fausses": [
+   "Gandalf",
+   "Merlin",
+   "Percy Jackson"
+  ],
+  "theme": "cinéma"
+ },
+ {
+  "q": "Comment s'appelle l'ogre vert dans le film d'animation DreamWorks de 2001 ?",
+  "bonne": "Shrek",
+  "fausses": [
+   "Fiona",
+   "Grincheux",
+   "Hulk"
+  ],
+  "theme": "cinéma"
+ },
+ {
+  "q": "Quel film d'animation Disney présente la chanson « Libérée, délivrée » ?",
+  "bonne": "La Reine des neiges",
+  "fausses": [
+   "Raiponce",
+   "Vaiana",
+   "Encanto"
+  ],
+  "theme": "cinéma"
+ },
+ {
+  "q": "Quel acteur incarne Jack Sparrow dans « Pirates des Caraïbes » ?",
+  "bonne": "Johnny Depp",
+  "fausses": [
+   "Orlando Bloom",
+   "Brad Pitt",
+   "Tom Cruise"
+  ],
+  "theme": "cinéma"
+ },
+ {
+  "q": "Dans « Les Visiteurs », quel est le nom du chevalier ?",
+  "bonne": "Godefroy de Montmirail",
+  "fausses": [
+   "Jacquouille",
+   "Hugues de Clermont",
+   "Bertrand de Rohan"
+  ],
+  "theme": "cinéma"
+ },
+ {
+  "q": "Quel réalisateur a signé « Pulp Fiction » ?",
+  "bonne": "Quentin Tarantino",
+  "fausses": [
+   "Martin Scorsese",
+   "David Fincher",
+   "Oliver Stone"
+  ],
+  "theme": "cinéma"
+ },
+ {
+  "q": "Comment s'appelle le robot de Pixar qui nettoie la Terre ?",
+  "bonne": "WALL-E",
+  "fausses": [
+   "R2-D2",
+   "Bumblebee",
+   "Chappie"
+  ],
+  "theme": "cinéma"
+ },
+ {
+  "q": "Dans « Le Roi lion », quel est le méchant oncle de Simba ?",
+  "bonne": "Scar",
+  "fausses": [
+   "Mufasa",
+   "Rafiki",
+   "Timon"
+  ],
+  "theme": "cinéma"
+ },
+ {
+  "q": "Quel film a pour héroïne la princesse Mérida et se passe en Écosse ?",
+  "bonne": "Rebelle",
+  "fausses": [
+   "Raiponce",
+   "Vaiana",
+   "Mulan"
+  ],
+  "theme": "cinéma"
+ },
+ {
+  "q": "Quel film de Christian Clavier et Jean Reno envoie des chevaliers dans le futur ?",
+  "bonne": "Les Visiteurs",
+  "fausses": [
+   "Les Bronzés",
+   "Taxi",
+   "Astérix"
+  ],
+  "theme": "cinéma"
+ },
+ {
+  "q": "Dans la série « Friends », comment s'appelle le café où se retrouvent les amis ?",
+  "bonne": "Central Perk",
+  "fausses": [
+   "Le Bean",
+   "Monk's Café",
+   "Cheers"
+  ],
+  "theme": "séries"
+ },
+ {
+  "q": "Dans « Game of Thrones », quelle maison a pour emblème un loup ?",
+  "bonne": "Stark",
+  "fausses": [
+   "Lannister",
+   "Targaryen",
+   "Baratheon"
+  ],
+  "theme": "séries"
+ },
+ {
+  "q": "Quelle série met en scène Walter White, professeur de chimie ?",
+  "bonne": "Breaking Bad",
+  "fausses": [
+   "Dexter",
+   "The Wire",
+   "Lost"
+  ],
+  "theme": "séries"
+ },
+ {
+  "q": "Dans « Stranger Things », comment s'appelle la petite fille aux pouvoirs télépathiques ?",
+  "bonne": "Onze",
+  "fausses": [
+   "Nancy",
+   "Max",
+   "Joyce"
+  ],
+  "theme": "séries"
+ },
+ {
+  "q": "Quelle série met en scène un groupe de survivants sur une île mystérieuse après un crash d'avion ?",
+  "bonne": "Lost",
+  "fausses": [
+   "Prison Break",
+   "Heroes",
+   "24 heures chrono"
+  ],
+  "theme": "séries"
+ },
+ {
+  "q": "Quelle série suit un médecin acariâtre appelé Gregory House ?",
+  "bonne": "Dr House",
+  "fausses": [
+   "Grey's Anatomy",
+   "Urgences",
+   "Scrubs"
+  ],
+  "theme": "séries"
+ },
+ {
+  "q": "Quel pays est à l'origine de la série « La Casa de Papel » ?",
+  "bonne": "L'Espagne",
+  "fausses": [
+   "L'Italie",
+   "Le Mexique",
+   "L'Argentine"
+  ],
+  "theme": "séries"
+ },
+ {
+  "q": "Dans « The Office » version US, comment s'appelle le patron ?",
+  "bonne": "Michael Scott",
+  "fausses": [
+   "Jim Halpert",
+   "Dwight Schrute",
+   "Andy Bernard"
+  ],
+  "theme": "séries"
+ },
+ {
+  "q": "Dans quelle série entend-on « Winter is coming » ?",
+  "bonne": "Game of Thrones",
+  "fausses": [
+   "Vikings",
+   "The Witcher",
+   "Merlin"
+  ],
+  "theme": "séries"
+ },
+ {
+  "q": "Quelle série suit les aventures de Sheldon, Leonard, Penny et leurs amis ?",
+  "bonne": "The Big Bang Theory",
+  "fausses": [
+   "How I Met Your Mother",
+   "Modern Family",
+   "Community"
+  ],
+  "theme": "séries"
+ },
+ {
+  "q": "Dans « Les Simpson », comment s'appelle la petite sœur de Lisa ?",
+  "bonne": "Maggie",
+  "fausses": [
+   "Marge",
+   "Patty",
+   "Selma"
+  ],
+  "theme": "séries"
+ },
+ {
+  "q": "Quelle série met en scène l'agent du FBI Fox Mulder ?",
+  "bonne": "X-Files",
+  "fausses": [
+   "Twin Peaks",
+   "Fringe",
+   "Millennium"
+  ],
+  "theme": "séries"
+ },
+ {
+  "q": "Dans « Stranger Things », comment s'appelle la ville où se passe l'histoire ?",
+  "bonne": "Hawkins",
+  "fausses": [
+   "Derry",
+   "Springfield",
+   "Sunnydale"
+  ],
+  "theme": "séries"
+ },
+ {
+  "q": "Dans « Kaamelott », comment s'appelle le roi des Bretons ?",
+  "bonne": "Arthur",
+  "fausses": [
+   "Lancelot",
+   "Perceval",
+   "Léodagan"
+  ],
+  "theme": "séries"
+ },
+ {
+  "q": "Combien de cordes a une guitare classique standard ?",
+  "bonne": "6",
+  "fausses": [
+   "4",
+   "5",
+   "7"
+  ],
+  "theme": "musique"
+ },
+ {
+  "q": "Quel groupe britannique a chanté « Hey Jude » ?",
+  "bonne": "Les Beatles",
+  "fausses": [
+   "Les Rolling Stones",
+   "Queen",
+   "Oasis"
+  ],
+  "theme": "musique"
+ },
+ {
+  "q": "Quel compositeur a écrit les « Quatre Saisons » ?",
+  "bonne": "Vivaldi",
+  "fausses": [
+   "Mozart",
+   "Bach",
+   "Haydn"
+  ],
+  "theme": "musique"
+ },
+ {
+  "q": "Quel chanteur français a écrit « La Mer » ?",
+  "bonne": "Charles Trenet",
+  "fausses": [
+   "Charles Aznavour",
+   "Jacques Brel",
+   "Georges Brassens"
+  ],
+  "theme": "musique"
+ },
+ {
+  "q": "Quel instrument a 88 touches ?",
+  "bonne": "Le piano",
+  "fausses": [
+   "L'accordéon",
+   "L'orgue",
+   "Le clavecin"
+  ],
+  "theme": "musique"
+ },
+ {
+  "q": "Quel compositeur sourd a écrit la 9e Symphonie ?",
+  "bonne": "Beethoven",
+  "fausses": [
+   "Mozart",
+   "Chopin",
+   "Wagner"
+  ],
+  "theme": "musique"
+ },
+ {
+  "q": "Qui chante « Bohemian Rhapsody » ?",
+  "bonne": "Queen",
+  "fausses": [
+   "Led Zeppelin",
+   "The Who",
+   "Pink Floyd"
+  ],
+  "theme": "musique"
+ },
+ {
+  "q": "Quel instrument à vent joue-t-on avec une anche simple et un bec, typique du jazz ?",
+  "bonne": "Le saxophone",
+  "fausses": [
+   "La flûte traversière",
+   "Le trombone",
+   "Le hautbois"
+  ],
+  "theme": "musique"
+ },
+ {
+  "q": "Quelle chanteuse est surnommée « la Môme » ?",
+  "bonne": "Édith Piaf",
+  "fausses": [
+   "Barbara",
+   "Dalida",
+   "Mireille Mathieu"
+  ],
+  "theme": "musique"
+ },
+ {
+  "q": "Combien de musiciens compte un quatuor à cordes ?",
+  "bonne": "4",
+  "fausses": [
+   "3",
+   "5",
+   "6"
+  ],
+  "theme": "musique"
+ },
+ {
+  "q": "Quel compositeur français a écrit le « Boléro » ?",
+  "bonne": "Maurice Ravel",
+  "fausses": [
+   "Claude Debussy",
+   "Erik Satie",
+   "Georges Bizet"
+  ],
+  "theme": "musique"
+ },
+ {
+  "q": "Quel groupe a sorti l'album « The Dark Side of the Moon » ?",
+  "bonne": "Pink Floyd",
+  "fausses": [
+   "Genesis",
+   "Yes",
+   "Deep Purple"
+  ],
+  "theme": "musique"
+ },
+ {
+  "q": "Comment s'appelle la note qui suit « sol » dans la gamme ?",
+  "bonne": "La",
+  "fausses": [
+   "Si",
+   "Fa",
+   "Do"
+  ],
+  "theme": "musique"
+ },
+ {
+  "q": "Quel chanteur est surnommé « le Roi du rock'n'roll » ?",
+  "bonne": "Elvis Presley",
+  "fausses": [
+   "Chuck Berry",
+   "Little Richard",
+   "Jerry Lee Lewis"
+  ],
+  "theme": "musique"
+ },
+ {
+  "q": "Quel instrument à cordes frottées est le plus grave du quatuor ?",
+  "bonne": "Le violoncelle",
+  "fausses": [
+   "Le violon",
+   "L'alto",
+   "La harpe"
+  ],
+  "theme": "musique"
+ },
+ {
+  "q": "Quel chanteur belge a écrit « Ne me quitte pas » ?",
+  "bonne": "Jacques Brel",
+  "fausses": [
+   "Hergé",
+   "Stromae",
+   "Adamo"
+  ],
+  "theme": "musique"
+ },
+ {
+  "q": "Quel compositeur a écrit « La Flûte enchantée » ?",
+  "bonne": "Mozart",
+  "fausses": [
+   "Haydn",
+   "Schubert",
+   "Verdi"
+  ],
+  "theme": "musique"
+ },
+ {
+  "q": "Dans quelle ville est né le groupe The Beatles ?",
+  "bonne": "Liverpool",
+  "fausses": [
+   "Londres",
+   "Manchester",
+   "Birmingham"
+  ],
+  "theme": "musique"
+ },
+ {
+  "q": "Quel opéra de Bizet met en scène une cigarière espagnole ?",
+  "bonne": "Carmen",
+  "fausses": [
+   "Tosca",
+   "Aïda",
+   "La Traviata"
+  ],
+  "theme": "musique"
+ },
+ {
+  "q": "Combien de joueurs sont sur le terrain pour une équipe de football ?",
+  "bonne": "11",
+  "fausses": [
+   "9",
+   "10",
+   "12"
+  ],
+  "theme": "sport"
+ },
+ {
+  "q": "Dans quel sport utilise-t-on un volant ?",
+  "bonne": "Le badminton",
+  "fausses": [
+   "Le squash",
+   "Le tennis",
+   "Le ping-pong"
+  ],
+  "theme": "sport"
+ },
+ {
+  "q": "Quel pays a remporté la Coupe du monde de football en 1998 ?",
+  "bonne": "La France",
+  "fausses": [
+   "Le Brésil",
+   "L'Italie",
+   "L'Allemagne"
+  ],
+  "theme": "sport"
+ },
+ {
+  "q": "Combien de sets faut-il gagner pour remporter un match de tennis masculin en Grand Chelem ?",
+  "bonne": "3",
+  "fausses": [
+   "2",
+   "4",
+   "5"
+  ],
+  "theme": "sport"
+ },
+ {
+  "q": "Comment s'appelle la course cycliste la plus célèbre de France ?",
+  "bonne": "Le Tour de France",
+  "fausses": [
+   "Le Giro",
+   "La Vuelta",
+   "Paris-Roubaix"
+  ],
+  "theme": "sport"
+ },
+ {
+  "q": "Quelle ville a accueilli les Jeux olympiques d'été de 2024 ?",
+  "bonne": "Paris",
+  "fausses": [
+   "Tokyo",
+   "Londres",
+   "Los Angeles"
+  ],
+  "theme": "sport"
+ },
+ {
+  "q": "Combien de points vaut un panier à trois points au basket ?",
+  "bonne": "3",
+  "fausses": [
+   "2",
+   "4",
+   "5"
+  ],
+  "theme": "sport"
+ },
+ {
+  "q": "Dans quel sport marque-t-on un « essai » ?",
+  "bonne": "Le rugby",
+  "fausses": [
+   "Le football",
+   "Le handball",
+   "Le water-polo"
+  ],
+  "theme": "sport"
+ },
+ {
+  "q": "Quelle est la distance d'un marathon ?",
+  "bonne": "42,195 km",
+  "fausses": [
+   "40 km",
+   "45 km",
+   "50 km"
+  ],
+  "theme": "sport"
+ },
+ {
+  "q": "Quel sport pratique-t-on sur un green ?",
+  "bonne": "Le golf",
+  "fausses": [
+   "Le tennis",
+   "Le cricket",
+   "Le hockey"
+  ],
+  "theme": "sport"
+ },
+ {
+  "q": "Dans quel sport peut-on réaliser un « strike » ?",
+  "bonne": "Le bowling",
+  "fausses": [
+   "Le golf",
+   "Le tennis",
+   "Le volley-ball"
+  ],
+  "theme": "sport"
+ },
+ {
+  "q": "Quel tournoi de tennis se joue sur terre battue à Paris ?",
+  "bonne": "Roland-Garros",
+  "fausses": [
+   "Wimbledon",
+   "L'US Open",
+   "L'Open d'Australie"
+  ],
+  "theme": "sport"
+ },
+ {
+  "q": "Combien d'anneaux compte le symbole olympique ?",
+  "bonne": "5",
+  "fausses": [
+   "4",
+   "6",
+   "7"
+  ],
+  "theme": "sport"
+ },
+ {
+  "q": "Avec quel sport associe-t-on le judoka Teddy Riner ?",
+  "bonne": "Le judo",
+  "fausses": [
+   "Le karaté",
+   "La lutte",
+   "Le taekwondo"
+  ],
+  "theme": "sport"
+ },
+ {
+  "q": "Quelle couleur de maillot porte le leader du Tour de France ?",
+  "bonne": "Jaune",
+  "fausses": [
+   "Vert",
+   "Blanc à pois rouges",
+   "Blanc"
+  ],
+  "theme": "sport"
+ },
+ {
+  "q": "Dans quel pays est né le sport appelé « sumo » ?",
+  "bonne": "Le Japon",
+  "fausses": [
+   "La Chine",
+   "La Corée",
+   "La Thaïlande"
+  ],
+  "theme": "sport"
+ },
+ {
+  "q": "Quel est le nombre de joueurs sur le terrain d'une équipe de basket ?",
+  "bonne": "5",
+  "fausses": [
+   "6",
+   "7",
+   "4"
+  ],
+  "theme": "sport"
+ },
+ {
+  "q": "Combien de joueurs composent une équipe de volley-ball sur le terrain ?",
+  "bonne": "6",
+  "fausses": [
+   "5",
+   "7",
+   "8"
+  ],
+  "theme": "sport"
+ },
+ {
+  "q": "Quel sport pratique-t-on avec un palet ?",
+  "bonne": "Le hockey sur glace",
+  "fausses": [
+   "Le curling",
+   "Le golf",
+   "Le polo"
+  ],
+  "theme": "sport"
+ },
+ {
+  "q": "Quel est le pluriel de « cheval » ?",
+  "bonne": "Chevaux",
+  "fausses": [
+   "Chevals",
+   "Chevaus",
+   "Chevales"
+  ],
+  "theme": "langue française"
+ },
+ {
+  "q": "Quel mot désigne un mot de sens contraire ?",
+  "bonne": "Un antonyme",
+  "fausses": [
+   "Un synonyme",
+   "Un homonyme",
+   "Un acronyme"
+  ],
+  "theme": "langue française"
+ },
+ {
+  "q": "Quelle est la bonne orthographe ?",
+  "bonne": "Développement",
+  "fausses": [
+   "Dévelopement",
+   "Développment",
+   "Dévellopement"
+  ],
+  "theme": "langue française"
+ },
+ {
+  "q": "Comment s'appelle le signe « ç » ?",
+  "bonne": "Une cédille",
+  "fausses": [
+   "Un tréma",
+   "Un accent grave",
+   "Un circonflexe"
+  ],
+  "theme": "langue française"
+ },
+ {
+  "q": "Quel mot est un synonyme de « joyeux » ?",
+  "bonne": "Gai",
+  "fausses": [
+   "Triste",
+   "Sombre",
+   "Morne"
+  ],
+  "theme": "langue française"
+ },
+ {
+  "q": "Combien de lettres compte l'alphabet français ?",
+  "bonne": "26",
+  "fausses": [
+   "24",
+   "25",
+   "28"
+  ],
+  "theme": "langue française"
+ },
+ {
+  "q": "Que signifie l'expression « poser un lapin » ?",
+  "bonne": "Ne pas venir à un rendez-vous",
+  "fausses": [
+   "Offrir un cadeau",
+   "Faire une blague",
+   "Partir en vacances"
+  ],
+  "theme": "langue française"
+ },
+ {
+  "q": "Que signifie l'expression « avoir le cafard » ?",
+  "bonne": "Être triste",
+  "fausses": [
+   "Avoir peur",
+   "Avoir faim",
+   "Être en colère"
+  ],
+  "theme": "langue française"
+ },
+ {
+  "q": "Quel est le contraire de « généreux » ?",
+  "bonne": "Avare",
+  "fausses": [
+   "Gentil",
+   "Courageux",
+   "Prudent"
+  ],
+  "theme": "langue française"
+ },
+ {
+  "q": "Quel est le féminin de « roi » ?",
+  "bonne": "Reine",
+  "fausses": [
+   "Roïne",
+   "Roie",
+   "Royale"
+  ],
+  "theme": "langue française"
+ },
+ {
+  "q": "Que signifie l'expression « coûter un bras » ?",
+  "bonne": "Coûter très cher",
+  "fausses": [
+   "Coûter peu",
+   "Faire mal",
+   "Être gratuit"
+  ],
+  "theme": "langue française"
+ },
+ {
+  "q": "Quelle figure de style compare deux choses avec « comme » ?",
+  "bonne": "La comparaison",
+  "fausses": [
+   "La métaphore",
+   "L'hyperbole",
+   "L'allégorie"
+  ],
+  "theme": "langue française"
+ },
+ {
+  "q": "Quel signe de ponctuation termine une question ?",
+  "bonne": "Le point d'interrogation",
+  "fausses": [
+   "Le point d'exclamation",
+   "Le point-virgule",
+   "Les deux-points"
+  ],
+  "theme": "langue française"
+ },
+ {
+  "q": "Qui a écrit « Les Misérables » ?",
+  "bonne": "Victor Hugo",
+  "fausses": [
+   "Émile Zola",
+   "Honoré de Balzac",
+   "Alexandre Dumas"
+  ],
+  "theme": "littérature"
+ },
+ {
+  "q": "Qui est l'auteur du « Petit Prince » ?",
+  "bonne": "Antoine de Saint-Exupéry",
+  "fausses": [
+   "Jules Verne",
+   "Albert Camus",
+   "Marcel Pagnol"
+  ],
+  "theme": "littérature"
+ },
+ {
+  "q": "Quel écrivain a créé le personnage d'Arsène Lupin ?",
+  "bonne": "Maurice Leblanc",
+  "fausses": [
+   "Georges Simenon",
+   "Gaston Leroux",
+   "Agatha Christie"
+  ],
+  "theme": "littérature"
+ },
+ {
+  "q": "Qui a écrit « Roméo et Juliette » ?",
+  "bonne": "William Shakespeare",
+  "fausses": [
+   "Molière",
+   "Racine",
+   "Dickens"
+  ],
+  "theme": "littérature"
+ },
+ {
+  "q": "Quel auteur a écrit « Vingt Mille Lieues sous les mers » ?",
+  "bonne": "Jules Verne",
+  "fausses": [
+   "Alexandre Dumas",
+   "Victor Hugo",
+   "H. G. Wells"
+  ],
+  "theme": "littérature"
+ },
+ {
+  "q": "Qui a écrit « Le Comte de Monte-Cristo » ?",
+  "bonne": "Alexandre Dumas",
+  "fausses": [
+   "Victor Hugo",
+   "Stendhal",
+   "Honoré de Balzac"
+  ],
+  "theme": "littérature"
+ },
+ {
+  "q": "Quel dramaturge a écrit « Le Malade imaginaire » ?",
+  "bonne": "Molière",
+  "fausses": [
+   "Racine",
+   "Corneille",
+   "Marivaux"
+  ],
+  "theme": "littérature"
+ },
+ {
+  "q": "Qui a écrit « L'Étranger » ?",
+  "bonne": "Albert Camus",
+  "fausses": [
+   "Jean-Paul Sartre",
+   "André Gide",
+   "François Mauriac"
+  ],
+  "theme": "littérature"
+ },
+ {
+  "q": "Quel auteur belge a créé Tintin ?",
+  "bonne": "Hergé",
+  "fausses": [
+   "Goscinny",
+   "Morris",
+   "Peyo"
+  ],
+  "theme": "littérature"
+ },
+ {
+  "q": "Qui a créé Astérix avec Albert Uderzo ?",
+  "bonne": "René Goscinny",
+  "fausses": [
+   "Hergé",
+   "Franquin",
+   "Jean Giraud"
+  ],
+  "theme": "littérature"
+ },
+ {
+  "q": "Quel auteur a écrit « Les Trois Mousquetaires » ?",
+  "bonne": "Alexandre Dumas",
+  "fausses": [
+   "Victor Hugo",
+   "Jules Verne",
+   "Eugène Sue"
+  ],
+  "theme": "littérature"
+ },
+ {
+  "q": "Comment s'appelle l'écuyer de Don Quichotte ?",
+  "bonne": "Sancho Panza",
+  "fausses": [
+   "Lancelot",
+   "Rossinante",
+   "Dulcinée"
+  ],
+  "theme": "littérature"
+ },
+ {
+  "q": "Qui a écrit « Les Fables » dont « Le Corbeau et le Renard » ?",
+  "bonne": "Jean de La Fontaine",
+  "fausses": [
+   "Charles Perrault",
+   "Voltaire",
+   "Molière"
+  ],
+  "theme": "littérature"
+ },
+ {
+  "q": "Quel auteur a écrit « Le Rouge et le Noir » ?",
+  "bonne": "Stendhal",
+  "fausses": [
+   "Balzac",
+   "Flaubert",
+   "Zola"
+  ],
+  "theme": "littérature"
+ },
+ {
+  "q": "Qui a écrit « Madame Bovary » ?",
+  "bonne": "Gustave Flaubert",
+  "fausses": [
+   "Émile Zola",
+   "Guy de Maupassant",
+   "Stendhal"
+  ],
+  "theme": "littérature"
+ },
+ {
+  "q": "Quel auteur a écrit « Le Seigneur des anneaux » ?",
+  "bonne": "J. R. R. Tolkien",
+  "fausses": [
+   "C. S. Lewis",
+   "J. K. Rowling",
+   "George R. R. Martin"
+  ],
+  "theme": "littérature"
+ },
+ {
+  "q": "Quel conte de Perrault met en scène une pantoufle de vair ?",
+  "bonne": "Cendrillon",
+  "fausses": [
+   "La Belle au bois dormant",
+   "Le Petit Chaperon rouge",
+   "Barbe bleue"
+  ],
+  "theme": "littérature"
+ },
+ {
+  "q": "Qui a écrit « Germinal » ?",
+  "bonne": "Émile Zola",
+  "fausses": [
+   "Victor Hugo",
+   "Balzac",
+   "Flaubert"
+  ],
+  "theme": "littérature"
+ },
+ {
+  "q": "Quel animal est l'ami d'Obélix dans la bande dessinée ?",
+  "bonne": "Idéfix",
+  "fausses": [
+   "Milou",
+   "Rantanplan",
+   "Gaston"
+  ],
+  "theme": "littérature"
+ },
+ {
+  "q": "Qui a inventé l'imprimerie à caractères mobiles en Europe vers 1450 ?",
+  "bonne": "Johannes Gutenberg",
+  "fausses": [
+   "Léonard de Vinci",
+   "Galilée",
+   "Christophe Colomb"
+  ],
+  "theme": "inventions"
+ },
+ {
+  "q": "Quels frères ont inventé le cinématographe ?",
+  "bonne": "Les frères Lumière",
+  "fausses": [
+   "Les frères Wright",
+   "Les frères Montgolfier",
+   "Les frères Pathé"
+  ],
+  "theme": "inventions"
+ },
+ {
+  "q": "Quels frères ont inventé le ballon à air chaud en 1783 ?",
+  "bonne": "Les frères Montgolfier",
+  "fausses": [
+   "Les frères Lumière",
+   "Les frères Wright",
+   "Les frères Michelin"
+  ],
+  "theme": "inventions"
+ },
+ {
+  "q": "Qui a inventé la pasteurisation ?",
+  "bonne": "Louis Pasteur",
+  "fausses": [
+   "Marie Curie",
+   "Claude Bernard",
+   "Denis Papin"
+  ],
+  "theme": "inventions"
+ },
+ {
+  "q": "Quel Français a inventé le braille ?",
+  "bonne": "Louis Braille",
+  "fausses": [
+   "Louis Pasteur",
+   "Louis Daguerre",
+   "Louis Lumière"
+  ],
+  "theme": "inventions"
+ },
+ {
+  "q": "Qui a réalisé le premier vol motorisé et contrôlé en 1903 ?",
+  "bonne": "Les frères Wright",
+  "fausses": [
+   "Clément Ader",
+   "Louis Blériot",
+   "Alberto Santos-Dumont"
+  ],
+  "theme": "inventions"
+ },
+ {
+  "q": "Quelle invention doit-on à Tim Berners-Lee en 1989 ?",
+  "bonne": "Le World Wide Web",
+  "fausses": [
+   "L'e-mail",
+   "Le moteur de recherche",
+   "Le smartphone"
+  ],
+  "theme": "inventions"
+ },
+ {
+  "q": "Quel inventeur français a réalisé la traversée de la Manche en avion en 1909 ?",
+  "bonne": "Louis Blériot",
+  "fausses": [
+   "Clément Ader",
+   "Henri Farman",
+   "Roland Garros"
+  ],
+  "theme": "inventions"
+ },
+ {
+  "q": "Quel instrument a été perfectionné par Galilée pour observer le ciel ?",
+  "bonne": "La lunette astronomique",
+  "fausses": [
+   "Le microscope",
+   "Le sextant",
+   "Le télescope à miroir"
+  ],
+  "theme": "inventions"
+ },
+ {
+  "q": "Quel moyen de communication utilise le code inventé par Samuel Morse ?",
+  "bonne": "Le télégraphe",
+  "fausses": [
+   "Le téléphone",
+   "Le Minitel",
+   "Le fax"
+  ],
+  "theme": "inventions"
+ },
+ {
+  "q": "Qui a inventé le premier paratonnerre ?",
+  "bonne": "Benjamin Franklin",
+  "fausses": [
+   "Alessandro Volta",
+   "Michael Faraday",
+   "Isaac Newton"
+  ],
+  "theme": "inventions"
+ },
+ {
+  "q": "Quelle invention du XXe siècle permet de faire chauffer des aliments rapidement avec des ondes ?",
+  "bonne": "Le four à micro-ondes",
+  "fausses": [
+   "Le four à gaz",
+   "La plaque à induction",
+   "Le grille-pain"
+  ],
+  "theme": "inventions"
+ },
+ {
+  "q": "Quel nom porte la machine à calculer inventée par Blaise Pascal ?",
+  "bonne": "La Pascaline",
+  "fausses": [
+   "La Turing",
+   "L'Abaque",
+   "La Babbage"
+  ],
+  "theme": "inventions"
+ },
+ {
+  "q": "Quelle invention de Nicolas Appert permet de conserver les aliments longtemps ?",
+  "bonne": "La conserve",
+  "fausses": [
+   "Le congélateur",
+   "Le frigo",
+   "Le fumage"
+  ],
+  "theme": "inventions"
+ },
+ {
+  "q": "Quel objet inventé par Ladislas Biro sert à écrire ?",
+  "bonne": "Le stylo à bille",
+  "fausses": [
+   "Le crayon à papier",
+   "La plume",
+   "Le feutre"
+  ],
+  "theme": "inventions"
+ },
+ {
+  "q": "Combien de jours compte une année non bissextile ?",
+  "bonne": "365",
+  "fausses": [
+   "364",
+   "366",
+   "360"
+  ],
+  "theme": "vie quotidienne"
+ },
+ {
+  "q": "Combien d'heures y a-t-il dans une journée ?",
+  "bonne": "24",
+  "fausses": [
+   "12",
+   "36",
+   "48"
+  ],
+  "theme": "vie quotidienne"
+ },
+ {
+  "q": "Quel appareil sert à conserver les aliments au froid ?",
+  "bonne": "Le réfrigérateur",
+  "fausses": [
+   "Le four",
+   "Le lave-vaisselle",
+   "La cocotte"
+  ],
+  "theme": "vie quotidienne"
+ },
+ {
+  "q": "Quelle monnaie est utilisée en France ?",
+  "bonne": "L'euro",
+  "fausses": [
+   "Le franc",
+   "Le dollar",
+   "La livre"
+  ],
+  "theme": "vie quotidienne"
+ },
+ {
+  "q": "Quel numéro d'urgence européen peut-on composer partout dans l'Union européenne ?",
+  "bonne": "Le 112",
+  "fausses": [
+   "Le 911",
+   "Le 999",
+   "Le 118"
+  ],
+  "theme": "vie quotidienne"
+ },
+ {
+  "q": "Quel numéro appelle-t-on en France pour les pompiers ?",
+  "bonne": "Le 18",
+  "fausses": [
+   "Le 15",
+   "Le 17",
+   "Le 115"
+  ],
+  "theme": "vie quotidienne"
+ },
+ {
+  "q": "Quel numéro appelle-t-on en France pour le SAMU ?",
+  "bonne": "Le 15",
+  "fausses": [
+   "Le 17",
+   "Le 18",
+   "Le 12"
+  ],
+  "theme": "vie quotidienne"
+ },
+ {
+  "q": "Quel numéro appelle-t-on en France pour la police ?",
+  "bonne": "Le 17",
+  "fausses": [
+   "Le 15",
+   "Le 18",
+   "Le 19"
+  ],
+  "theme": "vie quotidienne"
+ },
+ {
+  "q": "Que fait-on au 1er avril en France ?",
+  "bonne": "Des poissons d'avril",
+  "fausses": [
+   "Des crêpes",
+   "Des bûches",
+   "Des feux de joie"
+  ],
+  "theme": "vie quotidienne"
+ },
+ {
+  "q": "Quelle fête a lieu le 31 octobre ?",
+  "bonne": "Halloween",
+  "fausses": [
+   "Pâques",
+   "La Saint-Valentin",
+   "L'Épiphanie"
+  ],
+  "theme": "vie quotidienne"
+ },
+ {
+  "q": "Quel gâteau mange-t-on pour l'Épiphanie ?",
+  "bonne": "La galette des rois",
+  "fausses": [
+   "La bûche",
+   "Le gâteau d'anniversaire",
+   "Le pain d'épices"
+  ],
+  "theme": "vie quotidienne"
+ },
+ {
+  "q": "Combien y a-t-il de mois dans une année ?",
+  "bonne": "12",
+  "fausses": [
+   "10",
+   "11",
+   "13"
+  ],
+  "theme": "vie quotidienne"
+ },
+ {
+  "q": "Combien de jours compte le mois de février lors d'une année bissextile ?",
+  "bonne": "29",
+  "fausses": [
+   "28",
+   "30",
+   "31"
+  ],
+  "theme": "vie quotidienne"
+ },
+ {
+  "q": "Quelle couleur indique « stop » sur un feu tricolore ?",
+  "bonne": "Le rouge",
+  "fausses": [
+   "Le vert",
+   "L'orange",
+   "Le bleu"
+  ],
+  "theme": "vie quotidienne"
+ },
+ {
+  "q": "Combien y a-t-il de minutes dans une heure ?",
+  "bonne": "60",
+  "fausses": [
+   "50",
+   "100",
+   "30"
+  ],
+  "theme": "vie quotidienne"
+ },
+ {
+  "q": "Quel jour tombe la fête du Travail en France ?",
+  "bonne": "Le 1er mai",
+  "fausses": [
+   "Le 8 mai",
+   "Le 14 juillet",
+   "Le 11 novembre"
+  ],
+  "theme": "vie quotidienne"
+ },
+ {
+  "q": "Quel jour tombe le Nouvel An ?",
+  "bonne": "Le 1er janvier",
+  "fausses": [
+   "Le 25 décembre",
+   "Le 6 janvier",
+   "Le 31 janvier"
+  ],
+  "theme": "vie quotidienne"
+ },
+ {
+  "q": "Quel est le nom du monument de Paris construit pour l'Exposition universelle de 1889 ?",
+  "bonne": "La tour Eiffel",
+  "fausses": [
+   "L'Arc de triomphe",
+   "Le Sacré-Cœur",
+   "Le Panthéon"
+  ],
+  "theme": "insolite"
+ },
+ {
+  "q": "Quel animal est capable de dormir debout ?",
+  "bonne": "Le cheval",
+  "fausses": [
+   "Le chat",
+   "Le chien",
+   "Le lapin"
+  ],
+  "theme": "insolite"
+ },
+ {
+  "q": "Combien de côtés a un hexagone ?",
+  "bonne": "6",
+  "fausses": [
+   "5",
+   "7",
+   "8"
+  ],
+  "theme": "insolite"
+ },
+ {
+  "q": "Quel est le nom du plus célèbre tableau de Léonard de Vinci, conservé au Louvre ?",
+  "bonne": "La Joconde",
+  "fausses": [
+   "La Cène",
+   "La Dame à l'hermine",
+   "L'Homme de Vitruve"
+  ],
+  "theme": "insolite"
+ },
+ {
+  "q": "Quel peintre a réalisé « La Nuit étoilée » ?",
+  "bonne": "Vincent van Gogh",
+  "fausses": [
+   "Claude Monet",
+   "Paul Gauguin",
+   "Pablo Picasso"
+  ],
+  "theme": "insolite"
+ },
+ {
+  "q": "Quel peintre est connu pour ses « Nymphéas » ?",
+  "bonne": "Claude Monet",
+  "fausses": [
+   "Édouard Manet",
+   "Auguste Renoir",
+   "Edgar Degas"
+  ],
+  "theme": "insolite"
+ },
+ {
+  "q": "Quel animal figure sur le drapeau du pays de Galles ?",
+  "bonne": "Un dragon",
+  "fausses": [
+   "Un lion",
+   "Un aigle",
+   "Un loup"
+  ],
+  "theme": "insolite"
+ },
+ {
+  "q": "Quelle ville est surnommée « la ville lumière » ?",
+  "bonne": "Paris",
+  "fausses": [
+   "Lyon",
+   "Londres",
+   "Rome"
+  ],
+  "theme": "insolite"
+ },
+ {
+  "q": "Quelle ville est surnommée « la Grosse Pomme » ?",
+  "bonne": "New York",
+  "fausses": [
+   "Los Angeles",
+   "Chicago",
+   "Boston"
+  ],
+  "theme": "insolite"
+ },
+ {
+  "q": "Combien de faces possède un cube ?",
+  "bonne": "6",
+  "fausses": [
+   "4",
+   "8",
+   "12"
+  ],
+  "theme": "insolite"
+ },
+ {
+  "q": "Quel est le nombre de côtés d'un triangle ?",
+  "bonne": "3",
+  "fausses": [
+   "4",
+   "5",
+   "2"
+  ],
+  "theme": "insolite"
+ },
+ {
+  "q": "Quel est le plus petit nombre premier ?",
+  "bonne": "2",
+  "fausses": [
+   "1",
+   "3",
+   "0"
+  ],
+  "theme": "insolite"
+ },
+ {
+  "q": "Combien font 7 × 8 ?",
+  "bonne": "56",
+  "fausses": [
+   "54",
+   "48",
+   "64"
+  ],
+  "theme": "insolite"
+ },
+ {
+  "q": "Quelle est la racine carrée de 144 ?",
+  "bonne": "12",
+  "fausses": [
+   "11",
+   "14",
+   "16"
+  ],
+  "theme": "insolite"
+ },
+ {
+  "q": "Quel nombre romain représente 50 ?",
+  "bonne": "L",
+  "fausses": [
+   "C",
+   "D",
+   "X"
+  ],
+  "theme": "insolite"
+ },
+ {
+  "q": "Quel nombre romain représente 1000 ?",
+  "bonne": "M",
+  "fausses": [
+   "D",
+   "C",
+   "L"
+  ],
+  "theme": "insolite"
+ },
+ {
+  "q": "Quel héros de bande dessinée est un reporter à houppette accompagné d'un petit chien blanc ?",
+  "bonne": "Tintin",
+  "fausses": [
+   "Spirou",
+   "Gaston",
+   "Lucky Luke"
+  ],
+  "theme": "insolite"
+ },
+ {
+  "q": "Quel cow-boy « tire plus vite que son ombre » ?",
+  "bonne": "Lucky Luke",
+  "fausses": [
+   "Blueberry",
+   "Buffalo Bill",
+   "Tintin"
+  ],
+  "theme": "insolite"
+ },
+ {
+  "q": "Quelle ville accueille le carnaval le plus célèbre du Brésil ?",
+  "bonne": "Rio de Janeiro",
+  "fausses": [
+   "Brasilia",
+   "Salvador",
+   "São Paulo"
+  ],
+  "theme": "insolite"
+ },
+ {
+  "q": "Quel pays a pour emblème la feuille d'érable ?",
+  "bonne": "Le Canada",
+  "fausses": [
+   "La Suède",
+   "L'Irlande",
+   "La Norvège"
+  ],
+  "theme": "insolite"
+ },
+ {
+  "q": "De quelle couleur est la boîte noire d'un avion ?",
+  "bonne": "Orange",
+  "fausses": [
+   "Noire",
+   "Rouge",
+   "Jaune"
+  ],
+  "theme": "insolite"
+ }
+]
