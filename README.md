@@ -1,4 +1,4 @@
-# Le Grand Quiz du Salon
+# Super-Quiz — Le Grand Quiz du Salon
 
 Un jeu de quiz d'ambiance façon plateau télé : un ordinateur branché sur la télé affiche le show,
 et 2 à 6 joueurs répondent avec leur téléphone, sur le même wifi. Aucune application à installer.
