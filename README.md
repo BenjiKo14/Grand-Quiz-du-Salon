@@ -1,12 +1,164 @@
 # Super-Quiz — Le Grand Quiz du Salon
 
-Un jeu de quiz d'ambiance façon plateau télé : un ordinateur branché sur la télé affiche le show,
-et 2 à 6 joueurs répondent avec leur téléphone, sur le même wifi. Aucune application à installer.
+**Un jeu de quiz d'ambiance qui transforme votre salon en plateau télé.**
+Un ordinateur branché sur la télé affiche le show, et 2 à 6 joueurs répondent avec leur téléphone.
+Pas d'application à installer, pas de compte, pas d'internet pendant la partie.
 
-- Lancer : `python server.py` (Python 3, bibliothèque standard uniquement), ou `lancer.bat` sous Windows.
-- Mode d'emploi et règles : voir `LISEZMOI.txt`.
-- Idées pour la suite : voir `IDEES.md`.
+![Jean-Mi Paillettes accueille le salon](docs/captures/presentateur.jpg)
 
-Version de travail : graphismes provisoires, questions écrites et relues par des agents IA (des erreurs restent possibles).
+Ce n'est pas une suite de QCM façon examen : il y a un générique, un public qui applaudit, des candidats
+présentés un par un, des manches que l'on vote, une remise des prix sur un podium, et surtout
+**Jean-Mi Paillettes**, présentateur à la banane impeccable et à la mauvaise foi assumée, qui commente tout à voix haute.
 
-Bibliothèques incluses : three.js et qrcode-generator, toutes deux sous licence MIT.
+## Sommaire
+
+- [Aperçu](#aperçu)
+- [Lancer une partie](#lancer-une-partie)
+- [Déroulé d'une partie](#déroulé-dune-partie)
+- [Les manches](#les-manches)
+- [Les questions](#les-questions)
+- [Le son et les voix](#le-son-et-les-voix)
+- [Organisation du projet](#organisation-du-projet)
+- [État du projet](#état-du-projet)
+- [Licence](#licence)
+
+## Aperçu
+
+### Sur la télé
+
+| | |
+|---|---|
+| ![Écran d'accueil](docs/captures/accueil.jpg) **L'accueil** : un QR code à scanner, les candidats qui arrivent sur le plateau, et les réglages de durée. | ![Présentation d'un candidat](docs/captures/candidat.jpg) **Le générique** : chaque candidat a droit à son gros plan et à sa vanne. |
+| ![Présentation d'une manche](docs/captures/manche.jpg) **Le lancement d'une manche** : Jean-Mi explique la règle, puis la caméra zoome dans l'écran du plateau. | ![Une question](docs/captures/question.jpg) **Une question** : on répond sur son téléphone, et plus on est rapide, plus ça rapporte. |
+| ![Le vote](docs/captures/vote.jpg) **Le vote** : ce sont les joueurs qui choisissent la manche suivante. | ![Le Menteur](docs/captures/menteur.jpg) **Le Menteur** : qui a inventé quoi, et qui est tombé dans le panneau. |
+| ![La Pesée](docs/captures/pesee.jpg) **La Pesée** : chacun estime un nombre, la jauge révèle la vérité. | ![Le classement](docs/captures/classement.jpg) **Le classement** entre deux manches, avec les compteurs qui montent. |
+| ![La remise des prix](docs/captures/podium.jpg) **La remise des prix** : podium, médailles au cou, et la coupe pour la première place. | ![Un prix spécial](docs/captures/prix-special.jpg) **Les prix spéciaux du jury** : un prix par joueur, tiré des statistiques de la partie. |
+
+Entre deux manches, Jean-Mi s'autorise aussi quelques intermèdes, par exemple une licorne de consolation pour la dernière place :
+
+![Un intermède](docs/captures/intermede.jpg)
+
+### Sur les téléphones
+
+![Les écrans du téléphone](docs/captures/telephones.jpg)
+
+De gauche à droite : choisir son prénom et sa tête, voter pour la manche suivante, répondre à un QCM,
+écrire un mensonge, taper une estimation.
+
+## Lancer une partie
+
+Il faut **Python 3**. Rien d'autre : le serveur n'utilise que la bibliothèque standard.
+
+```bash
+git clone https://github.com/BenjiKo14/Super-Quiz.git
+cd Super-Quiz
+python server.py          # sous Windows : double-clic sur lancer.bat
+```
+
+1. L'écran du jeu s'ouvre dans le navigateur de l'ordinateur : affichez-le sur la télé (`http://localhost:8000/`).
+2. Chaque joueur scanne le QR code avec son téléphone, **sur le même wifi** que l'ordinateur.
+3. Chacun choisit son prénom et son avatar, puis on clique sur « Lancer la partie » sur l'ordinateur.
+
+À savoir :
+
+- Au premier lancement, Windows peut demander d'autoriser Python sur le réseau : il faut accepter, sinon les téléphones ne se connectent pas.
+- Le son ne démarre qu'après un premier clic sur l'écran télé (les navigateurs l'imposent).
+- Le bouton ⚙, en haut à droite de la télé, permet de couper le son, de finir une manche ou de revenir à l'accueil.
+
+## Déroulé d'une partie
+
+1. **Le générique.** Applaudissements, entrée de Jean-Mi, présentation des candidats.
+2. **La première manche** est toujours le QCM Éclair.
+3. **Les manches suivantes** sont votées par les joueurs parmi trois manches tirées au sort, ou parfois imposées par Jean-Mi. À partir de trois joueurs, la voix de la dernière place compte double.
+4. **La finale** est La Pesée.
+5. **La remise des prix** sur le podium, puis les prix spéciaux du jury.
+
+Les points valent de plus en plus cher au fil des manches, jusqu'au double en finale. Entre deux manches,
+la partie attend que tout le monde ait touché « Continuer » sur son téléphone.
+
+La durée se règle sur l'écran d'accueil : trois préréglages (Courte, Normale, Longue) ou, à la main,
+de 1 à 12 manches et de 1 à 12 questions par manche. La durée estimée s'affiche en direct.
+
+## Les manches
+
+| Manche | Principe |
+|---|---|
+| **Le QCM Éclair** | Plusieurs réponses, une seule bonne. Plus on répond vite, plus ça rapporte. |
+| **Vrai ou Faux Express** | Vrai ou faux ? Dix secondes, pas une de plus. |
+| **L'Intrus** | Trois vont ensemble, un s'est incrusté. |
+| **Le Menteur** | Chacun invente une fausse réponse crédible à une question insolite, puis tout le monde cherche la vraie. On marque en la trouvant, et en piégeant les autres. |
+| **Qui dans le salon ?** | « Qui raconte toujours la même histoire à chaque repas ? » On vote pour un joueur, et ceux qui votent comme la majorité marquent. À partir de trois joueurs. |
+| **Le QCM à la carte** | Le dernier du classement choisit le thème parmi six. |
+| **La Pesée** | Estimer un nombre. Le plus proche gagne gros, le plus loin perd des points. |
+
+## Les questions
+
+Environ **1 300 questions** en français, réparties dans le dossier `questions/` :
+
+| Manche | Questions |
+|---|---|
+| QCM (28 thèmes, dont quelques questions avec image) | 634 |
+| Vrai ou Faux | 198 |
+| Qui dans le salon ? | 150 |
+| La Pesée | 143 |
+| L'Intrus | 100 |
+| Le Menteur | 80 |
+
+Les thèmes vont de la géographie aux jeux vidéo, en passant par la chanson française, la physique, les proverbes,
+la télé, l'actualité 2025-2026 et un thème Bible d'un niveau relevé : l'idée est qu'il y en ait pour tout le monde.
+
+- **Ajouter des questions** : tous les fichiers `type.json` et `type_quelquechose.json` sont réunis au chargement. Il suffit de créer, par exemple, `qcm_famille.json` au même format.
+- **Retirer un lot** : supprimer son fichier (par exemple `qcm_actu.json` quand l'actualité aura vieilli).
+- **Pas de redite** : le jeu retient les questions déjà posées d'une partie à l'autre.
+
+> Les questions ont été écrites et relues par des agents IA. Une partie des lots n'a eu qu'une seule passe :
+> des erreurs restent possibles, et les corrections sont les bienvenues.
+
+## Le son et les voix
+
+- **269 répliques enregistrées** pour Jean-Mi et la voix off, des musiques par moment du jeu (attente, générique, réflexion, tension, entracte, victoire), un public qui applaudit, rit ou se désole.
+- Les répliques ne contiennent **jamais de prénom** et ne supposent jamais le genre d'un joueur : elles sont enregistrées une fois pour toutes, et fonctionnent quel que soit le prénom choisi. Les prénoms s'affichent à l'écran.
+- Tout ce que dit Jean-Mi est aussi sous-titré.
+- Les voix ont été générées avec la synthèse vocale Gemini et les musiques avec Lyria (Google) ; les applaudissements sont synthétisés. Les fichiers audio sont fournis dans le dépôt : **aucune clé n'est nécessaire pour jouer**.
+
+Pour refaire des voix (`outils/essais_voix.py`), il faut une clé Gemini dans la variable d'environnement
+`GEMINI_API_KEY` ou dans un fichier `.env`, ignoré par git. Ne la mettez jamais dans un fichier suivi par git.
+
+## Organisation du projet
+
+| Fichier | Rôle |
+|---|---|
+| `server.py` | Tout le moteur : déroulé de la partie, calcul des points, petite API JSON. |
+| `web/ecran.html` | L'écran télé : vues, générique, sous-titres. |
+| `web/plateau.js` | Le plateau en 3D (three.js) : décor, présentateur, candidats, public, podium, caméras. |
+| `web/telephone.html` | La page des joueurs. |
+| `web/repliques.js` | Toutes les répliques du présentateur. |
+| `web/son.js`, `web/voix/`, `web/sons/` | Le moteur sonore, les voix et les musiques. |
+| `questions/` | Les banques de questions. |
+| `outils/` | Scripts de test et de fabrication : parties simulées, joueurs robots, génération des voix et des sons. |
+| `IDEES.md` | Un catalogue d'idées pour la suite : nouvelles manches, rebondissements, finales. |
+| `CLAUDE.md` | Les notes de conception et l'historique des décisions. |
+
+Quelques commandes utiles pour qui veut bricoler :
+
+```bash
+python outils/simulation.py        # joue des parties entières sans navigateur et donne les durées
+python outils/robots.py 4 --lancer # quatre joueurs robots, pour regarder seul l'écran télé
+```
+
+Les variables `QUIZ_PORT`, `QUIZ_ACCELERE` (accélère les minuteries) et `QUIZ_N_MAX` (limite les questions par manche) servent aux tests.
+
+## État du projet
+
+C'est une version de travail, jouable de bout en bout.
+
+- Le plateau 3D est calculé en direct dans le navigateur. Sur un ordinateur sans carte graphique, il peut saccader.
+- Le jeu a été essayé sur de vrais téléphones, mais surtout testé par des parties simulées.
+- Le fichier `LISEZMOI.txt` date d'une version antérieure : en cas d'écart, ce README fait foi.
+
+## Licence
+
+Le projet est distribué sous **licence MIT** : voir le fichier [LICENSE](LICENSE).
+
+Il embarque deux bibliothèques, elles aussi sous licence MIT : [three.js](https://threejs.org/) et
+[qrcode-generator](https://github.com/kazuhikoarase/qrcode-generator).
