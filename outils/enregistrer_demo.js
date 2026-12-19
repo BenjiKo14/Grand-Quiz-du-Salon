@@ -17,7 +17,7 @@ const { chromium, devices } = require('playwright');
     await p.click('.avatars button[data-a="' + av + '"]'); await p.waitForTimeout(150); await p.click('#f > button');
     joueurs.push(p); await page.waitForTimeout(1600);
   }
-  await page.waitForTimeout(2500); await tel.click('#go');
+  await page.waitForTimeout(2500); await page.request.post(U + '/api/lancer');
   const etat = async () => (await (await fetch(U + '/api/etat')).json());
   const du = {}, mensonges = ['Un grille-pain', 'Son beau-frère', 'Des moules-frites', 'Un yaourt nature'], estim = [[40, 300, 1800, 9000], [120, 75, 2500, 600]];
   let fin = 0, tours = 0;

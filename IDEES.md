@@ -210,6 +210,12 @@ Principe commun : le premier arrive avec un avantage visible (points ou privilè
 - Fin : si la Révolte gagne au moins 5 questions sur 7, Jean-Mi déclare « Le trône vacille ! » et le meilleur révolté reçoit +500.
 - Ce qui reste incertain : un Roi en avance de 1 500 a de bonnes chances, mais un Roi à +400 peut tomber.
 
+**Règles fixées par le propriétaire (19 décembre 2026), à respecter pour toute manche « tous contre le meilleur » :**
+- Jamais à 2 joueurs : il faut au moins 3 joueurs, sinon la manche n'est pas proposée.
+- C'est le joueur seul (le meilleur) qui choisit le thème : il est désavantagé, c'est sa compensation.
+- Les autres répondent ensemble, par un vote entre eux sur chaque question (une réponse collective).
+- Le barème reste à décider (voir la proposition ci-dessus) ; à valider avec le propriétaire avant de coder.
+
 ### F2. L'Échelle
 - Une échelle de 10 barreaux. Chaque joueur démarre à un barreau selon son classement (1er au barreau 4, dernier au barreau 1).
 - Questions rapides pour tous : bonne réponse = monte d'un barreau, erreur = reste ; le plus rapide monte de deux.

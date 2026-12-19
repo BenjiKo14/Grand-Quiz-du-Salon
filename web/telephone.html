@@ -3,6 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1">
+<link rel="icon" href="data:,">
 <title>Le Grand Quiz du Salon</title>
 <style>
   * { box-sizing: border-box; }
@@ -95,10 +96,8 @@ function vueRejoindre() {
 function vueLobby(moi) {
   const n = etat.joueurs.length;
   vue.innerHTML = '<h1>Bienvenue ' + esc(moi.nom) + ' !</h1><p>' + n + ' candidat' + (n > 1 ? 's' : '') + ' sur le plateau. Vous pouvez encore changer de tête.</p>' + grilleAvatars(moi.avatar, moi.id) + '<div id="err"></div>' +
-    (n >= 2 ? '<button id="go">Tout le monde est là : lancer le show !</button>' : '<p>Il faut au moins 2 joueurs.</p>');
+    '<p>' + (n >= 2 ? 'La partie se lance depuis l\'écran de la télé.' : 'Il faut au moins 2 joueurs.') + '</p>';
   vue.querySelectorAll('.avatars button').forEach(b => b.onclick = async () => { const d = await envoyer('/api/rejoindre', { nom: '', jeton, avatar: +b.dataset.a }); if (d.erreur) erreur(d.erreur); sonder(); });
-  const go = document.getElementById('go');
-  if (go) go.onclick = async () => { const d = await envoyer('/api/lancer'); if (d.erreur) erreur(d.erreur); sonder(); };
 }
 function vueOuverture() { vue.innerHTML = '<h1>Le show commence !</h1><p>Regardez la télé : Jean-Mi Paillettes entre en scène.</p>'; }
 function vueVote(moi) {
@@ -108,8 +107,11 @@ function vueVote(moi) {
   vue.innerHTML = '<h1>Quelle manche ?</h1><p>' + (dernier ? 'Vous êtes dernier : votre voix compte double !' : 'Votez pour la prochaine manche.') + '</p>' + boutons(etat.saisie.options, null, false);
   brancher(false);
 }
+// Égalité au vote : tant que la télé tire au sort, le téléphone ne dévoile pas la manche.
+function tirageEnCours() { const v = etat.vote; return !!(etat.phase === 'intro' && v && v.egalite && v.t_intro && etat.maintenant < v.t_intro); }
 function vueIntro() {
   const m = etat.manche;
+  if (tirageEnCours()) { vue.innerHTML = '<h1>Égalité !</h1><p>Tirage au sort sur la télé…</p>'; return; }
   vue.innerHTML = '<p>' + (m.finale ? 'La finale' : 'Manche ' + m.numero + ' sur ' + m.total) + '</p><h1>' + esc(m.nom) + '</h1><p>' + esc(m.regle) + '</p>' + (m.mult > 1 ? '<div class="carte gros">Points ×' + m.mult + '</div>' : '');
 }
 function vueTheme(moi) {
@@ -178,7 +180,7 @@ function afficher() {
   document.getElementById('mesPoints').textContent = moi && !['lobby', 'ouverture'].includes(etat.phase) ? nb(moi.points) + ' pts' : '';
   const verdict = etat.phase === 'reveal' && etat.resultat && etat.resultat.t_verdict && maintenant() >= etat.resultat.t_verdict;
   const k = [moi ? moi.id : 'x', etat.phase, m ? m.numero + '.' + m.i_q : '', etat.phase === 'lobby' ? etat.joueurs.map(j => j.avatar).join('') : '', etat.moi ? etat.moi.reponse : '', verdict,
-    etat.theme ? etat.theme.choisi : '', etat.vote ? etat.vote.numero : ''].join('/');
+    etat.theme ? etat.theme.choisi : '', etat.vote ? etat.vote.numero : '', tirageEnCours()].join('/');
   if (k === cle) return; cle = k;
   if (!['question', 'ecrire'].includes(etat.phase)) modifier = false;
   if (!moi) return vueRejoindre();

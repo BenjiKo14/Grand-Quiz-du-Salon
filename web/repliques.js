@@ -25,6 +25,8 @@ const REPLIQUES = {
   // ── vote et choix du thème ──
   'vote.debut': ['C\'est vous qui décidez de la suite ! Et la dernière place a un privilège : sa voix compte double.', 'À vous de choisir la prochaine manche. Un conseil à la dernière place : votre voix compte double, profitez-en.'],
   'vote.clos': ['Les votes sont clos… et le salon a choisi !', 'Le peuple a parlé. Je décline toute responsabilité.'],
+  'vote.egalite': ['Égalité ! Très bien : c\'est le hasard qui va trancher.', 'Égalité parfaite ! Puisque vous n\'arrivez pas à vous décider, le sort s\'en charge.',
+    'Ex æquo ! On tire au sort. Je décline toute responsabilité.'],
   'theme.attente': ['Privilège de la dernière place : choisir le thème. Prenez le terrain qui vous arrange !', 'À la dernière place de choisir le thème. C\'est le moment de se refaire.'],
   'theme.choisi': ['Ah ! Un choix… courageux.', 'Intéressant. Très intéressant. Les autres, bon courage.'],
 
@@ -46,11 +48,14 @@ const REPLIQUES = {
   'question.qui': ['Soyez honnêtes. Enfin… soyez drôles.', 'On dénonce, on balance, c\'est le moment !'],
   'question.pesee': ['Tapez votre estimation. Le plus loin perd des points !', 'Pas de panique, personne ne connaît la réponse. Enfin… presque personne.'],
   'question.ecrire': ['Mentez-moi bien. Plus c\'est crédible, plus ça rapporte.', 'Inventez, brodez, mentez ! C\'est pour la science.'],
-  'question.complet': ['Les jeux sont faits !', 'Tout le monde a répondu. Quelle discipline.'],
-  'question.presse': ['On se réveille dans le fond ! Il reste quelques secondes.', 'J\'en vois qui hésitent… Le chrono, lui, n\'hésite pas.'],
+  'question.complet': ['Les jeux sont faits !', 'Tout le monde a répondu. Quelle discipline.', 'Et voilà, c\'est verrouillé !', 'Plus personne ne bouge ? Parfait.', 'Rien ne va plus !', 'Tout le monde a validé. On regarde ça.'],
+  'question.presse': ['On se réveille dans le fond ! Il reste quelques secondes.', 'J\'en vois qui hésitent… Le chrono, lui, n\'hésite pas.', 'Dépêchez-vous, le chrono n\'attend personne !',
+    'Dernières secondes ! On répond, même au hasard.', 'Allez, allez, on valide !', 'Il est encore temps… mais plus pour longtemps.'],
 
   // ── révélations ──
-  'reveal.personne': ['Personne ?! Je ne dirai rien. Mais je n\'en pense pas moins.', 'Zéro pointé pour tout le monde. Quelle belle solidarité.'],
+  'reveal.personne': ['Personne ?! Je ne dirai rien. Mais je n\'en pense pas moins.', 'Zéro pointé pour tout le monde. Quelle belle solidarité.',
+    'Aucune bonne réponse. Le salon vient d\'inventer la défaite en équipe.', 'Tout le monde s\'est trompé, mais avec une belle assurance. J\'admire.',
+    'Personne n\'a trouvé. Rassurez-vous, le public non plus, il regardait ses chaussures.'],
   'reveal.tous': ['Tout le monde a bon ! Je vais devoir durcir le ton.', 'Carton plein ! C\'était trop facile, je note.'],
   'reveal.certains': ['Bien joué ! Les autres… on en reparle.', 'Voilà la bonne réponse. Certains la connaissaient, d\'autres ont prié.', 'Des points pour les uns, de la honte pour les autres. C\'est ça, la télé.'],
   'reveal.unSeul': ['Une seule bonne réponse dans tout le salon ! Respect.', 'Il n\'y en a qu\'un qui suit, et ce n\'est pas moi.'],
@@ -71,5 +76,26 @@ const REPLIQUES = {
   'scores.avantFinale': ['Dernier classement avant la finale. Les points vont compter double : tout peut basculer !'],
   'scores.fin': ['Et voilà le classement final !'],
   'final': ['Et la victoire est là ! Félicitations ! Pour les autres… il reste la vaisselle. On remet ça ?', 'Quel triomphe ! Les perdants, la cuisine est par là. On rejoue ?'],
+  // ── commentaires pour meubler pendant que les joueurs réfléchissent ──
+  // Ils ne lisent pas la question et n'affirment rien sur l'état du jeu : ils sont valables à tout moment.
+  'commentaire': ['Oulah… celle-là, elle n\'est pas facile.', 'Moi, j\'aurais répondu au pif. Mais moi, j\'ai les réponses.', 'Je vois de la fumée sortir des oreilles. C\'est bon signe.',
+    'Prenez votre temps. Non, je plaisante : dépêchez-vous.', 'Ça réfléchit, ça réfléchit… On entend presque les neurones.', 'Ah, celle-là, je l\'adore. Elle fait des dégâts à chaque fois.',
+    'On ne souffle pas ! Je vous entends d\'ici.', 'Le silence des grands moments. Ou des grands doutes.', 'Faites-vous confiance. Enfin… pas trop non plus.',
+    'Tic, tac, tic, tac… Je dis ça, je ne dis rien.', 'Elle est vicieuse, celle-là. C\'est moi qui l\'ai choisie.', 'Pas de panique. La panique, c\'est pour la finale.',
+    'Ça chauffe sur le canapé ! J\'adore cette ambiance.', 'Regardez-moi ces visages concentrés. On dirait une déclaration d\'impôts.', 'Je ne juge pas. Je note, c\'est tout.',
+    'Alors là… bon courage. Sincèrement.', 'Je sens que ça hésite. J\'adore quand ça hésite.', 'Concentrez-vous. Enfin… essayez.', 'Moi, à votre place… non, rien. Je me tais.',
+    'Ne regardez pas le plafond, la réponse n\'y est pas.', 'C\'est le moment de briller. Ou de faire semblant.', 'Ah, on fait moins les malins, d\'un coup.',
+    'Vous avez le droit de réfléchir. C\'est même conseillé.', 'Quel suspense… Je n\'en dors plus.', 'Allez, on y croit ! Moi, j\'y crois. Un peu.',
+    'Chut… j\'entends quelqu\'un qui triche.', 'Du calme, du calme. Ce n\'est qu\'un jeu. Un jeu très important.', 'Respirez. Ça ne donne pas la réponse, mais ça détend.',
+    'Hmm.', 'Ah oui, quand même.', 'Intéressant…', 'Oh là là.'],
+  // Seulement quand il y a des propositions à choisir et une bonne réponse (QCM, intrus, vote du Menteur).
+  'commentaire.choix': ['Dans le doute, la réponse du milieu. Ça ne marche jamais, mais ça rassure.', 'Si vous hésitez entre deux réponses… c\'est sûrement une troisième.',
+    'Un indice : la bonne réponse est parmi les propositions. De rien.', 'J\'en connais qui regrettent de ne pas avoir écouté à l\'école.', 'Au hasard, vous avez quand même vos chances. Je dis ça pour motiver.',
+    'Procédez par élimination. Ou par inspiration, ça marche aussi.', 'Il y a un piège. Il y a toujours un piège.', 'La première idée est souvent la bonne. Souvent. Pas toujours.',
+    'Celle-là, même moi, j\'ai dû vérifier.'],
+  // Pendant un vote ou le choix d'un thème.
+  'commentaire.attente': ['On vote, on vote ! La démocratie, c\'est maintenant.', 'Choisissez bien. Il faudra assumer.', 'Pas de bagarre sur le canapé : le vote est à bulletin secret.',
+    'J\'attends… Remarquez, je suis payé à l\'heure.', 'Alors, alors ?', 'Le suspense est insoutenable. Enfin, pour moi.'],
+
   'panne': ['Oups, le serveur ne répond plus. Relancez le jeu sur l\'ordinateur.'],
 };

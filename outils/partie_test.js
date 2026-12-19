@@ -16,7 +16,7 @@ const { chromium, devices } = require('playwright');
   const seen = {}, vus = new Set(), log = [];
   const mensonges = ['Un fromage', 'Le maire', 'Des chaussettes', 'Un perroquet'];
   let parties = 0, tours = 0;
-  await phones[0].click('#go');
+  await tv.click('#go');
   while (tours++ < 4000 && parties < 1) {
     const e = await etat();
     const type = e.manche ? e.manche.type : '';
@@ -47,7 +47,7 @@ const { chromium, devices } = require('playwright');
     if (e.phase === 'final') {
       parties++; log.push('FINAL ' + e.classement.map(i => { const j = e.joueurs.find(x => x.id === i); return j.nom + ':' + j.points; }).join(' ') + ' | manches vues: ' + [...vus].join(','));
       await tv.waitForTimeout(500); if (!seen.fin) { seen.fin = 1; await tv.screenshot({ path: 'tv-final.png' }); }
-      await phones[0].click('#re'); await tv.waitForTimeout(700); await phones[0].click('#go');
+      await phones[0].click('#re'); await tv.waitForTimeout(700); await tv.click('#go');
     }
     await tv.waitForTimeout(120);
   }

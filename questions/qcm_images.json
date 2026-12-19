@@ -1,0 +1,281 @@
+[
+ {
+  "q": "À quel pays appartient ce drapeau ?",
+  "bonne": "La France",
+  "fausses": [
+   "Les Pays-Bas",
+   "La Russie",
+   "Le Royaume-Uni"
+  ],
+  "image": "drapeau_france.svg",
+  "theme": "drapeaux"
+ },
+ {
+  "q": "À quel pays appartient ce drapeau ?",
+  "bonne": "L'Italie",
+  "fausses": [
+   "L'Irlande",
+   "La Hongrie",
+   "La Bulgarie",
+   "Le Portugal"
+  ],
+  "image": "drapeau_italie.svg",
+  "theme": "drapeaux"
+ },
+ {
+  "q": "À quel pays appartient ce drapeau ?",
+  "bonne": "La Belgique",
+  "fausses": [
+   "L'Allemagne",
+   "L'Espagne"
+  ],
+  "image": "drapeau_belgique.svg",
+  "theme": "drapeaux"
+ },
+ {
+  "q": "À quel pays appartient ce drapeau ?",
+  "bonne": "L'Irlande",
+  "fausses": [
+   "La Côte d'Ivoire",
+   "L'Italie",
+   "L'Inde"
+  ],
+  "image": "drapeau_irlande.svg",
+  "theme": "drapeaux"
+ },
+ {
+  "q": "À quel pays appartient ce drapeau ?",
+  "bonne": "La Côte d'Ivoire",
+  "fausses": [
+   "L'Irlande"
+  ],
+  "image": "drapeau_cote_ivoire.svg",
+  "theme": "drapeaux"
+ },
+ {
+  "q": "À quel pays appartient ce drapeau ?",
+  "bonne": "Le Nigeria",
+  "fausses": [
+   "Le Sénégal",
+   "Le Cameroun",
+   "Le Ghana",
+   "Le Mali"
+  ],
+  "image": "drapeau_nigeria.svg",
+  "theme": "drapeaux"
+ },
+ {
+  "q": "À quel pays appartient ce drapeau ?",
+  "bonne": "L'Allemagne",
+  "fausses": [
+   "La Belgique",
+   "L'Autriche",
+   "L'Espagne"
+  ],
+  "image": "drapeau_allemagne.svg",
+  "theme": "drapeaux"
+ },
+ {
+  "q": "À quel pays appartient ce drapeau ?",
+  "bonne": "Les Pays-Bas",
+  "fausses": [
+   "La France",
+   "La Russie"
+  ],
+  "image": "drapeau_pays_bas.svg",
+  "theme": "drapeaux"
+ },
+ {
+  "q": "À quel pays appartient ce drapeau ?",
+  "bonne": "L'Autriche",
+  "fausses": [
+   "Le Danemark",
+   "La Pologne",
+   "La Suisse",
+   "Le Canada"
+  ],
+  "image": "drapeau_autriche.svg",
+  "theme": "drapeaux"
+ },
+ {
+  "q": "À quel pays appartient ce drapeau ?",
+  "bonne": "La Pologne",
+  "fausses": [
+   "L'Indonésie",
+   "L'Autriche",
+   "Le Japon"
+  ],
+  "image": "drapeau_pologne.svg",
+  "theme": "drapeaux"
+ },
+ {
+  "q": "À quel pays appartient ce drapeau ?",
+  "bonne": "L'Ukraine",
+  "fausses": [
+   "La Suède",
+   "La Roumanie"
+  ],
+  "image": "drapeau_ukraine.svg",
+  "theme": "drapeaux"
+ },
+ {
+  "q": "À quel pays appartient ce drapeau ?",
+  "bonne": "Le Japon",
+  "fausses": [
+   "La Corée du Sud",
+   "La Chine",
+   "Le Bangladesh",
+   "La Turquie"
+  ],
+  "image": "drapeau_japon.svg",
+  "theme": "drapeaux"
+ },
+ {
+  "q": "À quel pays appartient ce drapeau ?",
+  "bonne": "La Suisse",
+  "fausses": [
+   "Le Danemark",
+   "L'Autriche",
+   "La Norvège"
+  ],
+  "image": "drapeau_suisse.svg",
+  "theme": "drapeaux"
+ },
+ {
+  "q": "À quel pays appartient ce drapeau ?",
+  "bonne": "La Suède",
+  "fausses": [
+   "La Finlande",
+   "L'Ukraine",
+   "La Norvège",
+   "L'Islande"
+  ],
+  "image": "drapeau_suede.svg",
+  "theme": "drapeaux"
+ },
+ {
+  "q": "À quel pays appartient ce drapeau ?",
+  "bonne": "Le Danemark",
+  "fausses": [
+   "La Suisse",
+   "La Norvège"
+  ],
+  "image": "drapeau_danemark.svg",
+  "theme": "drapeaux"
+ },
+ {
+  "q": "À quel pays appartient ce drapeau ?",
+  "bonne": "La Finlande",
+  "fausses": [
+   "La Suède",
+   "La Grèce",
+   "L'Islande"
+  ],
+  "image": "drapeau_finlande.svg",
+  "theme": "drapeaux"
+ },
+ {
+  "q": "Laquelle est la plus grosse ?",
+  "bonne": "La planète Mercure",
+  "fausses": [
+   "La Lune"
+  ],
+  "theme": "sciences"
+ },
+ {
+  "q": "Lequel est le plus long ?",
+  "bonne": "Un marathon",
+  "fausses": [
+   "Quarante kilomètres"
+  ],
+  "theme": "sport"
+ },
+ {
+  "q": "Lequel est le plus haut ?",
+  "bonne": "Le Kilimandjaro",
+  "fausses": [
+   "Le mont Blanc"
+  ],
+  "theme": "géographie"
+ },
+ {
+  "q": "Quelle ville est la capitale du Canada ?",
+  "bonne": "Ottawa",
+  "fausses": [
+   "Toronto",
+   "Montréal",
+   "Vancouver",
+   "Québec"
+  ],
+  "theme": "géographie"
+ },
+ {
+  "q": "Quelle planète est la plus proche du Soleil ?",
+  "bonne": "Mercure",
+  "fausses": [
+   "Vénus",
+   "Mars",
+   "La Terre",
+   "Jupiter"
+  ],
+  "theme": "sciences"
+ },
+ {
+  "q": "Quel est le plus long fleuve de France ?",
+  "bonne": "La Loire",
+  "fausses": [
+   "La Seine",
+   "Le Rhône"
+  ],
+  "theme": "géographie"
+ },
+ {
+  "q": "Lequel de ces instruments est un instrument à vent ?",
+  "bonne": "La clarinette",
+  "fausses": [
+   "Le violon",
+   "Le piano",
+   "La harpe",
+   "La contrebasse"
+  ],
+  "theme": "musique"
+ },
+ {
+  "q": "Combien de cordes a un violon ?",
+  "bonne": "Quatre",
+  "fausses": [
+   "Cinq",
+   "Six"
+  ],
+  "theme": "musique"
+ },
+ {
+  "q": "Quel est le plus grand océan du monde ?",
+  "bonne": "Le Pacifique",
+  "fausses": [
+   "L'Atlantique",
+   "L'océan Indien",
+   "L'Arctique",
+   "L'océan Austral"
+  ],
+  "theme": "géographie"
+ },
+ {
+  "q": "Au volley, combien de joueurs par équipe sont sur le terrain ?",
+  "bonne": "Six",
+  "fausses": [
+   "Cinq",
+   "Sept"
+  ],
+  "theme": "sport"
+ },
+ {
+  "q": "Lequel de ces animaux est un mammifère ?",
+  "bonne": "Le dauphin",
+  "fausses": [
+   "Le requin",
+   "Le thon"
+  ],
+  "theme": "sciences"
+ }
+]

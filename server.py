@@ -13,6 +13,7 @@ import hashlib
 import json
 import os
 import random
+import re
 import secrets
 import socket
 import sys
@@ -30,7 +31,7 @@ MAX_JOUEURS = 6          # un avatar par joueur
 
 # Les types de manche. n = nombre de questions, t = secondes pour répondre.
 MANCHES = {
-    "qcm": dict(nom="Le QCM Éclair", n=5, t=20, t_reveal=7,
+    "qcm": dict(nom="Le QCM Éclair", n=6, t=20, t_reveal=7,
                 regle="Quatre réponses, une seule bonne. Plus vous êtes rapide, plus ça rapporte."),
     "vf": dict(nom="Vrai ou Faux Express", n=6, t=10, t_reveal=6,
                regle="Vrai ou faux ? Dix secondes, pas une de plus."),
@@ -41,7 +42,7 @@ MANCHES = {
                           "et pour chaque joueur piégé par votre mensonge."),
     "qui": dict(nom="Qui dans le salon ?", n=4, t=15, t_reveal=8,
                 regle="Votez pour un joueur. Ceux qui votent comme la majorité marquent des points."),
-    "carte": dict(nom="Le QCM à la carte", n=5, t=20, t_reveal=7, banque="qcm",
+    "carte": dict(nom="Le QCM à la carte", n=6, t=20, t_reveal=7, banque="qcm",
                   regle="Le dernier du classement choisit le thème. Ensuite, c'est du QCM : rapide et juste."),
     "pesee": dict(nom="La Pesée", n=4, t=30, t_reveal=14,
                   regle="Estimez un nombre. Le plus proche gagne gros, le plus loin perd des points."),
@@ -54,6 +55,7 @@ MULT_FINALE = 2          # la dernière manche compte double
 T_VOTE = 15
 T_THEME = 15             # le dernier choisit le thème du QCM à la carte
 MIN_PAR_THEME = 8        # un thème n'est proposé que s'il a au moins autant de questions
+T_TIRAGE = 6             # égalité au vote : tirage au sort animé entre les manches à égalité
 T_INTRO = 7              # carton de présentation d'une manche
 T_SCORES = 8             # classement entre deux manches
 T_VERITE = 3             # Pesée : la jauge part vers la bonne réponse
@@ -68,16 +70,15 @@ FICHIER_DEJA = BASE / "deja_posees.json"
 COULEURS = ["#ff3d8b", "#18c8b0", "#ffd23f", "#5b8cff", "#ff7a3d", "#a56bff"]
 # Réglages de la partie, modifiables sur l'écran d'accueil et gardés dans config.json.
 # manches : de 3 à 6 (QCM d'ouverture, manches votées, finale). rythme : multiplie le nombre de questions.
-CONFIG_DEFAUT = {"manches": 6, "rythme": 2.0}        # environ 30 minutes
+CONFIG_DEFAUT = {"manches": 6, "rythme": 1.0}        # « Normale » : 6 questions en manche 1, une vingtaine de minutes
 FICHIER_CONFIG = BASE / "config.json"
-# Durée moyenne d'une question, révélation comprise (secondes), pour estimer la durée d'une partie.
-SECONDES_PAR_QUESTION = {"qcm": 24, "carte": 24, "intrus": 24, "vf": 15, "menteur": 75, "qui": 22, "pesee": 40}
 N_MAX = int(os.environ.get("QUIZ_N_MAX", "0"))       # > 0 : limite le nombre de questions par manche (démo)
 
 
 def duree_ouverture(n):
-    """Durée du générique : entrée du présentateur, puis 3,2 s par candidat (voir web/ecran.html)."""
-    return 13.5 + 3.2 * n + 5.5
+    """Durée du générique, calée sur les voix : entrée du présentateur (30,6 s), 6 s par candidat,
+    puis le programme et le lancement (voir majOuverture dans web/ecran.html)."""
+    return 30.6 + 6.0 * n + 9.9
 
 
 # ───────────── Banques de questions ─────────────
@@ -92,8 +93,14 @@ def _valide(type_, q):
         return False
     if type_ in ("qcm", "intrus"):
         f = q.get("fausses")
-        return (_texte(q.get("bonne")) and isinstance(f, list) and len(f) == 3 and all(_texte(x) for x in f)
-                and len({normaliser(x) for x in f + [q["bonne"]]}) == 4)
+        # Un QCM a de 2 à 5 propositions (1 à 4 fausses) ; L'Intrus en a toujours 4.
+        n_ok = isinstance(f, list) and (len(f) == 3 if type_ == "intrus" else 1 <= len(f) <= 4)
+        # Image facultative : un fichier de web/images/ (rien ne vient d'internet pendant la partie).
+        img = q.get("image")
+        if img is not None and not (_texte(img, 80) and (WEB / "images" / img).is_file() and "/" not in img and "\\" not in img):
+            return False
+        return (_texte(q.get("bonne")) and n_ok and all(_texte(x) for x in f)
+                and len({normaliser(x) for x in f + [q["bonne"]]}) == len(f) + 1)
     if type_ == "vf":
         return isinstance(q.get("vrai"), bool)
     if type_ == "pesee":
@@ -235,13 +242,22 @@ class Jeu:
         n = min(n, len(self.banques.get(type_, [])) or n)
         return min(n, N_MAX) if N_MAX > 0 else n
 
+    def _secondes_manche(self, type_):
+        """Durée d'une manche si chaque chrono va au bout : présentation, questions, révélations, classement."""
+        m = MANCHES[type_]
+        # + 0,6 s par question et 1 s par manche : le délai des écrans, qui sondent le serveur toutes les 400 ms.
+        s = T_INTRO + T_SCORES + 1 + self._n(type_) * (m["t"] + m.get("t_ecrire", 0) + m["t_reveal"] + 0.6)
+        return s + (T_THEME if type_ == "carte" else 0)
+
     def minutes_estimees(self):
-        votables = [t for t in VOTABLES if t in self.banques] or ["qcm"]
-        moyenne = sum(self._n(t) * SECONDES_PAR_QUESTION[t] for t in votables) / len(votables)
+        """(mini, maxi) en minutes, chronos complets : selon que le salon vote pour les manches courtes ou longues."""
+        votables = sorted(self._secondes_manche(t) for t in VOTABLES if t in self.banques) or [self._secondes_manche("qcm")]
         nv = self.config["manches"] - 2
-        total = duree_ouverture(max(2, len(self.joueurs))) + self._n("qcm") * 24 + self._n("pesee") * 40
-        total += nv * (moyenne + T_VOTE + 3) + self.config["manches"] * (T_INTRO + T_SCORES)
-        return int(round(total / 60.0))
+        fixe = duree_ouverture(max(2, len(self.joueurs))) + self._secondes_manche("qcm") + self._secondes_manche("pesee")
+        fixe += nv * (T_VOTE + 3)                       # le vote, puis son résultat avant la présentation
+        court = sum(votables[i % len(votables)] for i in range(nv))
+        long_ = sum(votables[-1 - i % len(votables)] for i in range(nv)) + nv * T_TIRAGE   # au pire, égalité à chaque vote
+        return int(round((fixe + court) / 60.0)), int(round((fixe + long_) / 60.0))
 
     # ── joueurs ──
     def _avatar_libre(self, voulu, jid=None):
@@ -319,6 +335,11 @@ class Jeu:
         if self.phase in ("ouverture", "intro"):
             self.fin = time.time()
 
+    def finir_manche(self):
+        """Menu de l'écran télé : arrête la manche en cours (la question affichée ne compte pas) et montre le classement."""
+        if self.phase in ("theme", "ecrire", "question", "reveal"):
+            self._phase("scores", T_SCORES)
+
     def retour_lobby(self):
         self._remise_a_zero()
 
@@ -351,7 +372,9 @@ class Jeu:
             comptes[t] += 2 if jid == dernier else 1   # la voix du dernier compte double
         maxi = max(comptes.values())
         v["comptes"] = comptes
-        v["choisi"] = random.choice([t for t, n in comptes.items() if n == maxi])
+        ex_aequo = [t for t, n in comptes.items() if n == maxi]
+        v["egalite"] = ex_aequo if len(ex_aequo) > 1 else None   # l'écran télé anime alors un tirage au sort
+        v["choisi"] = random.choice(ex_aequo)
         v["dernier"] = dernier
         self._intro(v["choisi"])
 
@@ -363,7 +386,12 @@ class Jeu:
         self.theme = self.themes = None
         self.themes_vus = set()
         self.points_debut_manche = {j["id"]: j["points"] for j in self.joueurs.values()}
-        self._phase("intro", T_INTRO + (3 if self.vote and self.vote.get("choisi") == type_ else 0))
+        # Après un vote, l'écran montre d'abord le résultat (et le tirage au sort s'il y a égalité).
+        vote = self.vote if self.vote and self.vote.get("choisi") == type_ else None
+        tirage = T_TIRAGE if vote and vote.get("egalite") else 0
+        self._phase("intro", T_INTRO + (3 + tirage if vote else 0))
+        if vote:
+            vote["t_intro"] = self.debut + (3.3 + tirage) / _ACC   # heure à laquelle la manche est présentée
 
     def n_questions(self):
         return self._n(self.type)
@@ -423,11 +451,11 @@ class Jeu:
         self.resultat = None
         for j in self.joueurs.values():
             j.update(reponse=None, t_reponse=None, mensonge=None, gain=0)
-        q = {"texte": brut["q"], "unite": "", "brut": brut}
+        q = {"texte": brut["q"], "unite": "", "brut": brut, "image": brut.get("image") if isinstance(brut, dict) else None}
         m = MANCHES[self.type]
         if self.type in ("qcm", "intrus", "carte"):
             textes = [brut["bonne"]] + list(brut["fausses"])
-            ordre = list(range(4))
+            ordre = list(range(len(textes)))
             random.shuffle(ordre)
             self.saisie = {"type": "choix", "options": [{"id": k, "texte": textes[i]} for k, i in enumerate(ordre)]}
             q["bonne"] = ordre.index(0)
@@ -640,7 +668,7 @@ class Jeu:
         en_jeu = self.phase not in ("lobby", "ouverture", "final")
         e = {
             "maintenant": time.time(), "phase": self.phase, "debut": self.debut, "fin": self.fin, "adresse": adresse,
-            "acc": _ACC, "config": dict(self.config, minutes=self.minutes_estimees()), "n_ouverture": self.n_ouverture, "max_joueurs": MAX_JOUEURS,
+            "acc": _ACC, "config": dict(self.config, minutes=self.minutes_estimees()[1], minutes_min=self.minutes_estimees()[0], n_qcm=self._n("qcm")), "n_ouverture": self.n_ouverture, "max_joueurs": MAX_JOUEURS,
             "joueurs": [{"id": j["id"], "nom": j["nom"], "couleur": j["couleur"], "avatar": j["avatar"], "points": j["points"],
                          "a_repondu": j["reponse"] is not None} for j in self.joueurs.values()],
             "classement": self.classement(),
@@ -657,9 +685,10 @@ class Jeu:
             e["vote"] = {"candidats": [{"id": t, "nom": MANCHES[t]["nom"], "regle": MANCHES[t]["regle"]}
                                        for t in v["candidats"]],
                          "comptes": v["comptes"], "choisi": v["choisi"], "dernier": v.get("dernier"),
+                         "egalite": v.get("egalite"), "t_intro": v.get("t_intro"),
                          "numero": self.i_manche + 1}
         if self.q and self.phase in ("ecrire", "question", "reveal"):
-            e["question"] = {"texte": self.q["texte"], "unite": self.q["unite"]}
+            e["question"] = {"texte": self.q["texte"], "unite": self.q["unite"], "image": self.q.get("image")}
         if self.phase == "theme":
             e["theme"] = {"decideur": self.decideur, "themes": self.themes, "choisi": self.theme}
         if self.saisie and self.phase in ("vote", "theme", "ecrire", "question", "reveal"):
@@ -683,7 +712,7 @@ JEU = None
 ADRESSE = ""
 TYPES_MIME = {".html": "text/html; charset=utf-8", ".js": "application/javascript; charset=utf-8",
               ".css": "text/css; charset=utf-8", ".png": "image/png", ".jpg": "image/jpeg",
-              ".mp4": "video/mp4", ".webm": "video/webm", ".mp3": "audio/mpeg", ".svg": "image/svg+xml"}
+              ".mp4": "video/mp4", ".webm": "video/webm", ".mp3": "audio/mpeg", ".json": "application/json; charset=utf-8", ".svg": "image/svg+xml"}
 
 
 class Requete(BaseHTTPRequestHandler):
@@ -705,12 +734,32 @@ class Requete(BaseHTTPRequestHandler):
             self.send_error(404)
             return
         corps = chemin.read_bytes()
-        self.send_response(200)
+        # Requête partielle (Range) : le navigateur en a besoin pour boucler ou se placer dans une musique.
+        total, m = len(corps), re.match(r"bytes=(\d*)-(\d*)$", self.headers.get("Range", ""))
+        if m and (m.group(1) or m.group(2)) and total:
+            debut = int(m.group(1)) if m.group(1) else max(0, total - int(m.group(2)))
+            fin = min(int(m.group(2)), total - 1) if m.group(1) and m.group(2) else total - 1
+            if debut >= total:
+                self.send_response(416)
+                self.send_header("Content-Range", "bytes */%d" % total)
+                self.end_headers()
+                return
+            if debut > fin:          # plage à l'envers : on l'ignore et on envoie tout
+                debut, fin = 0, total - 1
+            corps = corps[debut:fin + 1]
+            self.send_response(206)
+            self.send_header("Content-Range", "bytes %d-%d/%d" % (debut, fin, total))
+        else:
+            self.send_response(200)
+        self.send_header("Accept-Ranges", "bytes")
         self.send_header("Content-Type", TYPES_MIME.get(chemin.suffix, "application/octet-stream"))
         self.send_header("Content-Length", str(len(corps)))
         self.send_header("Cache-Control", "no-store")
         self.end_headers()
-        self.wfile.write(corps)
+        try:
+            self.wfile.write(corps)
+        except ConnectionError:      # le navigateur abandonne souvent une lecture audio en route
+            pass
 
     def do_GET(self):
         u = urlparse(self.path)
@@ -752,6 +801,8 @@ class Requete(BaseHTTPRequestHandler):
                 err = JEU.regler(d)
             elif u.path == "/api/passer":
                 JEU.passer()
+            elif u.path == "/api/finir_manche":
+                JEU.finir_manche()
             elif u.path == "/api/lobby":
                 JEU.retour_lobby()
             elif u.path == "/api/retirer":

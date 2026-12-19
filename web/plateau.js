@@ -194,7 +194,7 @@ window.Plateau = (function () {
     const c = h.coiffe;                                   // 0..1 : il se recoiffe
     hostParts.banane.scale.set(1, 1 + c * 0.35 + Math.sin(t * 5) * 0.02, 1 + c * 0.1);
     hostParts.banane.rotation.x = -c * 0.18;
-    hostParts.armMic.rotation.set(-2.15 + Math.sin(t * 2) * 0.05, 0, 0.35);
+    hostParts.armMic.rotation.set(-1.6 + Math.sin(t * 2) * 0.05, 0, 0.35);
     const libre = hostParts.armFree.rotation;
     if (c > 0.02) libre.set(-0.5 * c, 0, 2.75 * c + Math.sin(t * 9) * 0.12 * c);
     else if (h.brasHaut) libre.set(0, 0, 2.5 + Math.sin(t * 7) * 0.35);
@@ -203,7 +203,14 @@ window.Plateau = (function () {
 
   // ───────── candidats ─────────
   const SIEGES = [[1.4, 4.6], [3.0, 4.0], [4.6, 3.3], [6.2, 2.5], [7.7, 1.6], [9.1, 0.6]];
-  let candidats = {}, signature = '';
+  let candidats = {}, signature = '', vedette = '';   // vedette : le candidat en gros plan (aura, voisins estompés)
+  const lueur = canvasTex(256, 256, (g, w) => {
+    g.clearRect(0, 0, w, w);
+    const d = g.createRadialGradient(w / 2, w / 2, 0, w / 2, w / 2, w / 2);
+    d.addColorStop(0, 'rgba(255,255,255,.75)'); d.addColorStop(0.5, 'rgba(255,255,255,.45)'); d.addColorStop(0.6, 'rgba(255,255,255,.5)'); d.addColorStop(0.66, 'rgba(255,255,255,1)'); d.addColorStop(0.72, 'rgba(255,255,255,.4)'); d.addColorStop(1, 'rgba(255,255,255,0)');
+    g.fillStyle = d; g.fillRect(0, 0, w, w);
+  });
+  lueur.redraw();
   function accessoire(i, hd) {
     if (i === 0) [-1, 1].forEach(s => mesh(new THREE.SphereGeometry(0.17, 10, 8), toon('#6b3a1e'), s * 0.36, 0.22, -0.05, hd));
     if (i === 1) { const cap = mesh(new THREE.SphereGeometry(0.37, 14, 8, 0, 7, 0, Math.PI / 2), toon('#16233f'), 0, 0.08, 0, hd); mesh(new THREE.BoxGeometry(0.4, 0.04, 0.3), toon('#16233f'), 0, 0.02, 0.42, cap); mesh(new THREE.BoxGeometry(0.34, 0.07, 0.06), toon('#3a2413'), 0, -0.01, 0.345, hd); }
@@ -241,7 +248,11 @@ window.Plateau = (function () {
         });
         const sm = mesh(new THREE.TorusGeometry(0.1, 0.022, 6, 12, Math.PI), toon('#7a2b2b'), 0, -0.08, 0.335, hd); sm.rotation.z = Math.PI; sm.castShadow = false;
         accessoire(j.avatar, hd);
-        candidats[j.id] = { g, guy, bras, tex, col, saute: 0, salue: 0, ph: k * 1.3, texte: '' };
+        // Pour le gros plan : les matériaux du candidat (qu'on estompe quand un autre est en vedette) et son aura.
+        const mats = []; g.traverse(o => { if (o.material) { mats.push(o.material); o.userData.ombre = o.castShadow; } });
+        const aura = new THREE.Sprite(new THREE.SpriteMaterial({ map: lueur, color: new THREE.Color(col).lerp(new THREE.Color('#ffffff'), 0.45), transparent: true, opacity: 0, depthWrite: false }));
+        aura.position.set(0, 1.75, -1.5); g.add(aura);
+        candidats[j.id] = { g, guy, bras, tex, col, mats, aura, op: 1, saute: 0, salue: 0, ph: k * 1.3, texte: '' };
       });
     }
     liste.forEach(j => {
@@ -278,9 +289,12 @@ window.Plateau = (function () {
     if (!s && nom.indexOf('joueur:') === 0) {
       const c = candidats[nom.slice(7)]; if (!c) return;
       const p = c.g.position;
-      s = { pos: [p.x - 0.6, 2.3, p.z + 4.6], look: [p.x, 1.45, p.z - 0.4] };
+      // Le candidat est cadré dans la moitié droite : son carton (nom, avatar) occupe la gauche de l'écran.
+      // Caméra proche et un peu à gauche : le voisin de gauche (plus près de l'objectif) reste presque hors champ.
+      s = { pos: [p.x - 1.3, 2.75, p.z + 3.3], look: [p.x - 1.0, 1.95, p.z - 0.5] };
     }
     if (!s) return;
+    vedette = nom.indexOf('joueur:') === 0 ? nom.slice(7) : '';
     cam.nom = nom; cam.v = vitesse || 2.6;
     cam.posG.fromArray(s.pos); cam.lookG.fromArray(s.look);
     if (instant) { cam.pos.copy(cam.posG); cam.look.copy(cam.lookG); }
@@ -311,7 +325,18 @@ window.Plateau = (function () {
       const m = clap ? 1.9 + Math.sin(t * 5 + p.ph) * 0.2 : 1.2, e = clap ? 0.12 + Math.abs(Math.sin(t * 22 + p.ph)) * 0.25 : 0.3;
       p.mains[0].position.set(-e, m, -0.3); p.mains[1].position.set(e, m, -0.3);
     });
-    Object.values(candidats).forEach(c => {
+    Object.keys(candidats).forEach(id => {
+      const c = candidats[id];
+      // Gros plan : le candidat en vedette garde son aura, les autres deviennent presque transparents.
+      const moi = vedette === id, cible = vedette && candidats[vedette] && !moi ? 0.07 : 1;
+      if (Math.abs(c.op - cible) > 0.004) {
+        c.op += (cible - c.op) * 0.14; if (Math.abs(c.op - cible) <= 0.004) c.op = cible;
+        const plein = c.op >= 1;
+        c.mats.forEach(m => { if (m.transparent === plein) { m.transparent = !plein; m.depthWrite = plein; m.needsUpdate = true; } m.opacity = c.op; });
+        c.g.traverse(o => { if (o.isMesh) o.castShadow = c.op > 0.5 && o.userData.ombre !== false; });
+      }
+      const am = c.aura.material; am.opacity += ((moi ? 0.95 : 0) - am.opacity) * 0.12; c.aura.visible = am.opacity > 0.01;
+      const ta = 4.3 + Math.sin(t * 3) * 0.3; c.aura.scale.set(ta, ta, 1);
       let y = Math.abs(Math.sin(t * 2 + c.ph)) * 0.05;
       if (c.saute > t) y += Math.abs(Math.sin(t * 8 + c.ph)) * 0.45;
       c.guy.position.y = y;
