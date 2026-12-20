@@ -142,7 +142,7 @@
   .voir-verdict .rep:not(.proche):not(.perd) { opacity: .45; }
   @keyframes tremble { 25% { margin-left: -1vh; } 75% { margin-left: 1vh; } }
   .aiguille { position: absolute; top: 40%; bottom: 0; left: 0; width: 1vh; margin-left: -.5vh; background: #fff; border-radius: 99vh; opacity: 0; box-shadow: 0 0 3vh #fff; }
-  .voir-verite .aiguille { opacity: 1; left: var(--x); transition: left 3.4s cubic-bezier(.2,1.25,.4,1), opacity .3s; }
+  .voir-verite .aiguille { opacity: 1; transition: opacity .3s; }   /* la position est animée par feintePesee() */
   .verite { position: absolute; top: 102%; left: var(--x); transform: translateX(-50%) scale(0); font-size: 5vh; font-weight: bold; color: #ffd23f; white-space: nowrap; transition: transform .4s cubic-bezier(.3,1.6,.5,1); }
   .voir-verdict .verite { transform: translateX(-50%) scale(1); }
   /* classement */
@@ -368,7 +368,10 @@ const TUILES = [['#ff3d8b', '#fff'], ['#5b8cff', '#fff'], ['#ffd23f', '#1a0b2e']
 
 const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const nb = v => Number(v).toLocaleString('fr-FR', { maximumFractionDigits: 2 });
-const avecUnite = (v, u) => nb(v) + (u ? ' ' + u : '');
+// Une année (« En quelle année… ? », sans unité) s'écrit 1970, jamais « 1 970 ».
+const estAnnee = () => { const q = etat && etat.question; return !!q && !q.unite && /\bann[ée]es?\b/i.test(q.texte || ''); };
+const nbAff = v => estAnnee() ? String(v).replace('-', '\u2212') : nb(v);
+const avecUnite = (v, u) => nbAff(v) + (u ? ' ' + u : '');
 const maintenant = () => Date.now() / 1000 + decalage;
 const joueur = id => etat.joueurs.find(j => j.id === id);
 // joueurs robots (champ « robot » : null, 'nul', 'moyen' ou 'fort') : un « 🤖 » suit leur nom partout où il s'affiche
@@ -1140,6 +1143,7 @@ function vuePesee() {
   if (hi === lo) { hi += 1; lo -= 1; }
   const marge = (hi - lo) * 0.08; lo -= marge; hi += marge;
   const x = v => ((v - lo) / (hi - lo) * 100).toFixed(2) + '%';
+  pesee = { pts: feintePesee(lignes.map(l => (l.reponse - lo) / (hi - lo) * 100), (res.verite - lo) / (hi - lo) * 100, graine()), raf: 0 };
   const tri = lignes.slice().sort((a, b) => a.reponse - b.reponse);
   vue.innerHTML = '<div class="q moyen" style="margin-bottom:0">' + esc(etat.question.texte) + '</div>' +
     '<div class="jauge" id="jauge" style="--x:' + x(res.verite) + '"><div class="axe"></div>' +
@@ -1151,11 +1155,42 @@ function vuePesee() {
   Son.jouer('roulement', 0.7);   // trois secondes de tambour, la cymbale tombe quand la jauge part
   majPesee();
 }
+// La jauge ne file pas droit sur la bonne réponse : elle feinte. Elle dépasse, revient, hésite… et parfois (une fois sur
+// trois environ) elle fonce jusqu'au bout de l'échelle, vers la réponse la plus éloignée, pour faire y croire, avant de
+// revenir (« ah non ! »). Le tracé est tiré de la graine de la question : il est le même à chaque rafraîchissement.
+let pesee = null;
+function feintePesee(reps, v, g) {
+  let s = (g * 9301 + 49297) % 233280; const hasard = () => (s = (s * 9301 + 49297) % 233280) / 233280;
+  const borne = p => Math.max(1, Math.min(99, p));
+  const cote = v < 50 ? 1 : -1;                                     // du côté où il y a de la place
+  const loin = reps.length ? reps.reduce((a, b) => Math.abs(b - v) > Math.abs(a - v) ? b : a, reps[0]) : v + cote * 40;
+  const pts = [[0, 0]];                                              // [instant de 0 à 1, position en %]
+  if (hasard() < 0.35 && Math.abs(loin - v) > 15) {                  // le grand bluff
+    const bout = borne(loin + Math.sign(loin - v) * 3);
+    pts.push([0.22, bout], [0.42, bout - Math.sign(loin - v) * 2], [0.5, bout], [0.68, borne(v - Math.sign(loin - v) * 9)], [0.82, borne(v + Math.sign(loin - v) * 4)], [1, v]);
+  } else {                                                           // les petites feintes
+    const a = 10 + hasard() * 12, b = 6 + hasard() * 8, c = 2 + hasard() * 3, sens = hasard() < 0.5 ? 1 : -1;
+    pts.push([0.3, borne(v + sens * a)], [0.52, borne(v - sens * b)], [0.7, borne(v + sens * b * 0.6)], [0.85, borne(v - sens * c)], [1, v]);
+  }
+  return pts;
+}
+function aiguillePesee() {
+  const j = document.getElementById('jauge'), a = j && j.querySelector('.aiguille'); if (!a || !pesee) return;
+  const res = etat.resultat, d = (res.t_verdict - res.t_verite) * 0.92;    // l'aiguille se pose juste avant le verdict
+  const f = Math.max(0, Math.min(1, (maintenant() - res.t_verite) / d)), pts = pesee.pts;
+  let k = 1; while (k < pts.length - 1 && pts[k][0] < f) k++;
+  const [t0, p0] = pts[k - 1], [t1, p1] = pts[k], u = Math.max(0, Math.min(1, (f - t0) / (t1 - t0 || 1)));
+  const e = k === 1 ? 1 - Math.pow(1 - u, 3) : u < 0.5 ? 4 * u * u * u : 1 - Math.pow(-2 * u + 2, 3) / 2;   // part d'un coup, puis hésite en douceur
+  const tremble = f < 1 ? Math.sin(maintenant() * 40) * 0.35 : 0;               // l'aiguille frémit tant qu'elle cherche
+  a.style.left = (p0 + (p1 - p0) * e + tremble).toFixed(2) + '%';
+  if (f < 1 && document.body.contains(a)) pesee.raf = requestAnimationFrame(aiguillePesee);
+}
 function majPesee() {
   const j = document.getElementById('jauge'); if (!j) return;
   const res = etat.resultat, t = maintenant();
   j.classList.toggle('voir-rep', t > etat.debut + 0.4);
   j.classList.toggle('voir-verite', t > res.t_verite);
+  if (t > res.t_verite && pesee && !pesee.raf) aiguillePesee();
   const verdict = t > res.t_verdict;
   if (verdict && !j.classList.contains('voir-verdict')) {
     j.classList.add('voir-verdict');
