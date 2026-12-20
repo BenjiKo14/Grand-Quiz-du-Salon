@@ -64,6 +64,11 @@
   .rangee .case .marque { flex: none; font-size: 24px; }
   .etiquette { font-size: 16px; color: #d9c8ff; text-align: left; margin: 2px 0 -4px; }
   #okChrono { font-size: 26px; padding: 20px; background: #18c8b0; color: #06302a; box-shadow: 0 5px 0 #0b6b5d; }
+  /* Le Hold-up : gros boutons avec avatar pour choisir sa cible */
+  .choix button span.hu-av { width: 64px; height: 72px; border-radius: 14px; background: rgba(255,255,255,.55); }
+  .choix button span.hu-av svg { width: 100%; height: 100%; display: block; }
+  .choix button.hu { min-height: 88px; font-size: 24px; }
+  .camp.hu { background: #ff3d8b; color: #fff; }
 </style>
 </head>
 <body>
@@ -392,6 +397,53 @@ function vueFinal(moi) {
   document.getElementById('re').onclick = async () => { await envoyer('/api/lobby'); sonder(); };
 }
 
+// ───────── Le Hold-up : la dernière place braque quelqu'un (au plus une fois par partie) ─────────
+const nomDe = (id, defaut) => { const j = joueur(id); return j ? esc(j.nom) : defaut; };
+function regleHoldup() {
+  const h = etat.holdup;
+  return '<p>Un duel, une seule question. Réponse juste, et plus rapide que la cible (ou la cible se trompe) : la dernière place prend ' + h.part + ' % des points de la cible (au moins ' + h.mini + '). Raté : rien ne bouge.</p>';
+}
+function vueHoldup(moi) {
+  const h = etat.holdup;
+  vue.innerHTML = '<h1>💰 Le Hold-up !</h1>' + (h.braqueur === moi.id ? '<div class="camp hu">Vous êtes à la dernière place : vous allez choisir qui braquer !</div>'
+    : '<p class="gros" style="font-size:22px">' + nomDe(h.braqueur, 'La dernière place') + ' va braquer quelqu\'un…</p>') + regleHoldup();
+}
+function vueHoldupCible(moi) {
+  const h = etat.holdup;
+  if (h.cible !== null) {
+    vue.innerHTML = h.cible === moi.id ? '<h1>🎯 C\'est vous la cible !</h1><p class="gros" style="font-size:22px">Préparez-vous au duel : répondez juste, et vite !</p>'
+      : h.braqueur === moi.id ? '<h1>Cible : ' + nomDe(h.cible, '?') + '</h1><p class="gros" style="font-size:22px">' + (h.auto ? 'Pas de choix à temps : c\'est la première place.' : 'Bon choix. Préparez-vous au duel !') + '</p>'
+      : '<h1>Cible : ' + nomDe(h.cible, '?') + '</h1><p>Le duel se prépare. Regardez la télé.</p>';
+    return;
+  }
+  if (h.braqueur !== moi.id) { vue.innerHTML = '<h1>Le Hold-up</h1><p class="gros" style="font-size:22px">' + nomDe(h.braqueur, 'La dernière place') + ' choisit sa cible…</p><p>Ce sera peut-être vous !</p>'; return; }
+  vue.innerHTML = '<h1>Qui braquer ?</h1><p>Touchez votre cible.</p><div class="choix">' + h.options.map(o => '<button class="hu" data-v="' + o.id + '" style="--c:' + o.couleur + ';--t:#1a0b2e"><span class="hu-av">' + avatarSVG(o.avatar) + '</span><div class="txt">' + esc(o.texte) +
+    '<small class="sous">' + nb(o.points) + ' points</small></div></button>').join('') + '</div><div id="err"></div>';
+  brancher(true);
+}
+function vueHoldupDuel(moi) {
+  const h = etat.holdup, q = h.question, role = moi.id === h.braqueur ? 'braqueur' : moi.id === h.cible ? 'cible' : null;
+  if (!q) { vue.innerHTML = '<h1>Le duel arrive…</h1>'; return; }
+  if (!role) {
+    vue.innerHTML = '<h1>Duel en cours</h1><p class="gros" style="font-size:22px">💰 ' + nomDe(h.braqueur, '?') + ' contre 🎯 ' + nomDe(h.cible, '?') + '</p><p>' + esc(q.texte) + '</p><p>Seules ces deux personnes répondent. Regardez la télé !</p>'; return;
+  }
+  if (h.moi_reponse !== null) {
+    const o = q.options.find(x => x.id === h.moi_reponse);
+    vue.innerHTML = '<h1>C\'est noté !</h1><div class="carte"><div class="gros">' + esc(o ? o.texte : '') + '</div></div><p>Regardez la télé.</p>'; return;
+  }
+  vue.innerHTML = '<div class="camp hu">' + (role === 'braqueur' ? '💰 Braquage de ' + nomDe(h.cible, '?') + ' : juste, et plus vite !' : '🎯 ' + nomDe(h.braqueur, '?') + ' vous braque : défendez votre butin !') + '</div>' +
+    '<p class="gros" style="font-size:20px">' + esc(q.texte) + '</p>' + boutons(q.options, null, true) + '<p id="chrono"></p>';
+  brancher(true);
+}
+function vueHoldupVerdict(moi) {
+  const h = etat.holdup, v = h.verdict;
+  if (!v || maintenant() < v.t_verdict) { vue.innerHTML = '<h1>Suspense…</h1><p>Regardez la télé !</p>'; return; }
+  const d = !v.succes ? 0 : moi.id === h.braqueur ? v.butin : moi.id === h.cible ? -v.butin : null;
+  if (d === null) { vue.innerHTML = '<h1>' + (v.succes ? 'Braquage réussi !' : 'Braquage raté !') + '</h1><p class="gros" style="font-size:22px">' + (v.succes ? nomDe(h.braqueur, '?') + ' prend ' + nb(v.butin) + ' points à ' + nomDe(h.cible, '?') : 'Rien ne bouge.') + '</p>'; return; }
+  const titre = moi.id === h.braqueur ? (v.succes ? 'Braquage réussi ! 💰' : 'Braquage raté…') : (v.succes ? 'Vous avez été braqué·e…' : 'Butin sauvé ! 🛡️');
+  vue.innerHTML = '<div class="carte ' + (d > 0 || (!v.succes && moi.id === h.cible) ? 'bon' : d < 0 ? 'mauvais' : '') + '"><div class="gros">' + titre + '</div><div class="enorme">' + (d > 0 ? '+' + nb(d) : d < 0 ? '−' + nb(-d) : '0') + '</div><p>points</p></div>';
+}
+
 function afficher() {
   const moi = etat.moi && joueur(etat.moi.id), m = etat.manche;
   document.getElementById('monNom').textContent = moi ? moi.nom : 'Le Grand Quiz du Salon';
@@ -401,12 +453,14 @@ function afficher() {
   const k = [moi ? moi.id : 'x', etat.phase, m ? m.numero + '.' + m.i_q : '', etat.phase === 'lobby' ? etat.joueurs.map(j => j.avatar).join('') : '', etat.moi ? etat.moi.reponse : '', verdict,
     etat.theme ? etat.theme.choisi : '', etat.vote ? etat.vote.numero : '', tirageEnCours(), etat.annonce ? etat.annonce.genre : '',
     etat.intermede ? etat.intermede.genre + '.' + etat.intermede.id : '', etat.vedette ? etat.vedette.id : '', prixRevele(moi), m ? m.impose : '', etat.phase === 'trophees' ? !!monTrophee(moi) : '', etat.phase === 'pause' ? etat.joueurs.map(j => +j.a_repondu).join('') : '',
-    etat.moi && etat.moi.camp ? [etat.moi.camp, etat.moi.peut, etat.moi.pourquoi, etat.moi.info, etat.moi.camp_choix].join(',') : ''].join('/');
+    etat.moi && etat.moi.camp ? [etat.moi.camp, etat.moi.peut, etat.moi.pourquoi, etat.moi.info, etat.moi.camp_choix].join(',') : '',
+    etat.holdup ? [etat.holdup.cible, etat.holdup.moi_reponse, !!etat.holdup.question, etat.holdup.verdict && maintenant() >= etat.holdup.verdict.t_verdict].join(',') : ''].join('/');
   if (k === cle) return; cle = k;
   if (!['question', 'ecrire'].includes(etat.phase)) modifier = false;
   if (!moi) return vueRejoindre();
   const vues = { lobby: vueLobby, ouverture: vueOuverture, vote: vueVote, intro: vueIntro, annonce: vueAnnonce, theme: vueTheme, ecrire: vueEcrire, question: vueQuestion, reveal: vueReveal,
     vedette: vueVedette, intermede: vueIntermede, pause: vuePause, trophees: vueTrophees, scores: vueScores, prix: vuePrix, final: vueFinal };
+  Object.assign(vues, { holdup: vueHoldup, holdup_cible: vueHoldupCible, holdup_duel: vueHoldupDuel, holdup_verdict: vueHoldupVerdict });
   (vues[etat.phase] || (() => { vue.innerHTML = '<h1>Regardez la télé</h1>'; }))(moi);
 }
 async function sonder() {
@@ -421,7 +475,7 @@ setInterval(() => {
   if (etat && (etat.phase === 'prix' || etat.phase === 'trophees')) afficher();
   if (etat && etat.phase === 'question' && etat.tiroir) majTiroir();
   const c =document.getElementById('chrono');
-  if (c && etat && ['question', 'ecrire'].includes(etat.phase)) c.textContent = 'Encore ' + Math.max(0, Math.ceil(etat.fin - maintenant())) + ' s';
+  if (c && etat && ['question', 'ecrire', 'holdup_duel'].includes(etat.phase)) c.textContent = 'Encore ' + Math.max(0, Math.ceil(etat.fin - maintenant())) + ' s';
 }, 250);
 </script>
 </body>

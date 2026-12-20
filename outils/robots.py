@@ -65,6 +65,19 @@ def main():
                 if now >= prevu[k]:
                     prevu[k] = now + 1e9
                     appel("/api/repondre", {"jeton": jeton, "valeur": "ok"})
+        h = e.get("holdup")
+        if h and e["phase"] in ("holdup_cible", "holdup_duel"):
+            # Le Hold-up : chaque robot tente sa chance ; le serveur refuse ceux qui ne sont ni le braqueur ni la cible
+            opts = [o["id"] for o in (h["options"] if e["phase"] == "holdup_cible" else (h.get("question") or {}).get("options", []))]
+            for i, jeton in enumerate(jetons):
+                k = (i, ecran)
+                prevu.setdefault(k, now + 2 + random.random() * 6)
+                if now < prevu[k] or not opts:
+                    continue
+                prevu[k] = now + 1e9
+                r = appel("/api/repondre", {"jeton": jeton, "valeur": random.choice(opts)})
+                if r.get("erreur") and not r["erreur"].startswith(("Ce n'est pas à vous", "La cible est déjà", "Choix inconnu", "Trop tard")):
+                    erreurs.append("%s : %s" % (ecran, r["erreur"]))
         s = e.get("saisie")
         if s and e["phase"] in ("vote", "theme", "ecrire", "question"):
             for i, jeton in enumerate(jetons):
