@@ -67,6 +67,10 @@ const REPLIQUES = {
   'intro.tiroir': ['Le Tiroir à indices ! J\'ouvre le tiroir, un indice à la fois. Les plus malins n\'attendent pas le dernier.',
     'Voici le Tiroir à indices ! Du plus tordu au plus évident : à vous de savoir quand dégainer.',
     'On ouvre le Tiroir à indices ! Une seule tentative, alors pas de réponse en l\'air… ou alors une belle.'],
+  // En duo : la télé affiche les paires ; Jean-Mi ne dit jamais qui est avec qui (pas de prénom).
+  'intro.duo': ['En duo ! Ce soir, le haut du classement adopte le bas du classement. Pour le meilleur et pour le pire.',
+    'Place à la manche En duo ! Les premiers et les derniers, main dans la main. Enfin, téléphone dans téléphone.',
+    'En duo ! On forme les couples : la tête du classement avec la queue. Regardez bien avec qui vous êtes.'],
   'intro.pesee': ['La finale ! La Pesée, à points doublés. Rien n\'est joué, tout peut basculer !', 'Mesdames et messieurs, la grande finale : la Pesée ! Les points comptent double.'],
 
   // ── pendant les questions ──
@@ -119,6 +123,15 @@ const REPLIQUES = {
     'Victoire des révoltés ! Tout le monde marque, c\'est ça, l\'esprit d\'équipe.'],
   'reveal.roiPersonne': ['Personne ne marque ! Ni la couronne, ni la révolte. Match nul, et un peu de honte pour tout le monde.',
     'Ni le trône, ni l\'équipe ! Cette question repart sans vainqueur.'],
+  // En duo : verdicts de la révélation (des duos d'accord et justes, d'accord mais faux, ou personne d'accord).
+  'reveal.duoAccord': ['Quelle complicité ! Voilà ce qu\'on appelle penser pareil.', 'Même réponse, et la bonne ! Ça, c\'est un duo.',
+    'Télépathie confirmée ! Des points pour les duos bien accordés.'],
+  'reveal.duoFaux': ['D\'accord… mais faux ! Au moins, vous vous trompez ensemble. Petit lot de consolation.',
+    'Même réponse, mauvaise réponse ! L\'harmonie dans l\'erreur, ça mérite quand même quelques points.',
+    'Ah, la belle entente ! Fausse, mais unanime. Je vous donne un petit quelque chose pour l\'effort.'],
+  'reveal.duoDesaccord': ['Aucun duo d\'accord ! Il va falloir apprendre à se connaître.', 'Chacun dans son coin ! Pas un seul duo sur la même longueur d\'onde.',
+    'Pas d\'accord ! C\'est le début d\'une longue discussion à la maison.'],
+  'question.duo': ['Pas de messe basse ! Chacun son téléphone, chacun son idée.', 'Vous pensez comme votre partenaire ? On va vite le savoir.'],
   // Le Tiroir à indices : verdicts (on montre aussi ce que chacun a tapé).
   'reveal.tiroirPersonne': ['Personne ! Quatre indices, et personne. Je referme le tiroir avec tristesse.',
     'Pas une seule bonne réponse ! Je crois que j\'ai trop bien caché la clé du tiroir.',
@@ -194,6 +207,7 @@ const REPLIQUES = {
   'regle.tiroir': ['Une catégorie, puis des indices un par un, du plus tordu au plus évident. Tapez votre réponse sur votre téléphone : une seule tentative chacun ! Plus vous trouvez tôt, plus ça rapporte.',
     'J\'ouvre le tiroir un indice à la fois. Une seule tentative chacun, à taper sur le téléphone. Plus vous répondez tôt, plus ça rapporte. Mais une erreur ne rapporte rien.',
     'Des indices, du plus obscur au plus facile. Une seule réponse par personne, tapée sur votre téléphone. Le plus tôt, le mieux payé !'],
+  'regle.duo': ['La première place fait équipe avec la dernière, la deuxième avec l\'avant-dernière, et ainsi de suite. Chacun répond seul, sans se concerter ! Même bonne réponse : les deux marquent, au rythme du plus lent. Même erreur : un petit lot de consolation.'],
   'regle.pesee': ['Je vous demande un nombre. Tapez votre estimation sur le clavier de votre téléphone. La réponse la plus proche gagne gros. La plus éloignée perd des points.'],
   // ── annonces : le présentateur prévient avant chaque changement d'écran ──
   'annonce.question': ['Question suivante !',

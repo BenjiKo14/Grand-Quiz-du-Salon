@@ -52,7 +52,7 @@ questions par manche), options `--sans-navigateur --sans-memoire`.
   `web/sons/` : musiques, public et petits effets, avec `index.json` des durées. Ces deux dossiers doivent être sur le PC de la soirée.
 - `outils/` : scripts de test et de fabrication (voir « Son » ci-dessous). Les tests utilisent playwright-core et un Chromium ;
   ports et chemin du navigateur se règlent par variables d'environnement (QUIZ_PORT, CHROMIUM).
-- `IDEES.md` : catalogue d'idées (22 manches, 16 rebondissements, 4 finales) ; réalisés : Tous contre le roi, Plus ou moins, Chronologie express, Le Tiroir à indices, Le Hold-up.
+- `IDEES.md` : catalogue d'idées (22 manches, 16 rebondissements, 4 finales) ; réalisés : Tous contre le roi, Plus ou moins, Chronologie express, Le Tiroir à indices, Le Hold-up. En duo (hors catalogue).
 
 ## État
 Fait et testé en simulation (parties complètes sans erreur, jamais sur de vrais téléphones ni sur l'i5) :
@@ -175,6 +175,23 @@ Fait et testé en simulation (parties complètes sans erreur, jamais sur de vrai
     ont été faits pour raccourcir les plus longues.
   - Les règles parlées sont longues (`regle.roi` 20,5 s, `regle.chrono` 13,6 s) : la durée de `intro` les suit (`duree_voix`).
   - Pas encore écoutées par le propriétaire.
+- « En duo » (21 décembre 2026, branche `manche-duo`, règles du propriétaire ; clé "duo", banque qcm) : testé par
+  `outils/test_duo.py`, simulation.py et une partie Chromium headless à 4 (2 téléphones + 2 robots), PAS sur de vrais téléphones.
+  - Votable seulement avec un nombre PAIR de joueurs, robots compris, 4 au moins (`pair=True` + `min_joueurs=4`, vérifiés dans `_jouable`).
+  - Paires figées au début de la manche (`_duo_former`, appelé dans `_intro`) : 1re + dernière, 2e + avant-dernière… Nombre impair
+    forcé (tests seulement) : la place du milieu rejoint le dernier duo (trio), pour ne jamais planter.
+  - QCM normal (`_question`), chacun répond seul. Points (`_duo_reveler`) : même BONNE réponse = rapidité habituelle
+    (POINTS_RAPIDE_DEFAUT) calculée sur le plus LENT des deux, pour chacun ; même MAUVAISE = `DUO_ACCORD_FAUX` = 30 chacun
+    (« au moins vous êtes d'accord ») ; réponses différentes ou une seule réponse = 0. Puis × `mult()` comme partout.
+  - État : `e["duo"]` = {duos, repondus (combien par duo, jamais quoi), partenaires (pour un téléphone)} ; révélation : `resultat.duos`
+    (verdict juste / faux / desaccord / muet). Télé : paires sur l'écran géant à l'intro (`lignesDuosEcran`), paires à l'annonce,
+    indicateur 0/1/2 par duo pendant la question (`majQuestionDuo`), verdict par duo (`vueRevealDuo`). Téléphone : « Ton duo : … »
+    (`bandeauDuo`), la réponse du partenaire seulement à la révélation.
+  - Robots (décision du propriétaire) : pendant les questions du duo, un robot joue TOUJOURS au niveau « fort », quel que soit son
+    réglage (`_duo_niveau_robot`, appelé par `_planifier_robots`), pour ne pas pénaliser son partenaire humain.
+  - Répliques ajoutées SANS VOIX (sous-titre seul, durée d'intro par `t_regle`) : intro.duo, regle.duo, question.duo (muette :
+    `meubler` ne prend que des répliques enregistrées), reveal.duoAccord, reveal.duoFaux, reveal.duoDesaccord. À générer avec
+    `essais_voix.py --jeu intro.duo regle.duo question.duo reveal.duo`.
 - Son (19 décembre 2026) : 153 répliques dites, 6 musiques, public, effets. Voir ci-dessous.
 
 - Ajouts du 20 décembre 2026 (soir), faits en grande partie par des sous-agents, testés par simulation et dans Chromium headless :

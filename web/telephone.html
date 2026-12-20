@@ -50,6 +50,7 @@
   .camp { border-radius: 16px; padding: 10px 12px; font-size: 17px; font-weight: bold; line-height: 1.3; }
   .camp.roi { background: #ffd23f; color: #2a1245; }
   .camp.equipe { background: #18c8b0; color: #06302a; }
+  .camp.duo { background: #ff3d8b; color: #fff; }   /* En duo : « Ton duo : … » */
   .choix.duo { gap: 16px; }
   .choix.duo button { min-height: 22vh; font-size: 27px; justify-content: center; text-align: center; flex-direction: column; gap: 8px; }
   .choix.duo button .txt { flex: none; }
@@ -174,7 +175,7 @@ function vueIntro() {
   const m = etat.manche;
   if (tirageEnCours()) { vue.innerHTML = '<h1>Égalité !</h1><p>Tirage au sort sur la télé…</p>'; return; }
   vue.innerHTML = '<p>' + (m.finale ? 'La finale' : 'Manche ' + m.numero + ' sur ' + m.total) + '</p>' + (m.impose ? '<p class="gros" style="color:#ffd23f">Choix de Jean-Mi</p>' : '') + '<h1>' + esc(m.nom) + '</h1><p>' + esc(m.regle) + '</p>' +
-    (m.mult > 1 ? '<div class="carte gros">Points ×' + nb(m.mult) + '</div>' : '') + bandeauCamp() + '<p class="gros" style="font-size:22px">Écoutez Jean-Mi, il explique tout</p>';
+    (m.mult > 1 ? '<div class="carte gros">Points ×' + nb(m.mult) + '</div>' : '') + bandeauCamp() + bandeauDuo() + '<p class="gros" style="font-size:22px">Écoutez Jean-Mi, il explique tout</p>';
 }
 // Tous contre le roi : chacun sait dans quel camp il joue.
 function bandeauCamp() {
@@ -183,6 +184,28 @@ function bandeauCamp() {
   const r = joueur(m.roi);
   return moi.camp === 'roi' ? '<div class="camp roi">👑 Vous êtes le roi ! Seul·e contre tous : à vous de garder la couronne.</div>'
     : '<div class="camp equipe">🤝 Vous jouez en équipe contre ' + (r ? nomJ(r) : 'le roi') + ' 👑. La première réponse touchée compte pour toute l\'équipe : concertez-vous à voix haute !</div>';
+}
+// En duo : chacun voit son partenaire ; sa réponse reste cachée jusqu'à la révélation (seulement « a répondu » ou non).
+function partenairesDuo() { return etat.duo && etat.duo.partenaires ? etat.duo.partenaires.map(joueur).filter(Boolean) : []; }
+function bandeauDuo() {
+  const p = partenairesDuo();
+  return etat.manche && etat.manche.type === 'duo' && p.length ? '<div class="camp duo">🤝 Ton duo : ' + p.map(nomJ).join(' et ') + '</div>' : '';
+}
+function vueQuestionDuo() {
+  const s = etat.saisie, rep = etat.moi.reponse, p = partenairesDuo();
+  if (rep !== null) { const o = s.options.find(x => x.id === rep), fini = p.length && p.every(j => j.a_repondu);
+    vue.innerHTML = '<h1>C\'est noté !</h1>' + bandeauDuo() + '<div class="carte"><p>Ta réponse</p><div class="gros">' + esc(o ? o.texte : '') + '</div></div>' +
+      '<p class="gros" style="font-size:20px">' + (fini ? 'Ton duo a répondu aussi. Verdict à la révélation…' : 'Ton duo réfléchit encore…') + '</p>'; return; }
+  vue.innerHTML = bandeauDuo() + '<p class="gros" style="font-size:20px">' + esc(etat.question.texte).replace(/ ([?!:;»])/g, '\u00a0$1') + '</p>' + boutons(s.options, null, true) + '<p id="chrono"></p>';
+  brancher(true);
+}
+const TITRES_DUO = { juste: 'D\'accord, et c\'est juste ! ✅', faux: 'D\'accord… mais faux ! 🤝', desaccord: 'Pas d\'accord !', muet: 'Il manquait une réponse' };
+function vueRevealDuo() {
+  const res = etat.resultat, g = etat.moi.gain, d = (res.duos || []).find(x => x.ids.includes(etat.moi.id)), s = etat.saisie;
+  const texte = id => { const o = s && s.options.find(x => x.id === id); return o ? o.texte : 'pas de réponse'; };
+  vue.innerHTML = '<div class="carte ' + (g > 0 ? 'bon' : '') + '"><div class="gros">' + (d ? TITRES_DUO[d.verdict] : 'Raté !') + '</div><div class="enorme">' + (g > 0 ? '+' + g : '0') + '</div><p>point' + (g > 1 ? 's' : '') + (d && d.verdict === 'juste' ? ' chacun' : '') + '</p></div>' +
+    '<div class="carte"><p>La bonne réponse</p><div class="gros">' + esc(texte(res.bonne)) + '</div>' +
+    '<p>Toi : ' + esc(texte(etat.moi.reponse)) + '</p>' + partenairesDuo().map(j => '<p>' + nomJ(j) + ' : ' + esc(texte(res.choix[j.id] === undefined ? null : res.choix[j.id])) + '</p>').join('') + '</div>';
 }
 const PRIX = { 1: ['Médaille d\'or', '🥇'], 2: ['Médaille d\'argent', '🥈'], 3: ['Médaille de bronze', '🥉'], 4: ['Médaille en chocolat', '🍫'], 5: ['Médaille en carton', '📦'], 6: ['Cuillère en bois', '🥄'] };
 function cartePrix(place) {
@@ -193,7 +216,7 @@ function vueAnnonce() {
   const a = etat.annonce || {}, m = etat.manche || {};
   if (a.genre === 'ecrire') vue.innerHTML = '<h1>Préparez-vous à mentir !</h1><p class="gros" style="font-size:22px">Vous allez écrire une fausse réponse</p>';
   else if (a.genre === 'voter') vue.innerHTML = '<h1>Maintenant, trouvez la vérité !</h1><p class="gros" style="font-size:22px">Les réponses arrivent</p>';
-  else vue.innerHTML = '<h1>Question ' + m.i_q + ' sur ' + m.n_q + '</h1><p class="gros" style="font-size:22px">La question arrive…</p>' + bandeauCamp();
+  else vue.innerHTML = '<h1>Question ' + m.i_q + ' sur ' + m.n_q + '</h1><p class="gros" style="font-size:22px">La question arrive…</p>' + bandeauCamp() + bandeauDuo();
 }
 function vueVedette(moi) {
   const v = etat.vedette || {}, g = (etat.gains_manche || {})[moi.id] || 0, star = joueur(v.id);
@@ -346,6 +369,7 @@ function vueQuestion() {
   if (etat.manche.type === 'roi' && etat.moi.camp) return vueQuestionRoi();
   if (s.type === 'ordre') return vueQuestionChrono();
   if (etat.manche.type === 'tiroir' && etat.tiroir) return vueQuestionTiroir();
+  if (etat.manche.type === 'duo' && etat.duo) return vueQuestionDuo();
   if (s.type === 'choix') {
     if (rep !== null) { const o = s.options.find(x => x.id === rep);
       vue.innerHTML = '<h1>C\'est noté !</h1><div class="carte"><div class="gros">' + esc(o ? o.texte : '') + '</div></div><p>Regardez la télé.</p>'; marquerDevoile('.rien', '.carte .gros'); return; }
@@ -390,6 +414,7 @@ function vueQuestion() {
 function vueReveal(moi) {
   const res = etat.resultat, g = etat.moi.gain, type = etat.manche.type;
   if (type === 'chrono') return vueRevealChrono();
+  if (type === 'duo' && res.duos) return vueRevealDuo();
   if (type === 'pesee' && maintenant() < res.t_verdict) { vue.innerHTML = '<h1>Suspense…</h1><p>Regardez la télé !</p>'; return; }
   let titre = g > 0 ? 'Bien joué !' : g < 0 ? 'Aïe…' : 'Raté !';
   if (type === 'qui') titre = g > 0 ? 'Avec la majorité !' : 'Pas comme les autres';
@@ -479,6 +504,7 @@ function afficher() {
     etat.theme ? etat.theme.choisi : '', etat.vote ? etat.vote.numero : '', tirageEnCours(), etat.annonce ? etat.annonce.genre : '',
     etat.intermede ? etat.intermede.genre + '.' + etat.intermede.id : '', etat.vedette ? etat.vedette.id : '', prixRevele(moi), m ? m.impose : '', etat.phase === 'trophees' ? !!monTrophee(moi) : '', etat.phase === 'pause' ? etat.joueurs.map(j => +j.a_repondu).join('') : '',
     etat.moi && etat.moi.camp ? [etat.moi.camp, etat.moi.peut, etat.moi.pourquoi, etat.moi.info, etat.moi.camp_choix].join(',') : '',
+    etat.duo && etat.phase === 'question' ? partenairesDuo().map(j => +j.a_repondu).join('') : '',
     etat.holdup ? [etat.holdup.cible, etat.holdup.moi_reponse, !!etat.holdup.question, etat.holdup.verdict && maintenant() >= etat.holdup.verdict.t_verdict].join(',') : ''].join('/');
   if (k === cle) return; cle = k;
   if (!['question', 'ecrire'].includes(etat.phase)) modifier = false;

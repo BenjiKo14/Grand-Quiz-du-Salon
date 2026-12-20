@@ -5,6 +5,7 @@ Contrôle : toutes les étapes s'enchaînent jusqu'à « final », chaque questi
 n'est jamais proposé à deux joueurs, « Tous contre le roi » jamais à deux, jamais avant la manche 4 ni en finale, les points montent de manche en manche, la remise des prix a lieu.
 Plus ou moins : la bonne proposition suit l'ordre d'affichage tiré au sort, gains de 20 à 180 × mult (POINTS_RAPIDE) ou 0.
 Chronologie express : barème vérifié, mélange jamais déjà dans le bon ordre.
+En duo : seulement à nombre pair de joueurs (4 au moins), paires figées (1re + dernière…), les deux membres gagnent autant.
 Le Tiroir à indices ne révèle rien avant la fin de la question et paie selon l'indice affiché à la validation.
 Le Hold-up : au plus une fois par partie, à 3 joueurs et 4 manches au moins, jamais après la première manche ni juste avant
 la finale, braqueur = dernière place, points conservés (le butin passe de la cible au braqueur), puis la pause.
@@ -100,10 +101,14 @@ def partie(n_joueurs, manches, questions, banques, robots=()):
                 assert jeu.i_manche + 1 >= server.MANCHES[jeu.type].get("min_manche", 1), "%s en manche %d" % (jeu.type, jeu.i_manche + 1)
                 if jeu.type == "roi":
                     assert not jeu.finale() and jeu.roi == jeu.classement()[0]
+                if jeu.type == "duo":                 # En duo : nombre pair, 1re avec dernière, 2e avec avant-dernière…
+                    c = jeu.classement()
+                    assert n_joueurs % 2 == 0 and jeu.duos == [[c[k], c[-1 - k]] for k in range(n_joueurs // 2)], jeu.duos
             if jeu.phase == "vote":
                 assert all("sous" in o for o in e["saisie"]["options"]) and e["vote"]["double"] == (n_joueurs >= 3)
                 assert all(n_joueurs >= server.MANCHES[t].get("min_joueurs", 2) for t in jeu.vote["candidats"])
                 assert all(jeu.i_manche + 1 >= server.MANCHES[t].get("min_manche", 1) for t in jeu.vote["candidats"])
+                assert n_joueurs % 2 == 0 or not any(server.MANCHES[t].get("pair") for t in jeu.vote["candidats"])
             if jeu.phase == "theme" and jeu.type == "roi":
                 assert jeu.decideur == jeu.roi
             if jeu.phase == "holdup":                 # Le Hold-up : une fois au plus, au bon endroit, la dernière place braque
@@ -180,6 +185,17 @@ def partie(n_joueurs, manches, questions, banques, robots=()):
                 juste = j["reponse"] == jeu.resultat["bonne"]
                 mini, maxi = server.POINTS_RAPIDE["plusmoins"]
                 assert (j["gain"] == 0) if not juste else hausse(mini) <= j["gain"] <= hausse(maxi), (j["reponse"], j["gain"])
+        if jeu.phase == "reveal" and jeu.type == "duo" and cle != getattr(partie, "vu", None):
+            partie.vu = cle                     # En duo : les deux gagnent autant ; d'accord et juste > 0, d'accord mais faux = petit lot, sinon 0
+            hausse = lambda x: int(round(x * jeu.mult() / 10.0)) * 10
+            for d in jeu.resultat["duos"]:
+                g = {jeu.joueurs[i]["gain"] for i in d["ids"]}
+                assert len(g) == 1, d
+                g = g.pop()
+                mini, maxi = server.POINTS_RAPIDE_DEFAUT
+                attendu = {"faux": (hausse(server.DUO_ACCORD_FAUX),) * 2, "juste": (hausse(mini), hausse(maxi))}.get(d["verdict"], (0, 0))
+                assert attendu[0] <= g <= attendu[1], (d, g)
+                assert e["duo"]["duos"] == jeu.duos
         if jeu.phase == "question" and jeu.type == "lettres":      # Lettre par lettre : un mode, toutes les lettres des textes dévoilés
             d = jeu.saisie["devoile"]
             assert d["mode"] in server.DEVOILE_MODES and d["lettres"] and d["depart"] + d["pas"] * len(d["lettres"]) <= server.T_DEVOILE + 0.01, d
@@ -229,6 +245,7 @@ def main():
             rois = [x[1].index("roi") + 1 for x in r if "roi" in x[1]]       # Tous contre le roi : au plus tôt en manche 4
             vues += ["(tiroir dans %d partie(s))" % sum("tiroir" in x[1] for x in r)]
             vues += ["(roi dans %d partie(s), dès la manche %s)" % (len(rois), min(rois) if rois else "-")]
+            vues += ["(duo dans %d partie(s))" % sum("duo" in x[1] for x in r)]
             print("%d joueurs, %-8s : %4.1f à %4.1f min (moyenne %4.1f), %.1f intermède(s), %.1f manche(s) imposée(s) par partie ; manches vues : %s"
                   % (nj, nom, min(d), max(d), sum(d) / n, sum(x[2] for x in r) / n, sum(x[3] for x in r) / n, " ".join(vues)))
     print("Le Hold-up : %d braquage(s) dont %d réussi(s) ; jamais à 2 joueurs ni sous 4 manches : %s"

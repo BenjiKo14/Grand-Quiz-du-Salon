@@ -134,3 +134,18 @@ réponses. Il suffirait d'un mode « sans télé » où le téléphone montre au
 4. Mesurer le temps de réponse sur le téléphone.
 5. Mettre en ligne sur Railway et simuler 20 téléphones sur une vraie connexion.
 6. Plus tard : la question avant les réponses, les profils, le mode à distance.
+
+---
+
+## Manche En duo (codée sur la branche `manche-duo`, 21/12/2026)
+- Le classement est figé au début de la manche : 1er + dernier, 2e + avant-dernier, etc.
+- Seulement avec un nombre **pair** de joueurs, robots compris, et 4 au moins (`pair=True`, `min_joueurs=4`).
+- QCM : chacun répond seul, sans voir la réponse de son partenaire avant la révélation.
+- Points, à chacun des deux :
+  - même bonne réponse : la rapidité habituelle, calculée sur le plus lent des deux ;
+  - même mauvaise réponse : 30 points (`DUO_ACCORD_FAUX`), « au moins vous êtes d'accord » ;
+  - réponses différentes, ou une seule réponse : 0.
+- Un robot y joue toujours au niveau « fort », pour ne pas pénaliser son partenaire.
+- À 20 joueurs : 10 duos. La télé les écrit deux par ligne sur l'écran géant ; les cartes des duos passent à la ligne.
+  À revoir avec le nouveau classement télé de la branche des 20 joueurs.
+- Un nombre impair n'arrive jamais en partie ; si la manche est forcée (tests), la place du milieu rejoint le dernier duo.

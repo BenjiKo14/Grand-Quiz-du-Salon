@@ -109,6 +109,7 @@ de 1 à 12 manches et de 1 à 12 questions par manche. La durée estimée s'affi
 | **Plus ou moins** | Deux propositions face à face : « Lequel est le plus haut ? » Huit secondes, deux boutons. |
 | **Chronologie express** | Quatre éléments à remettre dans l'ordre sur son téléphone. Tout juste, c'est le gros lot ; sinon, quelques points par élément bien placé. |
 | **Le Tiroir à indices** | Une réponse à deviner, quatre indices qui sortent un par un, du plus obscur au plus évident. Une seule tentative chacun, tapée au clavier : plus on répond tôt, plus ça rapporte (de 250 à 100 points). |
+| **En duo** | La première place fait équipe avec la dernière, la deuxième avec l'avant-dernière… Chacun répond seul sur son téléphone : même bonne réponse, les deux marquent (au rythme du plus lent) ; même erreur, un petit lot de consolation ; sinon, rien. Avec un nombre pair de joueurs, quatre au moins. |
 | **La Pesée** | Estimer un nombre. Le plus proche gagne gros, le plus loin perd des points. |
 
 Pas assez de monde ? Sur l'écran d'accueil, **ajoutez des robots** (nul, moyen ou fort) : ils jouent toutes les manches, mentent au Menteur et peuvent même vous braquer au Hold-up.
