@@ -44,8 +44,10 @@ Fait et testé en simulation (parties complètes sans erreur, jamais sur de vrai
   (le dernier choisit le thème), Tous contre le roi, Plus ou moins, Chronologie express, Le Tiroir à indices (voir ci-dessous
   pour ces quatre), La Pesée (finale, points doublés). Vote des joueurs entre les manches ;
   en cas d'égalité, tirage au sort animé sur la télé (`vote.egalite`, `T_TIRAGE` dans server.py, `majTirage` dans ecran.html).
-- Près de 1 900 questions (dont plusmoins 309, chrono 139, tiroir 147 : écrites de mémoire par des agents le 20 décembre 2026,
-  NI vérifiées en ligne NI relues ; leurs doutes : chiffres nutritionnels, dates de sortie, âges bibliques du texte hébreu).
+- Près de 1 900 questions (dont plusmoins 305, chrono 139, tiroir 147 : écrites de mémoire par des agents le 20 décembre 2026,
+  puis relues le même jour par un second agent chacune : 1 réponse fausse corrigée et 4 suppressions dans plusmoins, 34 entrées
+  précisées dans chrono, 37 dans tiroir. Relecture surtout de mémoire : seulement 3, 10 et 30 faits vérifiés en ligne. Pas de
+  relecture humaine. Restent fragiles : chiffres nutritionnels de plusmoins, quelques anecdotes du champ `info` du tiroir).
   Les autres banques : écrites par des agents ; relues par un second agent pour qcm, vf, intrus, menteur, pesee.
   Vérification générale par agents le 20 décembre 2026 : tous les fichiers relus (seconde passe pour qcm, vf, pesee, intrus,
   menteur ; première pour les lots Bible, qcm_plus, qcm_images). qcm_actu revérifié par recherche web, sur extraits seulement
@@ -198,6 +200,6 @@ Fait et testé en simulation (parties complètes sans erreur, jamais sur de vrai
 ## Plus tard
 - PAS de Blender : le propriétaire garde le plateau et les animations three.js actuels.
 - Enregistrer les voix manquantes (liste dans « État »), puis vérifier les durées et relancer server.py.
-- Faire vérifier et relire les trois nouvelles banques (plusmoins, chrono, tiroir).
+- Relecture humaine des banques, surtout plusmoins (relue presque entièrement de mémoire).
 - Réaliser d'autres idées de IDEES.md (le propriétaire a écarté « Le Sondage du salon » le 20 décembre 2026) ; reste les équipes.
 - Essayer sur de vrais téléphones et sur l'i5 sans carte graphique (charge du plateau 3D + son).

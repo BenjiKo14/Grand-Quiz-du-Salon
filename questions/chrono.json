@@ -32,18 +32,18 @@
     "theme": "bible"
   },
   {
-    "q": "Dans l'ordre des livres de la Bible (Bibles chrétiennes)",
+    "q": "Dans l'ordre des livres de la Bible",
     "ordre": [
-      "Josué",
-      "Juges",
-      "Ruth",
-      "1 Samuel"
+      "Lévitique",
+      "Nombres",
+      "Deutéronome",
+      "Josué"
     ],
     "detail": [
-      "6e livre",
-      "7e livre",
-      "8e livre",
-      "9e livre"
+      "3e livre",
+      "4e livre",
+      "5e livre",
+      "6e livre"
     ],
     "theme": "bible"
   },
@@ -112,7 +112,7 @@
     "theme": "bible"
   },
   {
-    "q": "Dans l'ordre de leur règne",
+    "q": "Dans l'ordre de leur règne (rois de Juda)",
     "ordre": [
       "Josaphat",
       "Ézéchias",
@@ -120,10 +120,10 @@
       "Sédécias"
     ],
     "detail": [
-      "Roi de Juda (IXe s. av.)",
-      "Roi de Juda (VIIIe s. av.)",
-      "Roi de Juda (VIIe s. av.)",
-      "Dernier roi de Juda"
+      "1 Rois 22",
+      "2 Rois 18",
+      "2 Rois 22",
+      "2 Rois 24–25"
     ],
     "theme": "bible"
   },
@@ -133,7 +133,7 @@
       "Jéroboam Ier",
       "Achab",
       "Jéhu",
-      "Osée, le dernier roi d'Israël"
+      "Osée, fils d'Éla"
     ],
     "detail": [
       "1 Rois 12",
@@ -336,48 +336,48 @@
     "theme": "bible"
   },
   {
-    "q": "Dans l'ordre du récit biblique",
+    "q": "Dans l'ordre de l'évangile de Matthieu",
     "ordre": [
+      "L'ange parle en songe à Joseph",
       "La visite des mages",
       "La fuite en Égypte",
-      "Jésus enfant retrouvé au Temple",
       "Le baptême de Jésus"
     ],
     "detail": [
+      "Matthieu 1",
       "Matthieu 2",
       "Matthieu 2",
-      "Luc 2",
       "Matthieu 3"
     ],
     "theme": "bible"
   },
   {
-    "q": "Dans l'ordre du récit biblique",
+    "q": "Dans l'ordre de l'évangile de Matthieu",
     "ordre": [
       "Le baptême de Jésus",
-      "Les noces de Cana",
+      "Le Sermon sur la montagne",
       "La Transfiguration",
       "L'entrée triomphale à Jérusalem"
     ],
     "detail": [
-      "Début du ministère",
-      "1er signe (Jean 2)",
+      "Matthieu 3",
+      "Matthieu 5–7",
       "Matthieu 17",
       "Matthieu 21"
     ],
     "theme": "bible"
   },
   {
-    "q": "Dans l'ordre du récit biblique",
+    "q": "Dans l'ordre de l'évangile de Jean",
     "ordre": [
       "Le lavement des pieds",
-      "La prière à Gethsémané",
+      "L'arrestation au jardin",
       "Jésus devant Pilate",
       "La crucifixion"
     ],
     "detail": [
       "Jean 13",
-      "Jean 18 / Mt 26",
+      "Jean 18",
       "Jean 18–19",
       "Jean 19"
     ],
@@ -424,8 +424,8 @@
       "Néhémie rebâtit la muraille"
     ],
     "detail": [
-      "722 av. J.-C.",
-      "587 av. J.-C.",
+      "722/721 av. J.-C.",
+      "587/586 av. J.-C.",
       "538 av. J.-C.",
       "445 av. J.-C."
     ],
@@ -440,10 +440,10 @@
       "Mathusalem"
     ],
     "detail": [
-      "70 ans",
-      "110 ans",
-      "175 ans",
-      "969 ans"
+      "≈ 70 ans (roi à 30 ans, 40 ans de règne, 2 S 5,4)",
+      "110 ans (Gn 50,26)",
+      "175 ans (Gn 25,7)",
+      "969 ans (Gn 5,27)"
     ],
     "theme": "bible"
   },
@@ -546,7 +546,7 @@
   {
     "q": "Du plus ancien au plus récent",
     "ordre": [
-      "La chute de Rome",
+      "La chute de l'Empire romain d'Occident",
       "Le sacre de Charlemagne",
       "La prise de Constantinople",
       "La Révolution française"
@@ -648,7 +648,7 @@
       "François Ier"
     ],
     "detail": [
-      "481",
+      "481 ou 482",
       "987",
       "1226",
       "1515"
@@ -824,10 +824,10 @@
       "L'Espagne"
     ],
     "detail": [
-      "30 688 km²",
-      "41 285 km²",
-      "92 212 km²",
-      "505 990 km²"
+      "≈ 30 700 km²",
+      "≈ 41 300 km²",
+      "≈ 92 200 km²",
+      "≈ 506 000 km²"
     ],
     "theme": "géographie"
   },
@@ -888,7 +888,7 @@
       "Quito"
     ],
     "detail": [
-      "≈ 0 m",
+      "≈ 0 m (en partie sous la mer)",
       "≈ 650 m",
       "≈ 2 240 m",
       "≈ 2 850 m"
@@ -904,8 +904,8 @@
       "Madagascar"
     ],
     "detail": [
-      "8 680 km²",
-      "25 711 km²",
+      "≈ 8 700 km²",
+      "≈ 25 700 km²",
       "≈ 103 000 km²",
       "≈ 587 000 km²"
     ],
@@ -920,8 +920,8 @@
       "La mer Caspienne"
     ],
     "detail": [
-      "27 km²",
-      "580 km²",
+      "≈ 27 km²",
+      "≈ 580 km²",
       "≈ 68 800 km²",
       "≈ 371 000 km²"
     ],
@@ -952,10 +952,10 @@
       "Saturne"
     ],
     "detail": [
-      "6 779 km",
-      "12 742 km",
-      "49 244 km",
-      "116 460 km"
+      "≈ 6 780 km",
+      "≈ 12 740 km",
+      "≈ 49 500 km",
+      "≈ 116 000 km"
     ],
     "theme": "sciences"
   },
@@ -1065,7 +1065,7 @@
     ],
     "detail": [
       "1564",
-      "1643",
+      "1643 (25 déc. 1642 du calendrier julien)",
       "1809",
       "1879"
     ],
@@ -1145,7 +1145,7 @@
     ],
     "detail": [
       "≈ 1 mm/s",
-      "≈ 44 km/h",
+      "≈ 40 km/h (sprinteur d'élite)",
       "≈ 110 km/h",
       "≈ 390 km/h"
     ],
@@ -1168,7 +1168,7 @@
     "theme": "nature"
   },
   {
-    "q": "Du plus petit au plus grand (adulte)",
+    "q": "Du plus petit au plus grand (taille ou longueur adulte)",
     "ordre": [
       "L'autruche",
       "La girafe",
@@ -1208,7 +1208,7 @@
       "L'apparition d'Homo sapiens"
     ],
     "detail": [
-      "≈ 3,5 milliards d'années",
+      "≈ 3,5 à 4 milliards d'années",
       "≈ 540 millions d'années",
       "≈ 66 millions d'années",
       "≈ 300 000 ans"
@@ -1240,10 +1240,10 @@
       "Le mammouth laineux"
     ],
     "detail": [
-      "≈ 290 Ma",
+      "≈ 290 Ma (Permien)",
       "≈ 150 Ma",
       "≈ 67 Ma",
-      "≈ 0,4 Ma à 4 000 ans"
+      "≈ 400 000 à 4 000 ans"
     ],
     "theme": "nature"
   },
@@ -1288,7 +1288,7 @@
       "La Reine des neiges"
     ],
     "detail": [
-      "1937",
+      "1937 (États-Unis)",
       "1967",
       "1994",
       "2013"
@@ -1450,7 +1450,7 @@
     "detail": [
       "1971",
       "1975",
-      "1983",
+      "1983 (single)",
       "1991"
     ],
     "theme": "musique"
@@ -1520,7 +1520,7 @@
     "theme": "musique"
   },
   {
-    "q": "Dans l'ordre de leur formation",
+    "q": "Dans l'ordre de leur premier album",
     "ordre": [
       "The Beatles",
       "Queen",
@@ -1528,15 +1528,15 @@
       "Nirvana"
     ],
     "detail": [
-      "1960",
-      "1970",
-      "1976",
-      "1987"
+      "1963 (Please Please Me)",
+      "1973 (Queen)",
+      "1980 (Boy)",
+      "1989 (Bleach)"
     ],
     "theme": "musique"
   },
   {
-    "q": "Du plus ancien au plus récent",
+    "q": "Du plus ancien au plus récent (date des paroles)",
     "ordre": [
       "C'est un rempart que notre Dieu",
       "Amazing Grace",
@@ -1544,10 +1544,10 @@
       "À toi la gloire, ô Ressuscité"
     ],
     "detail": [
-      "vers 1529",
-      "1779",
-      "1818",
-      "1884"
+      "vers 1527–1529",
+      "1772 (publié en 1779)",
+      "1816 (chanté en 1818)",
+      "1884 (sur un air de Haendel)"
     ],
     "theme": "musique"
   },
@@ -1560,7 +1560,7 @@
       "Le Roi Soleil"
     ],
     "detail": [
-      "1979",
+      "1979 (sur scène)",
       "1998",
       "2000",
       "2005"
@@ -1576,7 +1576,7 @@
       "Alors on danse (Stromae)"
     ],
     "detail": [
-      "1947",
+      "1947 (disque)",
       "1959",
       "1969",
       "2009"
@@ -1594,8 +1594,8 @@
     "detail": [
       "1972",
       "1980",
-      "1985",
-      "1996"
+      "1985 (Japon)",
+      "1996 (Japon)"
     ],
     "theme": "jeux vidéo"
   },
@@ -1609,7 +1609,7 @@
     ],
     "detail": [
       "1989",
-      "1994",
+      "1994 (Japon)",
       "2006",
       "2017"
     ],
@@ -1640,7 +1640,7 @@
       "Zelda : Breath of the Wild"
     ],
     "detail": [
-      "1986",
+      "1986 (Japon)",
       "1998",
       "2006",
       "2017"
@@ -1656,10 +1656,10 @@
       "La GameCube"
     ],
     "detail": [
-      "1983",
-      "1990",
-      "1996",
-      "2001"
+      "1983 (Japon)",
+      "1990 (Japon)",
+      "1996 (Japon)",
+      "2001 (Japon)"
     ],
     "theme": "jeux vidéo"
   },
@@ -1705,7 +1705,7 @@
     ],
     "detail": [
       "1992",
-      "1996",
+      "1996 (Japon)",
       "2005",
       "2014"
     ],
@@ -1720,10 +1720,10 @@
       "Pokémon Diamant et Perle"
     ],
     "detail": [
-      "1996",
-      "1999",
-      "2002",
-      "2006"
+      "1996 (Japon)",
+      "1999 (Japon)",
+      "2002 (Japon)",
+      "2006 (Japon)"
     ],
     "theme": "jeux vidéo"
   },
@@ -1794,10 +1794,10 @@
   {
     "q": "Du plus ancien au plus récent",
     "ordre": [
-      "La France gagne l'Euro avec Platini",
-      "Premier titre mondial des Bleus",
+      "Platini fait gagner l'Euro à la France",
+      "Les Bleus sacrés au Stade de France",
       "Le coup de tête de Zidane en finale",
-      "Deuxième titre mondial des Bleus"
+      "Les Bleus sacrés en Russie"
     ],
     "detail": [
       "1984",
@@ -1929,7 +1929,7 @@
     ],
     "detail": [
       "1973",
-      "1989",
+      "1989 (proposition de Berners-Lee)",
       "1998",
       "2007"
     ],
@@ -1960,7 +1960,7 @@
       "L'appareil photo numérique"
     ],
     "detail": [
-      "1827",
+      "1826 ou 1827",
       "1895",
       "1926",
       "1975"
@@ -2010,7 +2010,7 @@
     "detail": [
       "1873",
       "1913",
-      "1938",
+      "1938 (brevet)",
       "1980"
     ],
     "theme": "inventions"
@@ -2025,8 +2025,8 @@
     ],
     "detail": [
       "1642",
-      "1801",
-      "1945",
+      "1801 (brevet en 1804)",
+      "1945 (achevé)",
       "1971"
     ],
     "theme": "inventions"
@@ -2059,7 +2059,7 @@
       "2001",
       "2005",
       "2010",
-      "2016"
+      "2016 (Douyin, en Chine)"
     ],
     "theme": "inventions"
   },
@@ -2121,7 +2121,7 @@
     ],
     "detail": [
       "354",
-      "1181",
+      "1181 ou 1182",
       "1483",
       "1509"
     ],

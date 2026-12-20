@@ -68,7 +68,7 @@
       "Il vint trouver Jésus de nuit et entendit : « Il faut que vous naissiez de nouveau. »"
     ],
     "theme": "bible",
-    "info": "C'est au cours de son entretien avec Jésus qu'est prononcé le célèbre verset de Jean 3.16."
+    "info": "Le célèbre verset de Jean 3.16 se trouve dans le chapitre qui rapporte son entretien avec Jésus."
   },
   {
     "categorie": "un personnage de la Bible",
@@ -242,7 +242,7 @@
       "Son nom araméen signifie probablement « pressoir à huile ».",
       "Un disciple y trancha l'oreille du serviteur du grand prêtre.",
       "Jésus y trouva ses disciples endormis : « Vous n'avez pu veiller une heure ? »",
-      "Jardin du mont des Oliviers où Judas livra Jésus par un baiser."
+      "Jardin où Jésus pria avant son arrestation, et où Judas le livra par un baiser."
     ],
     "theme": "bible",
     "info": "Des oliviers plusieurs fois centenaires y poussent encore aujourd'hui."
@@ -265,7 +265,8 @@
     "reponse": "Arche d'alliance",
     "accepte": [
       "arche de l'alliance",
-      "l'arche d'alliance"
+      "l'arche d'alliance",
+      "arche"
     ],
     "indices": [
       "Selon l'épître aux Hébreux, elle contenait la manne et le bâton fleuri d'Aaron.",
@@ -274,7 +275,7 @@
       "Coffre plaqué d'or surmonté de deux chérubins, contenant les tables de la Loi."
     ],
     "theme": "bible",
-    "info": "Sa disparition après la prise de Jérusalem a inspiré le film « Les Aventuriers » d'Indiana Jones."
+    "info": "Sa disparition après la prise de Jérusalem a inspiré le film « Les Aventuriers de l'arche perdue »."
   },
   {
     "categorie": "un aliment de la Bible",
@@ -329,7 +330,7 @@
       "revelation"
     ],
     "indices": [
-      "Il reproche à l'Église de Laodicée d'être ni froide ni bouillante.",
+      "Il reproche à l'Église de Laodicée de n'être ni froide ni bouillante.",
       "On y lit le nombre 666, « nombre d'un homme ».",
       "Il décrit une Jérusalem nouvelle descendant du ciel.",
       "C'est le dernier livre de la Bible."
@@ -579,7 +580,7 @@
       "Devenue veuve, elle épousa David."
     ],
     "theme": "bible",
-    "info": "La Bible la décrit comme « une femme de bon sens et belle de figure » (1 Samuel 25)."
+    "info": "La Bible dit qu'elle « avait du bon sens et une belle figure » (1 Samuel 25.3)."
   },
   {
     "categorie": "un pays",
@@ -589,7 +590,7 @@
     ],
     "indices": [
       "Son parlement, l'Althing, fut fondé en 930.",
-      "Les noms de famille y finissent le plus souvent en -son ou -dóttir.",
+      "Les patronymes y finissent le plus souvent en -son ou -dóttir.",
       "Un de ses volcans paralysa le trafic aérien européen en 2010.",
       "Île nordique des geysers et des glaciers, capitale Reykjavik."
     ],
@@ -602,7 +603,7 @@
     "accepte": [],
     "indices": [
       "Sa monnaie s'appelle l'ariary.",
-      "Les lémuriens n'y vivent à l'état sauvage nulle part ailleurs.",
+      "Presque tous les lémuriens du monde y vivent, et nulle part ailleurs.",
       "Sa capitale est Antananarivo.",
       "Grande île de l'océan Indien, titre d'un film d'animation avec un lion et un zèbre."
     ],
@@ -637,7 +638,7 @@
       "Pays-continent dont la plus grande ville est Sydney."
     ],
     "theme": "géographie",
-    "info": "On y compte plusieurs dizaines de millions de kangourous, plus que d'habitants."
+    "info": "On y compte entre 30 et 50 millions de kangourous selon les années : plus que d'habitants."
   },
   {
     "categorie": "un fleuve",
@@ -751,7 +752,7 @@
     ],
     "indices": [
       "Elle fut jugée à Rouen par l'évêque Pierre Cauchon.",
-      "Elle était née à Domrémy, en Lorraine.",
+      "Elle était née à Domrémy, village aujourd'hui situé dans les Vosges.",
       "Elle fit sacrer Charles VII dans la cathédrale de Reims.",
       "La Pucelle d'Orléans, brûlée vive en 1431."
     ],
@@ -839,7 +840,8 @@
     "categorie": "une bataille",
     "reponse": "Marignan",
     "accepte": [
-      "marignano"
+      "marignano",
+      "melegnano"
     ],
     "indices": [
       "François Iᵉʳ y aurait été armé chevalier par Bayard.",
@@ -912,7 +914,8 @@
     "categorie": "une molécule",
     "reponse": "ADN",
     "accepte": [
-      "acide desoxyribonucleique"
+      "acide desoxyribonucleique",
+      "dna"
     ],
     "indices": [
       "Rosalind Franklin en obtint un célèbre cliché aux rayons X, la « photo 51 ».",
@@ -945,7 +948,7 @@
       "penicilline"
     ],
     "indices": [
-      "Une moisissure de culture contaminée fit mourir des bactéries dans une boîte de Petri.",
+      "Une moisissure tombée dans une culture fit mourir des bactéries dans une boîte de Petri.",
       "Sa découverte date de 1928.",
       "Alexander Fleming en est le découvreur.",
       "Le premier antibiotique de l'histoire."
@@ -973,7 +976,7 @@
     "reponse": "Jupiter",
     "accepte": [],
     "indices": [
-      "Sa Grande Tache rouge est une tempête observée depuis des siècles.",
+      "Sa Grande Tache rouge est une tempête observée sans interruption depuis près de 200 ans.",
       "Galilée découvrit ses quatre plus grandes lunes en 1610.",
       "Io, Europe, Ganymède et Callisto tournent autour d'elle.",
       "La plus grosse planète du système solaire."
@@ -1016,7 +1019,8 @@
     "categorie": "un animal",
     "reponse": "Pieuvre",
     "accepte": [
-      "poulpe"
+      "poulpe",
+      "octopus"
     ],
     "indices": [
       "Elle possède trois cœurs et un sang bleu.",
@@ -1052,7 +1056,7 @@
       "Elle a sept vertèbres cervicales, exactement comme nous.",
       "Sa langue bleu-noir mesure environ 50 cm.",
       "Les dessins de son pelage sont uniques à chaque individu.",
-      "Le plus grand animal terrestre, au très long cou."
+      "Le plus haut des animaux terrestres, au très long cou."
     ],
     "theme": "nature",
     "info": "Pour boire, elle doit écarter les pattes avant, une position qui la rend vulnérable."
@@ -1076,16 +1080,17 @@
     "categorie": "un animal",
     "reponse": "Baleine bleue",
     "accepte": [
-      "rorqual bleu"
+      "rorqual bleu",
+      "baleine"
     ],
     "indices": [
-      "Son cœur pèse plusieurs centaines de kilos.",
+      "Son cœur, le plus gros du règne animal, pèse environ 180 kg.",
       "Elle se nourrit presque uniquement de krill.",
       "Ses vocalises peuvent porter à des centaines de kilomètres.",
       "Le plus grand animal ayant jamais vécu sur Terre."
     ],
     "theme": "nature",
-    "info": "Elle peut dépasser 30 m de long, plus que n'importe quel dinosaure connu."
+    "info": "Elle peut dépasser 30 m et 150 tonnes : bien plus lourde que n'importe quel dinosaure connu."
   },
   {
     "categorie": "un arbre",
@@ -1126,7 +1131,7 @@
     "indices": [
       "Ses graines sont disposées en spirales qui suivent la suite de Fibonacci.",
       "Van Gogh en a peint plusieurs bouquets dans un vase.",
-      "Jeune, sa fleur suit la course du soleil dans la journée.",
+      "Jeune, son bouton suit la course du soleil dans la journée.",
       "Grande fleur jaune dont on tire une huile de cuisine."
     ],
     "theme": "nature",
@@ -1155,18 +1160,19 @@
     ],
     "indices": [
       "Son écorce épaisse et spongieuse le protège des incendies.",
-      "Son nom rendrait hommage à Sequoyah, créateur de l'alphabet cherokee.",
+      "Le « General Sherman », plus gros arbre vivant de la planète en volume, en est un.",
       "Les plus grands spécimens vivent en Californie.",
-      "Arbre géant américain dont certains dépassent 100 mètres."
+      "Arbre géant de Californie, dont certains dépassent 100 mètres de haut."
     ],
     "theme": "nature",
-    "info": "Certains spécimens géants ont plus de 3 000 ans."
+    "info": "Le plus haut, Hyperion, mesure environ 116 m ; les géants de la Sierra Nevada peuvent dépasser 3 000 ans."
   },
   {
     "categorie": "un film",
     "reponse": "Le Roi lion",
     "accepte": [
-      "roi lion"
+      "roi lion",
+      "the lion king"
     ],
     "indices": [
       "Hans Zimmer en signa la musique, Elton John les chansons.",
@@ -1222,7 +1228,7 @@
       "Comédie où Kad Merad découvre le Nord, le maroilles et le patois local."
     ],
     "theme": "cinéma",
-    "info": "Il resta le plus gros succès d'un film français en salles en France pendant des années."
+    "info": "Il reste le plus gros succès d'un film français en France, juste derrière Titanic toutes nationalités confondues."
   },
   {
     "categorie": "un personnage de fiction",
@@ -1257,7 +1263,9 @@
     "categorie": "une saga de films",
     "reponse": "Le Seigneur des anneaux",
     "accepte": [
-      "seigneur des anneaux"
+      "seigneur des anneaux",
+      "the lord of the rings",
+      "lord of the rings"
     ],
     "indices": [
       "Howard Shore en a composé la musique.",
@@ -1441,7 +1449,7 @@
       "Leur guitariste, Brian May, est docteur en astrophysique.",
       "Leur prestation au Live Aid en 1985 est restée légendaire.",
       "« Bohemian Rhapsody », « Don't Stop Me Now ».",
-      "Groupe de Freddie Mercury, auteur de « We Will Rock You »."
+      "Groupe de Freddie Mercury qui chante « We Will Rock You »."
     ],
     "theme": "musique",
     "info": "Freddie Mercury, né à Zanzibar, s'appelait en réalité Farrokh Bulsara."
@@ -1516,7 +1524,7 @@
       "Boule jaune à grande bouche poursuivie par des fantômes."
     ],
     "theme": "jeux vidéo",
-    "info": "Sa forme aurait été inspirée par une pizza à laquelle il manquait une part."
+    "info": "Son créateur a raconté s'être inspiré d'une pizza entamée ; il a aussi cité le caractère japonais 口, « bouche »."
   },
   {
     "categorie": "un jeu vidéo",
@@ -1622,7 +1630,8 @@
     "categorie": "un sportif",
     "reponse": "Zinédine Zidane",
     "accepte": [
-      "zidane"
+      "zidane",
+      "zizou"
     ],
     "indices": [
       "Il commença sa carrière professionnelle à l'AS Cannes.",
@@ -1653,7 +1662,9 @@
     "reponse": "Jeux olympiques",
     "accepte": [
       "jo",
-      "olympiades"
+      "olympiades",
+      "les jeux",
+      "olympiques"
     ],
     "indices": [
       "Pierre de Coubertin les a fait renaître à la fin du XIXᵉ siècle.",
@@ -1688,7 +1699,7 @@
     "indices": [
       "Il a remporté le 100 m olympique en 2008, 2012 et 2016.",
       "Il est jamaïcain.",
-      "Sa pose de l'archer, bras tendu vers le ciel, est célèbre.",
+      "Après ses victoires, il pointe le ciel du doigt, l'autre bras replié comme un archer.",
       "Sprinteur qui courut le 100 m en 9 s 58 en 2009, à Berlin."
     ],
     "theme": "sport",
@@ -1701,7 +1712,7 @@
       "le marathon"
     ],
     "indices": [
-      "Sa distance de 42,195 km fut fixée aux Jeux de Londres de 1908.",
+      "Sa distance de 42,195 km fut courue pour la première fois aux Jeux de Londres de 1908.",
       "Selon la légende, un messager courut annoncer une victoire grecque à Athènes.",
       "Ceux de New York, Berlin et Paris sont parmi les plus célèbres.",
       "Course à pied de plus de 42 km."
@@ -1752,7 +1763,7 @@
       "Invention qui permit de reproduire les livres sans les recopier à la main."
     ],
     "theme": "inventions",
-    "info": "La Bible de Gutenberg compte 42 lignes par page ; il en reste moins d'une cinquantaine d'exemplaires."
+    "info": "La Bible de Gutenberg compte 42 lignes par page ; il en subsiste une cinquantaine d'exemplaires, parfois incomplets."
   },
   {
     "categorie": "une invention",
@@ -1767,7 +1778,7 @@
       "On décroche le combiné et on dit « Allô ? »."
     ],
     "theme": "inventions",
-    "info": "Graham Bell proposait qu'on réponde « Ahoy ! » plutôt que « Allô »."
+    "info": "Graham Bell voulait qu'on décroche en disant « Ahoy ! » ; c'est le « Hello » d'Edison qui s'imposa."
   },
   {
     "categorie": "une invention",
@@ -1783,7 +1794,7 @@
       "On la visse au plafond pour avoir de la lumière."
     ],
     "theme": "inventions",
-    "info": "Une de ces lampes brille presque sans interruption depuis 1901 dans une caserne de Livermore, en Californie."
+    "info": "Une de ces lampes brille presque sans interruption depuis 1901 dans une caserne de pompiers de Livermore, en Californie."
   },
   {
     "categorie": "une invention",
@@ -1903,8 +1914,8 @@
     "indices": [
       "C'est à l'origine une spécialité niçoise mijotée.",
       "Aubergines, courgettes, poivrons et tomates.",
-      "Un film Pixar de 2007 porte son nom.",
-      "Plat qui donne son titre au film d'un rat cuisinier à Paris."
+      "Plat d'été provençal de légumes du soleil mijotés à l'huile d'olive.",
+      "Plat qui donne son titre au film Pixar d'un rat cuisinier à Paris."
     ],
     "theme": "gastronomie",
     "info": "Dans le film, le critique est bouleversé parce que le plat lui rappelle la cuisine de sa mère."
@@ -1953,7 +1964,8 @@
     "reponse": "Galette des rois",
     "accepte": [
       "galette",
-      "couronne des rois"
+      "couronne des rois",
+      "gateau des rois"
     ],
     "indices": [
       "Dans le Sud, on la remplace souvent par une brioche aux fruits confits.",
@@ -2008,7 +2020,7 @@
       "Vin pétillant qu'on sabre pour fêter un grand moment."
     ],
     "theme": "gastronomie",
-    "info": "Une bouteille contient environ 5 à 6 bars de pression, trois fois plus qu'un pneu de voiture."
+    "info": "Une bouteille contient environ 6 bars de pression, deux à trois fois plus qu'un pneu de voiture."
   },
   {
     "categorie": "un plat",
@@ -2052,7 +2064,7 @@
       "Pionnière de la radioactivité, entrée au Panthéon avec son mari Pierre."
     ],
     "theme": "célébrités",
-    "info": "Ses carnets de laboratoire sont encore radioactifs et conservés dans des boîtes plombées."
+    "info": "Ses carnets de laboratoire, conservés à la Bibliothèque nationale de France, sont encore contaminés par le radium."
   },
   {
     "categorie": "une personnalité",
@@ -2077,7 +2089,8 @@
     "accepte": [
       "mere teresa",
       "teresa",
-      "mere theresa"
+      "mere theresa",
+      "mother teresa"
     ],
     "indices": [
       "Elle était née à Skopje, dans une famille albanaise.",
@@ -2093,7 +2106,8 @@
     "reponse": "Martin Luther King",
     "accepte": [
       "mlk",
-      "luther king"
+      "luther king",
+      "martin luther king jr"
     ],
     "indices": [
       "Il était pasteur baptiste à Montgomery, en Alabama.",
@@ -2189,7 +2203,9 @@
     "categorie": "une personnalité",
     "reponse": "Molière",
     "accepte": [
-      "moliere"
+      "moliere",
+      "poquelin",
+      "jean-baptiste poquelin"
     ],
     "indices": [
       "Il fonda l'Illustre Théâtre en 1643 avec la famille Béjart.",

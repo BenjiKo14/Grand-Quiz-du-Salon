@@ -36,7 +36,7 @@
     "a": "Moïse",
     "b": "Aaron",
     "bonne": "b",
-    "info": "Moïse : 80 ans ; Aaron : 83 ans.",
+    "info": "Moïse : 80 ans ; Aaron : 83 ans (devant Pharaon, Exode 7,7).",
     "theme": "bible"
   },
   {
@@ -184,11 +184,11 @@
     "theme": "bible"
   },
   {
-    "q": "Lequel est arrivé en premier ?",
+    "q": "Qui a vécu en premier ?",
     "a": "Ruth",
     "b": "Esther",
     "bonne": "a",
-    "info": "Ruth : époque des Juges ; Esther : époque de l'exil.",
+    "info": "Ruth : au temps des Juges (Ruth 1,1) ; Esther : sous le roi perse Assuérus.",
     "theme": "bible"
   },
   {
@@ -196,7 +196,7 @@
     "a": "Le baptême de Jésus",
     "b": "La tentation au désert",
     "bonne": "a",
-    "info": "Le baptême de Jésus : avant le désert ; La tentation au désert : après le baptême.",
+    "info": "Le baptême de Jésus : Matthieu 3 ; La tentation au désert : Matthieu 4.",
     "theme": "bible"
   },
   {
@@ -234,9 +234,9 @@
   {
     "q": "Qui a régné le plus longtemps ?",
     "a": "Josias",
-    "b": "Joas",
+    "b": "Joas (roi de Juda)",
     "bonne": "b",
-    "info": "Josias : 31 ans ; Joas : 40 ans.",
+    "info": "Josias : 31 ans ; Joas (roi de Juda) : 40 ans.",
     "theme": "bible"
   },
   {
@@ -340,7 +340,7 @@
     "a": "La Loire",
     "b": "La Seine",
     "bonne": "a",
-    "info": "La Loire : 1 006 km ; La Seine : 777 km.",
+    "info": "La Loire : environ 1 000 km ; La Seine : 777 km.",
     "theme": "géographie"
   },
   {
@@ -772,7 +772,7 @@
     "a": "Dans l'eau",
     "b": "Dans l'acier",
     "bonne": "b",
-    "info": "Dans l'eau : 1 500 m/s ; Dans l'acier : 5 000 m/s.",
+    "info": "Dans l'eau : 1 500 m/s ; Dans l'acier : environ 5 900 m/s.",
     "theme": "sciences"
   },
   {
@@ -956,7 +956,7 @@
     "a": "Le koala",
     "b": "Le chat",
     "bonne": "a",
-    "info": "Le koala : 20 h par jour ; Le chat : 15 h par jour.",
+    "info": "Le koala : 18 à 22 h par jour ; Le chat : 12 à 16 h par jour.",
     "theme": "nature"
   },
   {
@@ -1008,11 +1008,11 @@
     "theme": "nature"
   },
   {
-    "q": "Lequel a le plus de bras ?",
+    "q": "Lequel a le plus de bras et tentacules ?",
     "a": "La pieuvre",
     "b": "Le calmar",
     "bonne": "b",
-    "info": "La pieuvre : 8 ; Le calmar : 10.",
+    "info": "La pieuvre : 8 bras ; Le calmar : 8 bras et 2 tentacules.",
     "theme": "nature"
   },
   {
@@ -1028,7 +1028,7 @@
     "a": "Titanic",
     "b": "Autant en emporte le vent",
     "bonne": "b",
-    "info": "Titanic : 194 min ; Autant en emporte le vent : 238 min.",
+    "info": "Titanic : 194 min ; Autant en emporte le vent : 221 min (238 avec ouverture et entracte).",
     "theme": "cinéma"
   },
   {
@@ -1288,14 +1288,6 @@
     "theme": "musique"
   },
   {
-    "q": "Lequel dure le plus longtemps ?",
-    "a": "Thriller",
-    "b": "Billie Jean",
-    "bonne": "a",
-    "info": "Thriller : 5 min 57 ; Billie Jean : 4 min 54.",
-    "theme": "musique"
-  },
-  {
     "q": "Lequel est sorti en premier ?",
     "a": "Abbey Road",
     "b": "Dark Side of the Moon",
@@ -1484,7 +1476,7 @@
     "a": "Douce nuit",
     "b": "Amazing Grace",
     "bonne": "b",
-    "info": "Douce nuit : 1818 ; Amazing Grace : 1772.",
+    "info": "Douce nuit : 1818 ; Amazing Grace : 1772-1773 (texte de John Newton).",
     "theme": "musique"
   },
   {
@@ -1572,7 +1564,7 @@
     "a": "GTA III",
     "b": "Minecraft",
     "bonne": "a",
-    "info": "GTA III : 2001 ; Minecraft : 2011.",
+    "info": "GTA III : 2001 ; Minecraft : 2009 (version 1.0 en 2011).",
     "theme": "jeux vidéo"
   },
   {
@@ -1660,7 +1652,7 @@
     "a": "La PlayStation 2",
     "b": "La PlayStation",
     "bonne": "a",
-    "info": "La PlayStation 2 : environ 155 M ; La PlayStation : environ 102 M.",
+    "info": "La PlayStation 2 : plus de 155 M ; La PlayStation : environ 102 M.",
     "theme": "jeux vidéo"
   },
   {
@@ -1794,9 +1786,9 @@
   {
     "q": "Lequel est arrivé en premier ?",
     "a": "Les JO de Chamonix",
-    "b": "Les JO de Paris",
+    "b": "Les premiers JO de Paris",
     "bonne": "b",
-    "info": "Les JO de Chamonix : 1924 ; Les JO de Paris : 1900.",
+    "info": "Les JO de Chamonix : 1924 ; Les premiers JO de Paris : 1900.",
     "theme": "sport"
   },
   {
@@ -1890,9 +1882,9 @@
   {
     "q": "Lequel est arrivé en premier ?",
     "a": "Les lunettes",
-    "b": "L'imprimerie",
+    "b": "L'imprimerie de Gutenberg",
     "bonne": "a",
-    "info": "Les lunettes : vers 1286 ; L'imprimerie : vers 1450.",
+    "info": "Les lunettes : vers 1286 ; L'imprimerie de Gutenberg : vers 1450.",
     "theme": "inventions"
   },
   {
@@ -2043,7 +2035,7 @@
     "q": "Lequel est le plus récent ?",
     "a": "Le téléphone",
     "b": "Le braille",
-    "bonne": "b",
+    "bonne": "a",
     "info": "Le téléphone : 1876 ; Le braille : 1829.",
     "theme": "inventions"
   },
@@ -2081,14 +2073,6 @@
   },
   {
     "q": "Lequel est le plus calorique ?",
-    "a": "Le riz cuit",
-    "b": "Les pâtes cuites",
-    "bonne": "b",
-    "info": "Le riz cuit : 130 kcal/100 g ; Les pâtes cuites : 158 kcal/100 g.",
-    "theme": "gastronomie"
-  },
-  {
-    "q": "Lequel est le plus calorique ?",
     "a": "La baguette",
     "b": "Le croissant",
     "bonne": "b",
@@ -2109,14 +2093,6 @@
     "b": "L'emmental",
     "bonne": "b",
     "info": "La mozzarella : 280 kcal/100 g ; L'emmental : 380 kcal/100 g.",
-    "theme": "gastronomie"
-  },
-  {
-    "q": "Lequel est le plus calorique ?",
-    "a": "Le jambon blanc",
-    "b": "L'œuf",
-    "bonne": "b",
-    "info": "Le jambon blanc : 115 kcal/100 g ; L'œuf : 143 kcal/100 g.",
     "theme": "gastronomie"
   },
   {
@@ -2164,7 +2140,7 @@
     "a": "Le poivron rouge",
     "b": "L'orange",
     "bonne": "a",
-    "info": "Le poivron rouge : 128 mg/100 g ; L'orange : 53 mg/100 g.",
+    "info": "Le poivron rouge : environ 130 mg/100 g ; L'orange : environ 50 mg/100 g.",
     "theme": "gastronomie"
   },
   {
@@ -2213,14 +2189,6 @@
     "b": "Le jéroboam",
     "bonne": "b",
     "info": "Le magnum : 1,5 L ; Le jéroboam : 3 L.",
-    "theme": "gastronomie"
-  },
-  {
-    "q": "Quelle bouteille est la plus grande ?",
-    "a": "Le réhoboam",
-    "b": "Le jéroboam",
-    "bonne": "a",
-    "info": "Le réhoboam : 4,5 L ; Le jéroboam : 3 L.",
     "theme": "gastronomie"
   },
   {
@@ -2297,10 +2265,10 @@
   },
   {
     "q": "Lequel est né en premier ?",
-    "a": "François",
+    "a": "Le pape François",
     "b": "Jean-Paul II",
     "bonne": "b",
-    "info": "François : 1936 ; Jean-Paul II : 1920.",
+    "info": "Le pape François : 1936 ; Jean-Paul II : 1920.",
     "theme": "célébrités"
   },
   {

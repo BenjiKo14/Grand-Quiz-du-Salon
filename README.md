@@ -105,7 +105,7 @@ Près de **1 900 questions** en français, réparties dans le dossier `questions
 | QCM (28 thèmes, dont quelques questions avec image) | 631 |
 | Vrai ou Faux | 198 |
 | Qui dans le salon ? | 150 |
-| Plus ou moins | 309 |
+| Plus ou moins | 305 |
 | Chronologie express | 139 |
 | Le Tiroir à indices | 147 |
 | La Pesée | 143 |
