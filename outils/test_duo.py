@@ -24,6 +24,8 @@ server.MAX_JOUEURS = 8          # pour essayer les paires à 8 (le jeu de cette 
 def avancer_jusqua(jeu, phase, maxi=600):
     for _ in range(int(maxi / 0.2)):
         if jeu.phase == phase:
+            if phase in ("question", "holdup_duel"):   # la question est d'abord seule (T_LECTURE) : on saute la lecture
+                horloge[0] = max(horloge[0], jeu.t_choix)
             return
         horloge[0] += 0.2
         jeu.avancer()
@@ -228,7 +230,7 @@ def main():
     plans = []
     for _ in range(200):
         jeu._planifier_robots()
-        plans += [a[0] - jeu.debut for a in jeu.actions_robots]
+        plans += [a[0] - jeu.t_choix for a in jeu.actions_robots]
     assert plans and max(plans) <= server.ROBOTS["fort"]["delai"][1] + 0.01, max(plans)
     jeu.type = "qcm"                                          # hors du duo : le niveau réglé reprend
     jeu._planifier_robots()

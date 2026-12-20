@@ -149,7 +149,7 @@ def partie(n_joueurs, manches, questions, banques, robots=()):
                 h = e["holdup"]
                 opts = h["options"] if jeu.phase == "holdup_cible" else (h["question"] or {}).get("options", [])
                 err = jeu.repondre(jeton, random.choice(opts)["id"]) if opts else None
-                assert err is None or err.startswith(("Ce n'est pas à vous", "La cible est déjà", "Cette cible est déjà", "Réponse déjà", "Choix inconnu")), err
+                assert err is None or err.startswith(("Ce n'est pas à vous", "La cible est déjà", "Cette cible est déjà", "Réponse déjà", "Choix inconnu", server.MSG_LECTURE)), err
         if jeu.phase in ("vote", "theme", "ecrire", "question") and random.random() < 0.08:
             for k, jeton in enumerate(jetons):
                 if random.random() < 0.15:
@@ -168,7 +168,7 @@ def partie(n_joueurs, manches, questions, banques, robots=()):
                     v = random.choice(s["options"])["id"]
                 err = jeu.repondre(jeton, v)
                 if jeu.type == "roi" and jeu.phase == "question":
-                    assert err is None or err.startswith(("Trop tard", "Un coéquipier", "Un autre roi", "Réponse déjà")), err
+                    assert err is None or err.startswith(("Trop tard", "Un coéquipier", "Un autre roi", "Réponse déjà", server.MSG_LECTURE)), err
                 if jeu.type == "tiroir" and jeu.phase == "question":   # une seule tentative
                     assert err in (None, "Réponse déjà validée."), err
         if jeu.phase == "question" and jeu.type == "tiroir":
@@ -193,8 +193,17 @@ def partie(n_joueurs, manches, questions, banques, robots=()):
                 assert len(jeu.saisie["options"]) == (server.SEUIL_QUI if n_joueurs - 1 > server.SEUIL_QUI else n_joueurs)
             if jeu.type == "menteur" and n_joueurs > server.SEUIL_MENTEUR:
                 assert sum(not o["vrai"] for o in jeu.q["options"]) <= server.MENSONGES_MAX
+            # temps de lecture : la question seule d'abord (manches de server.LECTURE), les propositions ensuite
+            partie.t_choix = jeu.t_choix
+            lecture = (jeu.t_choix - jeu.debut) * server._ACC
+            if jeu.type in server.LECTURE:
+                assert server.T_LECTURE_MIN - 1e-6 <= lecture <= server.T_LECTURE_MAX + 1e-6, (jeu.type, lecture)
+            else:
+                assert lecture == 0, (jeu.type, lecture)
         if jeu.phase == "reveal" and cle != getattr(partie, "vu_r", None):
             partie.vu_r = cle
+            # personne (humain ou robot) n'a répondu avant l'apparition des propositions
+            assert all(j["t_reponse"] is None or j["t_reponse"] >= partie.t_choix for j in jeu.joueurs.values()), jeu.type
             r = jeu.resultat["rapides"]
             assert len(r) <= 3 and [x["t"] for x in r] == sorted(x["t"] for x in r), r
         if jeu.phase in ("scores", "pause"):     # la scène : tout le monde jusqu'à 8, sinon les 6 premiers du classement

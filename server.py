@@ -119,6 +119,19 @@ POINTS_RAPIDE_DEFAUT = (20, 250)     # QCM, intrus, à la carte, lettre par lett
 TEXTE_INTRUS = "Trois vont ensemble. Lequel est l'intrus\u00a0?"   # L'Intrus n'a pas de question : ce texte la remplace
 DEVOILE_MODES = ["question", "reponses", "tout"]
 T_DEVOILE = 14.0         # Lettre par lettre : tout est lisible au bout de ce temps (secondes)
+# Temps de lecture (demande du propriétaire, 20 décembre 2026 : « on perdrait des points en lisant ») : la question s'affiche
+# SEULE pendant T_LECTURE, puis les propositions apparaissent ; le chrono, les points de rapidité et les robots partent de
+# là (Jeu.t_choix). Durée selon la longueur du texte : T_LECTURE_MIN jusqu'à LECTURE_BASE caractères, puis un supplément
+# de 1 s par LECTURE_VITESSE caractères, au plus T_LECTURE_MAX. La question dure T_LECTURE de plus (le temps pour
+# répondre ne diminue pas). Réponse envoyée pendant la lecture : refusée (MSG_LECTURE).
+T_LECTURE_MIN, T_LECTURE_MAX = 2.0, 3.5
+LECTURE_BASE, LECTURE_VITESSE = 30, 40      # QCM : médiane 53 caractères -> 2,6 s ; 90 caractères et plus -> 3,5 s
+MSG_LECTURE = "Patience : lisez la question, les propositions arrivent !"
+# Manches concernées : un texte de question ET une liste de propositions à lire. Le Hold-up (questions de duel) aussi,
+# à part (_avancer_holdup). PAS concernées : lettres (son propre dévoilement), vf et plusmoins (rythme rapide, deux
+# boutons), intrus (pas de question), pesee (saisie numérique), tiroir (indices). Le Menteur : seulement la phase de
+# choix (la question a déjà été lue pendant « ecrire », mais les mensonges sont nouveaux : on relit la question avant).
+LECTURE = ("qcm", "carte", "roi", "duo", "menteur", "qui", "chrono")
 CHRONO_MIN, CHRONO_MAX = 80, 250   # Chronologie express : ordre entièrement juste, de la dernière seconde à tout de suite
 GAIN_ROI = 200           # Tous contre le roi : la question gagnée (avant le multiplicateur), pour le roi ou pour CHAQUE membre de l'équipe
 # Le Hold-up (rebondissement entre deux manches, au plus une fois par partie) : la dernière place braque un autre joueur
@@ -239,6 +252,12 @@ def duree_voix(cle, defaut):
 
 T_ROULEMENT = 3.0          # remise des prix : roulement de tambour avant chaque nom (la cymbale tombe vers 3 s)
 T_CLASSEMENT_PRIX = 7.0    # remise des prix : temps laissé pour lire le classement final
+
+
+def t_lecture(texte):
+    """Secondes (de jeu) de lecture de la question seule, avant l'apparition des propositions (voir T_LECTURE_MIN)."""
+    n = len(texte or "")
+    return round(min(T_LECTURE_MAX, T_LECTURE_MIN + max(0, n - LECTURE_BASE) / float(LECTURE_VITESSE)), 2)
 
 
 def base_lettre(c):
@@ -497,6 +516,7 @@ class Jeu:
         self.holdup_fait = False
         self.actions_robots = []       # robots : [heure prévue, id, action] à exécuter pendant la phase en cours
         self.debut = self.fin = 0.0
+        self.t_choix = 0.0           # apparition des propositions (= debut, sauf pendant une question avec lecture)
         self.i_manche = -1
         self.type = None
         self.jouees = []
@@ -603,10 +623,20 @@ class Jeu:
         m = MANCHES[type_]
         # + 0,6 s par question et 1 s par manche : le délai des écrans, qui sondent le serveur toutes les 400 ms.
         par_q = m["t"] + m.get("t_ecrire", 0) + m["t_reveal"] + self._t_annonce("annonce.question") + 0.8
+        par_q += self._lecture_moyenne(m.get("banque", type_)) if type_ in LECTURE else 0
         if type_ == "menteur":
             par_q += self._t_annonce("annonce.ecrire") + self._t_annonce("annonce.voter") - self._t_annonce("annonce.question") + 0.4
         s = self._t_intro(type_) + self._t_vedette() + T_SCORES + 1.5 + self._n(type_) * par_q
         return s + (T_THEME if type_ in ("carte", "roi") else 0)
+
+    def _lecture_moyenne(self, banque):
+        """Temps de lecture moyen (T_LECTURE) des questions d'une banque, calculé une fois (minutes_estimees est appelé à
+        chaque sondage)."""
+        cache = self.__dict__.setdefault("_lectures", {})
+        if banque not in cache:
+            qs = [q for q in self.banques.get(banque, []) if isinstance(q, dict)]
+            cache[banque] = sum(t_lecture(q.get("q", "")) for q in qs) / len(qs) if qs else T_LECTURE_MIN
+        return cache[banque]
 
     def minutes_estimees(self):
         """(mini, maxi) en minutes, chronos complets : selon que le salon vote pour les manches courtes ou longues."""
@@ -616,7 +646,7 @@ class Jeu:
         fixe = duree_ouverture(nj) + self._secondes_manche("qcm") + self._secondes_manche("pesee") - T_SCORES + self._t_prix(nj)[-1] + 8 + 8 * (nj if nj <= PALIER_SALON else TROPHEES_MAX_GRAND)
         fixe += nv * (T_VOTE + T_RESULTAT_VOTE)         # le vote, puis son résultat avant la présentation
         fixe += (nv + 1) * (P_INTERMEDE * 12 + 8)       # les intermèdes, en moyenne, et la pause « Continuer »
-        fixe += T_HOLDUP_ESTIME if self.config["manches"] >= 4 and nj >= 3 else 0   # Le Hold-up
+        fixe += T_HOLDUP_ESTIME + self._lecture_moyenne("qcm") if self.config["manches"] >= 4 and nj >= 3 else 0   # Le Hold-up
         court = sum(votables[i % len(votables)] for i in range(nv))
         long_ = sum(votables[-1 - i % len(votables)] for i in range(nv)) + nv * T_TIRAGE   # au pire, égalité à chaque vote
         return int(round((fixe + court) / 60.0)), int(round((fixe + long_) / 60.0))
@@ -748,10 +778,13 @@ class Jeu:
         self.scene = sorted(haut) if par_id else haut
 
     # ── déroulé ──
-    def _phase(self, nom, duree):
+    def _phase(self, nom, duree, lecture=0.0):
+        """lecture : secondes pendant lesquelles la question est seule (T_LECTURE) ; la saisie, le chrono et les robots
+        partent de t_choix = debut + lecture, et la phase dure lecture + duree."""
         self.phase = nom
         self.debut = time.time()
-        self.fin = self.debut + duree / _ACC
+        self.t_choix = self.debut + lecture / _ACC
+        self.fin = self.t_choix + duree / _ACC
         self._planifier_robots()
 
     def lancer(self):
@@ -1103,7 +1136,7 @@ class Jeu:
             self.q = q
             return self._phase("ecrire", m["t_ecrire"])
         self.q = q
-        self._phase("question", m["t"])
+        self._phase("question", m["t"], t_lecture(q["texte"]) if self.type in LECTURE else 0.0)
 
     def _menteur_options(self):
         """Mélange la vraie réponse et les mensonges des joueurs (complétés par des leurres)."""
@@ -1140,7 +1173,7 @@ class Jeu:
         self.saisie = {"type": "choix", "options": [{"id": o["id"], "texte": o["texte"]} for o in opts]}
         for j in self.joueurs.values():
             j.update(reponse=None, t_reponse=None)
-        self._phase("question", MANCHES["menteur"]["t"])
+        self._phase("question", MANCHES["menteur"]["t"], t_lecture(self.q["texte"]) if "menteur" in LECTURE else 0.0)
 
     def repondre(self, jeton, valeur, ecoule=None):
         j = self.joueurs.get(self.jetons.get(jeton))
@@ -1164,7 +1197,7 @@ class Jeu:
             ecoule = None
         t_rep = arrivee
         if ecoule is not None and ecoule == ecoule and ecoule >= 0:
-            t_rep = min(arrivee, max(self.debut + ecoule, self.debut + T_REPONSE_MIN, arrivee - RATTRAPAGE_MAX))
+            t_rep = min(arrivee, max(self.t_choix + ecoule, self.t_choix + T_REPONSE_MIN, arrivee - RATTRAPAGE_MAX))
         if self.phase in PHASES_HOLDUP:
             return self._repondre_holdup(j, valeur)
         if self.phase == "vote":
@@ -1200,6 +1233,8 @@ class Jeu:
             return None
         if self.phase != "question":
             return "Trop tard !"
+        if arrivee < self.t_choix:                     # la question est encore seule à l'écran
+            return MSG_LECTURE
         if self.type == "chrono":
             err = self._repondre_chrono(j, valeur)
             if err is None:
@@ -1416,7 +1451,7 @@ class Jeu:
             t = self.duel["camps"][self.camp(j["id"])]["t"]
         if t is None:
             return float(duree)
-        return max(0.0, min(float(duree), (t - self.debut) * _ACC))
+        return max(0.0, min(float(duree), (t - self.t_choix) * _ACC))
 
     def _rapides(self, js):
         """Grand groupe : les 3 plus rapides parmi ceux qui ont marqué en répondant juste (la télé les montre à la place
@@ -1424,16 +1459,16 @@ class Jeu:
         bons = [j for j in js if j["gain"] > 0 and j["t_reponse"] is not None
                 and (self.type != "menteur" or j["reponse"] == self.q.get("bonne"))]
         bons.sort(key=lambda j: j["t_reponse"])
-        return [{"id": j["id"], "t": round((j["t_reponse"] - self.debut) * _ACC, 1), "gain": j["gain"]} for j in bons[:3]]
+        return [{"id": j["id"], "t": round((j["t_reponse"] - self.t_choix) * _ACC, 1), "gain": j["gain"]} for j in bons[:3]]
 
     def _reveler(self):
         m, mult, js = MANCHES[self.type], self.mult(), list(self.joueurs.values())
         gains = {j["id"]: 0 for j in js}
-        duree = max(0.001, self.fin - self.debut) if all(j["reponse"] is None for j in js) else m["t"] / _ACC
+        duree = max(0.001, self.fin - self.t_choix) if all(j["reponse"] is None for j in js) else m["t"] / _ACC
         res = {}
 
         def rapidite(j):                               # 1 = réponse immédiate, 0 = à la dernière seconde
-            return max(0.0, min(1.0, 1 - (j["t_reponse"] - self.debut) / duree))
+            return max(0.0, min(1.0, 1 - (j["t_reponse"] - self.t_choix) / duree))
 
         if self.type in ("qcm", "intrus", "carte", "vf", "plusmoins", "lettres"):
             # Juste : de 20 points (dernière seconde) à 250 (tout de suite ; 180 au Vrai ou Faux et au Plus ou moins), au carré.
@@ -1535,7 +1570,7 @@ class Jeu:
                 s["muet"] += 1
                 continue
             if j["t_reponse"] and self.type != "menteur":
-                s["t_total"] += max(0.0, j["t_reponse"] - self.debut) * _ACC
+                s["t_total"] += max(0.0, j["t_reponse"] - self.t_choix) * _ACC
                 s["t_n"] += 1
             if self.type in ("qcm", "intrus", "carte", "vf", "menteur", "roi", "plusmoins", "lettres", "duo"):
                 s["bonnes" if j["reponse"] == self.q["bonne"] else "fausses"] += 1
@@ -1573,6 +1608,8 @@ class Jeu:
         en_jeu = self.phase not in ("lobby", "ouverture", "prix", "trophees", "final")
         e = {
             "maintenant": time.time(), "phase": self.phase, "debut": self.debut, "fin": self.fin, "adresse": adresse,
+            # apparition des propositions (question et duel du Hold-up) ; avant : la question seule, sans boutons
+            "t_choix": self.t_choix if self.phase in ("question", "holdup_duel") else None,
             "acc": _ACC, "config": dict(self.config, minutes=self.minutes_estimees()[1], minutes_min=self.minutes_estimees()[0], maxi=MAXI_REGLAGE), "n_ouverture": self.n_ouverture, "max_joueurs": MAX_JOUEURS,
             "joueurs": [{"id": j["id"], "nom": j["nom"], "couleur": j["couleur"], "avatar": j["avatar"], "points": j["points"],
                          "a_repondu": j["reponse"] is not None, "robot": j.get("robot")} for j in self.joueurs.values()],
@@ -1720,7 +1757,7 @@ class Jeu:
             accord = len(membres) > 1 and all(r is not None for r in reps) and len(set(reps)) == 1
             if accord and reps[0] == bonne:
                 lent = max(j["t_reponse"] for j in membres)
-                base = int(round((mini + (maxi - mini) * max(0.0, min(1.0, 1 - (lent - self.debut) / duree)) ** 2) / 10.0)) * 10
+                base = int(round((mini + (maxi - mini) * max(0.0, min(1.0, 1 - (lent - self.t_choix) / duree)) ** 2) / 10.0)) * 10
                 base, verdict = max(base, DUO_ACCORD_FAUX + 10), "juste"   # juste paie toujours plus que faux
             elif accord:
                 base, verdict = DUO_ACCORD_FAUX, "faux"
@@ -1875,7 +1912,8 @@ class Jeu:
                 for d in h["duels"]:                   # une question par duel, toutes différentes
                     d["q"] = self._holdup_question([x["q"]["empreinte"] for x in h["duels"] if x["q"]])
                 h["q"] = h["duels"][0]["q"]
-                self._phase("holdup_duel", T_HOLDUP_DUEL)
+                # lecture : la plus longue des questions des duels (une seule phase pour tous les duels)
+                self._phase("holdup_duel", T_HOLDUP_DUEL, max(t_lecture(d["q"]["texte"]) for d in h["duels"]))
         elif self.phase == "holdup_duel":
             self._holdup_verdict()
         else:
@@ -1903,6 +1941,8 @@ class Jeu:
             duo = self._duel_holdup(j["id"])
             if not duo:
                 return "Ce n'est pas à vous de jouer : regardez le duel !"
+            if time.time() < self.t_choix:
+                return MSG_LECTURE
             if j["id"] in h["reponses"]:
                 return "Réponse déjà validée."
             if v not in [o["id"] for o in duo["q"]["options"]]:
@@ -1965,7 +2005,7 @@ class Jeu:
                 continue
             plan = self._plan_robot(j, self._duo_niveau_robot(j))
             if plan:
-                heure = self.debut + plan[0] / _ACC
+                heure = self.t_choix + plan[0] / _ACC   # après la lecture : un robot n'anticipe jamais
                 self.actions_robots.append([heure, j["id"], plan[1], heure])   # [heure, id, action, heure prévue au départ]
 
     def _robots_agir(self, t):

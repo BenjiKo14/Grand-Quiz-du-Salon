@@ -79,6 +79,8 @@ def avancer_jusqua(jeu, phases, maxi=900, chaque=None):
     phases = (phases,) if isinstance(phases, str) else phases
     for _ in range(int(maxi / 0.2)):
         if jeu.phase in phases:
+            if jeu.phase in ("question", "holdup_duel"):   # la question est d'abord seule (T_LECTURE) : on saute la lecture
+                horloge[0] = max(horloge[0], jeu.t_choix)
             return
         if chaque:
             chaque()
@@ -265,8 +267,8 @@ def main():
     jeu.i_manche = 0
     jeu._intro("qcm")
     avancer_jusqua(jeu, "question")
-    d0, bonne = jeu.debut, jeu.q["bonne"]
-    horloge[0] = d0 + 5.0                               # arrivée au serveur 5 s après le début
+    d0, bonne = jeu.t_choix, jeu.q["bonne"]
+    horloge[0] = d0 + 5.0                               # arrivée au serveur 5 s après l'apparition des choix
     cas = [(None, 5.0), (4.0, 4.0), (0.0, 5.0 - server.RATTRAPAGE_MAX), (3.0, 5.0 - server.RATTRAPAGE_MAX),
            (9.0, 5.0), ("nan", 5.0), (-1, 5.0)]
     for (ecoule, attendu), jeton in zip(cas, jt):
@@ -279,12 +281,12 @@ def main():
     jeu.i_manche = 0
     jeu._intro("qcm")
     avancer_jusqua(jeu, "question")
-    horloge[0] = jeu.debut + 0.1                        # arrivée quasi immédiate : jamais avant l'arrivée…
+    horloge[0] = jeu.t_choix + 0.1                        # arrivée quasi immédiate : jamais avant l'arrivée…
     assert jeu.repondre(jt[0], jeu.q["bonne"], 0.0) is None
-    assert abs(jeu.joueurs[jeu.jetons[jt[0]]]["t_reponse"] - (jeu.debut + 0.1)) < 1e-6
-    horloge[0] = jeu.debut + 1.0                        # … ni plus tôt que le minimum plausible
+    assert abs(jeu.joueurs[jeu.jetons[jt[0]]]["t_reponse"] - (jeu.t_choix + 0.1)) < 1e-6
+    horloge[0] = jeu.t_choix + 1.0                        # … ni plus tôt que le minimum plausible
     assert jeu.repondre(jt[1], jeu.q["bonne"], 0.0) is None
-    assert abs(jeu.joueurs[jeu.jetons[jt[1]]]["t_reponse"] - (jeu.debut + server.T_REPONSE_MIN)) < 1e-6
+    assert abs(jeu.joueurs[jeu.jetons[jt[1]]]["t_reponse"] - (jeu.t_choix + server.T_REPONSE_MIN)) < 1e-6
     # La 4G n'est plus pénalisée : même temps vu par le téléphone = mêmes points, malgré 1,2 s de réseau en plus.
     jeu = server.Jeu(banques, memoire=False)
     jt = [jeu.rejoindre("J%d" % i, "")[0] for i in range(2)]
@@ -292,9 +294,9 @@ def main():
     jeu.i_manche = 0
     jeu._intro("qcm")
     avancer_jusqua(jeu, "question")
-    horloge[0] = jeu.debut + 3.3
+    horloge[0] = jeu.t_choix + 3.3
     jeu.repondre(jt[0], jeu.q["bonne"], 3.0)          # wifi
-    horloge[0] = jeu.debut + 4.5
+    horloge[0] = jeu.t_choix + 4.5
     jeu.repondre(jt[1], jeu.q["bonne"], 3.0)          # 4G
     avancer_jusqua(jeu, "reveal")
     g = [jeu.joueurs[jeu.jetons[t]]["gain"] for t in jt]
@@ -306,9 +308,9 @@ def main():
     jeu.i_manche = 1
     jeu._intro("chrono")
     avancer_jusqua(jeu, "question")
-    horloge[0] = jeu.debut + 6.0
+    horloge[0] = jeu.t_choix + 6.0
     assert jeu.repondre(jt[0], jeu.q["bonne"], 5.5) is None
-    assert abs(jeu.joueurs[jeu.jetons[jt[0]]]["t_reponse"] - (jeu.debut + 5.5)) < 1e-6
+    assert abs(jeu.joueurs[jeu.jetons[jt[0]]]["t_reponse"] - (jeu.t_choix + 5.5)) < 1e-6
     print("9. temps de réponse : mesure du téléphone, bornée (minimum %.1f s, rattrapage %.1f s au plus, jamais après "
           "l'arrivée) ; 4G et wifi à égalité : ok" % (server.T_REPONSE_MIN, server.RATTRAPAGE_MAX))
 

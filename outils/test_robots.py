@@ -197,7 +197,8 @@ def main():
         h = jeu.holdup
         assert not h["auto"] and horloge[0] - debut <= server.T_ROBOT_RAPIDE[1] + server.T_HOLDUP_CHOISI + 0.5
         vises[niveau].add(h["cible"] == humain)       # la première place est l'humain
-        if h["cible"] == humain:               # l'humain joue tout de suite : le robot se dépêche
+        if h["cible"] == humain:               # l'humain joue dès l'apparition des choix : le robot se dépêche
+            horloge[0] = max(horloge[0], jeu.t_choix)
             assert jeu.repondre(jt[0], h["q"]["options"][0]["id"]) is None
             debut = horloge[0]
             avancer_jusqua(jeu, "holdup_verdict")
@@ -277,6 +278,7 @@ def main():
                     assert jeu.repondre(jet, deja[0]) == "Cette cible est déjà visée : choisissez quelqu'un d'autre."
                 assert jeu.repondre(jet, libre) is None
             avancer_jusqua(jeu, "holdup_duel")
+            horloge[0] = max(horloge[0], jeu.t_choix)         # la question est d'abord seule (T_LECTURE)
             h = jeu.holdup
             cibles = [d["cible"] for d in h["duels"]]
             assert None not in cibles and len(set(cibles)) == len(cibles) and not set(cibles) & set(bande), (cibles, bande)

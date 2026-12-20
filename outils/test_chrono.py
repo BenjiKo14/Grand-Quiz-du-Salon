@@ -21,6 +21,8 @@ server.time.time = lambda: horloge[0]
 def avancer_jusqua(jeu, phase, maxi=600):
     for _ in range(int(maxi / 0.1)):
         if jeu.phase == phase:
+            if phase in ("question", "holdup_duel"):   # la question est d'abord seule (T_LECTURE) : on saute la lecture
+                horloge[0] = max(horloge[0], jeu.t_choix)
             return
         horloge[0] += 0.1
         jeu.avancer()
