@@ -50,6 +50,8 @@ def main():
         m = e.get("manche") or {}
         ecran = (e["phase"], m.get("type"), m.get("numero"), m.get("i_q"), (e.get("annonce") or {}).get("genre"))
         now = time.time()
+        # temps de lecture : la question est seule jusqu'à t_choix (horloge du serveur) ; on compte les délais de là
+        lecture = max(0.0, (e.get("t_choix") or 0) - e["maintenant"])
         if ecran != prec:
             if prec and prec[0] != "lobby":
                 print("%6.1f s  %-10s %s" % (now - t_prec, prec[0], " ".join(str(x) for x in prec[1:] if x is not None)), flush=True)
@@ -71,7 +73,7 @@ def main():
             opts = [o["id"] for o in (h["options"] if e["phase"] == "holdup_cible" else (h.get("question") or {}).get("options", []))]
             for i, jeton in enumerate(jetons):
                 k = (i, ecran)
-                prevu.setdefault(k, now + 2 + random.random() * 6)
+                prevu.setdefault(k, now + lecture + 2 + random.random() * 6)
                 if now < prevu[k] or not opts:
                     continue
                 prevu[k] = now + 1e9
@@ -83,7 +85,7 @@ def main():
             for i, jeton in enumerate(jetons):
                 k = (i, ecran)
                 if k not in prevu:   # chacun répond à son rythme ; le dernier robot laisse parfois filer une question
-                    prevu[k] = now + (1e9 if i == n - 1 and random.random() < 0.25 else 2 + random.random() * 9 + i)
+                    prevu[k] = now + (1e9 if i == n - 1 and random.random() < 0.25 else lecture + 2 + random.random() * 9 + i)
                     if m.get("type") == "tiroir" and e["phase"] == "question" and prevu[k] < 1e8:
                         prevu[k] = now + 3 + random.random() * 30          # Tiroir : certains attendent plusieurs indices
                 if now < prevu[k]:
