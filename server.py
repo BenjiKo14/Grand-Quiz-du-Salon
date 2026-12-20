@@ -1931,7 +1931,7 @@ class Salles:
 
     @staticmethod
     def _est(salle, jeton):
-        return bool(jeton) and secrets.compare_digest(str(salle.proprio), str(jeton))
+        return bool(jeton) and secrets.compare_digest(str(salle.proprio).encode("utf-8"), str(jeton).encode("utf-8"))
 
     def proprio(self, salle, jeton):
         return self._est(salle, jeton)

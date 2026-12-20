@@ -164,9 +164,11 @@ def main():
     assert set(corps) == set(server.ROUTES_PILOTAGE), "une route de pilotage n'est pas testée"
     jeu = server.SALLES.trouver(code).jeu
     for route, c in corps.items():
-        for mauvais in (None, "", autre, proprio[:-1] + ("A" if proprio[-1] != "A" else "B"), "x" * 32):
-            s, d, _ = cl.post("/api/s/%s/%s" % (code, route), dict(c, proprio=mauvais) if mauvais else c, proprio=mauvais)
+        for mauvais in (None, "", autre, proprio[:-1] + ("A" if proprio[-1] != "A" else "B"), "x" * 32, "jéton-été"):
+            s, d, _ = cl.post("/api/s/%s/%s" % (code, route), dict(c, proprio=mauvais) if mauvais else c)
             assert s == 403, (route, mauvais, s, d)
+            if mauvais and mauvais.isascii():          # en-tête HTTP : ASCII seulement
+                assert cl.post("/api/s/%s/%s" % (code, route), c, proprio=mauvais)[0] == 403, (route, mauvais)
     assert jeu.config["manches"] == server.CONFIG_DEFAUT["manches"] and not jeu.joueurs and server.SALLES.trouver(code)
     # Les joueurs, eux, n'ont besoin d'aucun jeton d'animateur.
     s, d, _ = cl.post("/api/s/%s/rejoindre" % code, {"nom": "Anne"})
@@ -197,6 +199,7 @@ def main():
     s, d, _ = cl.post("/api/s/%s/rejoindre" % code, {"nom": "Dominique-Constance"})
     assert s == 200 and len(jeu.joueurs[jeu.jetons[d["jeton"]]]["nom"]) <= server.NOM_MAX
     assert cl.post("/api/s/%s/rejoindre" % code, {"nom": "Pascal"})[0] == 200
+    assert not server.nom_grossier("Nazim") and not server.nom_grossier("Monique")
     print("4. noms : 14 lettres au plus, grossièretés refusées (Dominique, Pascal acceptés) : ok")
 
     # Suppression : jamais par un autre ; par le propriétaire, et la salle disparaît pour tout le monde.
