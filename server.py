@@ -125,6 +125,8 @@ PART_HOLDUP = 0.2        # le butin : 20 % des points de la cible, arrondis à l
 MIN_HOLDUP = 100         # … au moins 100, sans jamais dépasser ce que la cible possède
 T_HOLDUP_ESTIME = 60     # durée ajoutée à l'estimation quand le Hold-up peut avoir lieu (3 joueurs et 4 manches au moins)
 PHASES_HOLDUP = ("holdup", "holdup_cible", "holdup_duel", "holdup_verdict")
+T_REPONSE_MIN = 0.3      # réponse mesurée par le téléphone : personne ne lit et ne touche en moins de 0,3 s
+RATTRAPAGE_MAX = 1.5     # … et on ne lui rend jamais plus de 1,5 s par rapport à l'arrivée (réseau 4G + sondage de 500 ms)
 T_COMPLET = 2.5          # tout le monde a répondu : on laisse ce délai avant d'enchaîner
 MIN_PAR_THEME = 8        # un thème n'est proposé que s'il a au moins autant de questions
 T_TIRAGE = 6             # égalité au vote : tirage au sort animé entre les manches à égalité
@@ -1126,14 +1128,29 @@ class Jeu:
             j.update(reponse=None, t_reponse=None)
         self._phase("question", MANCHES["menteur"]["t"])
 
-    def repondre(self, jeton, valeur):
+    def repondre(self, jeton, valeur, ecoule=None):
         j = self.joueurs.get(self.jetons.get(jeton))
         if not j:
             return "Joueur inconnu : rechargez la page."
-        return self._repondre(j, valeur)
+        if ecoule is None:                             # même appel qu'avant (outils/test_robots.py espionne _repondre(j, v))
+            return self._repondre(j, valeur)
+        return self._repondre(j, valeur, ecoule)
 
-    def _repondre(self, j, valeur):
-        """Une réponse d'un joueur, humain (par son téléphone) ou robot (par _robots_agir) : mêmes règles pour tous."""
+    def _repondre(self, j, valeur, ecoule=None):
+        """Une réponse d'un joueur, humain (par son téléphone) ou robot (par _robots_agir) : mêmes règles pour tous.
+        ecoule : secondes mesurées PAR LE TÉLÉPHONE depuis l'affichage de la question (équité wifi / 4G : ni la latence ni
+        le sondage ne comptent). Borné : jamais après l'arrivée au serveur, jamais avant T_REPONSE_MIN après le début, et au
+        plus RATTRAPAGE_MAX de rendu (un téléphone trafiqué ne gagne pas plus). None (robots, ancien téléphone) : l'arrivée.
+        Vaut pour les questions à choix, à nombre et la Chronologie ; Tous contre le roi, le Tiroir et le Hold-up gardent
+        l'heure d'arrivée (l'ordre d'arrivée y décide de la suite du jeu)."""
+        arrivee = time.time()
+        try:
+            ecoule = float(ecoule) if ecoule is not None else None
+        except (TypeError, ValueError):
+            ecoule = None
+        t_rep = arrivee
+        if ecoule is not None and ecoule == ecoule and ecoule >= 0:
+            t_rep = min(arrivee, max(self.debut + ecoule, self.debut + T_REPONSE_MIN, arrivee - RATTRAPAGE_MAX))
         if self.phase in PHASES_HOLDUP:
             return self._repondre_holdup(j, valeur)
         if self.phase == "vote":
@@ -1170,7 +1187,10 @@ class Jeu:
         if self.phase != "question":
             return "Trop tard !"
         if self.type == "chrono":
-            return self._repondre_chrono(j, valeur)
+            err = self._repondre_chrono(j, valeur)
+            if err is None:
+                j["t_reponse"] = t_rep
+            return err
         if self.type == "tiroir":
             return self._repondre_tiroir(j, valeur)
         if self.saisie["type"] == "nombre":
@@ -1199,7 +1219,7 @@ class Jeu:
             if self.type == "roi":
                 return self._repondre_roi(j, v)
             j["reponse"] = v
-        j["t_reponse"] = time.time()
+        j["t_reponse"] = t_rep
         return None
 
     # ── Chronologie express ──
@@ -2035,11 +2055,120 @@ class Jeu:
         return next((m for m in reversed(brut["leurres"]) if ok(m)), None)
 
 
-JEU = None
-ADRESSE = ""
+JEU = None              # mode local : la partie unique
+ADRESSE = ""            # mode local : l'adresse des téléphones (QR code)
 TYPES_MIME = {".html": "text/html; charset=utf-8", ".js": "application/javascript; charset=utf-8",
               ".css": "text/css; charset=utf-8", ".png": "image/png", ".jpg": "image/jpeg",
               ".mp4": "video/mp4", ".webm": "video/webm", ".mp3": "audio/mpeg", ".json": "application/json; charset=utf-8", ".svg": "image/svg+xml"}
+
+# ───────────── Le jeu en ligne (une salle par code) ─────────────
+# Activé par QUIZ_EN_LIGNE=1 (ou --en-ligne). Sans cela, rien ne change : une salle implicite, mêmes adresses, mémoire sur disque.
+# En ligne : accueil sur « / », télé sur /s/CODE, téléphones sur /r/CODE, API sous /api/s/CODE/… ; aucune écriture sur disque.
+EN_LIGNE = os.environ.get("QUIZ_EN_LIGNE", "") not in ("", "0") or "--en-ligne" in sys.argv
+URL_PUBLIQUE = os.environ.get("QUIZ_URL_PUBLIQUE", "").strip().rstrip("/")    # pour le QR code ; sinon déduite de la requête
+MAX_SALLES = 20                  # salles ouvertes en même temps, au maximum
+T_INACTIF = 2 * 3600             # une salle sans aucune action (POST) depuis 2 h est supprimée ; le sondage ne compte pas
+CREATIONS_IP = (6, 600)          # au plus 6 créations de salle par adresse IP en 10 minutes (ne ferme jamais rien)
+LETTRES_CODE = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789"    # sans 0/O ni 1/I
+LONGUEUR_CODE = 4
+NOM_MAX = 14                     # comme _nom_unique ; au-delà de NOM_ILLISIBLE caractères envoyés, on refuse
+NOM_ILLISIBLE = 40
+EN_TETE_PROPRIO = "X-Quiz-Proprio"   # le jeton secret de l'animateur (créateur de la salle), jamais dans l'URL
+# Routes POST de l'API d'une salle (/api/s/CODE/<route>). Toute autre est inconnue (404).
+ROUTES_JOUEURS = ("rejoindre", "repondre")                 # ouvertes à tous les téléphones
+ROUTES_PILOTAGE = ("lancer", "config", "passer", "finir_manche", "lobby", "retirer", "robot", "supprimer")
+# ↑ en ligne : jeton de l'animateur obligatoire. lancer, config (réglages), passer (générique, intro, pause), finir_manche,
+#   lobby (retour à l'accueil / rejouer), retirer (un joueur), robot (ajouter / retirer), supprimer (fermer la salle).
+#   En local, aucun jeton (comme avant) et « supprimer » n'existe pas.
+BANQUES = None
+# Petit filtre de grossièretés pour les noms affichés sur la télé : mots entiers (après accents, casse et chiffres-lettres
+# retirés), plus quelques racines sans ambiguïté cherchées dans le nom collé.
+GROS_MOTS = {"con", "cons", "conne", "connard", "connasse", "pute", "putes", "salope", "salaud", "encule", "enculer",
+             "enfoire", "merde", "bite", "couille", "couilles", "chier", "nique", "niquer", "batard", "bouffon", "pd",
+             "fdp", "ntm", "tg", "pede", "tapette", "nazi", "hitler", "fuck", "shit", "bitch", "dick", "cunt", "nigger",
+             "negre", "bougnoule", "youpin", "pouffiasse", "petasse", "trouduc", "zizi", "cul", "sexe", "porno"}
+RACINES_GROSSES = ("connard", "connass", "salope", "encul", "enfoir", "pouffias", "petasse", "fuck", "bitch", "nigg",
+                   "bougnoul", "youpin", "hitler", "porno", "batard")   # pas « nique » : Monique, Dominique…
+CHIFFRES_LETTRES = str.maketrans("0134578@$", "oieastbas")
+
+
+def nom_grossier(nom):
+    s = unicodedata.normalize("NFD", str(nom).lower().translate(CHIFFRES_LETTRES))
+    s = "".join(c for c in s if not unicodedata.combining(c))
+    mots = re.findall(r"[a-z]+", s)
+    colle = "".join(mots)
+    return any(m in GROS_MOTS for m in mots) or any(r in colle for r in RACINES_GROSSES)
+
+
+class Salle:
+    def __init__(self, code, proprio, t):
+        self.code, self.proprio = code, proprio
+        self.jeu = Jeu(BANQUES, memoire=False)       # mémoire des questions déjà posées : en RAM, propre à la salle
+        self.cree = self.vu = t
+
+
+class Salles:
+    """Les salles ouvertes. Une salle = un Jeu + le jeton secret de son animateur. Verrou propre (chaque Jeu a le sien)."""
+
+    def __init__(self):
+        self.verrou = threading.Lock()
+        self.salles = {}              # code -> Salle
+        self.creations = {}           # adresse IP -> heures des dernières créations
+
+    def _purger(self, t):
+        for code in [c for c, s in self.salles.items() if t - s.vu > T_INACTIF]:
+            del self.salles[code]
+        for ip in [i for i, h in self.creations.items() if all(t - x >= CREATIONS_IP[1] for x in h)]:
+            del self.creations[ip]
+
+    def creer(self, ip, ancien=""):
+        """Rend (code, jeton, erreur). ancien : le jeton que ce navigateur avait déjà ; sa salle est fermée.
+        Le jeton est toujours neuf et tiré par le serveur : un jeton inventé par le client ne sert à rien."""
+        t = time.time()
+        with self.verrou:
+            self._purger(t)
+            recentes = [h for h in self.creations.get(ip, []) if t - h < CREATIONS_IP[1]]
+            if len(recentes) >= CREATIONS_IP[0]:
+                return None, None, "Trop de salles créées depuis cette connexion. Réessayez dans quelques minutes."
+            if ancien:                                 # une salle par navigateur : la nouvelle remplace l'ancienne
+                for code in [c for c, s in self.salles.items() if self._est(s, ancien)]:
+                    del self.salles[code]
+            if len(self.salles) >= MAX_SALLES:
+                return None, None, ("Toutes les salles sont occupées (%d au maximum). Réessayez un peu plus tard, "
+                                    "ou téléchargez le jeu pour jouer sans internet." % MAX_SALLES)
+            code = None
+            while not code or code in self.salles:
+                code = "".join(secrets.choice(LETTRES_CODE) for _ in range(LONGUEUR_CODE))
+            jeton = secrets.token_urlsafe(24)
+            self.salles[code] = Salle(code, jeton, t)
+            self.creations[ip] = recentes + [t]
+            return code, jeton, None
+
+    def trouver(self, code):
+        with self.verrou:
+            self._purger(time.time())
+            return self.salles.get(str(code).upper())
+
+    @staticmethod
+    def _est(salle, jeton):
+        return bool(jeton) and secrets.compare_digest(str(salle.proprio).encode("utf-8"), str(jeton).encode("utf-8"))
+
+    def proprio(self, salle, jeton):
+        return self._est(salle, jeton)
+
+    def supprimer(self, code, jeton):
+        """Seul le jeton du créateur ferme sa salle. Rend une erreur ou None."""
+        with self.verrou:
+            s = self.salles.get(str(code).upper())
+            if not s:
+                return "Cette salle n'existe plus."
+            if not self._est(s, jeton):
+                return "Seule la télé qui a créé la salle peut la fermer."
+            del self.salles[s.code]
+            return None
+
+
+SALLES = Salles()
 
 
 class Requete(BaseHTTPRequestHandler):
@@ -2054,6 +2183,12 @@ class Requete(BaseHTTPRequestHandler):
         self.send_header("Cache-Control", "no-store")
         self.end_headers()
         self.wfile.write(corps)
+
+    def _rediriger(self, ou):
+        self.send_response(302)
+        self.send_header("Location", ou)
+        self.send_header("Content-Length", "0")
+        self.end_headers()
 
     def _fichier(self, nom):
         chemin = (WEB / nom).resolve()
@@ -2081,15 +2216,36 @@ class Requete(BaseHTTPRequestHandler):
         self.send_header("Accept-Ranges", "bytes")
         self.send_header("Content-Type", TYPES_MIME.get(chemin.suffix, "application/octet-stream"))
         self.send_header("Content-Length", str(len(corps)))
-        self.send_header("Cache-Control", "no-store")
+        # En ligne, les voix (19 Mo) et three.js restent en cache une journée : sinon tout est retéléchargé en 4G à
+        # chaque partie. Le reste (pages, scripts du jeu) n'est jamais mis en cache, pour qu'une mise à jour serve tout de suite.
+        lourd = chemin.suffix in (".mp3", ".ogg", ".wav", ".png", ".jpg", ".webp") or chemin.name == "three.min.js"
+        self.send_header("Cache-Control", "public, max-age=86400" if EN_LIGNE and lourd else "no-store")
         self.end_headers()
         try:
             self.wfile.write(corps)
         except ConnectionError:      # le navigateur abandonne souvent une lecture audio en route
             pass
 
+    # ── en ligne : d'où vient la requête, et l'adresse publique pour le QR code ──
+    def _ip(self):
+        """Derrière Railway, le premier élément de X-Forwarded-For ; sinon l'adresse de la connexion."""
+        xff = self.headers.get("X-Forwarded-For", "")
+        return xff.split(",")[0].strip() or self.client_address[0]
+
+    def _url_publique(self):
+        if URL_PUBLIQUE:
+            return URL_PUBLIQUE
+        if os.environ.get("RAILWAY_PUBLIC_DOMAIN"):
+            return "https://" + os.environ["RAILWAY_PUBLIC_DOMAIN"]
+        proto = self.headers.get("X-Forwarded-Proto", "http").split(",")[0].strip() or "http"
+        return "%s://%s" % (proto, self.headers.get("Host", "localhost:%d" % PORT))
+
     def do_GET(self):
         u = urlparse(self.path)
+        if u.path.startswith("/web/"):
+            return self._fichier(u.path[5:])
+        if EN_LIGNE:
+            return self._get_en_ligne(u)
         if u.path == "/":
             return self._fichier("ecran.html")
         if u.path in ("/jouer", "/jouer/"):
@@ -2101,41 +2257,107 @@ class Requete(BaseHTTPRequestHandler):
             with JEU.verrou:
                 JEU.avancer()
                 return self._json(JEU.etat(jeton, ADRESSE))
-        if u.path.startswith("/web/"):
-            return self._fichier(u.path[5:])
         self.send_error(404)
+
+    def _get_en_ligne(self, u):
+        if u.path == "/":
+            return self._fichier("accueil.html")
+        m = re.match(r"^/([sr])/([A-Za-z0-9]{%d})/?$" % LONGUEUR_CODE, u.path)
+        if m:
+            code = m.group(2).upper()
+            if not SALLES.trouver(code):
+                return self._rediriger("/?introuvable=" + code)
+            if m.group(2) != code or u.path.endswith("/"):
+                return self._rediriger("/%s/%s" % (m.group(1), code))
+            return self._fichier("ecran.html" if m.group(1) == "s" else "telephone.html")
+        m = re.match(r"^/api/s/([A-Za-z0-9]+)/etat$", u.path)
+        if m:
+            s = SALLES.trouver(m.group(1))
+            if not s:                                    # 200 et un drapeau : les pages retournent à l'accueil
+                return self._json({"ferme": True})
+            jeton = (parse_qs(u.query).get("jeton") or [""])[0]
+            with s.jeu.verrou:
+                s.jeu.avancer()
+                e = s.jeu.etat(jeton, "%s/r/%s" % (self._url_publique(), s.code))
+            e["salle"] = s.code
+            return self._json(e)
+        if u.path in ("/jouer", "/jouer/"):
+            return self._rediriger("/")
+        self.send_error(404)
+
+    def _lire(self):
+        n = min(int(self.headers.get("Content-Length") or 0), 10000)
+        d = json.loads(self.rfile.read(n) or b"{}")
+        if not isinstance(d, dict):
+            raise ValueError
+        return d
 
     def do_POST(self):
         u = urlparse(self.path)
         try:
-            n = min(int(self.headers.get("Content-Length") or 0), 10000)
-            d = json.loads(self.rfile.read(n) or b"{}")
-            if not isinstance(d, dict):
-                raise ValueError
+            d = self._lire()
         except (ValueError, UnicodeDecodeError):
             return self._json({"erreur": "Requête illisible."}, 400)
-        with JEU.verrou:
-            JEU.avancer()
+        if EN_LIGNE:
+            return self._post_en_ligne(u, d)
+        action = u.path[5:] if u.path.startswith("/api/") else ""
+        if action not in ROUTES_JOUEURS + ROUTES_PILOTAGE or action == "supprimer":
+            return self._json({"erreur": "Inconnu."}, 404)
+        self._action(JEU, action, d)              # en local : pas de jeton d'animateur (comme toujours)
+
+    def _post_en_ligne(self, u, d):
+        jeton = self.headers.get(EN_TETE_PROPRIO, "") or str(d.get("proprio", "") or "")
+        if u.path == "/api/salle":                  # créer une salle (et fermer celle que ce navigateur avait déjà)
+            code, nouveau, err = SALLES.creer(self._ip(), jeton)
+            if err:
+                return self._json({"erreur": err}, 429 if "connexion" in err else 503)
+            return self._json({"ok": True, "code": code, "proprio": nouveau})
+        m = re.match(r"^/api/s/([A-Za-z0-9]+)/([a-z_]+)$", u.path)
+        if not m or m.group(2) not in ROUTES_JOUEURS + ROUTES_PILOTAGE:
+            return self._json({"erreur": "Inconnu."}, 404)
+        action = m.group(2)
+        if action == "supprimer":
+            err = SALLES.supprimer(m.group(1), jeton)
+            return self._json({"erreur": err}, 403) if err else self._json({"ok": True})
+        s = SALLES.trouver(m.group(1))
+        if not s:
+            return self._json({"erreur": "Cette salle est fermée.", "ferme": True}, 404)
+        if action in ROUTES_PILOTAGE and not SALLES.proprio(s, jeton):
+            return self._json({"erreur": "Seule la télé qui a créé la salle peut la piloter."}, 403)
+        if action == "rejoindre":
+            nom = str(d.get("nom", ""))
+            if len(nom) > NOM_ILLISIBLE:
+                return self._json({"erreur": "Prénom trop long (%d lettres au plus)." % NOM_MAX}, 400)
+            if nom_grossier(nom):
+                return self._json({"erreur": "Ce prénom s'affiche sur la télé : choisissez-en un autre."}, 400)
+            d["nom"] = nom[:NOM_MAX]
+        s.vu = time.time()                          # activité : seulement les actions, jamais le sondage
+        self._action(s.jeu, action, d)
+
+    def _action(self, jeu, action, d):
+        """Les mêmes actions en local et dans une salle en ligne (le contrôle du jeton est fait avant)."""
+        with jeu.verrou:
+            jeu.avancer()
             err, extra = None, {}
-            if u.path == "/api/rejoindre":
-                jeton, err = JEU.rejoindre(d.get("nom", ""), d.get("jeton", ""), d.get("avatar"))
+            if action == "rejoindre":
+                jeton, err = jeu.rejoindre(d.get("nom", ""), d.get("jeton", ""), d.get("avatar"))
                 extra = {"jeton": jeton}
-            elif u.path == "/api/repondre":
-                err = JEU.repondre(d.get("jeton", ""), d.get("valeur", ""))
-            elif u.path == "/api/lancer":
-                err = JEU.lancer()
-            elif u.path == "/api/config":
-                err = JEU.regler(d)
-            elif u.path == "/api/passer":
-                JEU.passer()
-            elif u.path == "/api/finir_manche":
-                JEU.finir_manche()
-            elif u.path == "/api/lobby":
-                JEU.retour_lobby()
-            elif u.path == "/api/retirer":
-                JEU.retirer(d.get("id"))
-            elif u.path == "/api/robot":
-                err, extra = JEU.api_robot(d)
+            elif action == "repondre":
+                err = jeu.repondre(d.get("jeton", ""), d.get("valeur", ""), d.get("ecoule"))
+            elif action == "lancer":
+                err = jeu.lancer()
+            elif action == "config":
+                err = jeu.regler(d)
+            elif action == "passer":
+                jeu.passer()
+            elif action == "finir_manche":
+                jeu.finir_manche()
+            elif action == "lobby":
+                jeu.retour_lobby()
+            elif action == "retirer":
+                jeu.retirer(d.get("id"))
+            elif action == "robot":
+                err, extra = jeu.api_robot(d)
             else:
                 return self._json({"erreur": "Inconnu."}, 404)
         if err:
@@ -2147,21 +2369,29 @@ OUVRIR_ECRAN = webbrowser.open    # lanceur.py (l'exécutable) le remplace : éc
 
 
 def main():
-    global JEU, ADRESSE
+    global JEU, ADRESSE, PORT, BANQUES
     print("=" * 56)
-    print("  LE GRAND QUIZ DU SALON")
-    JEU = Jeu(charger_banques(), memoire="--sans-memoire" not in sys.argv)
-    ADRESSE = "http://%s:%d/jouer" % (ip_locale(), PORT)
+    print("  LE GRAND QUIZ DU SALON" + ("  (en ligne)" if EN_LIGNE else ""))
+    BANQUES = charger_banques()
+    if EN_LIGNE:
+        PORT = int(os.environ.get("PORT") or PORT)       # Railway fournit PORT
+    else:
+        JEU = Jeu(BANQUES, memoire="--sans-memoire" not in sys.argv)
+        ADRESSE = "http://%s:%d/jouer" % (ip_locale(), PORT)
     try:
         serveur = ThreadingHTTPServer(("0.0.0.0", PORT), Requete)
     except OSError as e:
         raise SystemExit("Impossible d'ouvrir le port %d (%s). Le jeu tourne peut-être déjà." % (PORT, e))
     serveur.daemon_threads = True
-    print("  Écran télé  : http://localhost:%d/" % PORT)
-    print("  Téléphones  : %s" % ADRESSE)
+    if EN_LIGNE:
+        print("  Accueil     : port %d (QR code : %s)" % (PORT, URL_PUBLIQUE or "adresse déduite de la requête"))
+        print("  Salles      : %d au plus, fermées après %d h sans action" % (MAX_SALLES, T_INACTIF // 3600))
+    else:
+        print("  Écran télé  : http://localhost:%d/" % PORT)
+        print("  Téléphones  : %s" % ADRESSE)
     print("  (fermez cette fenêtre pour arrêter le jeu)" if EMBALLE else "  (Ctrl+C pour arrêter)")
-    print("=" * 56)
-    if "--sans-navigateur" not in sys.argv:
+    print("=" * 56, flush=True)
+    if "--sans-navigateur" not in sys.argv and not EN_LIGNE:
         threading.Timer(0.6, lambda: OUVRIR_ECRAN("http://localhost:%d/" % PORT)).start()
     try:
         serveur.serve_forever()

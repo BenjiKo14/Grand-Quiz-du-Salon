@@ -1,0 +1,83 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="icon" href="data:,">
+<title>Le Grand Quiz du Salon</title>
+<style>
+  * { box-sizing: border-box; }
+  html, body { margin: 0; min-height: 100%; }
+  body { background: radial-gradient(circle at 50% 0%, #3a1670, #1a0b2e 70%); color: #fff; font-family: "Trebuchet MS", "Segoe UI", system-ui, sans-serif;
+         min-height: 100vh; min-height: 100dvh; display: flex; align-items: center; justify-content: center; padding: 24px 16px; }
+  main { width: 100%; max-width: 560px; display: flex; flex-direction: column; gap: 22px; text-align: center; }
+  h1 { font-size: clamp(30px, 7vw, 52px); margin: 0; color: #ffd23f; text-transform: uppercase; text-shadow: 0 4px 0 #a3134f; }
+  p { margin: 0; font-size: 18px; line-height: 1.4; color: #d9c8ff; }
+  .carte { background: #2a1245; border-radius: 22px; padding: 22px 18px; display: flex; flex-direction: column; gap: 14px; }
+  h2 { margin: 0; font-size: 21px; color: #fff; }
+  button { font: inherit; font-size: 22px; font-weight: bold; width: 100%; padding: 16px; border: 0; border-radius: 99px; background: #ff3d8b; color: #fff;
+           box-shadow: 0 5px 0 #a3134f; cursor: pointer; }
+  button:active { transform: translateY(3px); box-shadow: 0 2px 0 #a3134f; }
+  button:disabled { opacity: .5; cursor: wait; }
+  button.second { background: #50298c; box-shadow: 0 5px 0 #2a1245; }
+  form { display: flex; gap: 10px; }
+  input { font: inherit; font-size: 28px; font-weight: bold; text-align: center; letter-spacing: .3em; text-transform: uppercase; flex: 1; min-width: 0;
+          padding: 12px; border-radius: 16px; border: 3px solid #50298c; background: #fff; color: #1a0b2e; }
+  input:focus { outline: none; border-color: #ffd23f; }
+  form button { width: auto; padding: 12px 22px; }
+  #msg { min-height: 1.4em; color: #ffd23f; font-weight: bold; }
+  small { color: #9d86c9; font-size: 14px; line-height: 1.4; }
+</style>
+</head>
+<body>
+<main>
+  <h1>Le Grand Quiz du Salon</h1>
+  <p>Le show télé à jouer entre amis : la télé affiche le plateau, chacun répond sur son téléphone.</p>
+  <div id="msg" role="status"></div>
+  <div class="carte">
+    <h2>📺 Sur l'ordinateur branché à la télé</h2>
+    <button id="creer">Créer une salle</button>
+    <small>Le clic active aussi le son de la télé. Créer une nouvelle salle ferme celle que ce navigateur avait déjà.</small>
+  </div>
+  <div class="carte">
+    <h2>📱 Sur votre téléphone</h2>
+    <p>Scannez le QR code de la télé, ou tapez le code de la salle :</p>
+    <form id="rejoindre"><input id="code" maxlength="4" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="CODE" aria-label="Code de la salle"><button>Jouer</button></form>
+  </div>
+  <small>Pas d'internet sur place ? Le jeu existe aussi en version à télécharger, qui marche sur le wifi de la maison.</small>
+</main>
+<script>
+'use strict';
+const msg = document.getElementById('msg');
+const params = new URLSearchParams(location.search);
+if (params.get('introuvable')) msg.textContent = 'La salle ' + params.get('introuvable').toUpperCase().slice(0, 4) + ' n\'existe pas (ou plus). Vérifiez le code.';
+if (params.has('fermee')) msg.textContent = 'Cette salle est fermée.';
+let ancien = '';
+try { ancien = localStorage.getItem('quiz_proprio') || ''; } catch (e) {}
+
+// Créer une salle : le serveur rend son code et un jeton secret, gardé dans ce navigateur. Lui seul permet de piloter
+// la salle (lancer, régler, robots…) et de la fermer. Le jeton de l'ancienne salle est envoyé : elle est fermée.
+document.getElementById('creer').onclick = async ev => {
+  const b = ev.currentTarget; b.disabled = true; msg.textContent = '';
+  try {   // débloque le son pour la suite (même onglet) : un blanc lu pendant le clic
+    new Audio('data:audio/wav;base64,UklGRnQAAABXQVZFZm10IBAAAAABAAEAQB8AAEAfAAABAAgAZGF0YVAAAACAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgA==').play().catch(() => {});
+  } catch (e) {}
+  try {
+    const r = await fetch('/api/salle', { method: 'POST', headers: Object.assign({ 'Content-Type': 'application/json' }, ancien ? { 'X-Quiz-Proprio': ancien } : {}), body: '{}' });
+    const d = await r.json();
+    if (d.erreur) { msg.textContent = d.erreur; b.disabled = false; return; }
+    try { localStorage.setItem('quiz_proprio', d.proprio); localStorage.setItem('quiz_salle', d.code); } catch (e) {}
+    location.href = '/s/' + d.code;
+  } catch (e) { msg.textContent = 'Serveur injoignable. Réessayez.'; b.disabled = false; }
+};
+const champ = document.getElementById('code');
+champ.oninput = () => { champ.value = champ.value.toUpperCase().replace(/[^A-Z0-9]/g, ''); };
+document.getElementById('rejoindre').onsubmit = ev => {
+  ev.preventDefault();
+  const c = champ.value.trim().toUpperCase();
+  if (!/^[A-Z0-9]{4}$/.test(c)) { msg.textContent = 'Le code a 4 caractères.'; return; }
+  location.href = '/r/' + c;
+};
+</script>
+</body>
+</html>

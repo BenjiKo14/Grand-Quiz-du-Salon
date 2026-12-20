@@ -186,6 +186,23 @@
   body.plateau .p-lobby .liste { min-width: 21vw; gap: .7vh; }   /* serré : 6 joueurs + la ligne « Robots » tiennent au-dessus du sous-titre */
   body.plateau .p-lobby .puce { font-size: 2.6vh; padding: .5vh 1.8vh; }
   body.plateau .p-lobby .bouton { font-size: 2.8vh; margin-top: 2vh; }
+  /* en ligne : le code de la salle, à taper sur le site si on ne scanne pas */
+  .code-salle { margin-top: 1.5vh; font-size: 2.4vh; color: #e8dcff; }
+  .code-salle b { display: block; font-size: 5.5vh; line-height: 1.1; color: #ffd23f; letter-spacing: .25em; text-shadow: 0 .4vh 0 #b3166b; }
+  /* écran en portrait (la télé ouverte sur un téléphone) : tout en une colonne qu'on fait défiler, rien ne déborde */
+  @media (max-aspect-ratio: 4/5) {
+    body.plateau #vue.p-lobby { inset: 7vh 0 0 0; overflow-y: auto; align-items: stretch; padding: 1vh 4vw 32vh; }
+    body.plateau .p-lobby h1 { display: none; }
+    body.plateau .p-lobby .lobby { flex-direction: column; align-items: center; text-align: center; gap: 2vh; }
+    body.plateau .p-lobby .lobby > div { width: 100%; display: flex; flex-direction: column; align-items: center; }
+    body.plateau .p-lobby .qr { width: min(60vw, 32vh); height: min(60vw, 32vh); }
+    body.plateau .p-lobby .adresse { font-size: 2.2vh; word-break: break-all; }
+    body.plateau .p-lobby .liste { min-width: 0; width: 100%; }
+    body.plateau .p-lobby .lobby > div:first-child { width: 100%; }
+    .code-salle b { font-size: 7vh; }
+    .p-lobby .reglages { width: 100%; }
+    .p-lobby .reglages .ligne { flex-wrap: wrap; justify-content: center; }
+  }
   body.plateau .p-scores h1, body.plateau .p-final .gagnant { text-align: left; }
   body.plateau .p-scores h1 { font-size: 5vh; margin: 0 0 1.5vh; background: rgba(18,6,34,.82); padding: 1vh 2.5vh; border-radius: 2vh; }
   body.plateau .p-scores .podium, body.plateau .p-final .podium { width: 40vw; background: rgba(18,6,34,.82); padding: 2vh; border-radius: 3vh; }
@@ -302,6 +319,7 @@
   <button id="mSon"></button>
   <button id="mManche">⏭ Finir la manche maintenant</button>
   <button id="mAccueil">↩ Revenir à l'accueil</button>
+  <button id="mSalle" style="display:none">✖ Fermer la salle</button>
   <button id="mFermer">Fermer</button>
 </div>
 <div id="erreur"></div>
@@ -347,9 +365,15 @@ function rapides(libelle) {
 const nbChoix = (choix, id) => Object.values(choix || {}).filter(v => v === id).length;
 const pastilleNb = n => n ? '<b class="nbq">' + n + '</b>' : '';
 
+// Jeu en ligne (server.py, EN_LIGNE) : la télé est sur /s/CODE, son API sous /api/s/CODE/…, et seul le navigateur qui a créé
+// la salle (jeton « quiz_proprio » gardé par l'accueil) peut la piloter. En local : /api/… sans jeton, comme toujours.
+const SALLE = (location.pathname.match(/^\/s\/([A-Z0-9]{4})$/) || [])[1] || '';
+const API = SALLE ? '/api/s/' + SALLE : '/api';
+let PROPRIO = '', fermeture = false;
+try { if (SALLE && localStorage.getItem('quiz_salle') === SALLE) PROPRIO = localStorage.getItem('quiz_proprio') || ''; } catch (e) {}
 async function envoyer(chemin, corps) {
   try {
-    const r = await fetch(chemin, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(corps || {}) });
+    const r = await fetch(API + chemin.replace(/^\/api/, ''), { method: 'POST', headers: Object.assign({ 'Content-Type': 'application/json' }, PROPRIO ? { 'X-Quiz-Proprio': PROPRIO } : {}), body: JSON.stringify(corps || {}) });
     const d = await r.json();
     if (d.erreur) montrerErreur(d.erreur);
   } catch (e) { montrerErreur('Serveur injoignable.'); }
@@ -433,6 +457,7 @@ function majMenu() {
   const a = document.getElementById('mAccueil'), enJeu = etat && etat.phase !== 'lobby';
   document.getElementById('mManche').style.display = etat && ['theme', 'annonce', 'ecrire', 'question', 'reveal'].includes(etat.phase) ? '' : 'none';
   a.style.display = enJeu ? '' : 'none';
+  document.getElementById('mSalle').style.display = SALLE && PROPRIO ? '' : 'none';
   if (!enJeu) { a.classList.remove('danger'); a.textContent = '↩ Revenir à l\'accueil'; }
 }
 const premierGeste = () => { if (sonVoulu && !Son.actif) reglerSon(true); };
@@ -452,6 +477,14 @@ document.getElementById('mAccueil').onclick = e => {   // deux clics : le retour
   const b = e.currentTarget;
   if (!b.classList.contains('danger')) { b.classList.add('danger'); b.textContent = 'Arrêter la partie ? Cliquez pour confirmer'; return; }
   envoyer('/api/lobby'); document.getElementById('menu').classList.remove('ouvert'); majMenu();
+};
+document.getElementById('mSalle').onclick = async e => {   // en ligne : fermer sa salle (deux clics), puis retour à l'accueil du site
+  const b = e.currentTarget;
+  if (!b.classList.contains('danger')) { b.classList.add('danger'); b.textContent = 'Fermer la salle pour tout le monde ? Cliquez pour confirmer'; return; }
+  fermeture = true;
+  try { await fetch(API + '/supprimer', { method: 'POST', headers: { 'Content-Type': 'application/json', 'X-Quiz-Proprio': PROPRIO }, body: '{}' }); } catch (e) {}
+  try { localStorage.removeItem('quiz_salle'); localStorage.removeItem('quiz_proprio'); } catch (e) {}
+  location.href = '/';
 };
 majMenu();
 document.getElementById('passer').onclick = () => envoyer('/api/passer');
@@ -606,7 +639,8 @@ function majBandeau() {
 function vueLobby() {
   const qr = qrcode(0, 'M'); qr.addData(etat.adresse); qr.make();
   vue.innerHTML = '<h1>Le Grand Quiz du Salon</h1><div class="lobby"><div><div class="qr">' + qr.createSvgTag({ cellSize: 8, margin: 2, scalable: true }) +
-    '</div><div class="petit" style="margin-top:1.5vh">Scannez avec votre téléphone, ou ouvrez</div><div class="adresse">' + esc(etat.adresse.replace('http://', '')) + '</div>' +
+    '</div><div class="petit" style="margin-top:1.5vh">Scannez avec votre téléphone, ou ouvrez</div><div class="adresse">' + esc(etat.adresse.replace(/^https?:\/\//, '')) + '</div>' +
+    (etat.salle ? '<div class="code-salle">Code de la salle<b>' + esc(etat.salle) + '</b></div>' : '') +
     // les réglages sous le QR code : la colonne des joueurs (jusqu'à 20, en grille) reste au-dessus du sous-titre
     '<div class="reglages"><div class="presets"><button data-m="4" data-q="4">Courte</button><button data-m="6" data-q="5">Normale</button><button data-m="8" data-q="6">Longue</button></div>' +
     '<div class="ligne"><span>Manches</span><button data-dm="-1">−</button><b id="cfgM"></b><button data-dm="1">+</button></div>' +
@@ -1411,7 +1445,9 @@ function afficher() {
 let enPanne = false;
 async function sonder() {
   try {
-    const r = await fetch('/api/etat'); etat = await r.json();
+    const r = await fetch(API + '/etat'); const e = await r.json();
+    if (e.ferme) { if (!fermeture) location.href = '/?fermee=' + SALLE; return; }    // salle fermée (par l'animateur ou après 2 h sans action)
+    etat = e;
     decalage = etat.maintenant - Date.now() / 1000;
   } catch (e) { parler(REPLIQUES.panne[0]); enPanne = true; return; }   // sous-titre direct : la voix aussi viendrait du serveur
   if (enPanne) { enPanne = false; demandees = {}; }
