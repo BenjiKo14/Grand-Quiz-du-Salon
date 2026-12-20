@@ -11,6 +11,7 @@ puis la finale « La Pesée ». Les points montent de manche en manche, jusqu'à
 """
 import hashlib
 import json
+import math
 import os
 import random
 import re
@@ -29,20 +30,28 @@ from urllib.parse import parse_qs, urlparse
 PORT = int(os.environ.get("QUIZ_PORT", "8000"))
 MAX_JOUEURS = 6          # un avatar par joueur
 
-# Les types de manche. t = secondes pour répondre. Le nombre de questions par manche se règle sur l'écran d'accueil
+# Les types de manche. t = secondes pour répondre.
+# NOUVELLE MANCHE : les robots (ROBOTS, Jeu._plan_robot) savent jouer toute saisie de type "choix", "ordre", "nombre" ;
+# une saisie nouvelle ou une règle spéciale demande un cas dans _plan_robot. outils/test_robots.py échoue sinon. Le nombre de questions par manche se règle sur l'écran d'accueil
 # (n ne sert plus qu'à vérifier qu'une banque a assez de questions pour être utilisable).
 MANCHES = {
     "qcm": dict(nom="Le QCM Éclair", n=6, t=20, t_reveal=10,
                 regle="Plusieurs réponses, une seule bonne. Plus vous êtes rapide, plus ça rapporte."),
     "vf": dict(nom="Vrai ou Faux Express", n=6, t=10, t_reveal=9,
                regle="Vrai ou faux ? Dix secondes, pas une de plus."),
-    "intrus": dict(nom="L'Intrus", n=4, t=20, t_reveal=10,
-                   regle="Trois vont ensemble, un s'est incrusté. Trouvez-le, et vite."),
+    # L'Intrus : quatre propositions sans question ; l'explication (« raison ») s'affiche à la révélation, Jean-Mi ne la lit pas.
+    "intrus": dict(nom="L'Intrus", n=4, t=20, t_reveal=12,
+                   regle="Quatre propositions, pas de question : trois ont un point commun, à vous de trouver l'intrus."),
     "menteur": dict(nom="Le Menteur", n=3, t=25, t_ecrire=45, t_reveal=14,
                     regle="Inventez une fausse réponse crédible. Des points si vous trouvez la vraie, "
                           "et pour chaque joueur piégé par votre mensonge."),
     "qui": dict(nom="Qui dans le salon ?", n=4, t=15, t_reveal=10, min_joueurs=3,   # sans intérêt à deux
                 regle="Votez pour un joueur. Ceux qui votent comme la majorité marquent des points."),
+    # Lettre par lettre : QCM dont le texte se dévoile une lettre à la fois (tous les E, puis tous les L…). Chaque question tire
+    # au sort ce qui se dévoile : la question, les réponses, ou les deux (DEVOILE_MODES). Tout est lisible vers T_DEVOILE s.
+    "lettres": dict(nom="Lettre par lettre", n=6, t=25, t_reveal=10, banque="qcm", t_regle=12,
+                    regle="La question ou les réponses apparaissent lettre par lettre. Répondez avant que tout soit dévoilé : "
+                          "plus c'est tôt, plus ça rapporte."),
     "carte": dict(nom="Le QCM à la carte", n=6, t=20, t_reveal=10, banque="qcm",
                   regle="Le dernier du classement choisit le thème. Ensuite, c'est du QCM : rapide et juste."),
     # Tous contre le roi : la première place contre tous les autres réunis en une équipe (QCM, une réponse par camp).
@@ -71,6 +80,7 @@ MANCHES = {
 VOTABLES = ["vf", "intrus", "menteur", "qui", "carte", "roi",
             "plusmoins"]
 VOTABLES += ["chrono"]   # Chronologie express
+VOTABLES.append("lettres")         # Lettre par lettre
 VOTABLES.append("tiroir")          # Le Tiroir à indices : dès 2 joueurs, jamais en finale
 MULT_FINALE = 2          # la dernière manche compte double ; les autres montent régulièrement de ×1 à ×2
 P_IMPOSE = 0.35          # chance qu'une manche du milieu soit imposée par le présentateur plutôt que votée
@@ -80,7 +90,14 @@ T_VOTE = 25
 T_RESULTAT_VOTE = 6      # résultat du vote affiché avant la présentation de la manche
 T_THEME = 20             # le dernier choisit le thème du QCM à la carte (le roi, dans « Tous contre le roi »)
 CHRONO_PLACE = 25        # Chronologie express : par élément à sa place quand l'ordre n'est pas entièrement juste
-CHRONO_MIN, CHRONO_MAX = 100, 200   # Chronologie express : ordre entièrement juste, de la dernière seconde à tout de suite
+# Rapidité : points d'une bonne réponse, de la dernière seconde (min) à tout de suite (max). La courbe est au carré :
+# les premières secondes valent beaucoup plus que les suivantes (demande du propriétaire : bien récompenser la vitesse).
+POINTS_RAPIDE = {"vf": (20, 180), "plusmoins": (20, 180)}
+POINTS_RAPIDE_DEFAUT = (20, 250)     # QCM, intrus, à la carte, lettre par lettre
+TEXTE_INTRUS = "Trois vont ensemble. Lequel est l'intrus\u00a0?"   # L'Intrus n'a pas de question : ce texte la remplace
+DEVOILE_MODES = ["question", "reponses", "tout"]
+T_DEVOILE = 14.0         # Lettre par lettre : tout est lisible au bout de ce temps (secondes)
+CHRONO_MIN, CHRONO_MAX = 80, 250   # Chronologie express : ordre entièrement juste, de la dernière seconde à tout de suite
 GAIN_ROI = 200           # Tous contre le roi : la question gagnée (avant le multiplicateur), pour le roi ou pour CHAQUE membre de l'équipe
 # Le Hold-up (rebondissement entre deux manches, au plus une fois par partie) : la dernière place braque un autre joueur
 # en duel sur une question de QCM. Voir le bloc « Le Hold-up » de la classe Jeu.
@@ -110,6 +127,31 @@ TROPHEES.append(("casse", "Prix du casse du siècle"))   # Le Hold-up : un braqu
 T_VERITE = 3             # Pesée : la jauge part vers la bonne réponse
 T_VERDICT = 7            # Pesée : annonce du plus proche / du plus loin
 _ACC = float(os.environ.get("QUIZ_ACCELERE", "1"))   # > 1 pour accélérer (tests)
+
+# ───────────── Joueurs robots ─────────────
+# On les ajoute depuis l'accueil de la télé (POST /api/robot). Ils n'ont pas de téléphone : le serveur les fait jouer
+# (voir le bloc « Les robots » de la classe Jeu : _planifier_robots, _plan_robot, _robots_agir). Leur comportement est
+# rangé par TYPE DE SAISIE (choix, ordre, nombre, texte, choix d'un joueur), avec quelques cas particuliers par manche :
+# une nouvelle manche de type QCM marche donc avec les robots sans rien écrire. outils/test_robots.py vérifie que les
+# robots répondent dans TOUTES les manches de MANCHES.
+ROBOTS = {
+    # sait : probabilité de connaître la réponse (sinon : au hasard parmi les propositions).
+    # delai : secondes avant de répondre (min, max) pour une question de T_REF_ROBOT s ; None = jusqu'à presque la fin du chrono.
+    #         Plus court, proportionnellement, quand la question est plus courte (Plus ou moins 8 s, Vrai ou Faux 10 s).
+    # lettres : Lettre par lettre, part du texte dévoilée quand il répond (1 = tout ; au-delà de 1 : après le dévoilement).
+    # pesee : La Pesée, erreur relative ; « x2 » = du simple au double ou à la moitié.
+    # tiroir : Tiroir à indices, chances de trouver au 1er, 2e, 3e, 4e indice (le reste : jamais).
+    # vise_premier : défis comme Le Hold-up, chance de viser la première place (sinon un autre joueur au hasard).
+    # Par défaut, un robot participe à tout défi comme un humain (il braque, il peut être la cible, il joue le duel).
+    "fort": dict(sait=0.75, delai=(2, 6), lettres=(0.4, 0.6), pesee=0.10, tiroir=(0.15, 0.50, 0.20, 0.10), vise_premier=1.0),
+    "moyen": dict(sait=0.50, delai=(5, 12), lettres=(0.65, 0.85), pesee=0.35, tiroir=(0.05, 0.15, 0.45, 0.20), vise_premier=0.5),
+    "nul": dict(sait=0.25, delai=(10, None), lettres=(0.9, 1.3), pesee="x2", tiroir=(0.0, 0.0, 0.10, 0.45), vise_premier=0.0),
+}
+T_REF_ROBOT = 20          # durée de question pour laquelle les délais de ROBOTS sont donnés (le QCM)
+FIN_ROBOT = 0.92          # un robot répond au plus tard à 92 % du chrono
+T_ROBOT_RAPIDE = (2, 5)   # vote des manches, choix du thème, cible du Hold-up : au hasard, rapidement
+NOMS_ROBOTS = ["Robo-Gégé", "R2-Mamie", "Bip-Bop", "Kiki-Tron", "Zézette 3000", "Gloubi-Boulon",
+               "Tic-Tac 2000", "Clic-Clac", "Mimi-Volt", "Bidule-X"]
 
 EMBALLE = getattr(sys, "frozen", False)    # lancé depuis l'exécutable fabriqué par PyInstaller (outils/exe/)
 
@@ -168,6 +210,11 @@ T_ROULEMENT = 3.0          # remise des prix : roulement de tambour avant chaque
 T_CLASSEMENT_PRIX = 7.0    # remise des prix : temps laissé pour lire le classement final
 
 
+def base_lettre(c):
+    """Une lettre sans accent, en majuscule (même règle que baseLettre dans ecran.html et telephone.html)."""
+    return "".join(x for x in unicodedata.normalize("NFD", c) if not unicodedata.combining(x)).upper()
+
+
 def duree_ouverture(n):
     """Durée du générique, calée sur les voix : entrée du présentateur (30,6 s), 6 s par candidat,
     puis le programme et le lancement (voir majOuverture dans web/ecran.html)."""
@@ -184,6 +231,11 @@ def _valide(type_, q):
         return _texte(q) or (isinstance(q, dict) and _texte(q.get("q")))
     if type_ == "tiroir":
         return _valide_tiroir(q)
+    if type_ == "intrus":
+        # L'Intrus : quatre propositions, AUCUNE question ; la raison est seulement écrite à la révélation (jamais dite).
+        f = q.get("fausses") if isinstance(q, dict) else None
+        return (isinstance(f, list) and len(f) == 3 and _texte(q.get("bonne"), 40) and all(_texte(x, 40) for x in f)
+                and _texte(q.get("raison"), 160) and len({normaliser(x) for x in f + [q["bonne"]]}) == 4)
     if not isinstance(q, dict) or not _texte(q.get("q"), 300):
         return False
     if type_ in ("qcm", "intrus"):
@@ -316,6 +368,8 @@ def identite(q):
     plus ce qui change quand l'énoncé revient souvent (les deux propositions de Plus ou moins, les éléments de la Chronologie)."""
     if isinstance(q, dict) and "q" not in q and "indices" in q:   # Tiroir à indices : la catégorie se répète, pas la réponse
         return q["categorie"] + "|" + q["reponse"]
+    if isinstance(q, dict) and "q" not in q and "raison" in q:   # L'Intrus : pas d'énoncé, les quatre propositions
+        return "intrus|" + "|".join(sorted([q["bonne"]] + list(q["fausses"])))
     if isinstance(q, dict) and "a" in q and "b" in q:      # Plus ou moins : « Lequel est le plus haut ? » revient souvent
         return q["q"] + "|" + "|".join(sorted([str(q["a"]), str(q["b"])]))
     return (q["q"] + ("|" + str(q["image"]) if isinstance(q, dict) and q.get("image") else "")
@@ -378,6 +432,7 @@ class Jeu:
         self.intermedes_faits = []
         self.prix = None               # remise des prix
         self.trophees = None           # prix spéciaux (un par joueur), montrés après le podium
+        self.modes_vus = []            # Lettre par lettre : derniers modes de dévoilement tirés
         self.prets = set()             # joueurs qui ont touché « Continuer » pendant la pause entre deux manches
         self.themes_vus = set()        # thèmes déjà sortis dans la manche en cours
         self.theme = None              # thème choisi pour le QCM à la carte
@@ -388,6 +443,7 @@ class Jeu:
         self.holdup = None             # Le Hold-up en cours (braqueur, cible, question, réponses, verdict)
         self.holdup_apres = None       # Le Hold-up : indice de la manche après laquelle il tombe (tiré au lancement), ou None
         self.holdup_fait = False
+        self.actions_robots = []       # robots : [heure prévue, id, action] à exécuter pendant la phase en cours
         self.debut = self.fin = 0.0
         self.i_manche = -1
         self.type = None
@@ -536,15 +592,53 @@ class Jeu:
             return None, "Donnez un prénom."
         if len(self.joueurs) >= MAX_JOUEURS:
             return None, "La partie est complète (%d joueurs)." % MAX_JOUEURS
+        jid = self._nouveau_joueur(nom, avatar)
+        jeton = secrets.token_urlsafe(12)
+        self.jetons[jeton] = jid
+        return jeton, None
+
+    def _nouveau_joueur(self, nom, avatar=None, robot=None):
+        """robot : None pour un humain, sinon le niveau du robot (« nul », « moyen », « fort »)."""
         jid = self.prochain_id
         self.prochain_id += 1
         a, _ = self._avatar_libre(avatar)
         self.joueurs[jid] = {"id": jid, "nom": self._nom_unique(nom, jid), "couleur": COULEURS[a], "avatar": a, "points": 0,
-                             "reponse": None, "t_reponse": None, "mensonge": None, "gain": 0,
+                             "reponse": None, "t_reponse": None, "mensonge": None, "gain": 0, "robot": robot,
                              "stats": {"bonnes": 0, "fausses": 0, "t_total": 0.0, "t_n": 0, "proche": 0, "loin": 0, "pieges": 0, "piege": 0, "muet": 0, "manche": 0}}
-        jeton = secrets.token_urlsafe(12)
-        self.jetons[jeton] = jid
-        return jeton, None
+        return jid
+
+    def ajouter_robot(self, niveau):
+        """Accueil de la télé : un robot de plus (il n'a pas de téléphone, c'est le serveur qui le fait jouer). Rend (id, erreur)."""
+        if self.phase != "lobby":
+            return None, "On n'ajoute pas de robot en pleine émission !"
+        if niveau not in ROBOTS:
+            return None, "Niveau de robot inconnu."
+        if len(self.joueurs) >= MAX_JOUEURS:
+            return None, "La partie est complète (%d joueurs)." % MAX_JOUEURS
+        pris = {j["nom"].lower() for j in self.joueurs.values()}
+        libres = [n for n in NOMS_ROBOTS if n.lower() not in pris]
+        return self._nouveau_joueur(random.choice(libres or NOMS_ROBOTS), robot=niveau), None
+
+    def retirer_robot(self, jid):
+        if self.phase != "lobby":
+            return "On ne retire personne en pleine émission !"
+        try:
+            jid = int(jid)
+        except (TypeError, ValueError):
+            return "Robot inconnu."
+        if jid not in self.joueurs or not self.joueurs[jid]["robot"]:
+            return "Robot inconnu."
+        self.retirer(jid)
+        return None
+
+    def api_robot(self, d):
+        """POST /api/robot : {"action": "ajouter", "niveau": …} ou {"action": "retirer", "id": …}. Rend (erreur, extra)."""
+        if d.get("action") == "ajouter":
+            jid, err = self.ajouter_robot(d.get("niveau"))
+            return err, ({"id": jid} if jid else {})
+        if d.get("action") == "retirer":
+            return self.retirer_robot(d.get("id")), {}
+        return "Action inconnue.", {}
 
     def _nom_unique(self, nom, jid):
         nom = " ".join(str(nom).split())[:14] or "Joueur"
@@ -569,6 +663,7 @@ class Jeu:
         self.phase = nom
         self.debut = time.time()
         self.fin = self.debut + duree / _ACC
+        self._planifier_robots()
 
     def lancer(self):
         if self.phase not in ("lobby", "final"):
@@ -698,9 +793,9 @@ class Jeu:
 
     def _pause(self):
         """Entre deux manches, rien n'avance tout seul : ce sont les joueurs qui touchent « Continuer » sur leur téléphone."""
-        self.prets = set()
+        self.prets = {j["id"] for j in self.joueurs.values() if j["robot"]}     # les robots sont toujours prêts
         for j in self.joueurs.values():
-            j.update(reponse=None, t_reponse=None)
+            j.update(reponse="pret" if j["robot"] else None, t_reponse=None)
         self._phase("pause", 24 * 3600)
 
     def _manche_suivante(self):
@@ -845,9 +940,9 @@ class Jeu:
             j.update(reponse=None, t_reponse=None, mensonge=None, gain=0)
         if self.type == "tiroir":
             return self._question_tiroir(brut)
-        q = {"texte": brut["q"], "unite": "", "brut": brut, "image": brut.get("image") if isinstance(brut, dict) else None}
+        q = {"texte": brut.get("q", TEXTE_INTRUS) if self.type == "intrus" else brut["q"], "unite": "", "brut": brut, "image": brut.get("image") if isinstance(brut, dict) else None}
         m = MANCHES[self.type]
-        if self.type in ("qcm", "intrus", "carte", "roi"):
+        if self.type in ("qcm", "intrus", "carte", "roi", "lettres"):
             textes = [brut["bonne"]] + list(brut["fausses"])
             ordre = list(range(len(textes)))
             random.shuffle(ordre)
@@ -857,6 +952,10 @@ class Jeu:
                 # un camp = une seule réponse : celle du premier qui touche son téléphone (choix, heure, auteur, juste ou non)
                 vide = lambda: {"choix": None, "t": None, "par": None, "juste": None}
                 self.duel = {"camps": {"roi": vide(), "equipe": vide()}, "gagnant": None}
+            if self.type == "intrus":
+                q["info"] = brut["raison"]
+            if self.type == "lettres":
+                self.saisie["devoile"] = self._devoile(q["texte"], textes)
         elif self.type == "vf":
             self.saisie = {"type": "choix", "options": [{"id": 1, "texte": "Vrai"}, {"id": 0, "texte": "Faux"}]}
             q["bonne"] = 1 if brut["vrai"] else 0
@@ -929,6 +1028,10 @@ class Jeu:
         j = self.joueurs.get(self.jetons.get(jeton))
         if not j:
             return "Joueur inconnu : rechargez la page."
+        return self._repondre(j, valeur)
+
+    def _repondre(self, j, valeur):
+        """Une réponse d'un joueur, humain (par son téléphone) ou robot (par _robots_agir) : mêmes règles pour tous."""
         if self.phase in PHASES_HOLDUP:
             return self._repondre_holdup(j, valeur)
         if self.phase == "vote":
@@ -1042,6 +1145,18 @@ class Jeu:
         return None
 
     # ── Le Tiroir à indices ──
+    def _devoile(self, question, reponses):
+        """Lettre par lettre : ce qui se dévoile (tiré au sort, jamais trois fois de suite pareil) et l'ordre des lettres,
+        sans accent ni casse (« E » dévoile aussi « é », « È »…). Les écrans calculent eux-mêmes ce qui est visible."""
+        mode = random.choice([m for m in DEVOILE_MODES if self.modes_vus[-2:].count(m) < 2])
+        self.modes_vus = self.modes_vus[-2:] + [mode]
+        textes = ([question] if mode != "reponses" else []) + (list(reponses) if mode != "question" else [])
+        lettres = sorted({base_lettre(c) for t in textes for c in t if c.isalnum()})
+        random.shuffle(lettres)
+        depart = 1.5
+        pas = round(min(2.5, (T_DEVOILE - depart) / max(1, len(lettres))), 3)   # peu de lettres : chacune se fait attendre
+        return {"mode": mode, "lettres": lettres, "depart": depart, "pas": pas}
+
     def _question_tiroir(self, brut):
         """La catégorie et le premier indice tout de suite, puis un indice de plus toutes les T_INDICE secondes."""
         self.q = {"texte": "On cherche : " + brut["categorie"], "unite": "", "brut": brut, "image": None,
@@ -1086,6 +1201,7 @@ class Jeu:
     def avancer(self):
         """Fait progresser la partie selon l'heure ; appelé à chaque requête."""
         t = time.time()
+        self._robots_agir(t)
         if self.phase in PHASES_HOLDUP:
             return self._avancer_holdup(t)
         if self.phase == "theme":
@@ -1095,8 +1211,15 @@ class Jeu:
                 self._annoncer()
             return
         if self.phase in ("vote", "ecrire", "question"):
-            if self.joueurs and self.type != "roi" and all(j["reponse"] is not None for j in self.joueurs.values()):
-                self.fin = min(self.fin, t + T_COMPLET / _ACC)   # tout le monde a répondu : on abrège
+            # Tous les humains ont répondu : on abrège (les robots qui réfléchissent encore se dépêchent, on ne les attend jamais).
+            # (Tous contre le roi : la question s'abrège dans _repondre_roi ; le vote qui suit cette manche s'abrège comme les autres.)
+            # Sans aucun humain (partie de démonstration), les robots jouent à leur rythme.
+            humains = [j for j in self.joueurs.values() if not j["robot"]]
+            if humains and (self.phase != "question" or self.type != "roi") and all(j["reponse"] is not None for j in humains):
+                self.fin = min(self.fin, t + T_COMPLET / _ACC)
+                self._robots_presser(t)
+            elif self.phase == "question" and self.type == "roi" and humains and all(self._bloque_roi(j["id"]) for j in humains):
+                self._robots_presser(t)                # plus aucun humain ne peut répondre : le robot qui doit jouer se dépêche
             if t < self.fin:
                 return
             if self.phase == "vote":
@@ -1147,12 +1270,12 @@ class Jeu:
         def rapidite(j):                               # 1 = réponse immédiate, 0 = à la dernière seconde
             return max(0.0, min(1.0, 1 - (j["t_reponse"] - self.debut) / duree))
 
-        if self.type in ("qcm", "intrus", "carte", "vf", "plusmoins"):
-            # Juste à la dernière seconde : 50 points. Juste tout de suite : 200 (150 au Vrai ou Faux et au Plus ou moins). La rapidité pèse lourd.
-            bonus = 100 if self.type in ("vf", "plusmoins") else 150
+        if self.type in ("qcm", "intrus", "carte", "vf", "plusmoins", "lettres"):
+            # Juste : de 20 points (dernière seconde) à 250 (tout de suite ; 180 au Vrai ou Faux et au Plus ou moins), au carré.
+            mini, maxi = POINTS_RAPIDE.get(self.type, POINTS_RAPIDE_DEFAUT)
             for j in js:
                 if j["reponse"] == self.q["bonne"]:
-                    gains[j["id"]] = int(round((50 + bonus * rapidite(j)) / 10.0)) * 10
+                    gains[j["id"]] = int(round((mini + (maxi - mini) * rapidite(j) ** 2) / 10.0)) * 10
             res = {"bonne": self.q["bonne"], "choix": {j["id"]: j["reponse"] for j in js}, "info": self.q.get("info", "")}
 
         elif self.type == "chrono":
@@ -1162,7 +1285,7 @@ class Jeu:
                 r = j["reponse"]
                 bien[j["id"]] = 0 if r is None else sum(a == b for a, b in zip(r, self.q["bonne"]))
                 if bien[j["id"]] == 4:
-                    gains[j["id"]] = int(round((CHRONO_MIN + (CHRONO_MAX - CHRONO_MIN) * rapidite(j)) / 10.0)) * 10
+                    gains[j["id"]] = int(round((CHRONO_MIN + (CHRONO_MAX - CHRONO_MIN) * rapidite(j) ** 2) / 10.0)) * 10
                 else:
                     gains[j["id"]] = CHRONO_PLACE * bien[j["id"]]
             res = {"bonne": self.q["bonne"], "detail": self.q["detail"], "choix": {j["id"]: j["reponse"] for j in js}, "bien": bien}
@@ -1245,7 +1368,7 @@ class Jeu:
             if j["t_reponse"] and self.type != "menteur":
                 s["t_total"] += max(0.0, j["t_reponse"] - self.debut) * _ACC
                 s["t_n"] += 1
-            if self.type in ("qcm", "intrus", "carte", "vf", "menteur", "roi", "plusmoins"):
+            if self.type in ("qcm", "intrus", "carte", "vf", "menteur", "roi", "plusmoins", "lettres"):
                 s["bonnes" if j["reponse"] == self.q["bonne"] else "fausses"] += 1
             if self.type == "chrono":                  # bonne réponse = l'ordre entièrement juste
                 s["bonnes" if j["reponse"] == self.q["bonne"] else "fausses"] += 1
@@ -1282,7 +1405,7 @@ class Jeu:
             "maintenant": time.time(), "phase": self.phase, "debut": self.debut, "fin": self.fin, "adresse": adresse,
             "acc": _ACC, "config": dict(self.config, minutes=self.minutes_estimees()[1], minutes_min=self.minutes_estimees()[0], maxi=MAXI_REGLAGE), "n_ouverture": self.n_ouverture, "max_joueurs": MAX_JOUEURS,
             "joueurs": [{"id": j["id"], "nom": j["nom"], "couleur": j["couleur"], "avatar": j["avatar"], "points": j["points"],
-                         "a_repondu": j["reponse"] is not None} for j in self.joueurs.values()],
+                         "a_repondu": j["reponse"] is not None, "robot": j.get("robot")} for j in self.joueurs.values()],
             "classement": self.classement(),
             "manche": None, "question": None, "saisie": None, "resultat": None, "vote": None, "moi": None,
             "manches_prevues": len(self.plan),
@@ -1447,6 +1570,12 @@ class Jeu:
         h = self.holdup
         if self.phase == "holdup_duel" and h["braqueur"] in h["reponses"] and h["cible"] in h["reponses"]:
             self.fin = min(self.fin, t + T_COMPLET / _ACC)   # les deux ont répondu : on abrège
+        elif self.phase == "holdup_duel":
+            # Un humain contre un robot : l'humain a joué, le robot se dépêche (ça ne change rien au verdict, l'humain
+            # ayant répondu avant). Deux robots : ils gardent leur rythme, c'est le spectacle.
+            humains = [i for i in (h["braqueur"], h["cible"]) if not self.joueurs[i]["robot"]]
+            if humains and all(i in h["reponses"] for i in humains):
+                self._robots_presser(t)
         if t < self.fin:
             return
         if self.phase == "holdup":
@@ -1510,6 +1639,180 @@ class Jeu:
                             "choix_cible": rc["choix"] if rc else None, "premier": premier,
                             "succes": h["succes"], "butin": h["butin"], "t_verdict": h["t_verdict"]}
         return r
+
+    # ── Les robots ──
+    # Au début de chaque phase (_phase → _planifier_robots), chaque robot prévoit ce qu'il fera et quand (_plan_robot).
+    # La boucle d'avancement (avancer → _robots_agir) exécute les actions échues en passant par _repondre, exactement
+    # comme un téléphone : mêmes règles, mêmes points, mêmes statistiques. Une action est une fonction appelée au dernier
+    # moment (elle voit le jeu tel qu'il est à cet instant) ; elle rend la valeur à envoyer, ou None pour ne rien faire.
+    # Son argument « presse » est vrai quand le robot a dû se dépêcher parce que tous les humains avaient déjà répondu.
+    def _planifier_robots(self):
+        self.actions_robots = []
+        for j in self.joueurs.values():
+            if not j["robot"]:
+                continue
+            plan = self._plan_robot(j, ROBOTS[j["robot"]])
+            if plan:
+                heure = self.debut + plan[0] / _ACC
+                self.actions_robots.append([heure, j["id"], plan[1], heure])   # [heure, id, action, heure prévue au départ]
+
+    def _robots_agir(self, t):
+        """Exécute les actions des robots dont l'heure est venue (une erreur, « Trop tard ! » par exemple, est ignorée)."""
+        dues = sorted((a for a in self.actions_robots if a[0] <= t), key=lambda a: a[0])
+        if not dues:
+            return
+        self.actions_robots = [a for a in self.actions_robots if a[0] > t]
+        phase = self.phase
+        for heure, jid, action, prevue in dues:
+            j = self.joueurs.get(jid)
+            if not j or self.phase != phase:
+                continue
+            v = action(heure < prevue)
+            if v is not None:
+                self._repondre(j, v)
+
+    def _robots_presser(self, t):
+        """Tous les humains ont répondu : les robots qui réfléchissent encore répondent dans la seconde (on ne les attend pas)."""
+        for a in self.actions_robots:
+            a[0] = min(a[0], t + random.uniform(0.3, 1.5) / _ACC)
+
+    def _delai_robot(self, r, duree):
+        """Temps de réponse naturel (secondes de jeu) pour une question de « duree » secondes : les délais de ROBOTS valent
+        pour T_REF_ROBOT ; plus court en proportion pour une question courte ; jamais après FIN_ROBOT du chrono."""
+        lo, hi = r["delai"]
+        k, fin = min(1.0, duree / float(T_REF_ROBOT)), duree * FIN_ROBOT
+        hi = fin if hi is None else min(fin, hi * k)
+        return random.uniform(min(lo * k, hi), hi)
+
+    def _choix_robot(self, r, options, bonne=None, exclus=()):
+        """Une proposition : la bonne si le robot la connaît (probabilité r["sait"]), sinon au hasard (hors « exclus »)."""
+        ids = [o["id"] for o in options if o["id"] not in exclus]
+        if not ids:
+            return None
+        if bonne in ids and random.random() < r["sait"]:
+            return bonne
+        return random.choice(ids)
+
+    def _plan_robot(self, j, r):
+        """(délai en secondes de jeu, action) : ce que fait le robot j pendant la phase qui commence, ou None.
+        Comportement rangé par type de saisie ; cas particuliers seulement pour les manches qui en ont besoin."""
+        ph, s, moi = self.phase, self.saisie, j["id"]
+        rapide = random.uniform(*T_ROBOT_RAPIDE)
+        if ph == "vote":
+            return rapide, lambda presse: random.choice(self.vote["candidats"])
+        if ph == "theme":
+            return (rapide, lambda presse: random.randrange(len(self.themes))) if moi == self.decideur and self.themes else None
+        if ph == "holdup_cible":                       # robot braqueur : il choisit sa cible (voir vise_premier)
+            return (rapide, lambda presse: self._cible_robot(r, moi)) if moi == self.holdup["braqueur"] else None
+        if ph == "holdup_duel":
+            h = self.holdup
+            if moi not in (h["braqueur"], h["cible"]) or not h["q"]:
+                return None
+            return self._delai_robot(r, T_HOLDUP_DUEL), lambda presse: self._choix_robot(r, h["q"]["options"], h["q"]["bonne"])
+        if ph == "ecrire" and self.type == "menteur":
+            return self._delai_robot(r, MANCHES["menteur"]["t_ecrire"]), lambda presse: self._mensonge_robot()
+        if ph != "question" or not s or not self.q:
+            return None
+        duree = MANCHES[self.type]["t"]
+        delai = self._delai_robot(r, duree)
+
+        # ── cas particuliers ──
+        if self.type == "roi" and moi != self.roi:
+            # Dans l'équipe, un robot laisse les humains décider (et gagne avec eux). Équipe sans humain : un seul robot joue pour elle.
+            equipe = [x for x in self.joueurs.values() if x["id"] != self.roi]
+            if any(not x["robot"] for x in equipe) or moi != min(x["id"] for x in equipe):
+                return None
+        if self.type == "tiroir":
+            return self._plan_tiroir(r, duree)
+        if self.type == "menteur":                     # jamais son propre mensonge
+            mien = [o["id"] for o in self.q["options"] if moi in o["auteurs"]]
+            return delai, lambda presse: self._choix_robot(r, s["options"], self.q["bonne"], mien)
+        if self.type == "lettres" and s.get("devoile"):
+            # répond quand une certaine part du texte est dévoilée ; pressé avant, il n'a pas encore pu lire : au hasard
+            d = s["devoile"]
+            delai = min(duree * FIN_ROBOT, (d["depart"] + d["pas"] * len(d["lettres"])) * random.uniform(*r["lettres"]))
+            return delai, lambda presse: (random.choice(s["options"])["id"] if presse
+                                          else self._choix_robot(r, s["options"], self.q["bonne"]))
+        if self.type == "pesee" or s["type"] == "nombre":
+            verite = self.q["brut"].get("answer") if isinstance(self.q.get("brut"), dict) else None
+            return (delai, lambda presse: self._estimation_robot(r, verite)) if isinstance(verite, (int, float)) else None
+
+        # ── comportement générique, selon le type de saisie ──
+        if s["type"] == "choix":
+            if s.get("joueurs"):                       # « Qui dans le salon ? » : un autre joueur, au hasard
+                return delai, lambda presse: self._choix_robot(r, s["options"], None, (moi,))
+            return delai, lambda presse: self._choix_robot(r, s["options"], self.q.get("bonne"))
+        if s["type"] == "ordre":                       # s'il sait : l'ordre exact ; sinon un autre ordre (0 à 2 bien placés)
+            ids = [o["id"] for o in s["options"]]
+            bonne = list(self.q["bonne"]) if isinstance(self.q.get("bonne"), list) else None
+
+            def ordre(presse):
+                if bonne and random.random() < r["sait"]:
+                    return list(bonne)
+                v = list(ids)
+                random.shuffle(v)
+                while bonne and len(v) > 1 and v == bonne:
+                    random.shuffle(v)
+                return v
+            return delai, ordre
+        return None                                    # saisie inconnue des robots : voir outils/test_robots.py
+
+    def _cible_robot(self, r, moi):
+        """Un défi lancé par un robot : la première place (chance r["vise_premier"]), sinon un autre joueur au hasard."""
+        autres = [i for i in self.classement() if i != moi]
+        if not autres:
+            return None
+        return autres[0] if random.random() < r.get("vise_premier", 0) else random.choice(autres)
+
+    def _estimation_robot(self, r, verite):
+        """La Pesée : la vérité multipliée par une erreur aléatoire, arrondie comme le ferait un humain (2 ou 3 chiffres)."""
+        e = r["pesee"]
+        x = verite * (2 ** random.uniform(-1, 1) if e == "x2" else 1 + random.uniform(-e, e))
+        if abs(x) < 1:
+            return round(x, 2)
+        if abs(x) < 20:
+            return int(round(x))
+        chiffres = random.choice((2, 2, 3))
+        return int(round(x, chiffres - 1 - int(math.floor(math.log10(abs(x))))))
+
+    def _plan_tiroir(self, r, duree):
+        """Le Tiroir : le robot trouve au k-ième indice (chances r["tiroir"]) et tape la réponse exacte de la banque,
+        peu après la sortie de cet indice. Sinon : une autre réponse fausse plausible vers la fin, ou rien."""
+        brut, x, k = self.q["brut"], random.random(), None
+        for i, p in enumerate(r["tiroir"]):
+            x -= p
+            if x < 0:
+                k = i + 1
+                break
+        faux = self._faux_tiroir(brut)
+        if k:
+            delai = min(duree * FIN_ROBOT, (k - 1) * T_INDICE + random.uniform(2, 6))
+            # pressé avant d'avoir vu l'indice qui l'aurait mis sur la voie : il tente sa réponse fausse
+            return delai, lambda presse: brut["reponse"] if self.n_indices() >= k else faux
+        if faux is None or random.random() < 0.5:
+            return None
+        return min(duree * FIN_ROBOT, (len(POINTS_TIROIR) - 1) * T_INDICE + random.uniform(1, 6)), lambda presse: faux
+
+    def _faux_tiroir(self, brut):
+        """Une réponse fausse plausible : la réponse d'une autre entrée de la même catégorie (sinon de n'importe laquelle)."""
+        autres = [q for q in self.banques.get("tiroir", []) if not tiroir_juste(q["reponse"], brut)]
+        meme = [q for q in autres if q["categorie"] == brut["categorie"]]
+        return random.choice(meme or autres)["reponse"] if autres else None
+
+    def _mensonge_robot(self):
+        """Le Menteur : un mensonge pioché dans « mensonges_robot » (sinon dans les leurres), jamais la vraie réponse,
+        jamais un mensonge déjà écrit. Les mensonges_robot égaux à un leurre sont écartés (le leurre pourrait être affiché
+        aussi). Pris dans les leurres, on part des derniers : _menteur_options complète avec les premiers ; s'il tombe sur
+        un leurre affiché, les deux sont de toute façon fusionnés en une seule proposition."""
+        brut, maxi = self.q["brut"], self.saisie.get("max", 40)
+        deja = {normaliser(brut["vrai"])} | {normaliser(x["mensonge"]) for x in self.joueurs.values() if x["mensonge"]}
+        leurres = {normaliser(x) for x in brut["leurres"]}
+        ok = lambda m: _texte(m, maxi) and normaliser(m) and normaliser(m) not in deja
+        propres = [m for m in (brut.get("mensonges_robot") if isinstance(brut.get("mensonges_robot"), list) else [])
+                   if ok(m) and normaliser(m) not in leurres]
+        if propres:
+            return random.choice(propres)
+        return next((m for m in reversed(brut["leurres"]) if ok(m)), None)
 
 
 JEU = None
@@ -1611,6 +1914,8 @@ class Requete(BaseHTTPRequestHandler):
                 JEU.retour_lobby()
             elif u.path == "/api/retirer":
                 JEU.retirer(d.get("id"))
+            elif u.path == "/api/robot":
+                err, extra = JEU.api_robot(d)
             else:
                 return self._json({"erreur": "Inconnu."}, 404)
         if err:

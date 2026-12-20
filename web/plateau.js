@@ -124,6 +124,13 @@ window.Plateau = (function () {
       const ty = lines.length ? 130 : h / 2;
       g.strokeText(title, w / 2, ty); g.fillText(title, w / 2, ty);
       lines.forEach((l, i) => { g.fillStyle = '#fff'; fitText(g, l, w - 110, opts.size || 56, TEXT, 'bold'); g.fillText(l, w / 2, 270 + i * (opts.step || 78)); });
+      if (opts.badge) {   // pastille rose en haut à droite de l'écran (ex. « POINTS ×2 ! »), au-dessus du titre
+        g.save(); g.translate(w - 150, 46); g.rotate(-0.05);
+        fitText(g, opts.badge, 230, 36, TEXT, 'bold');
+        const lb = g.measureText(opts.badge).width + 44;
+        g.fillStyle = '#ff3d8b'; g.beginPath(); g.roundRect(-lb / 2, -28, lb, 56, 28); g.fill();
+        g.fillStyle = '#fff'; g.fillText(opts.badge, 0, 2); g.restore();
+      }
     });
   };
 

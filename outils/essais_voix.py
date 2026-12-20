@@ -257,6 +257,8 @@ STYLES_JEU = [
     ('roi.horsJeu', 'Dramatic sports commentator: one side just blundered, the other side gets all the time it needs, teasing'),
     ('reveal.tous', 'Overjoyed, almost shouting, then mock outrage'),
     ('reveal.unSeul', 'Impressed, admiring, slightly incredulous'),
+    ('intrus.raison', 'Short, natural reaction, a slap-on-the-forehead realisation, amused'),
+    ('intrus.personne', 'Amused and teasing, a little exasperated, warm'),
     ('reveal', 'Lively and teasing, congratulating then mocking gently'),
     ('menteur', 'Relishing the lies, mischievous, conspiratorial'),
     ('qui', 'Gossipy, mischievous, enjoying the drama'),

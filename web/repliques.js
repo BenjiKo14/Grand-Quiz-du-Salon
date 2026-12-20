@@ -53,6 +53,7 @@ const REPLIQUES = {
   'intro.intrus': ['L\'Intrus ! Trois vont ensemble, le quatrième fait semblant.', 'Un intrus s\'est glissé sur le plateau. Démasquez-le !'],
   'intro.menteur': ['Le Menteur ! Ma manche préférée : celle où vous montrez votre vrai visage.', 'On enchaîne avec le Menteur. Mentez-moi bien, j\'adore ça.'],
   'intro.qui': ['Qui dans le salon ? On dénonce, on balance, c\'est le moment !', 'Qui dans le salon ? Les amitiés ne survivront pas toutes à cette manche.'],
+  'intro.lettres': ['Lettre par lettre ! Le texte arrive en morceaux, à vous de deviner la suite.', 'Lettre par lettre : ici, les plus malins répondent avant de tout lire.'],
   'intro.carte': ['Le QCM à la carte ! La dernière place choisit le thème, et tant pis pour les autres.', 'QCM à la carte : ce soir, c\'est la dernière place qui commande.'],
   'intro.roi': ['Tous contre le roi ! La première place défend sa couronne, seule contre tout le salon.',
     'La révolte gronde ! Voici Tous contre le roi : la couronne contre tout le salon.',
@@ -175,7 +176,13 @@ const REPLIQUES = {
   // ── règles lues à voix haute pendant la présentation d'une manche ──
   'regle.qcm': ['Une question, plusieurs réponses, et une seule est la bonne. Touchez-la sur votre téléphone. Plus vous répondez vite, plus ça rapporte.'],
   'regle.vf': ['Je vous affiche une affirmation. Sur votre téléphone, touchez Vrai, ou touchez Faux. Et attention : ça va très vite.'],
-  'regle.intrus': ['Je vous montre quatre propositions. Trois ont un point commun, la quatrième n\'a rien à faire là. Touchez l\'intrus sur votre téléphone, le plus vite possible.'],
+  'regle.intrus': ['Quatre propositions, et pas de question. Trois ont un point commun, la quatrième n\'a rien à faire là. À vous de deviner pourquoi, et de toucher l\'intrus, le plus vite possible.'],
+  'regle.lettres': ['Les lettres apparaissent une à une. Parfois la question, parfois les réponses, parfois les deux. Répondez dès que vous avez deviné : plus c\'est tôt, plus ça rapporte.'],
+  // L'Intrus, à la révélation : la raison est écrite à l'écran, Jean-Mi réagit sans jamais la lire
+  'intrus.raison': ['Ah oui, c\'était ça !', 'Ah, maintenant qu\'on le dit, c\'est logique.', 'Évidemment ! Quand on sait, ça paraît simple.',
+    'Il fallait le voir, celui-là !', 'Bien sûr ! Comment a-t-on pu hésiter ?', 'Ah oui… vu comme ça, forcément.'],
+  'intrus.personne': ['Personne ! Pourtant, une fois qu\'on le sait, c\'est d\'une logique…', 'Aucun de vous ! Lisez bien l\'explication, et faites semblant d\'avoir su.',
+    'Raté pour tout le monde. Ah, il était bien caché, celui-là.'],
   'regle.menteur': ['Ça se joue en deux temps. D\'abord, vous inventez tous une fausse réponse à ma question. Ensuite, je mélange vos mensonges avec la vraie réponse, et il faut retrouver la vraie. Des points si vous trouvez la vérité, et des points chaque fois que quelqu\'un croit à votre mensonge.'],
   'regle.qui': ['Je pose une question sur vous. Sur votre téléphone, votez pour la personne du salon qui correspond le mieux. Si vous votez comme la majorité, vous marquez des points.'],
   'regle.carte': ['La dernière place du classement choisit le thème sur son téléphone. Ensuite, c\'est comme le QCM : une seule bonne réponse, et la rapidité paie.'],

@@ -177,8 +177,8 @@
   body.plateau .p-lobby .lobby { background: rgba(18,6,34,.82); padding: 2.5vh; border-radius: 3vh; gap: 2vw; align-items: flex-start; text-align: left; }
   body.plateau .p-lobby .qr { width: 25vh; height: 25vh; }
   body.plateau .p-lobby .adresse { font-size: 2.6vh; }
-  body.plateau .p-lobby .liste { min-width: 21vw; }
-  body.plateau .p-lobby .puce { font-size: 2.6vh; padding: .8vh 1.8vh; }
+  body.plateau .p-lobby .liste { min-width: 21vw; gap: .7vh; }   /* serré : 6 joueurs + la ligne « Robots » tiennent au-dessus du sous-titre */
+  body.plateau .p-lobby .puce { font-size: 2.6vh; padding: .5vh 1.8vh; }
   body.plateau .p-lobby .bouton { font-size: 2.8vh; margin-top: 2vh; }
   body.plateau .p-scores h1, body.plateau .p-final .gagnant { text-align: left; }
   body.plateau .p-scores h1 { font-size: 5vh; margin: 0 0 1.5vh; background: rgba(18,6,34,.82); padding: 1vh 2.5vh; border-radius: 2vh; }
@@ -189,6 +189,7 @@
   body.plateau .p-final .puce { font-size: 2.3vh; padding: .6vh 1.4vh; gap: 1vh; }
   body.plateau .p-final .puce i { width: 2vh; height: 2vh; }
   /* remise des prix : les noms révélés et le classement final restent à gauche, le podium reste visible */
+  .devoile { font-family: ui-monospace, Menlo, Consolas, monospace; letter-spacing: .12em; }
   body.plateau #vue.p-prix { align-items: flex-start; justify-content: flex-start; }
   body.plateau .p-prix h1 { font-size: 3.6vh; margin: 0 0 1.2vh; background: rgba(18,6,34,.82); padding: 1vh 2.5vh; border-radius: 2vh; }
   body.plateau .p-prix .podium { width: 30vw; background: rgba(18,6,34,.82); padding: 1.4vh; border-radius: 3vh; gap: .8vh; }
@@ -205,6 +206,8 @@
   .reglages .ligne span { flex: 1; }
   .reglages .ligne b { flex: none; width: 7vh; white-space: nowrap; text-align: center; color: #fff; }   /* largeur fixe : « énormément » ne décale plus les boutons */
   .reglages .ligne button { flex: none; }
+  .reglages button:disabled { background: #2a1245; color: #6b5a8f; cursor: default; }
+  .puce .niv { font-size: .65em; font-weight: normal; color: #a892d6; margin-left: -.6vh; }
   #carton { position: fixed; left: 5vw; top: 16vh; z-index: 3; display: none; align-items: center; gap: 2vw; background: rgba(18,6,34,.85); border-radius: 4vh; padding: 2vh 4vh 2vh 2vh; border: .8vh solid var(--c, #ffd23f); animation: pop .45s cubic-bezier(.3,1.6,.5,1); }
   #carton svg { width: 20vh; height: 24vh; }
   #carton b { font-size: 9vh; color: var(--c, #ffd23f); text-transform: uppercase; }
@@ -279,11 +282,14 @@ const nb = v => Number(v).toLocaleString('fr-FR', { maximumFractionDigits: 2 });
 const avecUnite = (v, u) => nb(v) + (u ? ' ' + u : '');
 const maintenant = () => Date.now() / 1000 + decalage;
 const joueur = id => etat.joueurs.find(j => j.id === id);
-const nom = id => joueur(id) ? joueur(id).nom : '?';
+// joueurs robots (champ « robot » : null, 'nul', 'moyen' ou 'fort') : un « 🤖 » suit leur nom partout où il s'affiche
+const robo = j => j && j.robot ? ' 🤖' : '';
+const nomJ = j => esc(j.nom) + robo(j);
+const nom = id => joueur(id) ? joueur(id).nom + robo(joueur(id)) : '?';
 const auHasard = (liste, graine) => liste[Math.abs(graine | 0) % liste.length];
 const noms = ids => { const n = ids.map(nom); return n.length > 1 ? n.slice(0, -1).join(', ') + ' et ' + n[n.length - 1] : (n[0] || ''); };
 const graine = () => etat.manche ? etat.manche.numero * 7 + etat.manche.i_q : 0;
-const puce = (j, extra, cls) => '<div class="puce ' + (cls || '') + '"><i style="background:' + j.couleur + '"></i>' + esc(j.nom) + (extra || '') + '</div>';
+const puce = (j, extra, cls) => '<div class="puce ' + (cls || '') + '"><i style="background:' + j.couleur + '"></i>' + nomJ(j) + (extra || '') + '</div>';
 const signe = g => g > 0 ? '<span class="plus">+' + g + '</span>' : g < 0 ? '<span class="moins">−' + (-g) + '</span>' : '';
 
 async function envoyer(chemin, corps) {
@@ -418,7 +424,7 @@ function montrerCarton(j, etiquette, sous) {
   const sig = j.id + '|' + (etiquette || '') + '|' + (sous || '');
   if (carton.dataset.id === sig) return;
   carton.dataset.id = sig; carton.style.setProperty('--c', j.couleur);
-  carton.innerHTML = avatarSVG(j.avatar) + '<div><small>' + esc(etiquette || 'Candidat n° ' + (etat.joueurs.indexOf(j) + 1)) + '</small><b>' + esc(j.nom) + '</b>' + (sous ? '<em>' + esc(sous) + '</em>' : '') + '</div>';
+  carton.innerHTML = avatarSVG(j.avatar) + '<div><small>' + esc(etiquette || 'Candidat n° ' + (etat.joueurs.indexOf(j) + 1)) + '</small><b>' + nomJ(j) + '</b>' + (sous ? '<em>' + esc(sous) + '</em>' : '') + '</div>';
   carton.style.display = 'none'; void carton.offsetWidth; carton.style.display = 'flex';
 }
 const PRESENTATIONS = ['{n} ! On me dit que ça a révisé toute la semaine. On m\'a menti.', '{n}, le regard du champion. Ou de la sieste, on verra.', '{n} ! Applaudissez tant que ça dure.',
@@ -494,7 +500,7 @@ function majMode() {
   if (etat.phase !== 'ouverture') { P.h.court = false; P.h.coiffe = 0; P.h.tourne = 0; P.h.parle = etat.phase !== 'lobby'; P.h.brasHaut = etat.phase === 'final'; }
   // tant que le classement animé n'a pas fini de compter, les pupitres gardent les points d'avant la manche
   const avantCompte = etat.phase === 'vedette' || (etat.phase === 'scores' && !vueScores.fini);
-  P.joueurs(etat.joueurs.map(j => ({ id: j.id, nom: j.nom, avatar: j.avatar, couleur: j.couleur, ligne: etat.phase === 'lobby' || etat.phase === 'ouverture' || (revelesPrix() || [j.id]).indexOf(j.id) < 0 ? '' : nb(j.points - (avantCompte ? (etat.gains_manche || {})[j.id] || 0 : 0)) + ' pts' })));
+  P.joueurs(etat.joueurs.map(j => ({ id: j.id, nom: j.nom + robo(j), avatar: j.avatar, couleur: j.couleur, ligne: etat.phase === 'lobby' || etat.phase === 'ouverture' || (revelesPrix() || [j.id]).indexOf(j.id) < 0 ? '' : nb(j.points - (avantCompte ? (etat.gains_manche || {})[j.id] || 0 : 0)) + ' pts' })));
   if (etat.phase === 'lobby') { P.plan('lobby'); etat.joueurs.forEach(j => une('salut' + j.id + '.' + j.avatar, () => P.salue(j.id, 2.5))); }
   if (etat.phase === 'scores' || etat.phase === 'pause') P.plan('scores');
   if (etat.phase === 'vedette') { const g = etat.vedette.id; P.plan('joueur:' + g, false, 4); une('ved', () => { P.saute(g, 5); P.confettisSur(g); }); }
@@ -506,7 +512,11 @@ function majMode() {
   }
   if (etat.phase === 'intro' && mp) {
     const m = etat.manche, r = (etat.fin - maintenant()) * (etat.acc || 1), seq = sequenceIntro();
-    une('ecran' + m.numero, () => P.ecran(m.nom.toUpperCase(), couper(m.regle, 38), { size: 46, step: 62 }));
+    // le multiplicateur de la manche est dessiné sur l'écran géant (pas en HTML : la caméra bouge, il flotterait au milieu de l'image) ;
+    // manche imposée : tant que Jean-Mi dit « pas de vote », l'écran l'affiche, puis passe à la manche
+    const x = seq.filter(e => e[2] <= tPresentation()).pop(), badge = m.mult > 1 ? 'POINTS ×' + nb(m.mult) + ' !' : '';
+    if (m.impose && x && x[0] === 'impose') une('impose' + m.numero, () => P.ecran('PAS DE VOTE !', ['Jean-Mi choisit la manche !'], { badge }));
+    else une('ecran' + m.numero, () => P.ecran(m.nom.toUpperCase(), couper(m.regle, 38), { size: 46, step: 62, badge }));
     // Jean-Mi annonce la manche face caméra, puis on regarde l'écran du plateau pendant qu'il lit la règle.
     P.plan(r < 1.3 ? 'zoomEcran' : tPresentation() >= seq[seq.length - 1][2] + (m.explications === false ? 2.5 : 0) ? 'ecran' : 'hote', false, r > 1.3 ? 2.6 : 4.5);
   }
@@ -534,10 +544,12 @@ function vueLobby() {
     '<div class="reglages"><div class="presets"><button data-m="4" data-q="4">Courte</button><button data-m="6" data-q="5">Normale</button><button data-m="8" data-q="6">Longue</button></div>' +
     '<div class="ligne"><span>Manches</span><button data-dm="-1">−</button><b id="cfgM"></b><button data-dm="1">+</button></div>' +
     '<div class="ligne"><span>Questions par manche</span><button data-dq="-1">−</button><b id="cfgR"></b><button data-dq="1">+</button></div>' +
+    '<div class="ligne robots"><span>Robots</span><button data-robot="nul">+ Nul</button><button data-robot="moyen">+ Moyen</button><button data-robot="fort">+ Fort</button></div>' +
     '<label class="ligne" style="cursor:pointer"><span>Jean-Mi lit les règles de chaque manche</span><input type="checkbox" id="cfgE" style="width:3vh;height:3vh"></label>' +
     '<div class="petit" id="cfgT"></div></div></div></div>';
   document.getElementById('go').onclick = () => envoyer('/api/lancer');
-  vue.querySelectorAll('.reglages button').forEach(b => b.onclick = () => {
+  vue.querySelectorAll('.reglages button[data-robot]').forEach(b => b.onclick = () => envoyer('/api/robot', { action: 'ajouter', niveau: b.dataset.robot }));
+  vue.querySelectorAll('.reglages button:not([data-robot])').forEach(b => b.onclick = () => {
     const c = etat.config, d = b.dataset;
     envoyer('/api/config', d.m ? { manches: +d.m, questions: +d.q } : { manches: c.manches + (+d.dm || 0), questions: c.questions + (+d.dq || 0) });
   });
@@ -546,13 +558,15 @@ function vueLobby() {
 }
 function majLobby() {
   const l = document.getElementById('liste'); if (!l) return;
-  const sig = etat.joueurs.map(j => j.id + j.nom).join('|');
+  const sig = etat.joueurs.map(j => j.id + j.nom + (j.robot || '')).join('|');
   if (l.dataset.sig !== sig) {
     if (etat.joueurs.length > (+l.dataset.n || 0)) { Son.jouer('ding', 0.7); Son.jouer('applaudissements_court', 0.35); }
     l.dataset.sig = sig; l.dataset.n = etat.joueurs.length;
-    l.innerHTML = etat.joueurs.length ? etat.joueurs.map(j => puce(j, '<button title="Retirer" data-id="' + j.id + '">✕</button>')).join('') : '<div class="petit">En attente des joueurs…</div>';
-    l.querySelectorAll('button').forEach(b => b.onclick = () => envoyer('/api/retirer', { id: +b.dataset.id }));
+    l.innerHTML = etat.joueurs.length ? etat.joueurs.map(j => puce(j, (j.robot ? '<small class="niv">' + esc(j.robot) + '</small>' : '') +
+      '<button title="Retirer" data-id="' + j.id + '"' + (j.robot ? ' data-robot="1"' : '') + '>✕</button>')).join('') : '<div class="petit">En attente des joueurs…</div>';
+    l.querySelectorAll('button').forEach(b => b.onclick = () => b.dataset.robot ? envoyer('/api/robot', { action: 'retirer', id: +b.dataset.id }) : envoyer('/api/retirer', { id: +b.dataset.id }));
   }
+  vue.querySelectorAll('.reglages button[data-robot]').forEach(b => b.disabled = etat.joueurs.length >= 6);
   const c = etat.config;
   document.getElementById('cfgM').textContent = c.manches;
   document.getElementById('cfgR').textContent = c.questions;
@@ -590,8 +604,9 @@ function vueIntro() {
     else { une('clos' + m.numero, () => Son.jouer('bonne', 0.5)); dire('vote.clos', m.numero); }
     return;
   }
-  const impose = m.impose ? '<h1 id="impose"' + (avec3D ? ' style="position:absolute;top:6vh;left:0;right:0;text-shadow:0 .6vh 0 #1a0b2e"' : '') + '>Pas de vote : Jean-Mi choisit !</h1>' : '';
-  if (avec3D) vue.innerHTML = impose + (m.mult > 1 ? '<div class="double" style="margin-top:42vh">Points ×' + nb(m.mult) + ' !</div>' : '');
+  // en 3D, « pas de vote » et le « Points ×… » sont sur l'écran géant du plateau (majMode) : un titre HTML chevaucherait le décor
+  const impose = m.impose && !avec3D ? '<h1 id="impose">Pas de vote : Jean-Mi choisit !</h1>' : '';
+  if (avec3D) vue.innerHTML = '';
   else vue.innerHTML = impose + '<div class="petit" style="font-size:3.4vh">' + (m.finale ? 'La finale' : 'Manche ' + m.numero + ' sur ' + m.total) + '</div><div class="manche-nom">' + esc(m.nom) +
     '</div><div class="q moyen" style="max-width:70vw">' + esc(m.regle) + '</div>' + (m.mult > 1 ? '<div class="double">Points ×' + nb(m.mult) + ' !</div>' : '');
   direIntro();
@@ -639,6 +654,27 @@ function vueAnnonce() {
 const CONSIGNES = { qcm: 'Touchez la bonne réponse sur votre téléphone', carte: 'Touchez la bonne réponse sur votre téléphone', vf: 'Vrai ou faux ? Répondez sur votre téléphone',
   roi: 'Un camp, une réponse : le premier qui trouve gagne la question', plusmoins: 'A ou B ? Touchez la bonne sur votre téléphone', intrus: 'Touchez l\'intrus sur votre téléphone', menteur: 'Touchez la réponse que vous croyez vraie', qui: 'Votez pour quelqu\'un du salon sur votre téléphone', pesee: 'Tapez votre estimation sur votre téléphone' };
 CONSIGNES.chrono = 'Remettez les éléments dans l\'ordre sur votre téléphone';
+CONSIGNES.lettres = 'Touchez la bonne réponse sur votre téléphone, sans attendre toutes les lettres';
+const DEVOILE_TITRE = { question: 'La question se dévoile…', reponses: 'Les réponses se dévoilent…', tout: 'Tout se dévoile : question et réponses !' };
+// ── Lettre par lettre : les lettres (sans accent ni casse) apparaissent une à une, partout à la fois (saisie.devoile) ──
+const baseLettre = c => c.normalize('NFD').replace(/[̀-ͯ]/g, '').toUpperCase();
+function devoiler() {
+  const d = etat && etat.phase === 'question' && etat.saisie && etat.saisie.devoile; if (!d) return;
+  const t = (maintenant() - etat.debut) * (etat.acc || 1), n = Math.floor((t - d.depart) / d.pas) + 1;
+  const vues = new Set(d.lettres.slice(0, Math.max(0, n))), tout = n >= d.lettres.length;
+  vue.querySelectorAll('[data-devoile]').forEach(e => {
+    const m = tout ? e.dataset.devoile : Array.from(e.dataset.devoile).map(c => /[\p{L}\p{N}]/u.test(c) && !vues.has(baseLettre(c)) ? '_' : c).join('');
+    if (e.textContent !== m) e.textContent = m;
+  });
+}
+// Marque les textes à dévoiler (question, réponses ou les deux) : leur texte complet part dans data-devoile.
+function marquerDevoile(question, reponses) {
+  const d = etat.saisie && etat.saisie.devoile; if (!d) return;
+  const els = (d.mode !== 'reponses' ? Array.from(vue.querySelectorAll(question)).slice(0, 1) : []).concat(d.mode !== 'question' ? Array.from(vue.querySelectorAll(reponses)) : []);
+  els.forEach(e => { e.dataset.devoile = e.textContent; e.classList.add('devoile'); });
+  devoiler();
+}
+
 CONSIGNES.tiroir = 'Une seule tentative : tapez votre réponse sur votre téléphone';
 // Égalité au vote : un surligneur saute d'une manche à égalité à l'autre, de plus en plus lentement,
 // et s'arrête sur celle que le serveur a tirée au sort.
@@ -659,7 +695,7 @@ function majTirage() {
 function vueTheme() {
   const t = etat.theme, d = joueur(t.decideur);
   const roi = etat.manche && etat.manche.type === 'roi';
-  vue.innerHTML = '<h1>' + (roi ? '👑 ' : '') + esc(d ? d.nom : '?') + ' choisit le thème</h1><div class="petit">' + (roi ? 'Le privilège de la couronne : choisir le terrain du combat.' : 'Le privilège du dernier du classement.') + '</div><div class="cartes" id="themes" style="margin-top:4vh">' +
+  vue.innerHTML = '<h1>' + (roi ? '👑 ' : '') + (d ? nomJ(d) : '?') + ' choisit le thème</h1><div class="petit">' + (roi ? 'Le privilège de la couronne : choisir le terrain du combat.' : 'Le privilège du dernier du classement.') + '</div><div class="cartes" id="themes" style="margin-top:4vh">' +
     t.themes.map(x => '<div class="carte" data-t="' + esc(x) + '" style="width:26vw;padding:2.2vh 1vw"><h2 style="margin:0;font-size:3.4vh">' + esc(x) + '</h2></div>').join('') + '</div><div class="temps"><b id="barre"></b></div>';
   majTheme();
 }
@@ -769,7 +805,7 @@ function vueRevealTiroir() {
   const justes = l.filter(x => x.juste), premier = justes.some(x => x.indice === 1);
   vue.innerHTML = '<div class="tiroir-cat">' + esc(res.categorie.charAt(0).toUpperCase() + res.categorie.slice(1)) + ', c\'était…</div><div class="reponse-tiroir">' + esc(res.reponse) + '</div><div class="info" style="margin-top:0">' + esc(res.info || '') + '</div>' +
     '<div class="tapes">' + l.map(x => { const j = joueur(x.id) || { nom: '?', couleur: '#888' };
-      return '<div class="tape ' + (x.texte === null ? 'vide' : x.juste ? 'juste' : 'faux') + '"><i style="background:' + j.couleur + '"></i><div class="txt">' + esc(j.nom) + ' ' +
+      return '<div class="tape ' + (x.texte === null ? 'vide' : x.juste ? 'juste' : 'faux') + '"><i style="background:' + j.couleur + '"></i><div class="txt">' + nomJ(j) + ' ' +
         (x.texte === null ? '<small>· pas de réponse</small><em>—</em>' : '<small>· à l\'indice ' + x.indice + '</small><em>« ' + esc(x.texte) + ' »</em>') + '</div><b>' + (x.juste ? '✓ +' + nb(g[x.id] || 0) : x.texte === null ? '' : '✗') + '</b></div>'; }).join('') + '</div>';
   if (!justes.length) { Son.jouer('deception', 0.6); dire('reveal.tiroirPersonne', graine()); }
   else if (premier) { Son.jouer('bonne', 0.7); applaudir(5); dire('reveal.tiroirPremier', graine()); }
@@ -786,6 +822,7 @@ function vueQuestion() {
   else if (s.type === 'nombre' && s.unite) corps = '<div class="petit" style="font-size:3.2vh">Réponse en ' + esc(s.unite) + '</div>';
   vue.innerHTML = '<div class="consigne">' + esc(CONSIGNES[type] || '') + '</div>' + imageQ() + '<div class="q' + (s.type === 'choix' && !s.joueurs ? ' moyen' : '') + '">' + (type === 'vf' ? '« ' + esc(etat.question.texte) + ' »' : esc(etat.question.texte)) + '</div>' + corps +
     '<div class="temps"><b id="barre"></b></div>' + (type === 'roi' ? '<div class="duel" id="duel"></div>' : '<div class="rang" id="rang"></div>');
+  if (s.devoile) { vue.querySelector('.consigne').textContent = DEVOILE_TITRE[s.devoile.mode] || ''; marquerDevoile('.q', '.grille .tuile > span:nth-child(2)'); }
   majQuestion();
 }
 // Tous contre le roi : la couronne d'un côté, l'équipe de l'autre, et l'état de chaque camp (jamais si la réponse est juste,
@@ -852,6 +889,9 @@ function vueReveal() {
     Son.jouer(pieges ? 'rires' : trouve.length ? 'bonne' : 'deception', 0.6);
     dire(pieges ? 'menteur.pieges' : trouve.length ? 'menteur.sage' : 'menteur.personne', graine());
 
+  } else if (etat.manche.type === 'intrus') {   // L'Intrus : la raison est écrite à l'écran, Jean-Mi réagit sans la lire
+    if (!gagnants.length) Son.jouer('deception', 0.6); else { Son.jouer('bonne', 0.6); applaudir(gagnants.length === etat.joueurs.length ? 4 : 2); }
+    dire(gagnants.length ? 'intrus.raison' : 'intrus.personne', graine());
   } else if (!gagnants.length) { Son.jouer('deception', 0.6); dire('reveal.personne', graine()); }
   else if (gagnants.length === etat.joueurs.length) { Son.jouer('bonne', 0.6); applaudir(4); dire('reveal.tous', graine()); }
   else { Son.jouer('bonne', 0.6); applaudir(2); dire(gagnants.length === 1 && etat.joueurs.length > 2 ? 'reveal.unSeul' : 'reveal.certains', graine()); }
@@ -860,7 +900,7 @@ function vueReveal() {
 function vueRevealRoi() {
   const res = etat.resultat, r = joueur(res.roi), g = res.gagnant;
   const gains = etat.resultat.gains[g === 'roi' ? res.roi : (etat.joueurs.find(j => j.id !== res.roi) || {}).id] || 0;
-  const verdict = g === 'roi' ? '👑 La couronne gagne la question' + (r ? ' : ' + esc(r.nom) + ' +' + nb(gains) : '') + ' !'
+  const verdict = g === 'roi' ? '👑 La couronne gagne la question' + (r ? ' : ' + nomJ(r) + ' +' + nb(gains) : '') + ' !'
     : g === 'equipe' ? '🤝 L\'équipe gagne la question : +' + nb(gains) + ' pour chaque membre !' : 'Personne ne marque';
   const qui = k => { const c = res.camps[k]; return c.par === null ? 'pas de réponse' : (k === 'equipe' ? 'réponse de ' + esc(nom(c.par)) + ', ' : '') + (c.juste ? 'juste' : 'fausse'); };
   vue.innerHTML = imageQ(true) + '<div class="q moyen">' + esc(etat.question.texte) + '</div>' + tuiles(true) +
@@ -873,7 +913,7 @@ function vueRevealRoi() {
 function faceAFace(reveal) {
   const s = etat.saisie, res = etat.resultat;
   const cote = (o, i) => { const c = TUILES[i % TUILES.length];
-    const qui = reveal ? etat.joueurs.filter(j => res.choix[j.id] === o.id).map(j => '<i title="' + esc(j.nom) + '" style="background:' + j.couleur + '"></i>').join('') : '';
+    const qui = reveal ? etat.joueurs.filter(j => res.choix[j.id] === o.id).map(j => '<i title="' + nomJ(j) + '" style="background:' + j.couleur + '"></i>').join('') : '';
     return '<div class="cote' + (reveal && res.bonne === o.id ? ' bonne' : '') + '" style="--c:' + c[0] + ';--t:' + c[1] + '"><span class="lettre">' + 'AB'[i] + '</span><span>' + esc(o.texte) + '</span>' + (reveal ? '<span class="qui">' + qui + '</span>' : '') + '</div>'; };
   return '<div class="face' + (reveal ? ' reveal' : '') + '">' + cote(s.options[0], 0) + '<div class="contre">contre</div>' + cote(s.options[1], 1) + '</div>';
 }
@@ -888,7 +928,7 @@ function vueRevealPlusMoins() {
 function vueQui() {
   const res = etat.resultat, max = Math.max(1, ...Object.values(res.comptes));
   vue.innerHTML = '<div class="q moyen">' + esc(etat.question.texte) + '</div><div class="barres">' + etat.joueurs.slice().sort((a, b) => res.comptes[b.id] - res.comptes[a.id]).map(j =>
-    '<div class="barre' + (res.elus.includes(j.id) ? ' elu' : '') + '"><span>' + esc(j.nom) + '</span><div style="background:' + j.couleur + ';width:' + (res.comptes[j.id] / max * 40) + 'vw"></div>' + res.comptes[j.id] + '</div>').join('') +
+    '<div class="barre' + (res.elus.includes(j.id) ? ' elu' : '') + '"><span>' + nomJ(j) + '</span><div style="background:' + j.couleur + ';width:' + (res.comptes[j.id] / max * 40) + 'vw"></div>' + res.comptes[j.id] + '</div>').join('') +
     '</div><div class="rang">' + rangGains() + '</div>';
   if (res.elus.length) Son.jouer('bonne', 0.5);
   dire(res.elus.length === 1 ? 'qui.unique' : res.elus.length ? 'qui.egalite' : 'qui.personne', graine());
@@ -906,7 +946,7 @@ function vuePesee() {
   vue.innerHTML = '<div class="q moyen" style="margin-bottom:0">' + esc(etat.question.texte) + '</div>' +
     '<div class="jauge" id="jauge" style="--x:' + x(res.verite) + '"><div class="axe"></div>' +
     tri.map((l, i) => { const j = joueur(l.id) || { nom: '?', couleur: '#888' };
-      return '<div class="rep' + (l.proche ? ' est-proche' : '') + (l.perd ? ' est-perd' : '') + '" style="left:' + x(l.reponse) + ';color:' + j.couleur + ';--tige:' + (2 + (i % 3) * 7) + 'vh"><div class="nom" style="background:' + j.couleur + '">' + esc(j.nom) + '</div><div class="val">' + avecUnite(l.reponse, u) + '</div></div>'; }).join('') +
+      return '<div class="rep' + (l.proche ? ' est-proche' : '') + (l.perd ? ' est-perd' : '') + '" style="left:' + x(l.reponse) + ';color:' + j.couleur + ';--tige:' + (2 + (i % 3) * 7) + 'vh"><div class="nom" style="background:' + j.couleur + '">' + nomJ(j) + '</div><div class="val">' + avecUnite(l.reponse, u) + '</div></div>'; }).join('') +
     '<div class="aiguille"></div><div class="verite">' + avecUnite(res.verite, u) + ' !</div></div>' +
     '<div class="rang" id="gains" style="margin-top:9vh;visibility:hidden">' + rangGains() + (muets.length ? '<span class="petit">Sans réponse : ' + esc(noms(muets)) + '</span>' : '') + '</div>';
   Son.jouer('roulement', 0.7);   // trois secondes de tambour, la cymbale tombe quand la jauge part
@@ -945,7 +985,7 @@ function vueScores() {
   const g = etat.gains_manche || {}, fin = etat.classement;
   const js = etat.joueurs.map(j => ({ j, gain: g[j.id] || 0, avant: j.points - (g[j.id] || 0), rangFinal: fin.indexOf(j.id) }));
   vue.innerHTML = '<h1>Classement</h1><div class="podium course" id="course" style="height:' + (js.length * H_LIGNE + (avec3D ? 3.2 : 0)) + 'vh">' + js.map(x =>
-    '<div class="puce" data-id="' + x.j.id + '"><i style="background:' + x.j.couleur + '"></i><b class="rg"></b>' + esc(x.j.nom) + '<span class="droite"><span class="pts"></span> pts</span>' + signe(x.gain) + '</div>').join('') + '</div>';
+    '<div class="puce" data-id="' + x.j.id + '"><i style="background:' + x.j.couleur + '"></i><b class="rg"></b>' + nomJ(x.j) + '<span class="droite"><span class="pts"></span> pts</span>' + signe(x.gain) + '</div>').join('') + '</div>';
   const t0 = performance.now(), ici = cle, rangs = {}; let dernierTic = 0, fini = false;
   vueScores.fini = false;
   const image = () => {
@@ -990,7 +1030,7 @@ function vueVedette() {
 function vueIntermede() {
   const x = etat.intermede, j = x.id && joueur(x.id);
   if (x.image) {
-    vue.innerHTML = '<h1>Pour ' + esc(j ? j.nom : 'vous') + ', avec tout notre soutien</h1><img class="cadeau" src="/web/images/' + encodeURIComponent(x.image) + '" alt="">';
+    vue.innerHTML = '<h1>Pour ' + (j ? nomJ(j) : 'vous') + ', avec tout notre soutien</h1><img class="cadeau" src="/web/images/' + encodeURIComponent(x.image) + '" alt="">';
     Son.jouer('bonne', 0.5);
   } else {
     vue.innerHTML = avec3D ? '' : '<h1 style="margin-top:34vh">' + (x.genre === 'premier' ? 'Attention à la grosse tête' : 'Le mot de Jean-Mi') + '</h1>';
@@ -1086,7 +1126,7 @@ function majTrophees() {
 }
 function vueFinal() {
   const g = joueur(etat.classement[0]);
-  vue.innerHTML = '<div class="petit" style="font-size:3.4vh">Et la victoire revient à…</div><div class="gagnant" style="color:' + g.couleur + '">' + esc(g.nom) + ' 🏆</div><div class="podium">' + lignesClassement() + ((etat.trophees || {}).liste || []).map(y => '<div class="petit" style="text-align:left;font-size:2.2vh">🏅 ' + esc(nom(y.id)) + ' — ' + esc(y.titre) + '</div>').join('') +
+  vue.innerHTML = '<div class="petit" style="font-size:3.4vh">Et la victoire revient à…</div><div class="gagnant" style="color:' + g.couleur + '">' + nomJ(g) + ' 🏆</div><div class="podium">' + lignesClassement() + ((etat.trophees || {}).liste || []).map(y => '<div class="petit" style="text-align:left;font-size:2.2vh">🏅 ' + esc(nom(y.id)) + ' — ' + esc(y.titre) + '</div>').join('') +
     '</div><button class="bouton" id="re">Rejouer</button>';
   document.getElementById('re').onclick = () => envoyer('/api/lobby');
   dire('final', etat.debut | 0);
@@ -1096,7 +1136,7 @@ function vueFinal() {
 PRIORITES.unshift([/^holdup\./, 3]);
 // Une grande carte de joueur : avatar, prénom, points (et un rôle en dessous).
 function carteHoldup(j, role, cls) {
-  return '<div class="carte ' + (cls || '') + '" data-id="' + j.id + '">' + avatarSVG(j.avatar) + '<h2 style="color:' + j.couleur + '">' + esc(j.nom) + '</h2><p>' + nb(j.points) + ' pts</p>' + (role ? '<div class="role">' + esc(role) + '</div>' : '') + '</div>';
+  return '<div class="carte ' + (cls || '') + '" data-id="' + j.id + '">' + avatarSVG(j.avatar) + '<h2 style="color:' + j.couleur + '">' + nomJ(j) + '</h2><p>' + nb(j.points) + ' pts</p>' + (role ? '<div class="role">' + esc(role) + '</div>' : '') + '</div>';
 }
 function vueHoldup() {
   const h = etat.holdup, b = joueur(h.braqueur);
@@ -1108,7 +1148,7 @@ function vueHoldup() {
 }
 function vueHoldupCible() {
   const h = etat.holdup, b = joueur(h.braqueur);
-  vue.innerHTML = '<h1 id="huTitre">🎯 ' + esc(b ? b.nom : '?') + ' choisit sa cible</h1><div class="petit" id="huSous">Sur son téléphone, n\'importe qui. Sans choix, ce sera la première place.</div>' +
+  vue.innerHTML = '<h1 id="huTitre">🎯 ' + (b ? nomJ(b) : '?') + ' choisit sa cible</h1><div class="petit" id="huSous">Sur son téléphone, n\'importe qui. Sans choix, ce sera la première place.</div>' +
     '<div class="cartes hu-cartes" id="cibles" style="margin-top:3vh">' + h.options.map(o => carteHoldup(joueur(o.id) || o)).join('') + '</div><div class="temps" id="huTemps"><b id="barre"></b></div>';
   majHoldupCible();
 }
@@ -1119,7 +1159,7 @@ function majHoldupCible() {
     const j = joueur(h.cible);
     c.classList.add('fini');
     c.querySelectorAll('.carte').forEach(e => { const oui = +e.dataset.id === h.cible; e.classList.toggle('choisie', oui); if (oui) e.insertAdjacentHTML('beforeend', '<div class="role">La cible</div>'); });
-    document.getElementById('huTitre').textContent = '🎯 La cible : ' + (j ? j.nom : '?');
+    document.getElementById('huTitre').textContent = '🎯 La cible : ' + (j ? j.nom + robo(j) : '?');
     document.getElementById('huSous').textContent = h.auto ? 'Pas de choix à temps : c\'est la première place.' : 'Le duel se prépare…';
     document.getElementById('huTemps').style.visibility = 'hidden';
     Son.jouer('bonne', 0.6); applaudir(2);
@@ -1218,6 +1258,7 @@ setInterval(() => {
   if (etat.phase === 'ouverture') majOuverture();
   if (etat.phase === 'prix') majPrix();
   if (etat.phase === 'trophees') majTrophees();
+  devoiler();
   document.getElementById('bouche').setAttribute('d', Math.floor(Date.now() / 160) % 2 ? 'M36 68 Q51 84 66 68Z' : 'M38 70 Q51 76 64 70Z');
 }, 100);
 </script>

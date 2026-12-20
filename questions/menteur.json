@@ -6,7 +6,14 @@
    "Les lapins",
    "Les kangourous"
   ],
-  "forme": "un animal au pluriel, avec « Les » (ex. : Les sangliers)"
+  "forme": "un animal au pluriel, avec « Les » (ex. : Les sangliers)",
+  "mensonges_robot": [
+   "Les autruches",
+   "Les cigognes",
+   "Les dromadaires",
+   "Les pigeons",
+   "Les corbeaux"
+  ]
  },
  {
   "q": "Le mot « silhouette » vient d'Étienne de Silhouette. Quelle fonction occupait-il en 1759 ?",
@@ -15,7 +22,14 @@
    "Ministre de la Marine",
    "Directeur de la Monnaie"
   ],
-  "forme": "une fonction d'État, sans article, 3-4 mots (ex. : Garde des sceaux royaux)"
+  "forme": "une fonction d'État, sans article, 3-4 mots (ex. : Garde des sceaux royaux)",
+  "mensonges_robot": [
+   "Intendant général des armées",
+   "Lieutenant général de police",
+   "Surintendant des postes royales",
+   "Grand maître des forêts",
+   "Secrétaire d'État à la Guerre"
+  ]
  },
  {
   "q": "Charles Boycott, dont le nom a donné le verbe « boycotter », était en Irlande…",
@@ -24,7 +38,14 @@
    "Banquier de Dublin",
    "Maître d'école"
   ],
-  "forme": "un métier en 4 mots, sans article (ex. : Courtier en grains et bétail)"
+  "forme": "un métier en 4 mots, sans article (ex. : Courtier en grains et bétail)",
+  "mensonges_robot": [
+   "Marchand de laine et de lin",
+   "Facteur de la poste rurale",
+   "Pasteur d'un village rural",
+   "Contremaître d'une filature",
+   "Armateur du port de Cork"
+  ]
  },
  {
   "q": "Eugène Poubelle, qui a imposé le récipient à ordures en 1884, était…",
@@ -33,7 +54,14 @@
    "Maire de Lyon",
    "Ministre de l'Intérieur"
   ],
-  "forme": "un titre suivi d'un lieu, sans article initial (ex. : Sénateur du Rhône)"
+  "forme": "un titre suivi d'un lieu, sans article initial (ex. : Sénateur du Rhône)",
+  "mensonges_robot": [
+   "Maire de Marseille",
+   "Député de la Gironde",
+   "Recteur de l'académie de Paris",
+   "Procureur de la République à Lyon",
+   "Directeur des Postes de Paris"
+  ]
  },
  {
   "q": "Le bégonia doit son nom à Michel Bégon. Quelle charge exerçait-il ?",
@@ -42,7 +70,14 @@
    "Jardinier du roi",
    "Médecin de la Marine"
   ],
-  "forme": "une charge + un territoire, sans article (ex. : Gouverneur des Indes)"
+  "forme": "une charge + un territoire, sans article (ex. : Gouverneur des Indes)",
+  "mensonges_robot": [
+   "Gouverneur de la Nouvelle-France",
+   "Consul de France à Alger",
+   "Évêque de la Martinique",
+   "Ambassadeur à Constantinople",
+   "Trésorier de la Compagnie des Indes"
+  ]
  },
  {
   "q": "Jean Nicot, qui a donné son nom à la nicotine, était…",
@@ -51,7 +86,14 @@
    "Apothicaire à Lyon",
    "Capitaine de navire"
   ],
-  "forme": "un poste suivi d'un lieu, sans article (ex. : Secrétaire du roi à Madrid)"
+  "forme": "un poste suivi d'un lieu, sans article (ex. : Secrétaire du roi à Madrid)",
+  "mensonges_robot": [
+   "Consul de France à Séville",
+   "Médecin du roi à Florence",
+   "Ambassadeur du roi à Venise",
+   "Gouverneur de la Floride",
+   "Secrétaire du pape à Rome"
+  ]
  },
  {
   "q": "Le Post-it est né d'une invention ratée. Quelle sorte de colle avait été mise au point ?",
@@ -60,7 +102,14 @@
    "Une colle trop liquide",
    "Une colle qui sèche à la lumière"
   ],
-  "forme": "un groupe nominal avec « Une » et un adjectif (ex. : Une glu presque invisible)"
+  "forme": "un groupe nominal avec « Une » et un adjectif (ex. : Une glu presque invisible)",
+  "mensonges_robot": [
+   "Une colle qui durcit au froid",
+   "Une colle presque transparente",
+   "Une colle résistante à l'eau",
+   "Une colle sans aucune odeur",
+   "Une colle très lente à sécher"
+  ]
  },
  {
   "q": "Le Velcro a été inspiré à George de Mestral par quoi, accroché au pelage de son chien ?",
@@ -69,7 +118,14 @@
    "Des épines de châtaigne",
    "Des brins de lierre"
   ],
-  "forme": "des végétaux au pluriel, « Les » + complément (ex. : Les graines du chardon)"
+  "forme": "des végétaux au pluriel, « Les » + complément (ex. : Les graines du chardon)",
+  "mensonges_robot": [
+   "Les aiguilles de sapin",
+   "Les feuilles du houx",
+   "Les épis de seigle",
+   "Les graines de pissenlit",
+   "Les tiges de ronce"
+  ]
  },
  {
   "q": "Le Frisbee doit son nom à une entreprise dont les produits servaient de modèle aux disques. Lesquels ?",
@@ -78,7 +134,14 @@
    "Des couvercles de poêle",
    "Des plateaux de service"
   ],
-  "forme": "des ustensiles au pluriel, avec « Des » + complément (ex. : Des poêles à crêpes)"
+  "forme": "des ustensiles au pluriel, avec « Des » + complément (ex. : Des poêles à crêpes)",
+  "mensonges_robot": [
+   "Des couvercles de casserole",
+   "Des plaques à biscuits",
+   "Des soucoupes en métal",
+   "Des bols à salade",
+   "Des assiettes en carton"
+  ]
  },
  {
   "q": "Que signifie « leg godt », expression danoise à l'origine du nom Lego ?",
@@ -87,7 +150,14 @@
    "Construis vite",
    "Petite brique"
   ],
-  "forme": "une injonction de deux mots, verbe puis adverbe (ex. : Rêve grand)"
+  "forme": "une injonction de deux mots, verbe puis adverbe (ex. : Rêve grand)",
+  "mensonges_robot": [
+   "Bâtis bien",
+   "Assemble vite",
+   "Imagine mieux",
+   "Crée beaucoup",
+   "Empile bien"
+  ]
  },
  {
   "q": "Le Kleenex a d'abord été commercialisé en 1924 pour faire quoi ?",
@@ -96,7 +166,14 @@
    "Éponger les larmes",
    "Nettoyer les lunettes"
   ],
-  "forme": "un verbe à l'infinitif + complément (ex. : Essuyer les mains)"
+  "forme": "un verbe à l'infinitif + complément (ex. : Essuyer les mains)",
+  "mensonges_robot": [
+   "Emballer les bonbons",
+   "Polir les chaussures",
+   "Sécher les cheveux",
+   "Protéger les chapeaux",
+   "Envelopper les fleurs"
+  ]
  },
  {
   "q": "Le mot « robot », popularisé par une pièce de Karel Čapek, vient d'un mot tchèque signifiant…",
@@ -105,7 +182,14 @@
    "Machine",
    "Serviteur"
   ],
-  "forme": "un seul nom commun, sans article (ex. : Obéissance)"
+  "forme": "un seul nom commun, sans article (ex. : Obéissance)",
+  "mensonges_robot": [
+   "Marionnette",
+   "Automate",
+   "Soldat",
+   "Artisan",
+   "Mécanique"
+  ]
  },
  {
   "q": "En hawaïen, que signifie littéralement « ukulele » ?",
@@ -114,7 +198,14 @@
    "La petite harpe",
    "Le chant joyeux"
   ],
-  "forme": "« La » + nom + adjectif (ex. : La libellule danseuse)"
+  "forme": "« La » + nom + adjectif (ex. : La libellule danseuse)",
+  "mensonges_robot": [
+   "La sauterelle joyeuse",
+   "La grenouille chantante",
+   "La cigale rieuse",
+   "La fourmi musicienne",
+   "La coccinelle sautillante"
+  ]
  },
  {
   "q": "En japonais, que signifie littéralement « karaoké » ?",
@@ -123,7 +214,14 @@
    "Chanson facile",
    "Voix libre"
   ],
-  "forme": "deux mots : un nom puis un adjectif, sans article (ex. : Musique muette)"
+  "forme": "deux mots : un nom puis un adjectif, sans article (ex. : Musique muette)",
+  "mensonges_robot": [
+   "Scène ouverte",
+   "Concert improvisé",
+   "Micro partagé",
+   "Chœur amateur",
+   "Salon chantant"
+  ]
  },
  {
   "q": "Le mot « bikini » vient d'un atoll où ont eu lieu, en 1946…",
@@ -132,7 +230,14 @@
    "Des fouilles archéologiques",
    "Des fêtes de pêcheurs"
   ],
-  "forme": "des événements au pluriel, avec « Des » (ex. : Des manœuvres navales)"
+  "forme": "des événements au pluriel, avec « Des » (ex. : Des manœuvres navales)",
+  "mensonges_robot": [
+   "Des éruptions volcaniques",
+   "Des tempêtes tropicales",
+   "Des tremblements de terre",
+   "Des régates internationales",
+   "Des campagnes de vaccination"
+  ]
  },
  {
   "q": "Le mot « quiche » vient d'un mot allemand qui signifie…",
@@ -141,7 +246,14 @@
    "Tarte salée",
    "Œuf battu"
   ],
-  "forme": "un seul nom commun, sans article (ex. : Pain)"
+  "forme": "un seul nom commun, sans article (ex. : Pain)",
+  "mensonges_robot": [
+   "Fromage",
+   "Croûte",
+   "Tourte",
+   "Crème",
+   "Lard"
+  ]
  },
  {
   "q": "Le mot « calepin » vient du nom d'Ambrogio Calepino, auteur de quoi ?",
@@ -150,7 +262,14 @@
    "Un livre de comptes",
    "Un traité de calligraphie"
   ],
-  "forme": "un ouvrage avec « Un » + nom + adjectif (ex. : Un herbier grec)"
+  "forme": "un ouvrage avec « Un » + nom + adjectif (ex. : Un herbier grec)",
+  "mensonges_robot": [
+   "Un recueil poétique",
+   "Un atlas maritime",
+   "Un missel romain",
+   "Un traité botanique",
+   "Un almanach italien"
+  ]
  },
  {
   "q": "Quel animal australien produit des crottes en forme de cubes ?",
@@ -159,7 +278,14 @@
    "Le koala",
    "L'ornithorynque"
   ],
-  "forme": "un animal australien au singulier, avec « Le » (ex. : Le dingo)"
+  "forme": "un animal australien au singulier, avec « Le » (ex. : Le dingo)",
+  "mensonges_robot": [
+   "Le wallaby",
+   "Le numbat",
+   "Le thylacine",
+   "Le phalanger",
+   "Le diable de Tasmanie"
+  ]
  },
  {
   "q": "Quel marsupial a des empreintes digitales presque impossibles à distinguer de celles des humains ?",
@@ -168,7 +294,14 @@
    "Le kangourou",
    "Le wombat"
   ],
-  "forme": "un animal au singulier, avec « Le » (ex. : Le quokka)"
+  "forme": "un animal au singulier, avec « Le » (ex. : Le quokka)",
+  "mensonges_robot": [
+   "Le wallaby",
+   "Le phalanger",
+   "Le numbat",
+   "Le bandicoot",
+   "Le bilby"
+  ]
  },
  {
   "q": "Pourquoi les loutres de mer se tiennent-elles parfois la patte pendant leur sommeil ?",
@@ -177,7 +310,14 @@
    "Pour se réchauffer",
    "Pour marquer leur territoire"
   ],
-  "forme": "une raison commençant par « Pour ne pas » + verbe (ex. : Pour ne pas se noyer)"
+  "forme": "une raison commençant par « Pour ne pas » + verbe (ex. : Pour ne pas se noyer)",
+  "mensonges_robot": [
+   "Pour ne pas se faire manger",
+   "Pour ne pas perdre leur caillou",
+   "Pour ne pas se cogner",
+   "Pour ne pas couler",
+   "Pour ne pas se disputer"
+  ]
  },
  {
   "q": "Comment dit-on en anglais un groupe de flamants roses ?",
@@ -186,7 +326,14 @@
    "Une « parade »",
    "Une « rosée »"
   ],
-  "forme": "« Une » + un nom entre guillemets français (ex. : Une « élégance »)"
+  "forme": "« Une » + un nom entre guillemets français (ex. : Une « élégance »)",
+  "mensonges_robot": [
+   "Une « fanfare »",
+   "Une « aurore »",
+   "Une « flottille »",
+   "Une « pivoine »",
+   "Une « pirouette »"
+  ]
  },
  {
   "q": "Quel minuscule animal a survécu à une exposition directe au vide spatial en 2007 ?",
@@ -195,7 +342,14 @@
    "Le cloporte",
    "Le collembole"
   ],
-  "forme": "un minuscule animal au singulier, avec « Le » (ex. : Le nématode)"
+  "forme": "un minuscule animal au singulier, avec « Le » (ex. : Le nématode)",
+  "mensonges_robot": [
+   "Le rotifère",
+   "Le puceron",
+   "Le thrips",
+   "Le copépode",
+   "Le moucheron"
+  ]
  },
  {
   "q": "Comment appelle-t-on le dernier du classement général du Tour de France ?",
@@ -204,7 +358,14 @@
    "Le fanion jaune",
    "Le cadet vert"
   ],
-  "forme": "« La » + nom + couleur (ex. : La balise bleue)"
+  "forme": "« La » + nom + couleur (ex. : La balise bleue)",
+  "mensonges_robot": [
+   "La bougie verte",
+   "La torche orange",
+   "La veilleuse blanche",
+   "La lampe grise",
+   "La flamme verte"
+  ]
  },
  {
   "q": "Quel animal a failli déclencher une guerre entre les États-Unis et le Royaume-Uni en 1859 ?",
@@ -213,7 +374,14 @@
    "Un cheval",
    "Un chien"
   ],
-  "forme": "un animal au singulier, avec « Un » (ex. : Un mouton)"
+  "forme": "un animal au singulier, avec « Un » (ex. : Un mouton)",
+  "mensonges_robot": [
+   "Un âne",
+   "Un taureau",
+   "Un perroquet",
+   "Un chat",
+   "Un dindon"
+  ]
  },
  {
   "q": "La guerre de 1739 entre l'Angleterre et l'Espagne porte le nom de quoi ?",
@@ -222,7 +390,14 @@
    "Le nez de Walpole",
    "Le chapeau de Drake"
   ],
-  "forme": "« L' » + partie du corps + « de » + nom propre (ex. : L'orteil de Wellington)"
+  "forme": "« L' » + partie du corps + « de » + nom propre (ex. : L'orteil de Wellington)",
+  "mensonges_robot": [
+   "L'œil de Nelson",
+   "L'épaule de Marlborough",
+   "L'index de Cromwell",
+   "L'ongle de Churchill",
+   "L'estomac de Nelson"
+  ]
  },
  {
   "q": "Comment surnomme-t-on le conflit de 1838 entre la France et le Mexique ?",
@@ -231,7 +406,14 @@
    "La guerre du Sucre",
    "La guerre des Vins"
   ],
-  "forme": "« La … des … » avec majuscule finale (ex. : La querelle des Fromages)"
+  "forme": "« La … des … » avec majuscule finale (ex. : La querelle des Fromages)",
+  "mensonges_robot": [
+   "La guerre des Fromages",
+   "La guerre des Tomates",
+   "La guerre des Olives",
+   "La guerre des Raisins",
+   "La guerre des Cacaos"
+  ]
  },
  {
   "q": "Pierre le Grand a instauré en Russie une taxe sur quoi ?",
@@ -240,7 +422,14 @@
    "Les chapeaux",
    "Les bottes"
   ],
-  "forme": "un objet au singulier, avec « La » (ex. : La perruque)"
+  "forme": "un objet au singulier, avec « La » (ex. : La perruque)",
+  "mensonges_robot": [
+   "La chandelle",
+   "La cuillère",
+   "La serviette",
+   "La grange",
+   "La brouette"
+  ]
  },
  {
   "q": "Un impôt anglais de 1696, supprimé en 1851, portait sur quoi ?",
@@ -249,7 +438,14 @@
    "Les miroirs",
    "Les escaliers"
   ],
-  "forme": "des éléments de maison au pluriel, avec « Les » (ex. : Les cheminées)"
+  "forme": "des éléments de maison au pluriel, avec « Les » (ex. : Les cheminées)",
+  "mensonges_robot": [
+   "Les volets",
+   "Les greniers",
+   "Les balcons",
+   "Les gouttières",
+   "Les tapis"
+  ]
  },
  {
   "q": "Les carrés du QR code ont été inspirés à son inventeur par quel jeu ?",
@@ -258,7 +454,14 @@
    "Les échecs",
    "Le mah-jong"
   ],
-  "forme": "« Le » + nom d'un loisir de plateau (ex. : Le backgammon)"
+  "forme": "« Le » + nom d'un loisir de plateau (ex. : Le backgammon)",
+  "mensonges_robot": [
+   "Le jeu de dames",
+   "Le shogi",
+   "Le Cluedo",
+   "Le Scrabble",
+   "Le jeu de l'oie"
+  ]
  },
  {
   "q": "Ernő Rubik a conçu son cube pour aider ses étudiants à comprendre quoi ?",
@@ -267,7 +470,14 @@
    "La cristallographie",
    "La résistance des matériaux"
   ],
-  "forme": "« La » + notion scientifique + complément (ex. : La mécanique des solides)"
+  "forme": "« La » + notion scientifique + complément (ex. : La mécanique des solides)",
+  "mensonges_robot": [
+   "La perspective en dessin",
+   "La chimie des molécules",
+   "La probabilité des jeux",
+   "La logique des algorithmes",
+   "La résolution des équations"
+  ]
  },
  {
   "q": "Quel nom portait le jeu de Lizzie Magie, ancêtre du Monopoly ?",
@@ -276,7 +486,14 @@
    "The Banker's Race",
    "The Property Club"
   ],
-  "forme": "un titre en anglais : « The » + nom 's + nom (ex. : The Merchant's Quest)"
+  "forme": "un titre en anglais : « The » + nom 's + nom (ex. : The Merchant's Quest)",
+  "mensonges_robot": [
+   "The Farmer's Fortune",
+   "The Miner's Gamble",
+   "The Tycoon's Table",
+   "The Citizen's Estate",
+   "The Renter's Journey"
+  ]
  },
  {
   "q": "Avant de s'appeler Scrabble, le jeu d'Alfred Butts a porté quel nom ?",
@@ -285,7 +502,14 @@
    "Motorama",
    "Alphabeto"
   ],
-  "forme": "un seul mot inventé, sans article (ex. : Verbalo)"
+  "forme": "un seul mot inventé, sans article (ex. : Verbalo)",
+  "mensonges_robot": [
+   "Lettrino",
+   "Vocabulo",
+   "Syllabix",
+   "Alphabix",
+   "Verbiko"
+  ]
  },
  {
   "q": "Le Bluetooth doit son nom à un roi viking surnommé comment ?",
@@ -294,7 +518,14 @@
    "Harald Main-de-fer",
    "Erik le Bleu"
   ],
-  "forme": "un prénom + « à la » + trait physique + couleur (ex. : Olaf à la barbe rousse)"
+  "forme": "un prénom + « à la » + trait physique + couleur (ex. : Olaf à la barbe rousse)",
+  "mensonges_robot": [
+   "Sven à la barbe blonde",
+   "Knut à la dent noire",
+   "Rolf à la cape rouge",
+   "Gorm à la main blanche",
+   "Erik à la hache rousse"
+  ]
  },
  {
   "q": "Que fabriquait l'entreprise Nintendo à sa création ?",
@@ -303,7 +534,14 @@
    "Des jouets en bois",
    "Des boîtes à musique"
   ],
-  "forme": "des objets au pluriel, avec « Des » + complément (ex. : Des pièces de monnaie)"
+  "forme": "des objets au pluriel, avec « Des » + complément (ex. : Des pièces de monnaie)",
+  "mensonges_robot": [
+   "Des cerfs-volants en papier",
+   "Des éventails en soie",
+   "Des poupées de chiffon",
+   "Des lanternes en papier",
+   "Des sandales en paille"
+  ]
  },
  {
   "q": "Outre ses téléphones, quel produit l'entreprise Nokia a-t-elle fabriqué ?",
@@ -312,7 +550,14 @@
    "Des skis de fond",
    "Des motoneiges"
   ],
-  "forme": "des objets au pluriel, avec « Des » + matière (ex. : Des gants en laine)"
+  "forme": "des objets au pluriel, avec « Des » + matière (ex. : Des gants en laine)",
+  "mensonges_robot": [
+   "Des chaises en bois",
+   "Des luges en acier",
+   "Des seaux en zinc",
+   "Des casques en cuir",
+   "Des traîneaux en bois"
+  ]
  },
  {
   "q": "Avant les motos et les voitures, Suzuki fabriquait…",
@@ -321,7 +566,14 @@
    "Des machines à coudre",
    "Des moulins à vent"
   ],
-  "forme": "« Des » + machines + « à » + verbe (ex. : Des presses à imprimer)"
+  "forme": "« Des » + machines + « à » + verbe (ex. : Des presses à imprimer)",
+  "mensonges_robot": [
+   "Des machines à écrire",
+   "Des machines à laver",
+   "Des moulins à café",
+   "Des presses à huile",
+   "Des fours à pain"
+  ]
  },
  {
   "q": "Le ketchup descend d'une sauce chinoise à base de quoi ?",
@@ -330,7 +582,14 @@
    "Haricots rouges",
    "Algues séchées"
   ],
-  "forme": "un nom + adjectif, sans article (ex. : Soja grillé)"
+  "forme": "un nom + adjectif, sans article (ex. : Soja grillé)",
+  "mensonges_robot": [
+   "Riz fermenté",
+   "Piment séché",
+   "Gingembre confit",
+   "Tofu fermenté",
+   "Chou salé"
+  ]
  },
  {
   "q": "Botaniquement, la cacahuète appartient à quelle famille ?",
@@ -339,7 +598,14 @@
    "Les rosacées",
    "Les solanacées"
   ],
-  "forme": "une famille botanique au pluriel, avec « Les » (ex. : Les cucurbitacées)"
+  "forme": "une famille botanique au pluriel, avec « Les » (ex. : Les cucurbitacées)",
+  "mensonges_robot": [
+   "Les fagacées",
+   "Les euphorbiacées",
+   "Les brassicacées",
+   "Les astéracées",
+   "Les poacées"
+  ]
  },
  {
   "q": "Le mot « pedigree » vient de la forme d'un quoi sur les arbres généalogiques ?",
@@ -348,7 +614,14 @@
    "Une patte de lion",
    "Une corne de bélier"
   ],
-  "forme": "« Un » + partie d'animal + « de » + animal (ex. : Un museau de renard)"
+  "forme": "« Un » + partie d'animal + « de » + animal (ex. : Un museau de renard)",
+  "mensonges_robot": [
+   "Un bec de cigogne",
+   "Un sabot de cheval",
+   "Un bois de cerf",
+   "Un croc de loup",
+   "Un ergot de coq"
+  ]
  },
  {
   "q": "Le mot « chandail » vient du nom des marchands de quoi aux Halles ?",
@@ -357,7 +630,14 @@
    "De laine",
    "De lin"
   ],
-  "forme": "« De » (« D' » devant voyelle) + un nom de denrée (ex. : D'orge)"
+  "forme": "« De » (« D' » devant voyelle) + un nom de denrée (ex. : D'orge)",
+  "mensonges_robot": [
+   "D'oignons",
+   "De poireaux",
+   "De navets",
+   "De sel",
+   "De miel"
+  ]
  },
  {
   "q": "À Athènes, on votait l'exil d'un citoyen en inscrivant son nom sur quoi ?",
@@ -366,7 +646,14 @@
    "Une tablette de cire",
    "Une feuille d'olivier"
   ],
-  "forme": "« Un » + objet + complément (ex. : Un éclat de marbre)"
+  "forme": "« Un » + objet + complément (ex. : Un éclat de marbre)",
+  "mensonges_robot": [
+   "Un morceau de papyrus",
+   "Un rouleau de parchemin",
+   "Un carré de cuir",
+   "Un disque de bronze",
+   "Un bout d'écorce"
+  ]
  },
  {
   "q": "Pourquoi les prétendants aux magistratures romaines ont-ils donné leur nom au « candidat » ?",
@@ -375,7 +662,14 @@
    "Ils offraient des chandelles",
    "Ils avaient la tête rasée"
   ],
-  "forme": "une phrase : « Ils » + verbe + objet (ex. : Ils brandissaient des bannières)"
+  "forme": "une phrase : « Ils » + verbe + objet (ex. : Ils brandissaient des bannières)",
+  "mensonges_robot": [
+   "Ils portaient une toge pourpre",
+   "Ils portaient une couronne de laurier",
+   "Ils marchaient pieds nus",
+   "Ils juraient sur un autel",
+   "Ils agitaient des rameaux d'olivier"
+  ]
  },
  {
   "q": "Quel pionnier français a inventé le mot « avion » ?",
@@ -384,7 +678,14 @@
    "Louis Blériot",
    "Henri Giffard"
   ],
-  "forme": "un prénom suivi d'un nom de famille (ex. : Henri Farman)"
+  "forme": "un prénom suivi d'un nom de famille (ex. : Henri Farman)",
+  "mensonges_robot": [
+   "Gustave Eiffel",
+   "Gabriel Voisin",
+   "Alberto Santos-Dumont",
+   "Hubert Latham",
+   "Léon Bollée"
+  ]
  },
  {
   "q": "Le dollar descend du « thaler », monnaie frappée dans quelle vallée de Bohême ?",
@@ -393,7 +694,14 @@
    "Karlsbad",
    "Pilsen"
   ],
-  "forme": "un nom de ville ou de vallée en un mot (ex. : Marienthal)"
+  "forme": "un nom de ville ou de vallée en un mot (ex. : Marienthal)",
+  "mensonges_robot": [
+   "Eger",
+   "Brünn",
+   "Reichenberg",
+   "Kuttenberg",
+   "Elbogen"
+  ]
  },
  {
   "q": "Le mot « denim » vient de quoi ?",
@@ -402,7 +710,14 @@
    "De Denver",
    "De Dinan"
   ],
-  "forme": "« De » + nom de ville, sans article (ex. : De Toulon)"
+  "forme": "« De » + nom de ville, sans article (ex. : De Toulon)",
+  "mensonges_robot": [
+   "De Nantes",
+   "De Dijon",
+   "De Digne",
+   "De Dax",
+   "De Dunkerque"
+  ]
  },
  {
   "q": "Que signifie littéralement « emoji » en japonais ?",
@@ -411,7 +726,14 @@
    "Visage-bulle",
    "Humeur-dessin"
   ],
-  "forme": "deux noms reliés par un trait d'union, sans article (ex. : Sourire-code)"
+  "forme": "deux noms reliés par un trait d'union, sans article (ex. : Sourire-code)",
+  "mensonges_robot": [
+   "Dessin-mot",
+   "Signe-visage",
+   "Icône-geste",
+   "Cœur-lettre",
+   "Pixel-sourire"
+  ]
  },
  {
   "q": "Comment s'appelle la fleur géante qui sent la chair en décomposition, surnommée « fleur cadavre » ?",
@@ -420,7 +742,14 @@
    "Le nénuphar géant",
    "L'orchidée-fantôme"
   ],
-  "forme": "« L' » + nom de fleur + adjectif (ex. : L'iris colossal)"
+  "forme": "« L' » + nom de fleur + adjectif (ex. : L'iris colossal)",
+  "mensonges_robot": [
+   "L'orchidée noire",
+   "L'amaryllis colossal",
+   "L'orchidée funèbre",
+   "L'ancolie funèbre",
+   "L'hortensia géant"
+  ]
  },
  {
   "q": "Comment s'appelle l'embout en plastique ou en métal au bout d'un lacet ?",
@@ -429,7 +758,14 @@
    "La barrette",
    "Le fuseau"
   ],
-  "forme": "« Le » + un seul nom d'objet (ex. : Le rivet)"
+  "forme": "« Le » + un seul nom d'objet (ex. : Le rivet)",
+  "mensonges_robot": [
+   "Le crochet",
+   "Le fermoir",
+   "Le passant",
+   "Le piton",
+   "Le mousqueton"
+  ]
  },
  {
   "q": "Comment appelle-t-on le signe « ‽ », mélange de point d'interrogation et d'exclamation ?",
@@ -438,7 +774,14 @@
    "Le point d'ironie",
    "L'exclamatif"
   ],
-  "forme": "« L' » + un seul mot savant, sans espace (ex. : L'ampersand)"
+  "forme": "« L' » + un seul mot savant, sans espace (ex. : L'ampersand)",
+  "mensonges_robot": [
+   "L'astérisme",
+   "L'octothorpe",
+   "L'obèle",
+   "L'esperluette",
+   "L'ellipse"
+  ]
  },
  {
   "q": "Comment s'appelle l'espace lisse situé entre les deux sourcils ?",
@@ -447,7 +790,14 @@
    "Le tragus",
    "L'hélix"
   ],
-  "forme": "« La » + un terme d'anatomie en un mot (ex. : La fontanelle)"
+  "forme": "« La » + un terme d'anatomie en un mot (ex. : La fontanelle)",
+  "mensonges_robot": [
+   "La luette",
+   "La fossette",
+   "La columelle",
+   "La pommette",
+   "La commissure"
+  ]
  },
  {
   "q": "Comment s'appelle la petite gouttière entre le nez et la lèvre supérieure ?",
@@ -456,7 +806,14 @@
    "La lunule",
    "Le frein"
   ],
-  "forme": "« Le » + un terme d'anatomie en un mot (ex. : Le canthus)"
+  "forme": "« Le » + un terme d'anatomie en un mot (ex. : Le canthus)",
+  "mensonges_robot": [
+   "Le vermillon",
+   "Le lobule",
+   "Le gonion",
+   "Le pogonion",
+   "Le trigone"
+  ]
  },
  {
   "q": "Comment nomme-t-on les taches lumineuses qu'on voit en se frottant les yeux ?",
@@ -465,7 +822,14 @@
    "Des scotomes",
    "Des éclairs rétiniens"
   ],
-  "forme": "un terme savant au pluriel, avec « Des » (ex. : Des myodésopsies)"
+  "forme": "un terme savant au pluriel, avec « Des » (ex. : Des myodésopsies)",
+  "mensonges_robot": [
+   "Des diplopies",
+   "Des métamorphopsies",
+   "Des nystagmus",
+   "Des mydriases",
+   "Des amauroses"
+  ]
  },
  {
   "q": "Comment s'appelle l'odeur de la terre sèche après la pluie ?",
@@ -474,7 +838,14 @@
    "L'ozonisme",
    "L'humosphère"
   ],
-  "forme": "« Le » + un mot savant en un mot (ex. : Le géosol)"
+  "forme": "« Le » + un mot savant en un mot (ex. : Le géosol)",
+  "mensonges_robot": [
+   "Le pluviol",
+   "Le humusol",
+   "Le nimbosol",
+   "Le terrabrume",
+   "Le pluviosol"
+  ]
  },
  {
   "q": "Comment appelle-t-on une phrase qui contient toutes les lettres de l'alphabet ?",
@@ -483,7 +854,14 @@
    "Un abécédaire",
    "Un holorime"
   ],
-  "forme": "« Un » + un terme de langue en un mot (ex. : Un palindrome)"
+  "forme": "« Un » + un terme de langue en un mot (ex. : Un palindrome)",
+  "mensonges_robot": [
+   "Un lipogramme",
+   "Un acrostiche",
+   "Un calembour",
+   "Un tautogramme",
+   "Un pléonasme"
+  ]
  },
  {
   "q": "Quelle lettre Georges Perec a-t-il totalement évitée dans « La Disparition » ?",
@@ -492,7 +870,14 @@
    "La lettre a",
    "La lettre s"
   ],
-  "forme": "« La » + mot « lettre » + une minuscule (ex. : La lettre t)"
+  "forme": "« La » + mot « lettre » + une minuscule (ex. : La lettre t)",
+  "mensonges_robot": [
+   "La lettre i",
+   "La lettre u",
+   "La lettre r",
+   "La lettre n",
+   "La lettre m"
+  ]
  },
  {
   "q": "Quel pays est le seul à avoir un drapeau national qui n'est pas rectangulaire ?",
@@ -501,7 +886,14 @@
    "Le Bhoutan",
    "Le Sri Lanka"
   ],
-  "forme": "un pays avec « Le » (ex. : Le Laos)"
+  "forme": "un pays avec « Le » (ex. : Le Laos)",
+  "mensonges_robot": [
+   "Le Pakistan",
+   "Le Bangladesh",
+   "Le Cambodge",
+   "Le Vietnam",
+   "Le Pérou"
+  ]
  },
  {
   "q": "« Canada » vient d'un mot iroquoien signifiant…",
@@ -510,7 +902,14 @@
    "Grande rivière",
    "Terre froide"
   ],
-  "forme": "un seul nom commun, sans article (ex. : Colline)"
+  "forme": "un seul nom commun, sans article (ex. : Colline)",
+  "mensonges_robot": [
+   "Forêt",
+   "Montagne",
+   "Plaine",
+   "Rivage",
+   "Vallée"
+  ]
  },
  {
   "q": "Hors du sport, quoi a donné lieu à des médailles olympiques de 1912 à 1948 ?",
@@ -519,7 +918,14 @@
    "Les concours de cuisine",
    "Les défilés militaires"
   ],
-  "forme": "« Les » + nom pluriel + « de » + activité (ex. : Les tournois d'échecs)"
+  "forme": "« Les » + nom pluriel + « de » + activité (ex. : Les tournois d'échecs)",
+  "mensonges_robot": [
+   "Les épreuves de danse",
+   "Les concours de couture",
+   "Les tournois de bridge",
+   "Les concours de coiffure",
+   "Les épreuves de pêche"
+  ]
  },
  {
   "q": "Quelle épreuve collective de traction a été olympique jusqu'en 1920 ?",
@@ -528,7 +934,14 @@
    "Le lancer de tronc",
    "La lutte à la ceinture"
   ],
-  "forme": "« Le » + nom + « à la » + nom (ex. : Le combat à la perche)"
+  "forme": "« Le » + nom + « à la » + nom (ex. : Le combat à la perche)",
+  "mensonges_robot": [
+   "Le tir à la chaîne",
+   "Le tirage à la perche",
+   "Le relais à la corde",
+   "Le duel à la lanière",
+   "Le défi à la sangle"
+  ]
  },
  {
   "q": "Quel nom le ping-pong a-t-il porté à ses débuts en Angleterre ?",
@@ -537,7 +950,14 @@
    "Tap-tap",
    "Table-ball"
   ],
-  "forme": "deux mots anglais à rimes avec trait d'union (ex. : Flip-flap)"
+  "forme": "deux mots anglais à rimes avec trait d'union (ex. : Flip-flap)",
+  "mensonges_robot": [
+   "Bing-bang",
+   "Clip-clap",
+   "Zip-zap",
+   "Slip-slap",
+   "Pop-pip"
+  ]
  },
  {
   "q": "Le badminton doit son nom à quoi ?",
@@ -546,7 +966,14 @@
    "Un inventeur indien",
    "Un village du Pakistan"
   ],
-  "forme": "« Un » + nom + nationalité (ex. : Un duc écossais)"
+  "forme": "« Un » + nom + nationalité (ex. : Un duc écossais)",
+  "mensonges_robot": [
+   "Un roi danois",
+   "Un moine tibétain",
+   "Un chef gallois",
+   "Un poète irlandais",
+   "Un navire écossais"
+  ]
  },
  {
   "q": "Dans quels contenants étaient accrochés les premiers « paniers » de basket-ball ?",
@@ -555,7 +982,14 @@
    "Des seaux de pêcheur",
    "Des corbeilles à linge"
   ],
-  "forme": "« Des » + objet + « à » + fruit au pluriel (ex. : Des cageots à pommes)"
+  "forme": "« Des » + objet + « à » + fruit au pluriel (ex. : Des cageots à pommes)",
+  "mensonges_robot": [
+   "Des seaux à poires",
+   "Des cagettes à fraises",
+   "Des bacs à cerises",
+   "Des corbeilles à raisins",
+   "Des bassines à prunes"
+  ]
  },
  {
   "q": "Quel instrument de musique à base de verres Benjamin Franklin a-t-il inventé ?",
@@ -564,7 +998,14 @@
    "Le violon à clé",
    "La flûte de cristal"
   ],
-  "forme": "« L' » + instrument + « de » + matière (ex. : L'orgue de bambou)"
+  "forme": "« L' » + instrument + « de » + matière (ex. : L'orgue de bambou)",
+  "mensonges_robot": [
+   "L'orgue de porcelaine",
+   "L'ocarina de cristal",
+   "L'accordéon de verre",
+   "L'orgue de cuivre",
+   "L'orgue d'argile"
+  ]
  },
  {
   "q": "Le mot « paparazzi » vient du nom d'un personnage de quel film ?",
@@ -573,7 +1014,14 @@
    "Huit et demi",
    "Les Vitelloni"
   ],
-  "forme": "un titre de film italien avec article (ex. : La Strada)"
+  "forme": "un titre de film italien avec article (ex. : La Strada)",
+  "mensonges_robot": [
+   "Le Guépard",
+   "L'Avventura",
+   "La Notte",
+   "Le Voleur de bicyclette",
+   "Le Fanfaron"
+  ]
  },
  {
   "q": "Comment dit-on en anglais un groupe de corbeaux ?",
@@ -582,7 +1030,14 @@
    "Une « ombre »",
    "Un « conseil »"
   ],
-  "forme": "« Un » + mot anglais « » + traduction (ex. : Un « omen » (présage))"
+  "forme": "« Un » + mot anglais « » + traduction (ex. : Un « omen » (présage))",
+  "mensonges_robot": [
+   "Un « storm » (orage)",
+   "Un « riot » (émeute)",
+   "Un « gang » (bande)",
+   "Un « cloud » (nuage)",
+   "Un « plot » (complot)"
+  ]
  },
  {
   "q": "Comment dit-on en anglais un groupe de hiboux ?",
@@ -591,7 +1046,14 @@
    "Un « sénat »",
    "Une « veillée »"
   ],
-  "forme": "« Un » + nom français entre guillemets « » (ex. : Un « tribunal »)"
+  "forme": "« Un » + nom français entre guillemets « » (ex. : Un « tribunal »)",
+  "mensonges_robot": [
+   "Un « synode »",
+   "Un « chapitre »",
+   "Un « concile »",
+   "Un « congrès »",
+   "Un « conclave »"
+  ]
  },
  {
   "q": "Chez les papillons, où se trouvent notamment les récepteurs du goût ?",
@@ -600,7 +1062,14 @@
    "Sur les ailes",
    "Dans les yeux"
   ],
-  "forme": "« Sur les » + parties du corps au pluriel (ex. : Sur les mandibules)"
+  "forme": "« Sur les » + parties du corps au pluriel (ex. : Sur les mandibules)",
+  "mensonges_robot": [
+   "Sur les écailles",
+   "Sur les ocelles",
+   "Sur les stigmates",
+   "Sur les élytres",
+   "Sur les nervures"
+  ]
  },
  {
   "q": "Où se trouvent les « oreilles » du grillon ?",
@@ -609,7 +1078,14 @@
    "Sous les ailes",
    "À la base des antennes"
   ],
-  "forme": "« Sur » + partie du corps + position (ex. : Sur le thorax arrière)"
+  "forme": "« Sur » + partie du corps + position (ex. : Sur le thorax arrière)",
+  "mensonges_robot": [
+   "Sur les pattes arrière",
+   "Sur l'abdomen avant",
+   "Sur le dos",
+   "Sur le front",
+   "Sur les ailes arrière"
+  ]
  },
  {
   "q": "Quel perroquet néo-zélandais, nocturne, ne sait pas voler ?",
@@ -618,7 +1094,14 @@
    "Le kéa",
    "Le takahé"
   ],
-  "forme": "« Le » + nom d'oiseau en un mot (ex. : Le weka)"
+  "forme": "« Le » + nom d'oiseau en un mot (ex. : Le weka)",
+  "mensonges_robot": [
+   "Le kiwi",
+   "Le tui",
+   "Le moa",
+   "Le pukeko",
+   "Le kaka"
+  ]
  },
  {
   "q": "Quel oiseau australien peut imiter le bruit d'une tronçonneuse ?",
@@ -627,7 +1110,14 @@
    "L'émeu",
    "Le casoar"
   ],
-  "forme": "« L' » + nom composé avec trait d'union (ex. : L'étourneau-moqueur)"
+  "forme": "« L' » + nom composé avec trait d'union (ex. : L'étourneau-moqueur)",
+  "mensonges_robot": [
+   "L'oiseau-mouche",
+   "L'oiseau-cloche",
+   "L'oiseau-secrétaire",
+   "L'oiseau-tonnerre",
+   "L'oiseau-tailleur"
+  ]
  },
  {
   "q": "Quel mammifère pond des œufs et possède un éperon venimeux ?",
@@ -636,7 +1126,14 @@
    "Le tatou",
    "Le koala"
   ],
-  "forme": "« L' » + animal en un mot (ex. : L'oryctérope)"
+  "forme": "« L' » + animal en un mot (ex. : L'oryctérope)",
+  "mensonges_robot": [
+   "L'opossum",
+   "L'oryx",
+   "L'orignal",
+   "L'ocelot",
+   "L'otarie"
+  ]
  },
  {
   "q": "Dans un amphithéâtre romain, que désignait un « vomitorium » ?",
@@ -645,7 +1142,14 @@
    "Une salle de banquet",
    "Un puits à eau"
   ],
-  "forme": "« Un » + lieu + « vers » + complément (ex. : Un couloir vers l'arène)"
+  "forme": "« Un » + lieu + « vers » + complément (ex. : Un couloir vers l'arène)",
+  "mensonges_robot": [
+   "Un escalier vers les caves",
+   "Un tunnel vers le forum",
+   "Un couloir vers les latrines",
+   "Un chemin vers le fleuve",
+   "Un pont vers les thermes"
+  ]
  },
  {
   "q": "Quel métier manuel Louis XVI pratiquait-il en passe-temps ?",
@@ -654,7 +1158,14 @@
    "La poterie",
    "La verrerie"
   ],
-  "forme": "« La » + nom de métier d'artisanat en -erie (ex. : La menuiserie)"
+  "forme": "« La » + nom de métier d'artisanat en -erie (ex. : La menuiserie)",
+  "mensonges_robot": [
+   "La cordonnerie",
+   "La boulangerie",
+   "La tonnellerie",
+   "La bijouterie",
+   "La vannerie"
+  ]
  },
  {
   "q": "Isaac Newton a longtemps dirigé quelle institution, traquant les faux-monnayeurs ?",
@@ -663,7 +1174,14 @@
    "La Banque d'Angleterre",
    "La Poste royale"
   ],
-  "forme": "« La » + institution + adjectif (ex. : La Douane anglaise)"
+  "forme": "« La » + institution + adjectif (ex. : La Douane anglaise)",
+  "mensonges_robot": [
+   "La Marine royale",
+   "La Bourse londonienne",
+   "La Garde royale",
+   "La Loterie royale",
+   "La Chancellerie anglaise"
+  ]
  },
  {
   "q": "À quoi sert le petit trou dans le capuchon d'un stylo Bic ?",
@@ -672,7 +1190,14 @@
    "Équilibrer la pression",
    "Faire sécher l'encre"
   ],
-  "forme": "un infinitif + complément de 3-4 mots (ex. : Limiter le poids du capuchon)"
+  "forme": "un infinitif + complément de 3-4 mots (ex. : Limiter le poids du capuchon)",
+  "mensonges_robot": [
+   "Refroidir la pointe en écrivant",
+   "Accrocher un cordon de sécurité",
+   "Guider les doigts sur le stylo",
+   "Éviter les bulles dans l'encre",
+   "Servir de sifflet de secours"
+  ]
  },
  {
   "q": "Quel métier exerçait Vincenzo Peruggia, voleur de la Joconde en 1911 ?",
@@ -681,7 +1206,14 @@
    "Plombier",
    "Garçon de café"
   ],
-  "forme": "un métier en un mot, sans article (ex. : Menuisier)"
+  "forme": "un métier en un mot, sans article (ex. : Menuisier)",
+  "mensonges_robot": [
+   "Maçon",
+   "Cordonnier",
+   "Électricien",
+   "Boulanger",
+   "Tailleur"
+  ]
  },
  {
   "q": "Peyo a inventé le mot « schtroumpf » en demandant de lui passer quoi à table ?",
@@ -690,7 +1222,14 @@
    "Le beurre",
    "Le poivre"
   ],
-  "forme": "« Le » + un aliment ou condiment (ex. : Le vinaigre)"
+  "forme": "« Le » + un aliment ou condiment (ex. : Le vinaigre)",
+  "mensonges_robot": [
+   "Le miel",
+   "Le pain",
+   "Le sucre",
+   "Le fromage",
+   "Le vin"
+  ]
  },
  {
   "q": "Quel prénom Walt Disney voulait-il d'abord donner à Mickey Mouse ?",
@@ -699,7 +1238,14 @@
    "Montgomery",
    "Maurice"
   ],
-  "forme": "un prénom anglais en un mot (ex. : Archibald)"
+  "forme": "un prénom anglais en un mot (ex. : Archibald)",
+  "mensonges_robot": [
+   "Milton",
+   "Marvin",
+   "Montague",
+   "Murray",
+   "Marmaduke"
+  ]
  },
  {
   "q": "Winnie l'ourson doit son nom à une ourse du zoo de Londres, baptisée d'après quelle ville ?",
@@ -708,7 +1254,14 @@
    "Winchester",
    "Vancouver"
   ],
-  "forme": "une ville en un mot (ex. : Calgary)"
+  "forme": "une ville en un mot (ex. : Calgary)",
+  "mensonges_robot": [
+   "Edmonton",
+   "Toronto",
+   "Ottawa",
+   "Montréal",
+   "Regina"
+  ]
  },
  {
   "q": "Quel prénom Conan Doyle envisageait-il d'abord pour Sherlock Holmes ?",
@@ -717,6 +1270,13 @@
    "Sherwood",
    "Shelton"
   ],
-  "forme": "un nom en un mot commençant par « Sh » (ex. : Shackleton)"
+  "forme": "un nom en un mot commençant par « Sh » (ex. : Shackleton)",
+  "mensonges_robot": [
+   "Sheridan",
+   "Shepherd",
+   "Sherborne",
+   "Shaftesbury",
+   "Shelley"
+  ]
  }
 ]

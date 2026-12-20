@@ -87,11 +87,11 @@ def main():
     assert jeu.repondre(jt[1], b) is None
     avancer_jusqua(jeu, "reveal")
     g = [jeu.joueurs[i]["gain"] for i in ids]
-    assert g == [G(jeu, 200), G(jeu, 100), G(jeu, 50), 0], g
+    assert g == [G(jeu, server.CHRONO_MAX), G(jeu, server.CHRONO_MIN), G(jeu, 50), 0], g
     r = jeu.resultat
     assert [r["bien"][i] for i in ids] == [4, 4, 2, 0] and r["detail"] == jeu.q["brut"]["detail"] and r["bonne"] == b
     assert jeu.joueurs[ids[0]]["stats"]["bonnes"] == 1 and jeu.joueurs[ids[2]]["stats"]["fausses"] == 1
-    print("2. barème 200 / 100 / 50 / 0 (×%s) : ok" % jeu.mult(), g)
+    print("2. barème %d / %d / 50 / 0 (×%s) : ok" % (server.CHRONO_MAX, server.CHRONO_MIN, jeu.mult()), g)
 
     # 3. À ×1 (manche 1), un élément bien placé vaut bien 25 points ; 2 bien placés, rapides ou non, 50 sans prime.
     jeu, jt, ids = preparer(banques, n=2, numero=1)

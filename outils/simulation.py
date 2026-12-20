@@ -3,11 +3,14 @@
 Usage : python outils/simulation.py [nombre de parties par configuration]
 Contrôle : toutes les étapes s'enchaînent jusqu'à « final », chaque question est annoncée, « Qui dans le salon ? »
 n'est jamais proposé à deux joueurs, « Tous contre le roi » jamais à deux, jamais avant la manche 4 ni en finale, les points montent de manche en manche, la remise des prix a lieu.
-Plus ou moins : la bonne proposition suit l'ordre d'affichage tiré au sort, gains de 50 à 150 × mult ou 0.
+Plus ou moins : la bonne proposition suit l'ordre d'affichage tiré au sort, gains de 20 à 180 × mult (POINTS_RAPIDE) ou 0.
 Chronologie express : barème vérifié, mélange jamais déjà dans le bon ordre.
 Le Tiroir à indices ne révèle rien avant la fin de la question et paie selon l'indice affiché à la validation.
 Le Hold-up : au plus une fois par partie, à 3 joueurs et 4 manches au moins, jamais après la première manche ni juste avant
 la finale, braqueur = dernière place, points conservés (le butin passe de la cible au braqueur), puis la pause.
+Joueurs robots (2 humains + 1 robot de chaque niveau, puis 1 humain + 5 robots) : le jeu ne les attend jamais (question
+abrégée dès que les humains ont répondu, pause, vote, thème, cible du Hold-up), chaque robot répond dans chaque type de
+manche, et sur l'ensemble les robots forts marquent nettement plus que les nuls.
 """
 import io
 import os
@@ -21,13 +24,24 @@ import server  # noqa: E402
 horloge = [1000.0]
 server.time.time = lambda: horloge[0]
 HOLDUPS = []          # Le Hold-up : (joueurs, manches, réussi ou non) pour chaque braquage simulé
+POINTS_ROBOTS = {}    # niveau -> points de fin de partie de chaque robot simulé
+REPONSES_ROBOTS = {}  # (niveau, type de manche) -> nombre de réponses (sert au Tiroir, où un robot peut se taire)
+MARGE = 0.8           # tolérance (secondes) due au pas de la fausse horloge
 
 
-def partie(n_joueurs, manches, questions, banques):
+def partie(n_joueurs, manches, questions, banques, robots=()):
+    """n_joueurs humains simulés, plus un robot par niveau de « robots »."""
     jeu = server.Jeu(banques, memoire=False)
     jeu.config = {"manches": manches, "questions": questions, "explications": True}
     jeu.plan = jeu._plan()
     jetons = [jeu.rejoindre("J%d" % i, "")[0] for i in range(n_joueurs)]
+    for niveau in robots:
+        assert jeu.api_robot({"action": "ajouter", "niveau": niveau})[0] is None
+    ids_robots = [i for i, j in jeu.joueurs.items() if j["robot"]]
+    humains = [j for j in jeu.joueurs.values() if not j["robot"]]
+    repondu = {}          # (id du robot, type de manche) : le robot a répondu au moins une fois
+    attente = None        # (phase, heure) depuis laquelle plus aucun humain n'est attendu
+    n_joueurs += len(robots)
     assert jeu.lancer() is None
     phases, t0, prec, types, mults = [], horloge[0], None, [], []
     total_avant = None
@@ -36,6 +50,46 @@ def partie(n_joueurs, manches, questions, banques):
         jeu.avancer()
         e = jeu.etat(jetons[0], "x")           # l'état doit toujours pouvoir être fabriqué
         cle = (jeu.phase, jeu.i_manche, jeu.i_q, (jeu.annonce or {}).get("genre") if jeu.phase == "annonce" else None)
+        if ids_robots:
+            # Les robots ne font jamais attendre : dès que plus aucun humain n'est attendu, la phase finit vite.
+            ph = jeu.phase
+            libre = None
+            if ph in ("vote", "ecrire") or (ph == "question" and jeu.type != "roi"):
+                libre = all(j["reponse"] is not None for j in humains) and server.T_COMPLET
+            elif ph == "question" and jeu.type == "roi":    # plus aucun humain ne peut répondre : le robot se dépêche
+                libre = all(jeu._bloque_roi(j["id"]) for j in humains) and 1.5 + server.T_COMPLET
+            elif ph == "holdup_duel":                       # duel humain contre robot : l'humain a joué
+                h = jeu.holdup
+                duel = [jeu.joueurs[i] for i in (h["braqueur"], h["cible"])]
+                libre = (any(j["robot"] for j in duel) and all(j["id"] in h["reponses"] for j in duel if not j["robot"])
+                         and any(not j["robot"] for j in duel) and 1.5 + server.T_COMPLET)
+            elif ph == "pause":
+                libre = all(j["id"] in jeu.prets for j in humains) and 1.2
+            elif ph == "theme" and jeu.decideur in ids_robots:
+                libre = server.T_ROBOT_RAPIDE[1] + 2.5
+            elif ph == "holdup_cible" and jeu.holdup["braqueur"] in ids_robots:
+                libre = server.T_ROBOT_RAPIDE[1] + server.T_HOLDUP_CHOISI
+            if libre:
+                attente = attente if attente and attente[0] == (ph, jeu.i_manche, jeu.i_q) else ((ph, jeu.i_manche, jeu.i_q), horloge[0], libre)
+                assert horloge[0] - attente[1] <= attente[2] + MARGE, "le jeu attend un robot en %s (%s)" % (ph, jeu.type)
+            if jeu.phase == "reveal" and cle != prec:
+                for i in ids_robots:
+                    j = jeu.joueurs[i]
+                    if j["reponse"] is not None or (jeu.type == "tiroir" and i in jeu.q["reponses"]):
+                        repondu[(i, jeu.type)] = True
+                        cle_n = (j["robot"], jeu.type)
+                        REPONSES_ROBOTS[cle_n] = REPONSES_ROBOTS.get(cle_n, 0) + 1
+                    if jeu.type == "roi":
+                        equipe = [x for x in jeu.joueurs.values() if x["id"] != jeu.roi]
+                        if i != jeu.roi and any(not x["robot"] for x in equipe):
+                            assert j["reponse"] is None, "un robot de l'équipe du roi a répondu"
+                        # il se tait exprès (il laisse les humains, ou un autre robot, répondre pour l'équipe),
+                        # ou il a été devancé : l'autre camp a trouvé, ou un coéquipier a répondu
+                        d = jeu.duel
+                        if i != jeu.roi and (any(not x["robot"] for x in equipe) or i != min(x["id"] for x in equipe)):
+                            repondu[(i, jeu.type)] = True
+                        if d["gagnant"] or d["camps"][jeu.camp(i)]["par"] is not None:
+                            repondu[(i, jeu.type)] = True
         if cle != prec:
             if jeu.phase in ("question", "ecrire"):
                 assert prec[0] == "annonce", "question non annoncée : %s après %s" % (cle, prec)
@@ -118,13 +172,19 @@ def partie(n_joueurs, manches, questions, banques):
             gagnant = jeu.resultat["gagnant"]
             assert len(equipe) == 1 and (gagnant == "equipe") == (equipe.pop() > 0) and (gagnant == "roi") == (g[jeu.roi] > 0), (gagnant, g)
         if jeu.phase == "reveal" and jeu.type == "plusmoins" and cle != getattr(partie, "vu", None):
-            partie.vu = cle                     # Plus ou moins : la bonne proposition affichée est celle de la banque, gains de 50 à 150 × mult
+            partie.vu = cle                     # Plus ou moins : la bonne proposition affichée est celle de la banque, gains de 20 à 180 × mult (POINTS_RAPIDE)
             brut, opts = jeu.q["brut"], jeu.saisie["options"]
             assert len(opts) == 2 and opts[jeu.resultat["bonne"]]["texte"] == brut[brut["bonne"]], (opts, brut)
             hausse = lambda x: int(round(x * jeu.mult() / 10.0)) * 10
             for j in jeu.joueurs.values():
                 juste = j["reponse"] == jeu.resultat["bonne"]
-                assert (j["gain"] == 0) if not juste else hausse(50) <= j["gain"] <= hausse(150), (j["reponse"], j["gain"])
+                mini, maxi = server.POINTS_RAPIDE["plusmoins"]
+                assert (j["gain"] == 0) if not juste else hausse(mini) <= j["gain"] <= hausse(maxi), (j["reponse"], j["gain"])
+        if jeu.phase == "question" and jeu.type == "lettres":      # Lettre par lettre : un mode, toutes les lettres des textes dévoilés
+            d = jeu.saisie["devoile"]
+            assert d["mode"] in server.DEVOILE_MODES and d["lettres"] and d["depart"] + d["pas"] * len(d["lettres"]) <= server.T_DEVOILE + 0.01, d
+            textes = ([jeu.q["texte"]] if d["mode"] != "reponses" else []) + ([o["texte"] for o in jeu.saisie["options"]] if d["mode"] != "question" else [])
+            assert {server.base_lettre(c) for t in textes for c in t if c.isalnum()} == set(d["lettres"]), d
         if jeu.phase == "question" and jeu.type == "chrono":       # jamais déjà dans le bon ordre
             assert jeu.q["bonne"] != [0, 1, 2, 3] and sorted(jeu.q["bonne"]) == [0, 1, 2, 3]
         if jeu.phase == "reveal" and jeu.type == "chrono" and cle != getattr(partie, "vu", None):
@@ -133,7 +193,7 @@ def partie(n_joueurs, manches, questions, banques):
             for i, j in jeu.joueurs.items():
                 base = jeu.joueurs[i]["gain"] / jeu.mult()
                 assert r["bien"][i] in (0, 1, 2, 4), r["bien"]
-                assert (95 <= base <= 205) if r["bien"][i] == 4 else abs(base - 25 * r["bien"][i]) <= 5, (r["bien"][i], j["gain"])
+                assert (75 <= base <= 255) if r["bien"][i] == 4 else abs(base - 25 * r["bien"][i]) <= 5, (r["bien"][i], j["gain"])
         assert horloge[0] - t0 < 3 * 3600, "partie interminable, bloquée en " + jeu.phase
     e = jeu.etat(jetons[0], "x")
     assert sorted(e["prix"]["ordre"]) == sorted(jeu.joueurs) and "prix" in phases
@@ -147,7 +207,14 @@ def partie(n_joueurs, manches, questions, banques):
     assert mults == sorted(mults) and mults[0] == 1 and mults[-1] == server.MULT_FINALE, mults
     assert len(types) == manches, types
     assert all(a != b for a, b in zip(types, types[1:])), types      # jamais deux fois de suite la même manche
+    for i in ids_robots:                       # chaque robot a répondu dans chaque type de manche joué (Tiroir : voir main)
+        for t in set(types) - {"tiroir"}:
+            assert repondu.get((i, t)), "le robot %s n'a jamais répondu dans la manche %s" % (jeu.joueurs[i]["robot"], t)
+        POINTS_ROBOTS.setdefault(jeu.joueurs[i]["robot"], []).append(jeu.joueurs[i]["points"])
     return (horloge[0] - t0) / 60.0, types, phases.count("intermede"), jeu.plan.count("impose")
+
+
+ROBOTS_NIVEAUX = ("fort", "moyen", "nul")
 
 
 def main():
@@ -166,6 +233,19 @@ def main():
                   % (nj, nom, min(d), max(d), sum(d) / n, sum(x[2] for x in r) / n, sum(x[3] for x in r) / n, " ".join(vues)))
     print("Le Hold-up : %d braquage(s) dont %d réussi(s) ; jamais à 2 joueurs ni sous 4 manches : %s"
           % (len(HOLDUPS), sum(1 for x in HOLDUPS if x[2]), all(x[0] >= 3 and x[1] >= 4 for x in HOLDUPS)))
+    # Joueurs robots : 2 humains + un robot de chaque niveau, puis 1 humain + 5 robots, sur des parties Normales et Longues.
+    types_vus, n_parties = set(), 0
+    for humains, robots in ((2, ("nul", "moyen", "fort")), (1, ("fort", "moyen", "nul", "fort", "nul"))):
+        for manches, questions in ((6, 5), (8, 6), (12, 4)):
+            for _ in range(max(2, n)):
+                types_vus |= set(partie(humains, manches, questions, banques, robots)[1])
+                n_parties += 1
+    moy = {k: sum(v) / float(len(v)) for k, v in POINTS_ROBOTS.items()}
+    print("Robots : points moyens en fin de partie : %s (%d parties)" % (
+        ", ".join("%s %d" % (k, moy[k]) for k in ("fort", "moyen", "nul")), n_parties))
+    assert moy["fort"] > 1.5 * moy["nul"] and moy["fort"] > moy["moyen"] > moy["nul"], moy
+    if "tiroir" in types_vus:                  # au Tiroir un robot peut se taire, mais chaque niveau y répond
+        assert all(REPONSES_ROBOTS.get((k, "tiroir")) for k in ROBOTS_NIVEAUX), REPONSES_ROBOTS
     print("Tout s'enchaîne sans erreur.")
 
 

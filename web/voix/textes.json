@@ -13,7 +13,7 @@
  "scores.milieu.7": "Voilà les comptes ! Certains sont aux anges, d'autres font semblant de ne pas regarder. J'adore cette ambiance.",
  "regle.qcm.1": "Une question, plusieurs réponses, et une seule est la bonne. Touchez-la sur votre téléphone. Plus vous répondez vite, plus ça rapporte.",
  "regle.vf.1": "Je vous affiche une affirmation. Sur votre téléphone, touchez Vrai, ou touchez Faux. Et attention : ça va très vite.",
- "regle.intrus.1": "Je vous montre quatre propositions. Trois ont un point commun, la quatrième n'a rien à faire là. Touchez l'intrus sur votre téléphone, le plus vite possible.",
+ "regle.intrus.1": "Quatre propositions, et pas de question. Trois ont un point commun, la quatrième n'a rien à faire là. À vous de deviner pourquoi, et de toucher l'intrus, le plus vite possible.",
  "regle.menteur.1": "Ça se joue en deux temps. D'abord, vous inventez tous une fausse réponse à ma question. Ensuite, je mélange vos mensonges avec la vraie réponse, et il faut retrouver la vraie. Des points si vous trouvez la vérité, et des points chaque fois que quelqu'un croit à votre mensonge.",
  "regle.qui.1": "Je pose une question sur vous. Sur votre téléphone, votez pour la personne du salon qui correspond le mieux. Si vous votez comme la majorité, vous marquez des points.",
  "regle.carte.1": "La dernière place du classement choisit le thème sur son téléphone. Ensuite, c'est comme le QCM : une seule bonne réponse, et la rapidité paie.",
@@ -379,5 +379,17 @@
  "prix.annonce.1.1": "Et à la première place… bien sûr…",
  "prix.annonce.1.2": "Et donc, tout en haut du podium, la grande victoire de la soirée revient à…",
  "prix.classement.1": "Et voici le classement final !",
- "prix.classement.2": "Le classement final, avec tous les points. Bravo à tous !"
+ "prix.classement.2": "Le classement final, avec tous les points. Bravo à tous !",
+ "intro.lettres.1": "Lettre par lettre ! Le texte arrive en morceaux, à vous de deviner la suite.",
+ "intro.lettres.2": "Lettre par lettre : ici, les plus malins répondent avant de tout lire.",
+ "regle.lettres.1": "Les lettres apparaissent une à une. Parfois la question, parfois les réponses, parfois les deux. Répondez dès que vous avez deviné : plus c'est tôt, plus ça rapporte.",
+ "intrus.raison.1": "Ah oui, c'était ça !",
+ "intrus.raison.2": "Ah, maintenant qu'on le dit, c'est logique.",
+ "intrus.raison.3": "Évidemment ! Quand on sait, ça paraît simple.",
+ "intrus.raison.4": "Il fallait le voir, celui-là !",
+ "intrus.raison.5": "Bien sûr ! Comment a-t-on pu hésiter ?",
+ "intrus.raison.6": "Ah oui… vu comme ça, forcément.",
+ "intrus.personne.1": "Personne ! Pourtant, une fois qu'on le sait, c'est d'une logique…",
+ "intrus.personne.2": "Aucun de vous ! Lisez bien l'explication, et faites semblant d'avoir su.",
+ "intrus.personne.3": "Raté pour tout le monde. Ah, il était bien caché, celui-là."
 }

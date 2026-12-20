@@ -101,8 +101,9 @@ Fait et testé en simulation (parties complètes sans erreur, jamais sur de vrai
       (config.json : `manches`, `questions`, `explications`). Case « Jean-Mi lit les règles » (cochée par défaut).
       Le présentateur ne doit jamais annoncer un nombre qui peut être faux.
     - Voix double de la dernière place au vote : seulement à partir de 3 joueurs (`vote.double`).
-    - Rapidité (QCM, intrus, carte) : de 50 points (dernière seconde) à 200 (immédiat) ; Vrai ou Faux : 50 à 150. Pesée : 400 pour la
-      valeur exacte au lieu de 200, réplique `pesee.pile`.
+    - Rapidité (20 décembre 2026, demande du propriétaire : « plus de différence ») : `POINTS_RAPIDE` dans server.py, courbe AU CARRÉ
+      (les premières secondes valent beaucoup plus) : QCM, intrus, carte, lettres de 20 à 250 ; Vrai ou Faux et Plus ou moins de 20 à 180 ;
+      Chronologie tout juste de 80 à 250 (`CHRONO_MIN/MAX`). Pesée : 400 pour la valeur exacte au lieu de 200, réplique `pesee.pile`.
     - Remise des prix sur un podium 3D (`P.podium`, `P.medaille`, `P.coupe` dans plateau.js) : médailles au cou, Jean-Mi apporte
       la coupe au premier. Puis `trophees` : un prix spécial par joueur tiré des statistiques de la partie (`TROPHEES`,
       `_prix_speciaux` dans server.py, répliques `trophee.<clé>`), différent à chaque partie.
@@ -175,6 +176,24 @@ Fait et testé en simulation (parties complètes sans erreur, jamais sur de vrai
   - Les règles parlées sont longues (`regle.roi` 20,5 s, `regle.chrono` 13,6 s) : la durée de `intro` les suit (`duree_voix`).
   - Pas encore écoutées par le propriétaire.
 - Son (19 décembre 2026) : 153 répliques dites, 6 musiques, public, effets. Voir ci-dessous.
+
+- Ajouts du 20 décembre 2026 (soir), faits en grande partie par des sous-agents, testés par simulation et dans Chromium headless :
+  - « Lettre par lettre » (clé "lettres", banque qcm, 25 s) : le texte se dévoile une lettre (sans accent ni casse) à la fois, partout
+    en même temps ; chaque question tire le mode : question, réponses ou tout (`_devoile`, `DEVOILE_MODES`, `T_DEVOILE` = 14 s ;
+    `devoiler`/`marquerDevoile` dans ecran.html et telephone.html, mêmes règles que `base_lettre` côté serveur).
+  - « L'Intrus » refait : 4 propositions SANS question (`TEXTE_INTRUS`), champ `raison` écrit à la révélation (télé et téléphone),
+    Jean-Mi ne fait que réagir (`intrus.raison`, `intrus.personne`). Banque de 154 questions : 186 écrites par 3 agents (74 reprises de
+    l'ancienne banque), relues chacune par 2 agents À L'AVEUGLE (sans la réponse) ; gardées seulement si les deux trouvent le bon intrus,
+    sûrs, sans second critère sérieux. Pas de relecture humaine.
+  - Règle du propriétaire : Jean-Mi ne lit JAMAIS la question ni la réponse, dans aucune manche.
+  - Joueurs robots (`ROBOTS`, `NOMS_ROBOTS`, `_plan_robot`, `_robots_agir`, POST /api/robot ; boutons « + Nul / Moyen / Fort » sur
+    l'accueil, 🤖 après le nom) : connaissent la réponse 75 / 50 / 25 % du temps, temps de réponse tirés au sort ; comportement par TYPE
+    de saisie (une nouvelle manche à choix marche sans rien écrire), cas à part : roi (robot d'équipe muet), menteur (pioche dans
+    `mensonges_robot` de questions/menteur.json), tiroir, lettres, pesée, Hold-up (un robot braque et peut être ciblé : le fort vise
+    la première place). Le jeu n'attend jamais un robot. Garde-fou : `outils/test_robots.py` échoue si une manche n'a pas de
+    comportement robot. En simulation : fort ≈ 7300 points en fin de partie, moyen ≈ 4300, nul ≈ 3000.
+  - Badge « Points ×N » et « PAS DE VOTE » de l'intro : dessinés sur l'écran géant (`opts.badge` de `P.ecran`), plus en HTML flottant.
+  - `outils/simulation.py 1` dure maintenant environ 20 min (parties avec robots en plus).
 
 ## Son : comment ça marche
 - Le son est activé par défaut, mais les navigateurs ne le laissent démarrer qu'après un premier clic sur l'écran télé

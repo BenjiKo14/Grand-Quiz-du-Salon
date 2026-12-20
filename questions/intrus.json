@@ -1,1002 +1,1696 @@
 [
  {
-  "q": "Trois de ces villes sont des capitales. Laquelle ne l'est pas ?",
   "bonne": "Sydney",
   "fausses": [
    "Canberra",
    "Ottawa",
    "Wellington"
   ],
-  "theme": "géographie"
+  "raison": "Sydney n'est pas une capitale : Canberra, Ottawa et Wellington, si.",
+  "theme": "géographie",
+  "niveau": "facile"
  },
  {
-  "q": "Trois de ces fleuves traversent la France. Lequel non ?",
   "bonne": "Danube",
   "fausses": [
    "Loire",
    "Seine",
    "Garonne"
   ],
-  "theme": "géographie"
+  "raison": "Le Danube ne coule pas en France : la Loire, la Seine et la Garonne, si.",
+  "theme": "géographie",
+  "niveau": "facile"
  },
  {
-  "q": "Trois de ces pays sont en Afrique. Lequel est en Asie ?",
   "bonne": "Vietnam",
   "fausses": [
    "Kenya",
    "Ghana",
    "Sénégal"
   ],
-  "theme": "géographie"
+  "raison": "Le Vietnam est en Asie : le Kenya, le Ghana et le Sénégal sont en Afrique.",
+  "theme": "géographie",
+  "niveau": "facile"
  },
  {
-  "q": "Trois de ces îles font partie des Baléares. Laquelle non ?",
+  "bonne": "Aconcagua",
+  "fausses": [
+   "Cervin",
+   "Eiger",
+   "Jungfrau"
+  ],
+  "raison": "L'Aconcagua se dresse dans les Andes : le Cervin, l'Eiger et la Jungfrau sont dans les Alpes.",
+  "theme": "géographie",
+  "niveau": "moyen"
+ },
+ {
   "bonne": "Corse",
   "fausses": [
    "Majorque",
    "Minorque",
    "Ibiza"
   ],
-  "theme": "géographie"
+  "raison": "La Corse est française : Majorque, Minorque et Ibiza sont des îles espagnoles des Baléares.",
+  "theme": "géographie",
+  "niveau": "moyen"
  },
  {
-  "q": "Trois de ces pays n'ont pas de côte. Lequel en a une ?",
-  "bonne": "Slovénie",
-  "fausses": [
-   "Autriche",
-   "Hongrie",
-   "Slovaquie"
-  ],
-  "theme": "géographie"
- },
- {
-  "q": "Trois de ces sommets sont dans les Alpes. Lequel non ?",
-  "bonne": "Aconcagua",
-  "fausses": [
-   "Mont Blanc",
-   "Cervin",
-   "Eiger"
-  ],
-  "theme": "géographie"
- },
- {
-  "q": "Trois de ces étendues d'eau sont des océans. Laquelle non ?",
-  "bonne": "Méditerranée",
-  "fausses": [
-   "Atlantique",
-   "Pacifique",
-   "Indien"
-  ],
-  "theme": "géographie"
- },
- {
-  "q": "Trois de ces villes sont en Italie. Laquelle est en Espagne ?",
   "bonne": "Séville",
   "fausses": [
    "Naples",
    "Turin",
    "Bologne"
   ],
-  "theme": "géographie"
+  "raison": "Séville est en Espagne : Naples, Turin et Bologne sont des villes italiennes.",
+  "theme": "géographie",
+  "niveau": "facile"
  },
  {
-  "q": "Trois de ces pays sont en Amérique du Sud. Lequel non ?",
   "bonne": "Mexique",
   "fausses": [
    "Chili",
    "Pérou",
    "Bolivie"
   ],
-  "theme": "géographie"
+  "raison": "Le Mexique est en Amérique du Nord : le Chili, le Pérou et la Bolivie sont en Amérique du Sud.",
+  "theme": "géographie",
+  "niveau": "facile"
  },
  {
-  "q": "Trois de ces lacs touchent la Suisse. Lequel non ?",
-  "bonne": "Lac de Garde",
+  "bonne": "Toronto",
   "fausses": [
-   "Léman",
-   "Neuchâtel",
-   "Constance"
+   "Chicago",
+   "Boston",
+   "Seattle"
   ],
-  "theme": "géographie"
+  "raison": "Toronto est une ville canadienne : Chicago, Boston et Seattle sont des villes américaines.",
+  "theme": "géographie",
+  "niveau": "facile"
  },
  {
-  "q": "Trois de ces animaux sont des mammifères. Lequel non ?",
-  "bonne": "Requin",
-  "fausses": [
-   "Dauphin",
-   "Baleine",
-   "Phoque"
-  ],
-  "theme": "animaux"
- },
- {
-  "q": "Trois de ces animaux sont des oiseaux. Lequel non ?",
-  "bonne": "Chauve-souris",
-  "fausses": [
-   "Autruche",
-   "Manchot",
-   "Kiwi"
-  ],
-  "theme": "animaux"
- },
- {
-  "q": "Trois de ces animaux sont des insectes. Lequel non ?",
-  "bonne": "Araignée",
-  "fausses": [
-   "Fourmi",
-   "Coccinelle",
-   "Libellule"
-  ],
-  "theme": "animaux"
- },
- {
-  "q": "Trois de ces animaux sont des reptiles. Lequel non ?",
-  "bonne": "Grenouille",
-  "fausses": [
-   "Lézard",
-   "Tortue",
-   "Crocodile"
-  ],
-  "theme": "animaux"
- },
- {
-  "q": "Trois de ces animaux sont herbivores. Lequel est carnivore ?",
-  "bonne": "Lion",
-  "fausses": [
-   "Girafe",
-   "Zèbre",
-   "Gazelle"
-  ],
-  "theme": "animaux"
- },
- {
-  "q": "Trois de ces animaux sont des poissons. Lequel non ?",
-  "bonne": "Méduse",
-  "fausses": [
-   "Thon",
-   "Sardine",
-   "Hareng"
-  ],
-  "theme": "animaux"
- },
- {
-  "q": "Trois de ces animaux sont des marsupiaux. Lequel non ?",
-  "bonne": "Paresseux",
-  "fausses": [
-   "Koala",
-   "Kangourou",
-   "Wombat"
-  ],
-  "theme": "animaux"
- },
- {
-  "q": "Trois de ces animaux pondent des œufs. Lequel non ?",
-  "bonne": "Lapin",
-  "fausses": [
-   "Poule",
-   "Crocodile",
-   "Tortue"
-  ],
-  "theme": "animaux"
- },
- {
-  "q": "Trois de ces animaux sont des félins. Lequel non ?",
-  "bonne": "Hyène",
-  "fausses": [
-   "Guépard",
-   "Lynx",
-   "Panthère"
-  ],
-  "theme": "animaux"
- },
- {
-  "q": "Trois de ces fromages sont français. Lequel est italien ?",
-  "bonne": "Parmesan",
-  "fausses": [
-   "Camembert",
-   "Roquefort",
-   "Comté"
-  ],
-  "theme": "cuisine"
- },
- {
-  "q": "Trois de ces légumes sont des racines. Lequel non ?",
-  "bonne": "Brocoli",
-  "fausses": [
-   "Carotte",
-   "Navet",
-   "Radis"
-  ],
-  "theme": "cuisine"
- },
- {
-  "q": "Trois de ces mots désignent des pâtes. Lequel non ?",
-  "bonne": "Risotto",
-  "fausses": [
-   "Penne",
-   "Fusilli",
-   "Tagliatelle"
-  ],
-  "theme": "cuisine"
- },
- {
-  "q": "Trois de ces produits sont des épices. Lequel est une herbe ?",
-  "bonne": "Basilic",
-  "fausses": [
-   "Cannelle",
-   "Paprika",
-   "Cumin"
-  ],
-  "theme": "cuisine"
- },
- {
-  "q": "Trois de ces boissons contiennent de l'alcool. Laquelle non ?",
-  "bonne": "Limonade",
-  "fausses": [
-   "Vin",
-   "Bière",
-   "Cidre"
-  ],
-  "theme": "cuisine"
- },
- {
-  "q": "Trois de ces produits sont des viennoiseries. Lequel est un pain ?",
-  "bonne": "Baguette",
-  "fausses": [
-   "Croissant",
-   "Brioche",
-   "Pain au chocolat"
-  ],
-  "theme": "cuisine"
- },
- {
-  "q": "Trois de ces plats sont japonais. Lequel est chinois ?",
-  "bonne": "Dim sum",
-  "fausses": [
-   "Sushi",
-   "Tempura",
-   "Sashimi"
-  ],
-  "theme": "cuisine"
- },
- {
-  "q": "Trois de ces fruits sont des agrumes. Lequel non ?",
-  "bonne": "Kiwi",
-  "fausses": [
-   "Citron",
-   "Orange",
-   "Pamplemousse"
-  ],
-  "theme": "cuisine"
- },
- {
-  "q": "Trois de ces astres sont des planètes. Lequel non ?",
-  "bonne": "Pluton",
-  "fausses": [
-   "Mars",
-   "Vénus",
-   "Saturne"
-  ],
-  "theme": "sciences"
- },
- {
-  "q": "Trois de ces gaz sont des gaz nobles. Lequel non ?",
-  "bonne": "Oxygène",
-  "fausses": [
-   "Néon",
-   "Argon",
-   "Hélium"
-  ],
-  "theme": "sciences"
- },
- {
-  "q": "Trois de ces éléments sont des métaux. Lequel non ?",
-  "bonne": "Soufre",
-  "fausses": [
-   "Fer",
-   "Cuivre",
-   "Zinc"
-  ],
-  "theme": "sciences"
- },
- {
-  "q": "Trois de ces unités mesurent le temps. Laquelle non ?",
-  "bonne": "Mètre",
-  "fausses": [
-   "Seconde",
-   "Minute",
-   "Heure"
-  ],
-  "theme": "sciences"
- },
- {
-  "q": "Trois de ces unités mesurent une longueur. Laquelle non ?",
-  "bonne": "Kilogramme",
-  "fausses": [
-   "Mètre",
-   "Kilomètre",
-   "Centimètre"
-  ],
-  "theme": "sciences"
- },
- {
-  "q": "Trois de ces noms désignent des éléments chimiques. Lequel non ?",
-  "bonne": "Bronze",
-  "fausses": [
-   "Or",
-   "Argent",
-   "Étain"
-  ],
-  "theme": "sciences"
- },
- {
-  "q": "Trois de ces hommes ont été rois de France. Lequel non ?",
-  "bonne": "Napoléon Bonaparte",
+  "bonne": "Napoléon Ier",
   "fausses": [
    "Louis XIV",
    "Henri IV",
    "Charles VII"
   ],
-  "theme": "histoire"
+  "raison": "Napoléon Ier fut empereur : Louis XIV, Henri IV et Charles VII furent rois de France.",
+  "theme": "histoire",
+  "niveau": "moyen"
  },
  {
-  "q": "Trois de ces hommes ont été empereurs romains. Lequel non ?",
   "bonne": "Périclès",
   "fausses": [
    "Auguste",
    "Néron",
    "Trajan"
   ],
-  "theme": "histoire"
+  "raison": "Périclès fut un dirigeant grec d'Athènes : Auguste, Néron et Trajan furent empereurs romains.",
+  "theme": "histoire",
+  "niveau": "moyen"
  },
  {
-  "q": "Trois de ces hommes ont été présidents des États-Unis. Lequel non ?",
   "bonne": "Winston Churchill",
   "fausses": [
    "Abraham Lincoln",
    "George Washington",
    "Theodore Roosevelt"
   ],
-  "theme": "histoire"
+  "raison": "Churchill fut Premier ministre britannique : les trois autres furent présidents des États-Unis.",
+  "theme": "histoire",
+  "niveau": "facile"
  },
  {
-  "q": "Trois de ces monuments sont en Égypte. Lequel non ?",
   "bonne": "Parthénon",
   "fausses": [
-   "Sphinx de Gizeh",
-   "Pyramide de Khéops",
-   "Abou Simbel"
+   "Karnak",
+   "Gizeh",
+   "Philae"
   ],
-  "theme": "histoire"
+  "raison": "Le Parthénon est à Athènes, en Grèce : Karnak, Gizeh et Philae sont des sites d'Égypte.",
+  "theme": "histoire",
+  "niveau": "moyen"
  },
  {
-  "q": "Trois de ces hommes ont été pharaons. Lequel non ?",
   "bonne": "Jules César",
   "fausses": [
    "Ramsès II",
    "Toutânkhamon",
    "Khéops"
   ],
-  "theme": "histoire"
+  "raison": "Jules César était romain : Ramsès II, Toutânkhamon et Khéops étaient pharaons d'Égypte.",
+  "theme": "histoire",
+  "niveau": "facile"
  },
  {
-  "q": "Trois de ces châteaux sont dans le Val de Loire. Lequel non ?",
   "bonne": "Versailles",
   "fausses": [
    "Chambord",
    "Chenonceau",
    "Amboise"
   ],
-  "theme": "histoire"
+  "raison": "Versailles est en Île-de-France : Chambord, Chenonceau et Amboise sont des châteaux de la Loire.",
+  "theme": "histoire",
+  "niveau": "moyen"
  },
  {
-  "q": "Trois de ces périodes sont préhistoriques. Laquelle non ?",
-  "bonne": "Moyen Âge",
+  "bonne": "Antiquité",
   "fausses": [
    "Paléolithique",
    "Néolithique",
    "Mésolithique"
   ],
-  "theme": "histoire"
+  "raison": "L'Antiquité est une période historique : les trois autres sont des périodes de la préhistoire.",
+  "theme": "histoire",
+  "niveau": "moyen"
  },
  {
-  "q": "Trois de ces films sont signés Pixar. Lequel non ?",
-  "bonne": "Shrek",
+  "bonne": "Benjamin Franklin",
   "fausses": [
-   "Toy Story",
-   "Cars",
-   "Là-haut"
+   "George Washington",
+   "Thomas Jefferson",
+   "John Adams"
   ],
-  "theme": "cinéma"
+  "raison": "Benjamin Franklin ne fut jamais président : les trois autres dirigèrent les États-Unis.",
+  "theme": "histoire",
+  "niveau": "difficile"
  },
  {
-  "q": "Trois de ces films sont de Steven Spielberg. Lequel non ?",
-  "bonne": "Star Wars",
+  "bonne": "Gutenberg",
   "fausses": [
-   "E.T.",
-   "Les Dents de la mer",
-   "Jurassic Park"
+   "Magellan",
+   "Vasco de Gama",
+   "Bartolomeu Dias"
   ],
-  "theme": "cinéma"
+  "raison": "Gutenberg était un imprimeur allemand : les trois autres sont des navigateurs portugais.",
+  "theme": "histoire",
+  "niveau": "moyen"
  },
  {
-  "q": "Trois de ces personnages sont dans Harry Potter. Lequel non ?",
-  "bonne": "Gandalf",
+  "bonne": "Pluton",
   "fausses": [
-   "Hermione",
-   "Dumbledore",
-   "Hagrid"
+   "Jupiter",
+   "Saturne",
+   "Neptune"
   ],
-  "theme": "cinéma"
+  "raison": "Pluton est une planète naine : Jupiter, Saturne et Neptune sont de vraies planètes géantes.",
+  "theme": "sciences",
+  "niveau": "moyen"
  },
  {
-  "q": "Trois de ces acteurs sont français. Lequel est américain ?",
-  "bonne": "Tom Hanks",
+  "bonne": "Oxygène",
   "fausses": [
-   "Jean Dujardin",
-   "Omar Sy",
-   "Gérard Depardieu"
+   "Néon",
+   "Argon",
+   "Hélium"
   ],
-  "theme": "cinéma"
+  "raison": "L'oxygène n'est pas un gaz noble : le néon, l'argon et l'hélium, si.",
+  "theme": "sciences",
+  "niveau": "moyen"
  },
  {
-  "q": "Trois de ces films sont de James Cameron. Lequel non ?",
-  "bonne": "Gladiator",
+  "bonne": "Soufre",
   "fausses": [
-   "Titanic",
-   "Avatar",
-   "Terminator"
+   "Fer",
+   "Cuivre",
+   "Zinc"
   ],
-  "theme": "cinéma"
+  "raison": "Le soufre n'est pas un métal : le fer, le cuivre et le zinc, si.",
+  "theme": "sciences",
+  "niveau": "moyen"
  },
  {
-  "q": "Trois de ces personnages sont dans Le Seigneur des anneaux. Lequel non ?",
-  "bonne": "Dumbledore",
+  "bonne": "Mètre",
   "fausses": [
-   "Frodon",
-   "Gollum",
-   "Aragorn"
+   "Seconde",
+   "Minute",
+   "Heure"
   ],
-  "theme": "cinéma"
+  "raison": "Le mètre mesure une longueur : la seconde, la minute et l'heure mesurent le temps.",
+  "theme": "sciences",
+  "niveau": "moyen"
  },
  {
-  "q": "Trois de ces films sont français. Lequel est américain ?",
-  "bonne": "Pulp Fiction",
+  "bonne": "Bronze",
   "fausses": [
-   "Les Visiteurs",
-   "Intouchables",
-   "Le Dîner de cons"
+   "Étain",
+   "Plomb",
+   "Nickel"
   ],
-  "theme": "cinéma"
+  "raison": "Le bronze est un alliage : l'étain, le plomb et le nickel sont des éléments chimiques purs.",
+  "theme": "sciences",
+  "niveau": "moyen"
  },
  {
-  "q": "Trois de ces acteurs ont incarné James Bond. Lequel non ?",
-  "bonne": "Tom Cruise",
+  "bonne": "Mozart",
   "fausses": [
-   "Sean Connery",
-   "Roger Moore",
-   "Daniel Craig"
+   "Einstein",
+   "Newton",
+   "Galilée"
   ],
-  "theme": "cinéma"
+  "raison": "Mozart était un compositeur : Einstein, Newton et Galilée étaient des scientifiques.",
+  "theme": "sciences",
+  "niveau": "facile"
  },
  {
-  "q": "Trois de ces instruments sont à cordes. Lequel non ?",
-  "bonne": "Trompette",
+  "bonne": "Champignon",
   "fausses": [
-   "Violon",
-   "Guitare",
-   "Harpe"
+   "Rose",
+   "Tulipe",
+   "Marguerite"
   ],
-  "theme": "musique"
+  "raison": "Le champignon n'est pas une fleur : la rose, la tulipe et la marguerite, si.",
+  "theme": "sciences",
+  "niveau": "facile"
  },
  {
-  "q": "Trois de ces instruments sont à vent. Lequel non ?",
-  "bonne": "Violoncelle",
+  "bonne": "Molécule",
   "fausses": [
-   "Flûte",
-   "Clarinette",
-   "Hautbois"
+   "Proton",
+   "Neutron",
+   "Électron"
   ],
-  "theme": "musique"
+  "raison": "La molécule est un assemblage d'atomes : proton, neutron et électron sont des particules de l'atome.",
+  "theme": "sciences",
+  "niveau": "moyen"
  },
  {
-  "q": "Trois de ces musiciens étaient des Beatles. Lequel non ?",
-  "bonne": "Mick Jagger",
+  "bonne": "Pascal",
   "fausses": [
-   "John Lennon",
-   "Paul McCartney",
-   "George Harrison"
+   "Kelvin",
+   "Celsius",
+   "Fahrenheit"
   ],
-  "theme": "musique"
+  "raison": "Le pascal mesure la pression : Kelvin, Celsius et Fahrenheit sont des échelles de température.",
+  "theme": "sciences",
+  "niveau": "difficile"
  },
  {
-  "q": "Trois de ces hommes sont des compositeurs. Lequel est peintre ?",
-  "bonne": "Claude Monet",
+  "bonne": "Descartes",
   "fausses": [
-   "Mozart",
-   "Beethoven",
-   "Bach"
+   "Pythagore",
+   "Thalès",
+   "Euclide"
   ],
-  "theme": "musique"
+  "raison": "Descartes est un Français du XVIIe siècle : les autres sont des mathématiciens de la Grèce antique.",
+  "theme": "sciences",
+  "niveau": "moyen"
  },
  {
-  "q": "Trois de ces chanteurs sont français. Lequel non ?",
-  "bonne": "Elvis Presley",
-  "fausses": [
-   "Johnny Hallyday",
-   "Serge Gainsbourg",
-   "Édith Piaf"
-  ],
-  "theme": "musique"
- },
- {
-  "q": "Trois de ces instruments sont à percussion. Lequel non ?",
-  "bonne": "Saxophone",
-  "fausses": [
-   "Tambour",
-   "Xylophone",
-   "Timbale"
-  ],
-  "theme": "musique"
- },
- {
-  "q": "Trois de ces groupes sont britanniques. Lequel non ?",
-  "bonne": "ABBA",
-  "fausses": [
-   "Queen",
-   "Oasis",
-   "Coldplay"
-  ],
-  "theme": "musique"
- },
- {
-  "q": "Trois de ces instruments ont un clavier. Lequel non ?",
-  "bonne": "Banjo",
-  "fausses": [
-   "Piano",
-   "Orgue",
-   "Clavecin"
-  ],
-  "theme": "musique"
- },
- {
-  "q": "Trois de ces sports se jouent avec une raquette. Lequel non ?",
-  "bonne": "Golf",
-  "fausses": [
-   "Tennis",
-   "Badminton",
-   "Squash"
-  ],
-  "theme": "sport"
- },
- {
-  "q": "Trois de ces sports sont des sports d'hiver. Lequel non ?",
-  "bonne": "Surf",
-  "fausses": [
-   "Ski",
-   "Curling",
-   "Biathlon"
-  ],
-  "theme": "sport"
- },
- {
-  "q": "Trois de ces sports se jouent avec un ballon rond. Lequel non ?",
-  "bonne": "Rugby",
-  "fausses": [
-   "Football",
-   "Basket-ball",
-   "Volley-ball"
-  ],
-  "theme": "sport"
- },
- {
-  "q": "Trois de ces maillots existent sur le Tour de France. Lequel non ?",
-  "bonne": "Maillot rose",
-  "fausses": [
-   "Maillot jaune",
-   "Maillot vert",
-   "Maillot à pois"
-  ],
-  "theme": "sport"
- },
- {
-  "q": "Trois de ces tournois sont du Grand Chelem. Lequel non ?",
-  "bonne": "Coupe Davis",
-  "fausses": [
-   "Wimbledon",
-   "Roland-Garros",
-   "US Open"
-  ],
-  "theme": "sport"
- },
- {
-  "q": "Trois de ces mots sont des nages. Lequel non ?",
-  "bonne": "Plongeon",
-  "fausses": [
-   "Crawl",
-   "Brasse",
-   "Papillon"
-  ],
-  "theme": "sport"
- },
- {
-  "q": "Trois de ces villes ont accueilli les JO d'été. Laquelle non ?",
-  "bonne": "Genève",
-  "fausses": [
-   "Paris",
-   "Londres",
-   "Tokyo"
-  ],
-  "theme": "sport"
- },
- {
-  "q": "Trois de ces sports sont des arts martiaux. Lequel non ?",
-  "bonne": "Escalade",
-  "fausses": [
-   "Judo",
-   "Karaté",
-   "Taekwondo"
-  ],
-  "theme": "sport"
- },
- {
-  "q": "Trois de ces épreuves sont de l'athlétisme. Laquelle non ?",
-  "bonne": "Slalom",
-  "fausses": [
-   "100 mètres",
-   "Saut en longueur",
-   "Lancer du javelot"
-  ],
-  "theme": "sport"
- },
- {
-  "q": "Trois de ces noms sont masculins. Lequel est féminin ?",
-  "bonne": "Plage",
-  "fausses": [
-   "Orage",
-   "Nuage",
-   "Village"
-  ],
-  "theme": "langue française"
- },
- {
-  "q": "Trois de ces mots sont des synonymes de « content ». Lequel non ?",
-  "bonne": "Furieux",
-  "fausses": [
-   "Heureux",
-   "Ravi",
-   "Joyeux"
-  ],
-  "theme": "langue française"
- },
- {
-  "q": "Trois de ces verbes sont du premier groupe. Lequel non ?",
-  "bonne": "Finir",
-  "fausses": [
-   "Chanter",
-   "Danser",
-   "Manger"
-  ],
-  "theme": "langue française"
- },
- {
-  "q": "Trois de ces mots sont des palindromes. Lequel non ?",
-  "bonne": "Moteur",
-  "fausses": [
-   "Radar",
-   "Kayak",
-   "Rotor"
-  ],
-  "theme": "langue française"
- },
- {
-  "q": "Trois de ces mots sont des figures de style. Lequel non ?",
-  "bonne": "Alinéa",
-  "fausses": [
-   "Métaphore",
-   "Comparaison",
-   "Hyperbole"
-  ],
-  "theme": "langue française"
- },
- {
-  "q": "Trois de ces mots sont des conjonctions de coordination. Lequel non ?",
-  "bonne": "Puisque",
-  "fausses": [
-   "Mais",
-   "Donc",
-   "Car"
-  ],
-  "theme": "langue française"
- },
- {
-  "q": "Trois de ces noms prennent un x au pluriel. Lequel prend un s ?",
-  "bonne": "Clou",
-  "fausses": [
-   "Bijou",
-   "Caillou",
-   "Genou"
-  ],
-  "theme": "langue française"
- },
- {
-  "q": "Trois de ces mots sont des synonymes de « voiture ». Lequel non ?",
-  "bonne": "Wagon",
-  "fausses": [
-   "Auto",
-   "Bagnole",
-   "Automobile"
-  ],
-  "theme": "langue française"
- },
- {
-  "q": "Trois de ces mots sont des adverbes. Lequel non ?",
-  "bonne": "Table",
-  "fausses": [
-   "Vite",
-   "Souvent",
-   "Jamais"
-  ],
-  "theme": "langue française"
- },
- {
-  "q": "Trois de ces mots ont un accent circonflexe. Lequel non ?",
-  "bonne": "Café",
-  "fausses": [
-   "Forêt",
-   "Hôpital",
-   "Fête"
-  ],
-  "theme": "langue française"
- },
- {
-  "q": "Trois de ces auteurs sont français. Lequel non ?",
-  "bonne": "Shakespeare",
-  "fausses": [
-   "Victor Hugo",
-   "Molière",
-   "Balzac"
-  ],
-  "theme": "littérature"
- },
- {
-  "q": "Trois de ces romans sont de Victor Hugo. Lequel non ?",
-  "bonne": "Germinal",
-  "fausses": [
-   "Les Misérables",
-   "Notre-Dame de Paris",
-   "Quatrevingt-treize"
-  ],
-  "theme": "littérature"
- },
- {
-  "q": "Trois de ces personnages sont dans Astérix. Lequel non ?",
-  "bonne": "Lucky Luke",
-  "fausses": [
-   "Obélix",
-   "Idéfix",
-   "Panoramix"
-  ],
-  "theme": "littérature"
- },
- {
-  "q": "Trois de ces contes sont de Perrault. Lequel non ?",
-  "bonne": "Blanche-Neige",
-  "fausses": [
-   "Cendrillon",
-   "Le Petit Chaperon rouge",
-   "La Belle au bois dormant"
-  ],
-  "theme": "littérature"
- },
- {
-  "q": "Trois de ces titres sont des fables de La Fontaine. Lequel non ?",
-  "bonne": "Le Vilain Petit Canard",
-  "fausses": [
-   "La Cigale et la Fourmi",
-   "Le Corbeau et le Renard",
-   "Le Lièvre et la Tortue"
-  ],
-  "theme": "littérature"
- },
- {
-  "q": "Trois de ces auteurs ont écrit des romans policiers. Lequel non ?",
-  "bonne": "Jean de La Fontaine",
-  "fausses": [
-   "Agatha Christie",
-   "Georges Simenon",
-   "Arthur Conan Doyle"
-  ],
-  "theme": "littérature"
- },
- {
-  "q": "Trois de ces romans sont de Jules Verne. Lequel non ?",
-  "bonne": "L'Île au trésor",
-  "fausses": [
-   "Vingt mille lieues sous les mers",
-   "Le Tour du monde en 80 jours",
-   "Voyage au centre de la Terre"
-  ],
-  "theme": "littérature"
- },
- {
-  "q": "Trois de ces noms sont ceux des trois mousquetaires. Lequel non ?",
-  "bonne": "Cyrano",
-  "fausses": [
-   "Athos",
-   "Porthos",
-   "Aramis"
-  ],
-  "theme": "littérature"
- },
- {
-  "q": "Trois de ces prix récompensent des livres. Lequel non ?",
-  "bonne": "César",
-  "fausses": [
-   "Goncourt",
-   "Renaudot",
-   "Femina"
-  ],
-  "theme": "littérature"
- },
- {
-  "q": "Trois de ces hommes sont des poètes. Lequel non ?",
-  "bonne": "Émile Zola",
-  "fausses": [
-   "Baudelaire",
-   "Rimbaud",
-   "Verlaine"
-  ],
-  "theme": "littérature"
- },
- {
-  "q": "Trois de ces éléments sont des os. Lequel est un muscle ?",
   "bonne": "Biceps",
   "fausses": [
    "Fémur",
    "Tibia",
    "Humérus"
   ],
-  "theme": "corps humain"
+  "raison": "Le biceps est un muscle : le fémur, le tibia et l'humérus sont des os.",
+  "theme": "corps humain",
+  "niveau": "facile"
  },
  {
-  "q": "Trois de ces éléments sont des organes. Lequel est un os ?",
   "bonne": "Rotule",
   "fausses": [
    "Foie",
    "Rein",
    "Poumon"
   ],
-  "theme": "corps humain"
+  "raison": "La rotule est un os : le foie, le rein et le poumon sont des organes.",
+  "theme": "corps humain",
+  "niveau": "facile"
  },
  {
-  "q": "Trois de ces mots sont des sens. Lequel non ?",
   "bonne": "Mémoire",
   "fausses": [
    "Vue",
    "Ouïe",
    "Odorat"
   ],
-  "theme": "corps humain"
+  "raison": "La mémoire n'est pas un sens : la vue, l'ouïe et l'odorat, si.",
+  "theme": "corps humain",
+  "niveau": "facile"
  },
  {
-  "q": "Trois de ces éléments sont des muscles. Lequel est un os ?",
-  "bonne": "Cubitus",
+  "bonne": "Cornée",
   "fausses": [
-   "Biceps",
-   "Triceps",
-   "Deltoïde"
+   "Marteau",
+   "Étrier",
+   "Enclume"
   ],
-  "theme": "corps humain"
+  "raison": "La cornée est dans l'œil : le marteau, l'étrier et l'enclume sont les osselets de l'oreille.",
+  "theme": "corps humain",
+  "niveau": "difficile"
  },
  {
-  "q": "Trois de ces parties sont dans l'œil. Laquelle est dans l'oreille ?",
-  "bonne": "Enclume",
-  "fausses": [
-   "Iris",
-   "Pupille",
-   "Rétine"
-  ],
-  "theme": "corps humain"
- },
- {
-  "q": "Trois de ces organes sont digestifs. Lequel non ?",
   "bonne": "Trachée",
   "fausses": [
    "Estomac",
    "Intestin",
    "Œsophage"
   ],
-  "theme": "corps humain"
+  "raison": "La trachée est respiratoire : l'estomac, l'intestin et l'œsophage font partie de la digestion.",
+  "theme": "corps humain",
+  "niveau": "moyen"
  },
  {
-  "q": "Trois de ces éléments sont des vitamines. Lequel est un minéral ?",
-  "bonne": "Calcium",
-  "fausses": [
-   "Vitamine C",
-   "Vitamine D",
-   "Vitamine A"
-  ],
-  "theme": "corps humain"
- },
- {
-  "q": "Trois de ces parties sont des doigts de la main. Laquelle non ?",
   "bonne": "Orteil",
   "fausses": [
    "Pouce",
    "Index",
    "Majeur"
   ],
-  "theme": "corps humain"
+  "raison": "L'orteil est au pied : le pouce, l'index et le majeur sont des doigts de la main.",
+  "theme": "corps humain",
+  "niveau": "facile"
  },
  {
-  "q": "Trois de ces objets sont des couverts. Lequel non ?",
+  "bonne": "Sternum",
+  "fausses": [
+   "Fémur",
+   "Tibia",
+   "Péroné"
+  ],
+  "raison": "Le sternum est dans la poitrine : le fémur, le tibia et le péroné sont des os de la jambe.",
+  "theme": "corps humain",
+  "niveau": "moyen"
+ },
+ {
+  "bonne": "Hémoglobine",
+  "fausses": [
+   "Insuline",
+   "Adrénaline",
+   "Mélatonine"
+  ],
+  "raison": "L'hémoglobine transporte l'oxygène dans le sang : les trois autres sont des hormones.",
+  "theme": "corps humain",
+  "niveau": "difficile"
+ },
+ {
+  "bonne": "Sourcil",
+  "fausses": [
+   "Genou",
+   "Coude",
+   "Épaule"
+  ],
+  "raison": "Le sourcil est un poil du visage : le genou, le coude et l'épaule sont des articulations.",
+  "theme": "corps humain",
+  "niveau": "facile"
+ },
+ {
+  "bonne": "Aigle",
+  "fausses": [
+   "Autruche",
+   "Manchot",
+   "Kiwi"
+  ],
+  "raison": "L'aigle vole : l'autruche, le manchot et le kiwi sont des oiseaux qui ne volent pas.",
+  "theme": "animaux",
+  "niveau": "moyen"
+ },
+ {
+  "bonne": "Araignée",
+  "fausses": [
+   "Fourmi",
+   "Coccinelle",
+   "Libellule"
+  ],
+  "raison": "L'araignée a huit pattes : la fourmi, la coccinelle et la libellule sont des insectes à six pattes.",
+  "theme": "animaux",
+  "niveau": "moyen"
+ },
+ {
+  "bonne": "Grenouille",
+  "fausses": [
+   "Lézard",
+   "Tortue",
+   "Crocodile"
+  ],
+  "raison": "La grenouille est un amphibien : le lézard, la tortue et le crocodile sont des reptiles.",
+  "theme": "animaux",
+  "niveau": "facile"
+ },
+ {
+  "bonne": "Lion",
+  "fausses": [
+   "Girafe",
+   "Zèbre",
+   "Gazelle"
+  ],
+  "raison": "Le lion est carnivore : la girafe, le zèbre et la gazelle sont des herbivores.",
+  "theme": "animaux",
+  "niveau": "facile"
+ },
+ {
+  "bonne": "Méduse",
+  "fausses": [
+   "Thon",
+   "Sardine",
+   "Hareng"
+  ],
+  "raison": "La méduse n'est pas un poisson : le thon, la sardine et le hareng, si.",
+  "theme": "animaux",
+  "niveau": "facile"
+ },
+ {
+  "bonne": "Paresseux",
+  "fausses": [
+   "Koala",
+   "Kangourou",
+   "Wombat"
+  ],
+  "raison": "Le paresseux vit en Amérique : koala, kangourou et wombat sont des marsupiaux d'Australie.",
+  "theme": "animaux",
+  "niveau": "moyen"
+ },
+ {
+  "bonne": "Hyène",
+  "fausses": [
+   "Guépard",
+   "Lynx",
+   "Panthère"
+  ],
+  "raison": "La hyène n'est pas un félin : le guépard, le lynx et la panthère, si.",
+  "theme": "animaux",
+  "niveau": "moyen"
+ },
+ {
+  "bonne": "Josué",
+  "fausses": [
+   "Genèse",
+   "Exode",
+   "Lévitique"
+  ],
+  "raison": "Josué n'est pas dans le Pentateuque : la Genèse, l'Exode et le Lévitique, si.",
+  "theme": "Bible",
+  "niveau": "moyen"
+ },
+ {
+  "bonne": "Actes",
+  "fausses": [
+   "Matthieu",
+   "Marc",
+   "Luc"
+  ],
+  "raison": "Les Actes ne sont pas un Évangile : Matthieu, Marc et Luc, si.",
+  "theme": "Bible",
+  "niveau": "moyen"
+ },
+ {
+  "bonne": "Benjamin",
+  "fausses": [
+   "Abraham",
+   "Isaac",
+   "Jacob"
+  ],
+  "raison": "Benjamin est un fils de Jacob : Abraham, Isaac et Jacob sont les trois patriarches.",
+  "theme": "Bible",
+  "niveau": "moyen"
+ },
+ {
+  "bonne": "David",
+  "fausses": [
+   "Ruth",
+   "Esther",
+   "Sara"
+  ],
+  "raison": "David est un homme : Ruth, Esther et Sara sont des femmes de la Bible.",
+  "theme": "Bible",
+  "niveau": "facile"
+ },
+ {
+  "bonne": "Goliath",
+  "fausses": [
+   "David",
+   "Salomon",
+   "Saül"
+  ],
+  "raison": "Goliath est un guerrier philistin : David, Salomon et Saül furent rois d'Israël.",
+  "theme": "Bible",
+  "niveau": "facile"
+ },
+ {
+  "bonne": "Nabuchodonosor",
+  "fausses": [
+   "Isaïe",
+   "Jérémie",
+   "Ézéchiel"
+  ],
+  "raison": "Nabuchodonosor fut roi de Babylone : Isaïe, Jérémie et Ézéchiel furent prophètes d'Israël.",
+  "theme": "Bible",
+  "niveau": "difficile"
+ },
+ {
+  "bonne": "Pilate",
+  "fausses": [
+   "Pierre",
+   "André",
+   "Philippe"
+  ],
+  "raison": "Ponce Pilate fut gouverneur romain : Pierre, André et Philippe étaient apôtres de Jésus.",
+  "theme": "Bible",
+  "niveau": "facile"
+ },
+ {
+  "bonne": "Caïn",
+  "fausses": [
+   "Sem",
+   "Cham",
+   "Japhet"
+  ],
+  "raison": "Caïn est le fils d'Adam : Sem, Cham et Japhet sont les fils de Noé.",
+  "theme": "Bible",
+  "niveau": "difficile"
+ },
+ {
+  "bonne": "Olympe",
+  "fausses": [
+   "Sinaï",
+   "Ararat",
+   "Carmel"
+  ],
+  "raison": "L'Olympe est en Grèce : le Sinaï, l'Ararat et le Carmel sont des montagnes de la Bible.",
+  "theme": "Bible",
+  "niveau": "moyen"
+ },
+ {
+  "bonne": "Mick Jagger",
+  "fausses": [
+   "John Lennon",
+   "Paul McCartney",
+   "George Harrison"
+  ],
+  "raison": "Mick Jagger chante chez les Rolling Stones : les trois autres sont des Beatles.",
+  "theme": "musique",
+  "niveau": "facile"
+ },
+ {
+  "bonne": "Trompette",
+  "fausses": [
+   "Violon",
+   "Guitare",
+   "Harpe"
+  ],
+  "raison": "La trompette est un cuivre, un instrument à vent : les trois autres sont à cordes.",
+  "theme": "musique",
+  "niveau": "facile"
+ },
+ {
+  "bonne": "Violoncelle",
+  "fausses": [
+   "Flûte",
+   "Clarinette",
+   "Hautbois"
+  ],
+  "raison": "Le violoncelle est à cordes frottées : flûte, clarinette et hautbois sont à vent.",
+  "theme": "musique",
+  "niveau": "facile"
+ },
+ {
+  "bonne": "Saxophone",
+  "fausses": [
+   "Tambour",
+   "Xylophone",
+   "Timbale"
+  ],
+  "raison": "Le saxophone est un instrument à vent : tambour, xylophone et timbale sont des percussions.",
+  "theme": "musique",
+  "niveau": "facile"
+ },
+ {
+  "bonne": "Banjo",
+  "fausses": [
+   "Piano",
+   "Orgue",
+   "Clavecin"
+  ],
+  "raison": "Le banjo est à cordes pincées, sans clavier : piano, orgue et clavecin en ont un.",
+  "theme": "musique",
+  "niveau": "facile"
+ },
+ {
+  "bonne": "ABBA",
+  "fausses": [
+   "Queen",
+   "Oasis",
+   "Coldplay"
+  ],
+  "raison": "ABBA est un groupe suédois : Queen, Oasis et Coldplay sont britanniques.",
+  "theme": "musique",
+  "niveau": "facile"
+ },
+ {
+  "bonne": "Rembrandt",
+  "fausses": [
+   "Mozart",
+   "Beethoven",
+   "Bach"
+  ],
+  "raison": "Rembrandt est un peintre : Mozart, Beethoven et Bach sont des compositeurs.",
+  "theme": "musique",
+  "niveau": "facile"
+ },
+ {
+  "bonne": "Wagner",
+  "fausses": [
+   "Verdi",
+   "Puccini",
+   "Rossini"
+  ],
+  "raison": "Richard Wagner est allemand : Verdi, Puccini et Rossini sont des compositeurs italiens.",
+  "theme": "musique",
+  "niveau": "difficile"
+ },
+ {
+  "bonne": "Prince",
+  "fausses": [
+   "Madonna",
+   "Rihanna",
+   "Adele"
+  ],
+  "raison": "Prince est un chanteur : Madonna, Rihanna et Adele sont des chanteuses.",
+  "theme": "musique",
+  "niveau": "facile"
+ },
+ {
+  "bonne": "Chopin",
+  "fausses": [
+   "Bach",
+   "Vivaldi",
+   "Haendel"
+  ],
+  "raison": "Chopin est un compositeur romantique du XIXe siècle : les trois autres sont baroques.",
+  "theme": "musique",
+  "niveau": "moyen"
+ },
+ {
+  "bonne": "Shrek",
+  "fausses": [
+   "Toy Story",
+   "Cars",
+   "Le Monde de Nemo"
+  ],
+  "raison": "Shrek est un film DreamWorks : Toy Story, Cars et Nemo sont signés Pixar.",
+  "theme": "cinéma",
+  "niveau": "facile"
+ },
+ {
+  "bonne": "Star Wars",
+  "fausses": [
+   "E.T.",
+   "Les Dents de la mer",
+   "Jurassic Park"
+  ],
+  "raison": "Star Wars est de George Lucas : les trois autres films sont signés Steven Spielberg.",
+  "theme": "cinéma",
+  "niveau": "moyen"
+ },
+ {
+  "bonne": "Tom Hanks",
+  "fausses": [
+   "Jean Dujardin",
+   "Omar Sy",
+   "Gérard Depardieu"
+  ],
+  "raison": "Tom Hanks est américain : Dujardin, Sy et Depardieu sont des acteurs français.",
+  "theme": "cinéma",
+  "niveau": "facile"
+ },
+ {
+  "bonne": "Tom Cruise",
+  "fausses": [
+   "Sean Connery",
+   "Roger Moore",
+   "Daniel Craig"
+  ],
+  "raison": "Tom Cruise n'a jamais joué James Bond, contrairement à Connery, Moore et Craig.",
+  "theme": "cinéma",
+  "niveau": "facile"
+ },
+ {
+  "bonne": "Le Parrain",
+  "fausses": [
+   "Intouchables",
+   "Les Visiteurs",
+   "Le Dîner de cons"
+  ],
+  "raison": "Le Parrain est un film américain : les trois autres sont des films français.",
+  "theme": "cinéma",
+  "niveau": "facile"
+ },
+ {
+  "bonne": "Les Tontons flingueurs",
+  "fausses": [
+   "Le Gendarme de Saint-Tropez",
+   "La Grande Vadrouille",
+   "Rabbi Jacob"
+  ],
+  "raison": "Les Tontons flingueurs est sans Louis de Funès : il joue dans les trois autres films.",
+  "theme": "cinéma",
+  "niveau": "difficile"
+ },
+ {
+  "bonne": "Brad Pitt",
+  "fausses": [
+   "Steven Spielberg",
+   "Martin Scorsese",
+   "Quentin Tarantino"
+  ],
+  "raison": "Brad Pitt est un acteur : Spielberg, Scorsese et Tarantino sont des réalisateurs.",
+  "theme": "cinéma",
+  "niveau": "facile"
+ },
+ {
+  "bonne": "Peter Pan",
+  "fausses": [
+   "Ariel",
+   "Belle",
+   "Jasmine"
+  ],
+  "raison": "Peter Pan est un garçon : Ariel, Belle et Jasmine sont des princesses Disney.",
+  "theme": "cinéma",
+  "niveau": "facile"
+ },
+ {
+  "bonne": "Germinal",
+  "fausses": [
+   "Les Misérables",
+   "Notre-Dame de Paris",
+   "Quatrevingt-treize"
+  ],
+  "raison": "Germinal est de Zola : les trois autres romans sont de Victor Hugo.",
+  "theme": "littérature",
+  "niveau": "moyen"
+ },
+ {
+  "bonne": "Le Vilain Petit Canard",
+  "fausses": [
+   "La Cigale et la Fourmi",
+   "Le Corbeau et le Renard",
+   "Le Lièvre et la Tortue"
+  ],
+  "raison": "Le Vilain Petit Canard est d'Andersen : les trois autres sont des fables de La Fontaine.",
+  "theme": "littérature",
+  "niveau": "facile"
+ },
+ {
+  "bonne": "L'Île au trésor",
+  "fausses": [
+   "Michel Strogoff",
+   "Le Tour du monde en 80 jours",
+   "Voyage au centre de la Terre"
+  ],
+  "raison": "L'Île au trésor est de Stevenson : les trois autres romans sont de Jules Verne.",
+  "theme": "littérature",
+  "niveau": "moyen"
+ },
+ {
+  "bonne": "Cyrano",
+  "fausses": [
+   "Athos",
+   "Porthos",
+   "Aramis"
+  ],
+  "raison": "Cyrano est de Rostand : Athos, Porthos et Aramis sont des mousquetaires de Dumas.",
+  "theme": "littérature",
+  "niveau": "facile"
+ },
+ {
+  "bonne": "César",
+  "fausses": [
+   "Goncourt",
+   "Renaudot",
+   "Femina"
+  ],
+  "raison": "Le César récompense des films : Goncourt, Renaudot et Femina sont des prix littéraires.",
+  "theme": "littérature",
+  "niveau": "facile"
+ },
+ {
+  "bonne": "Émile Zola",
+  "fausses": [
+   "Baudelaire",
+   "Rimbaud",
+   "Verlaine"
+  ],
+  "raison": "Émile Zola est romancier : Baudelaire, Rimbaud et Verlaine sont des poètes.",
+  "theme": "littérature",
+  "niveau": "facile"
+ },
+ {
+  "bonne": "Marcel Pagnol",
+  "fausses": [
+   "Colette",
+   "George Sand",
+   "Marguerite Duras"
+  ],
+  "raison": "Marcel Pagnol est un homme : Colette, George Sand et Marguerite Duras sont des femmes.",
+  "theme": "littérature",
+  "niveau": "moyen"
+ },
+ {
+  "bonne": "Le Cid",
+  "fausses": [
+   "Phèdre",
+   "Andromaque",
+   "Britannicus"
+  ],
+  "raison": "Le Cid est de Corneille : Phèdre, Andromaque et Britannicus sont des tragédies de Racine.",
+  "theme": "littérature",
+  "niveau": "difficile"
+ },
+ {
+  "bonne": "Anna Karénine",
+  "fausses": [
+   "Crime et châtiment",
+   "L'Idiot",
+   "Les Frères Karamazov"
+  ],
+  "raison": "Anna Karénine est de Tolstoï : les trois autres romans sont de Dostoïevski.",
+  "theme": "littérature",
+  "niveau": "difficile"
+ },
+ {
+  "bonne": "Golf",
+  "fausses": [
+   "Tennis",
+   "Badminton",
+   "Squash"
+  ],
+  "raison": "Le golf se joue avec des clubs : tennis, badminton et squash, avec une raquette.",
+  "theme": "sport",
+  "niveau": "facile"
+ },
+ {
+  "bonne": "Maillot rose",
+  "fausses": [
+   "Maillot jaune",
+   "Maillot vert",
+   "Maillot à pois"
+  ],
+  "raison": "Le maillot rose est celui du Tour d'Italie : les trois autres sont ceux du Tour de France.",
+  "theme": "sport",
+  "niveau": "moyen"
+ },
+ {
+  "bonne": "Coupe Davis",
+  "fausses": [
+   "Wimbledon",
+   "Roland-Garros",
+   "US Open"
+  ],
+  "raison": "La Coupe Davis est un tournoi par équipes : les trois autres sont du Grand Chelem.",
+  "theme": "sport",
+  "niveau": "moyen"
+ },
+ {
+  "bonne": "Plongeon",
+  "fausses": [
+   "Crawl",
+   "Brasse",
+   "Papillon"
+  ],
+  "raison": "Le plongeon est un saut : crawl, brasse et papillon sont des nages.",
+  "theme": "sport",
+  "niveau": "facile"
+ },
+ {
+  "bonne": "Genève",
+  "fausses": [
+   "Paris",
+   "Londres",
+   "Tokyo"
+  ],
+  "raison": "Genève n'a jamais accueilli les JO d'été : Paris, Londres et Tokyo, si.",
+  "theme": "sport",
+  "niveau": "moyen"
+ },
+ {
+  "bonne": "Escalade",
+  "fausses": [
+   "Judo",
+   "Karaté",
+   "Taekwondo"
+  ],
+  "raison": "L'escalade n'est pas un art martial : judo, karaté et taekwondo en sont.",
+  "theme": "sport",
+  "niveau": "facile"
+ },
+ {
+  "bonne": "Teddy Riner",
+  "fausses": [
+   "Zinédine Zidane",
+   "Michel Platini",
+   "Kylian Mbappé"
+  ],
+  "raison": "Teddy Riner est un judoka : Zidane, Platini et Mbappé sont des footballeurs.",
+  "theme": "sport",
+  "niveau": "facile"
+ },
+ {
+  "bonne": "Tiger Woods",
+  "fausses": [
+   "Roger Federer",
+   "Rafael Nadal",
+   "Novak Djokovic"
+  ],
+  "raison": "Tiger Woods est golfeur : Federer, Nadal et Djokovic sont des joueurs de tennis.",
+  "theme": "sport",
+  "niveau": "facile"
+ },
+ {
+  "bonne": "Michael Schumacher",
+  "fausses": [
+   "Eddy Merckx",
+   "Bernard Hinault",
+   "Miguel Indurain"
+  ],
+  "raison": "Schumacher est pilote de F1 : Merckx, Hinault et Indurain sont des cyclistes du Tour.",
+  "theme": "sport",
+  "niveau": "moyen"
+ },
+ {
+  "bonne": "Laurent Ruquier",
+  "fausses": [
+   "Jean-Pierre Pernaut",
+   "Patrick Poivre d'Arvor",
+   "David Pujadas"
+  ],
+  "raison": "Laurent Ruquier est animateur : les trois autres ont présenté le journal télévisé.",
+  "theme": "télévision / culture populaire",
+  "niveau": "moyen"
+ },
+ {
+  "bonne": "Bugs Bunny",
+  "fausses": [
+   "Mickey",
+   "Donald",
+   "Dingo"
+  ],
+  "raison": "Bugs Bunny est de Warner : Mickey, Donald et Dingo sont des personnages Disney.",
+  "theme": "télévision / culture populaire",
+  "niveau": "facile"
+ },
+ {
+  "bonne": "Batman",
+  "fausses": [
+   "Iron Man",
+   "Thor",
+   "Hulk"
+  ],
+  "raison": "Batman appartient à DC Comics : Iron Man, Thor et Hulk sont des héros Marvel.",
+  "theme": "télévision / culture populaire",
+  "niveau": "facile"
+ },
+ {
+  "bonne": "Plus belle la vie",
+  "fausses": [
+   "Fort Boyard",
+   "Intervilles",
+   "Questions pour un champion"
+  ],
+  "raison": "Plus belle la vie est une série : les trois autres sont des jeux télévisés.",
+  "theme": "télévision / culture populaire",
+  "niveau": "moyen"
+ },
+ {
+  "bonne": "Amazon",
+  "fausses": [
+   "Facebook",
+   "Instagram",
+   "TikTok"
+  ],
+  "raison": "Amazon est un site de vente : Facebook, Instagram et TikTok sont des réseaux sociaux.",
+  "theme": "télévision / culture populaire",
+  "niveau": "facile"
+ },
+ {
+  "bonne": "Netflix",
+  "fausses": [
+   "TF1",
+   "M6",
+   "Arte"
+  ],
+  "raison": "Netflix est une plateforme de streaming : TF1, M6 et Arte sont des chaînes de télévision.",
+  "theme": "télévision / culture populaire",
+  "niveau": "facile"
+ },
+ {
+  "bonne": "Gollum",
+  "fausses": [
+   "Yoda",
+   "Chewbacca",
+   "Dark Vador"
+  ],
+  "raison": "Gollum vient du Seigneur des anneaux : les trois autres sont dans Star Wars.",
+  "theme": "télévision / culture populaire",
+  "niveau": "facile"
+ },
+ {
+  "bonne": "Pablo Picasso",
+  "fausses": [
+   "Claude Monet",
+   "Pierre-Auguste Renoir",
+   "Edgar Degas"
+  ],
+  "raison": "Picasso est cubiste et espagnol : Monet, Renoir et Degas sont des impressionnistes français.",
+  "theme": "art et peinture",
+  "niveau": "facile"
+ },
+ {
+  "bonne": "Les Nymphéas",
+  "fausses": [
+   "Les Tournesols",
+   "La Nuit étoilée",
+   "La Chambre à Arles"
+  ],
+  "raison": "Les Nymphéas sont de Monet : les trois autres tableaux sont de Van Gogh.",
+  "theme": "art et peinture",
+  "niveau": "moyen"
+ },
+ {
+  "bonne": "Rembrandt",
+  "fausses": [
+   "Léonard de Vinci",
+   "Raphaël",
+   "Botticelli"
+  ],
+  "raison": "Rembrandt est néerlandais du XVIIe : les trois autres sont des peintres italiens de la Renaissance.",
+  "theme": "art et peinture",
+  "niveau": "moyen"
+ },
+ {
+  "bonne": "Auguste Renoir",
+  "fausses": [
+   "Francisco de Goya",
+   "Diego Velázquez",
+   "Salvador Dalí"
+  ],
+  "raison": "Renoir est français : Goya, Velázquez et Dalí sont des peintres espagnols.",
+  "theme": "art et peinture",
+  "niveau": "moyen"
+ },
+ {
+  "bonne": "Claude Monet",
+  "fausses": [
+   "René Magritte",
+   "Joan Miró",
+   "Max Ernst"
+  ],
+  "raison": "Monet est impressionniste : Magritte, Miró et Ernst sont des peintres surréalistes.",
+  "theme": "art et peinture",
+  "niveau": "difficile"
+ },
+ {
+  "bonne": "Colisée",
+  "fausses": [
+   "Notre-Dame",
+   "Tour Eiffel",
+   "Arc de Triomphe"
+  ],
+  "raison": "Le Colisée est à Rome : Notre-Dame, la tour Eiffel et l'Arc de triomphe sont à Paris.",
+  "theme": "art et peinture",
+  "niveau": "facile"
+ },
+ {
+  "bonne": "Prado",
+  "fausses": [
+   "Louvre",
+   "Orsay",
+   "Pompidou"
+  ],
+  "raison": "Le Prado est un musée de Madrid : le Louvre, Orsay et Pompidou sont à Paris.",
+  "theme": "art et peinture",
+  "niveau": "moyen"
+ },
+ {
+  "bonne": "Le Cri",
+  "fausses": [
+   "Guernica",
+   "Les Demoiselles d'Avignon",
+   "La Femme qui pleure"
+  ],
+  "raison": "Le Cri est de Munch : les trois autres tableaux sont de Picasso.",
+  "theme": "art et peinture",
+  "niveau": "difficile"
+ },
+ {
+  "bonne": "Parmesan",
+  "fausses": [
+   "Camembert",
+   "Roquefort",
+   "Comté"
+  ],
+  "raison": "Le parmesan est italien : camembert, roquefort et comté sont des fromages français.",
+  "theme": "cuisine et gastronomie",
+  "niveau": "moyen"
+ },
+ {
+  "bonne": "Brocoli",
+  "fausses": [
+   "Carotte",
+   "Navet",
+   "Radis"
+  ],
+  "raison": "Le brocoli n'est pas une racine : carotte, navet et radis, si, poussent sous terre.",
+  "theme": "cuisine et gastronomie",
+  "niveau": "moyen"
+ },
+ {
+  "bonne": "Risotto",
+  "fausses": [
+   "Penne",
+   "Fusilli",
+   "Tagliatelle"
+  ],
+  "raison": "Le risotto est un plat de riz : penne, fusilli et tagliatelle sont des pâtes.",
+  "theme": "cuisine et gastronomie",
+  "niveau": "facile"
+ },
+ {
+  "bonne": "Limonade",
+  "fausses": [
+   "Vin",
+   "Bière",
+   "Cidre"
+  ],
+  "raison": "La limonade ne contient pas d'alcool, contrairement au vin, à la bière et au cidre.",
+  "theme": "cuisine et gastronomie",
+  "niveau": "facile"
+ },
+ {
+  "bonne": "Basilic",
+  "fausses": [
+   "Cannelle",
+   "Paprika",
+   "Cumin"
+  ],
+  "raison": "Le basilic est une herbe aromatique ; cannelle, paprika et cumin sont des épices.",
+  "theme": "cuisine et gastronomie",
+  "niveau": "moyen"
+ },
+ {
+  "bonne": "Kiwi",
+  "fausses": [
+   "Citron",
+   "Orange",
+   "Mandarine"
+  ],
+  "raison": "Le kiwi n'est pas un agrume : citron, orange et mandarine, si.",
+  "theme": "cuisine et gastronomie",
+  "niveau": "facile"
+ },
+ {
+  "bonne": "Finir",
+  "fausses": [
+   "Chanter",
+   "Danser",
+   "Manger"
+  ],
+  "raison": "Finir est du 2e groupe (-ir) ; chanter, danser et manger sont du 1er groupe (-er).",
+  "theme": "langue française",
+  "niveau": "moyen"
+ },
+ {
+  "bonne": "Wagon",
+  "fausses": [
+   "Auto",
+   "Bagnole",
+   "Automobile"
+  ],
+  "raison": "Wagon n'est pas une voiture : auto, bagnole et automobile désignent la même chose.",
+  "theme": "langue française",
+  "niveau": "moyen"
+ },
+ {
+  "bonne": "Table",
+  "fausses": [
+   "Vite",
+   "Souvent",
+   "Jamais"
+  ],
+  "raison": "Table est un nom ; vite, souvent et jamais sont des adverbes.",
+  "theme": "langue française",
+  "niveau": "facile"
+ },
+ {
   "bonne": "Tournevis",
   "fausses": [
    "Fourchette",
    "Cuillère",
    "Couteau"
   ],
-  "theme": "vie quotidienne"
+  "raison": "Un tournevis n'est pas un couvert : fourchette, cuillère et couteau, si.",
+  "theme": "vie quotidienne",
+  "niveau": "facile"
  },
  {
-  "q": "Trois de ces objets sont des meubles. Lequel non ?",
   "bonne": "Aspirateur",
   "fausses": [
    "Chaise",
    "Table",
    "Armoire"
   ],
-  "theme": "vie quotidienne"
+  "raison": "L'aspirateur n'est pas un meuble : chaise, table et armoire en sont.",
+  "theme": "vie quotidienne",
+  "niveau": "facile"
  },
  {
-  "q": "Trois de ces mots sont des jours de la semaine. Lequel non ?",
   "bonne": "Juillet",
   "fausses": [
    "Mardi",
    "Jeudi",
    "Samedi"
   ],
-  "theme": "vie quotidienne"
+  "raison": "Juillet est un mois ; mardi, jeudi et samedi sont des jours de la semaine.",
+  "theme": "vie quotidienne",
+  "niveau": "facile"
  },
  {
-  "q": "Trois de ces mois ont 31 jours. Lequel non ?",
-  "bonne": "Avril",
-  "fausses": [
-   "Janvier",
-   "Mars",
-   "Juillet"
-  ],
-  "theme": "vie quotidienne"
- },
- {
-  "q": "Trois de ces lieux sont des pièces d'une maison. Lequel non ?",
-  "bonne": "Terrasse",
-  "fausses": [
-   "Cuisine",
-   "Salon",
-   "Chambre"
-  ],
-  "theme": "vie quotidienne"
- },
- {
-  "q": "Trois de ces vêtements se portent aux pieds. Lequel non ?",
   "bonne": "Écharpe",
   "fausses": [
    "Chaussette",
    "Basket",
    "Botte"
   ],
-  "theme": "vie quotidienne"
+  "raison": "L'écharpe se porte autour du cou ; chaussette, basket et botte se portent aux pieds.",
+  "theme": "vie quotidienne",
+  "niveau": "facile"
  },
  {
-  "q": "Trois de ces appareils fonctionnent à l'électricité. Lequel non ?",
   "bonne": "Balai",
   "fausses": [
    "Grille-pain",
    "Mixeur",
    "Bouilloire"
   ],
-  "theme": "vie quotidienne"
+  "raison": "Le balai ne fonctionne pas à l'électricité : grille-pain, mixeur et bouilloire, si.",
+  "theme": "vie quotidienne",
+  "niveau": "facile"
+ },
+ {
+  "bonne": "Moutarde",
+  "fausses": [
+   "Miel",
+   "Confiture",
+   "Caramel"
+  ],
+  "raison": "La moutarde est salée et piquante ; miel, confiture et caramel sont sucrés.",
+  "theme": "cuisine et gastronomie",
+  "niveau": "facile"
+ },
+ {
+  "bonne": "Quiche",
+  "fausses": [
+   "Tarte tatin",
+   "Éclair",
+   "Mille-feuille"
+  ],
+  "raison": "La quiche est salée ; tarte tatin, éclair et mille-feuille sont des desserts sucrés.",
+  "theme": "cuisine et gastronomie",
+  "niveau": "facile"
+ },
+ {
+  "bonne": "Agneau",
+  "fausses": [
+   "Poulet",
+   "Canard",
+   "Dinde"
+  ],
+  "raison": "L'agneau est un mammifère ; poulet, canard et dinde sont des volailles.",
+  "theme": "cuisine et gastronomie",
+  "niveau": "facile"
+ },
+ {
+  "bonne": "Crevette",
+  "fausses": [
+   "Saumon",
+   "Thon",
+   "Cabillaud"
+  ],
+  "raison": "La crevette est un crustacé ; saumon, thon et cabillaud sont des poissons.",
+  "theme": "cuisine et gastronomie",
+  "niveau": "facile"
+ },
+ {
+  "bonne": "Croissant",
+  "fausses": [
+   "Baguette",
+   "Ficelle",
+   "Boule"
+  ],
+  "raison": "Le croissant est une viennoiserie ; baguette, ficelle et boule sont des pains.",
+  "theme": "cuisine et gastronomie",
+  "niveau": "moyen"
+ },
+ {
+  "bonne": "Raclette",
+  "fausses": [
+   "Paëlla",
+   "Gaspacho",
+   "Tortilla"
+  ],
+  "raison": "La raclette n'est pas espagnole : paëlla, gaspacho et tortilla, si.",
+  "theme": "cuisine et gastronomie",
+  "niveau": "moyen"
+ },
+ {
+  "bonne": "Kebab",
+  "fausses": [
+   "Sushi",
+   "Tempura",
+   "Sashimi"
+  ],
+  "raison": "Le kebab est turc ; sushi, tempura et sashimi sont des plats japonais.",
+  "theme": "cuisine et gastronomie",
+  "niveau": "facile"
+ },
+ {
+  "bonne": "Fenêtre",
+  "fausses": [
+   "Courir",
+   "Dormir",
+   "Parler"
+  ],
+  "raison": "Fenêtre est un nom ; courir, dormir et parler sont des verbes à l'infinitif.",
+  "theme": "langue française",
+  "niveau": "facile"
+ },
+ {
+  "bonne": "Fourchette",
+  "fausses": [
+   "Chou-fleur",
+   "Arc-en-ciel",
+   "Tire-bouchon"
+  ],
+  "raison": "Fourchette est un mot simple ; chou-fleur, arc-en-ciel et tire-bouchon sont des mots composés.",
+  "theme": "langue française",
+  "niveau": "moyen"
+ },
+ {
+  "bonne": "Cédille",
+  "fausses": [
+   "Virgule",
+   "Point",
+   "Tiret"
+  ],
+  "raison": "La cédille est un signe sous une lettre ; virgule, point et tiret sont des signes de ponctuation.",
+  "theme": "langue française",
+  "niveau": "moyen"
+ },
+ {
+  "bonne": "Pantoufle",
+  "fausses": [
+   "Parking",
+   "Camping",
+   "Jogging"
+  ],
+  "raison": "Pantoufle est un mot bien français ; parking, camping et jogging viennent de l'anglais.",
+  "theme": "langue française",
+  "niveau": "moyen"
+ },
+ {
+  "bonne": "Litre",
+  "fausses": [
+   "Kilo",
+   "Gramme",
+   "Tonne"
+  ],
+  "raison": "Le litre mesure un volume ; kilo, gramme et tonne mesurent une masse.",
+  "theme": "vie quotidienne",
+  "niveau": "facile"
+ },
+ {
+  "bonne": "Avion",
+  "fausses": [
+   "Train",
+   "Tram",
+   "Métro"
+  ],
+  "raison": "L'avion vole dans les airs ; train, tram et métro roulent sur des rails.",
+  "theme": "vie quotidienne",
+  "niveau": "facile"
+ },
+ {
+  "bonne": "Miroir",
+  "fausses": [
+   "Lampe",
+   "Bougie",
+   "Lanterne"
+  ],
+  "raison": "Le miroir n'éclaire pas : lampe, bougie et lanterne sont des sources de lumière.",
+  "theme": "vie quotidienne",
+  "niveau": "facile"
+ },
+ {
+  "bonne": "Balance",
+  "fausses": [
+   "Montre",
+   "Réveil",
+   "Horloge"
+  ],
+  "raison": "La balance mesure un poids ; montre, réveil et horloge indiquent l'heure.",
+  "theme": "vie quotidienne",
+  "niveau": "facile"
+ },
+ {
+  "bonne": "Sapin",
+  "fausses": [
+   "Rose",
+   "Tulipe",
+   "Muguet"
+  ],
+  "raison": "Le sapin est un arbre ; rose, tulipe et muguet sont des fleurs.",
+  "theme": "nature et plantes",
+  "niveau": "facile"
+ },
+ {
+  "bonne": "Chêne",
+  "fausses": [
+   "Pin",
+   "Cèdre",
+   "Épicéa"
+  ],
+  "raison": "Le chêne est un feuillu ; pin, cèdre et épicéa sont des conifères.",
+  "theme": "nature et plantes",
+  "niveau": "moyen"
+ },
+ {
+  "bonne": "Platane",
+  "fausses": [
+   "Pommier",
+   "Poirier",
+   "Cerisier"
+  ],
+  "raison": "Le platane ne donne pas de fruits à manger : pommier, poirier et cerisier, si.",
+  "theme": "nature et plantes",
+  "niveau": "moyen"
+ },
+ {
+  "bonne": "Brouillard",
+  "fausses": [
+   "Pluie",
+   "Neige",
+   "Grêle"
+  ],
+  "raison": "Le brouillard ne tombe pas du ciel : pluie, neige et grêle sont des précipitations.",
+  "theme": "nature et plantes",
+  "niveau": "moyen"
+ },
+ {
+  "bonne": "Ferrari",
+  "fausses": [
+   "Renault",
+   "Peugeot",
+   "Citroën"
+  ],
+  "raison": "Ferrari est une marque italienne ; Renault, Peugeot et Citroën sont françaises.",
+  "theme": "marques et objets du quotidien",
+  "niveau": "facile"
+ },
+ {
+  "bonne": "Samsung",
+  "fausses": [
+   "Nike",
+   "Adidas",
+   "Reebok"
+  ],
+  "raison": "Samsung fabrique de l'électronique ; Nike, Adidas et Reebok sont des marques de sport.",
+  "theme": "marques et objets du quotidien",
+  "niveau": "facile"
+ },
+ {
+  "bonne": "Toyota",
+  "fausses": [
+   "Porsche",
+   "Opel",
+   "Audi"
+  ],
+  "raison": "Toyota est une marque japonaise ; Porsche, Opel et Audi sont allemandes.",
+  "theme": "marques et objets du quotidien",
+  "niveau": "moyen"
+ },
+ {
+  "bonne": "Nutella",
+  "fausses": [
+   "Lego",
+   "Playmobil",
+   "Barbie"
+  ],
+  "raison": "Nutella est une pâte à tartiner ; Lego, Playmobil et Barbie sont des jouets.",
+  "theme": "marques et objets du quotidien",
+  "niveau": "facile"
+ },
+ {
+  "bonne": "Ciseaux",
+  "fausses": [
+   "Stylo",
+   "Crayon",
+   "Feutre"
+  ],
+  "raison": "Les ciseaux ne servent pas à écrire : stylo, crayon et feutre, si.",
+  "theme": "marques et objets du quotidien",
+  "niveau": "facile"
+ },
+ {
+  "bonne": "Cuillère",
+  "fausses": [
+   "Marteau",
+   "Scie",
+   "Pince"
+  ],
+  "raison": "La cuillère est un couvert ; marteau, scie et pince sont des outils de bricolage.",
+  "theme": "marques et objets du quotidien",
+  "niveau": "facile"
+ },
+ {
+  "bonne": "Casio",
+  "fausses": [
+   "Rolex",
+   "Swatch",
+   "Omega"
+  ],
+  "raison": "Casio est une marque japonaise ; Rolex, Swatch et Omega sont des marques suisses.",
+  "theme": "marques et objets du quotidien",
+  "niveau": "moyen"
+ },
+ {
+  "bonne": "Plombier",
+  "fausses": [
+   "Médecin",
+   "Infirmier",
+   "Dentiste"
+  ],
+  "raison": "Le plombier ne soigne pas : médecin, infirmier et dentiste travaillent dans la santé.",
+  "theme": "métiers",
+  "niveau": "facile"
+ },
+ {
+  "bonne": "Boulanger",
+  "fausses": [
+   "Maçon",
+   "Charpentier",
+   "Couvreur"
+  ],
+  "raison": "Le boulanger travaille dans l'alimentation ; maçon, charpentier et couvreur dans le bâtiment.",
+  "theme": "métiers",
+  "niveau": "facile"
+ },
+ {
+  "bonne": "Coiffeur",
+  "fausses": [
+   "Écrivain",
+   "Libraire",
+   "Éditeur"
+  ],
+  "raison": "Le coiffeur n'a rien à voir avec les livres : écrivain, libraire et éditeur, si.",
+  "theme": "métiers",
+  "niveau": "facile"
+ },
+ {
+  "bonne": "Pompier",
+  "fausses": [
+   "Avocat",
+   "Juge",
+   "Notaire"
+  ],
+  "raison": "Le pompier n'est pas un métier juridique : avocat, juge et notaire, si.",
+  "theme": "métiers",
+  "niveau": "facile"
+ },
+ {
+  "bonne": "Pharmacien",
+  "fausses": [
+   "Chirurgien",
+   "Pédiatre",
+   "Cardiologue"
+  ],
+  "raison": "Le pharmacien n'est pas médecin : chirurgien, pédiatre et cardiologue le sont.",
+  "theme": "métiers",
+  "niveau": "moyen"
+ },
+ {
+  "bonne": "Menuisier",
+  "fausses": [
+   "Couturier",
+   "Tailleur",
+   "Modiste"
+  ],
+  "raison": "Le menuisier travaille le bois ; couturier, tailleur et modiste travaillent le tissu.",
+  "theme": "métiers",
+  "niveau": "moyen"
+ },
+ {
+  "bonne": "Luthier",
+  "fausses": [
+   "Violoniste",
+   "Pianiste",
+   "Flûtiste"
+  ],
+  "raison": "Le luthier fabrique des instruments ; violoniste, pianiste et flûtiste en jouent.",
+  "theme": "métiers",
+  "niveau": "moyen"
+ },
+ {
+  "bonne": "Cordonnier",
+  "fausses": [
+   "Boulanger",
+   "Boucher",
+   "Charcutier"
+  ],
+  "raison": "Le cordonnier répare des chaussures ; boulanger, boucher et charcutier vendent de la nourriture.",
+  "theme": "métiers",
+  "niveau": "facile"
+ },
+ {
+  "bonne": "Tetris",
+  "fausses": [
+   "Monopoly",
+   "Cluedo",
+   "Scrabble"
+  ],
+  "raison": "Tetris est un jeu vidéo ; Monopoly, Cluedo et Scrabble sont des jeux de société.",
+  "theme": "jeux et loisirs",
+  "niveau": "moyen"
+ },
+ {
+  "bonne": "Échecs",
+  "fausses": [
+   "Belote",
+   "Tarot",
+   "Poker"
+  ],
+  "raison": "Les échecs se jouent sur un plateau ; belote, tarot et poker se jouent avec des cartes.",
+  "theme": "jeux et loisirs",
+  "niveau": "facile"
+ },
+ {
+  "bonne": "Raquette",
+  "fausses": [
+   "Canne",
+   "Hameçon",
+   "Moulinet"
+  ],
+  "raison": "La raquette ne sert pas à pêcher : canne, hameçon et moulinet font partie du matériel de pêche.",
+  "theme": "jeux et loisirs",
+  "niveau": "facile"
  }
 ]

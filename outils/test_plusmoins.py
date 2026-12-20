@@ -2,7 +2,7 @@
 
 Usage : python outils/test_plusmoins.py
 Cas : validation du format de la banque ; deux propositions affichées, l'ordre échangé au hasard mais la bonne réponse
-suit ; points de 50 à 150 selon la rapidité (× mult), 0 si faux ou sans réponse ; une seule réponse par joueur ; chrono
+suit ; points de 20 à 180 selon la rapidité (au carré) (× mult), 0 si faux ou sans réponse ; une seule réponse par joueur ; chrono
 de 8 s et révélation pas plus longue que celle du Vrai ou Faux ; manche votable dès 2 joueurs, jamais en finale.
 """
 import io
@@ -82,7 +82,7 @@ def main():
     assert vus == {True, False}, "l'ordre doit parfois être échangé"
     print("3. ordre tiré au sort, bonne réponse suivie : ok")
 
-    # 4. Points : immédiat = 150, dernière seconde = 50, faux = 0, sans réponse = 0 ; × mult ; une seule réponse.
+    # 4. Points : immédiat = 180, dernière seconde = 20, faux = 0, sans réponse = 0 ; × mult ; une seule réponse.
     jeu, jt, ids = preparer(banques, n=4, numero=2)
     bonne = jeu.q["bonne"]
     assert jeu.repondre(jt[0], bonne) is None                     # tout de suite
@@ -94,13 +94,14 @@ def main():
     avancer_jusqua(jeu, "reveal")                                 # jt[3] ne répond pas
     g = [jeu.joueurs[i]["gain"] for i in ids]
     hausse = lambda x: int(round(x * jeu.mult() / 10.0)) * 10
-    assert jeu.mult() > 1 and g == [hausse(150), 0, hausse(50), 0], (g, jeu.mult())
+    mini, maxi = server.POINTS_RAPIDE["plusmoins"]
+    assert jeu.mult() > 1 and g == [hausse(maxi), 0, hausse(mini), 0], (g, jeu.mult())
     r = jeu.etat(jt[0], "x")["resultat"]
     assert r["bonne"] == bonne and r["info"] == jeu.q["brut"]["info"] and r["choix"][ids[1]] == 1 - bonne and r["gains"][ids[0]] == g[0]
     st = [jeu.joueurs[i]["stats"] for i in ids]
     assert (st[0]["bonnes"], st[1]["fausses"], st[2]["bonnes"], st[3]["muet"]) == (1, 1, 1, 1)
     assert abs(jeu.fin - jeu.debut - m["t_reveal"]) < 1e-6
-    print("4. points de 50 à 150 × %s, 0 si faux ou muet : ok" % jeu.mult(), g)
+    print("4. points de %d à %d × %s, 0 si faux ou muet : ok" % (mini, maxi, jeu.mult()), g)
 
     # 5. Tout le monde a répondu : on n'attend pas la fin du chrono ; la manche va au bout et s'enchaîne.
     jeu, jt, ids = preparer(banques, n=2, numero=1)
