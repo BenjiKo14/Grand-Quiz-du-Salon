@@ -210,8 +210,49 @@ window.Plateau = (function () {
   }
 
   // ───────── candidats ─────────
-  const SIEGES = [[1.4, 4.6], [3.0, 4.0], [4.6, 3.3], [6.2, 2.5], [7.7, 1.6], [9.1, 0.6]];
+  // 8 pupitres (2 à 8 joueurs) ; au-delà, les 6 premiers du classement y sont, les autres en tribune (voir P.joueurs).
+  const SIEGES = [[-0.2, 5.1], [1.4, 4.6], [3.0, 4.0], [4.6, 3.3], [6.2, 2.5], [7.7, 1.6], [9.1, 0.6], [10.4, -0.5]];
   let candidats = {}, signature = '', vedette = '';   // vedette : le candidat en gros plan (aura, voisins estompés)
+  // ───────── la tribune (soirée, plus de 8 joueurs) ─────────
+  // Derrière les pupitres, sur deux gradins : de petits avatars simplifiés (corps + tête, géométries et matériaux partagés,
+  // sans ombre ni accessoire ni plaque) pour rester fluide sur un petit portable sans carte graphique.
+  const TRIB = { de: [-1.0, 1.3], a: [9.9, -4.4], rangs: [{ y: 0.55, h: 0.55 }, { y: 1.25, h: 0.55 }], recul: [0, 1.15] };
+  let tribune = {}, gradins = null, geoTrib = null;
+  const matsTrib = {};
+  const matTrib = col => matsTrib[col] || (matsTrib[col] = toon(col));
+  function construireGradins() {
+    gradins = new THREE.Group(); scene.add(gradins);
+    const dx = TRIB.a[0] - TRIB.de[0], dz = TRIB.a[1] - TRIB.de[1], L = Math.hypot(dx, dz) + 1.4, ang = Math.atan2(-dz, dx);
+    TRIB.rangs.forEach((r, k) => {
+      const nx = -dz / (L - 1.4), nz = dx / (L - 1.4);   // vers l'arrière (loin du public)
+      const g = mesh(new THREE.BoxGeometry(L, r.y, 1.1), toon(k ? '#3a1d66' : '#50298c'), (TRIB.de[0] + TRIB.a[0]) / 2 - nx * TRIB.recul[k], r.y / 2, (TRIB.de[1] + TRIB.a[1]) / 2 - nz * TRIB.recul[k], gradins);
+      g.rotation.y = ang; g.castShadow = false;
+      const bord = mesh(new THREE.BoxGeometry(L, 0.06, 1.14), toon(k ? '#ff3d8b' : '#ffd23f'), 0, r.y / 2, 0, g); bord.castShadow = false;
+    });
+  }
+  // Place k (0 = la plus en vue) parmi n : le premier gradin d'abord, de gauche à droite.
+  function placeTribune(k, n) {
+    const parRang = Math.max(1, Math.ceil(n / TRIB.rangs.length)), r = Math.min(TRIB.rangs.length - 1, Math.floor(k / parRang)), i = k - r * parRang;
+    const dans = Math.min(parRang, n - r * parRang), f = dans <= 1 ? 0.5 : (i + 0.5) / dans;
+    const dx = TRIB.a[0] - TRIB.de[0], dz = TRIB.a[1] - TRIB.de[1], l = Math.hypot(dx, dz), nx = -dz / l, nz = dx / l;
+    return [TRIB.de[0] + dx * f - nx * TRIB.recul[r] + (r ? 0.35 : 0), TRIB.rangs[r].y, TRIB.de[1] + dz * f - nz * TRIB.recul[r]];
+  }
+  function majTribune(liste) {
+    Object.values(tribune).forEach(t => scene.remove(t.g));
+    tribune = {};
+    if (!liste.length) { if (gradins) gradins.visible = false; return; }
+    if (!gradins) construireGradins();
+    gradins.visible = true;
+    if (!geoTrib) geoTrib = { corps: new THREE.SphereGeometry(0.3, 10, 8), tete: new THREE.SphereGeometry(0.25, 10, 8), yeux: new THREE.SphereGeometry(0.04, 6, 4) };
+    const peau = matTrib('#ffd9b8'), oeil = matTrib('#16233f');
+    liste.forEach((j, k) => {
+      const p = placeTribune(k, liste.length), g = new THREE.Group(); g.position.set(p[0], p[1], p[2]); scene.add(g); g.lookAt(2.5, p[1], 16);
+      const corps = new THREE.Mesh(geoTrib.corps, matTrib(j.couleur)); corps.position.y = 0.38; corps.scale.set(1, 1.35, 0.85); g.add(corps);
+      const tete = new THREE.Mesh(geoTrib.tete, peau); tete.position.y = 0.98; g.add(tete);
+      [-1, 1].forEach(s => { const o = new THREE.Mesh(geoTrib.yeux, oeil); o.position.set(s * 0.09, 1.0, 0.23); g.add(o); });
+      tribune[j.id] = { g, y: p[1], ph: k * 0.9, saute: 0 };
+    });
+  }
   const lueur = canvasTex(256, 256, (g, w) => {
     g.clearRect(0, 0, w, w);
     const d = g.createRadialGradient(w / 2, w / 2, 0, w / 2, w / 2, w / 2);
@@ -229,11 +270,15 @@ window.Plateau = (function () {
     if (i === 5) { mesh(new THREE.CylinderGeometry(0.26, 0.24, 0.16, 16, 1, true), new THREE.MeshStandardMaterial({ color: '#ffd23f', metalness: 0.7, roughness: 0.3, side: THREE.DoubleSide }), 0, 0.36, 0, hd);
       for (let k = 0; k < 6; k++) mesh(new THREE.ConeGeometry(0.06, 0.16, 6), toon('#ffd23f'), Math.cos(k * 1.047) * 0.25, 0.5, Math.sin(k * 1.047) * 0.25, hd); }
   }
+  // liste : [{id, nom, avatar, couleur, ligne, tribune}] ; ceux qui ont « tribune » vont sur les gradins (dans l'ordre donné),
+  // les autres aux pupitres (dans l'ordre donné). Tout est refait quand la composition ou l'ordre changent.
   P.joueurs = function (liste) {
     if (!P.ok) return;
-    const sig = liste.map(j => j.id + ':' + j.avatar).join('|');
+    const sig = liste.map(j => j.id + ':' + j.avatar + j.couleur + (j.tribune ? 't' : '')).join('|');
     if (sig !== signature) {
       signature = sig;
+      majTribune(liste.filter(j => j.tribune));
+      liste = liste.filter(j => !j.tribune);
       Object.values(candidats).forEach(c => scene.remove(c.g));
       candidats = {};
       const dec = Math.floor((SIEGES.length - liste.length) / 2);
@@ -275,9 +320,10 @@ window.Plateau = (function () {
       });
     });
   };
-  P.saute = (id, duree) => { if (candidats[id]) candidats[id].saute = temps + (duree || 2); };
-  P.salue = (id, duree) => { if (candidats[id]) candidats[id].salue = temps + (duree || 2); };
-  P.sauteTous = duree => Object.keys(candidats).forEach(id => P.saute(id, duree));
+  P.saute = (id, duree) => { const c = candidats[id] || tribune[id]; if (c) c.saute = temps + (duree || 2); };
+  P.salue = (id, duree) => { if (candidats[id]) candidats[id].salue = temps + (duree || 2); else P.saute(id, duree); };
+  P.sauteTous = duree => Object.keys(candidats).concat(Object.keys(tribune)).forEach(id => P.saute(id, duree));
+  P.enTribune = id => !!tribune[id];
 
   // ───────── remise des prix : podium, médailles, coupe ─────────
   // Usage (depuis ecran.html) :
@@ -364,11 +410,12 @@ window.Plateau = (function () {
         c.plaque = sansOmbre(mesh(new THREE.PlaneGeometry(0.8, 0.6), new THREE.MeshBasicMaterial({ map: c.tex }), 0, 0, 0, c.g));
       }
       c.jambes.visible = c.plaque.visible = true;
-      if (PD.attente && !PD.montes[id]) poser(c, POD.x + 0.6 + (rang.indexOf(String(id)) - (m - 1) / 2) * 1.2, POD.z + 2.0, 0, false);
+      // la file d'attente : seulement les candidats des pupitres (8 au plus), un peu plus serrés au-delà de 6
+      if (PD.attente && !PD.montes[id]) poser(c, POD.x + 0.6 + (rang.indexOf(String(id)) - (m - 1) / 2) * (m > 6 ? 1.05 : 1.2), POD.z + 2.0, 0, false);
       else poser(c, x, z, c.fin.h, marche);
     });
-    // plan d'ensemble : du présentateur (à gauche) au dernier candidat (à droite)
-    const n = Math.min(6, PD.ids.length), g = POD_HOTE[0] - 0.8, d = n > 3 ? POD.x + 3.15 + (n - 4) * 1.25 + 0.7 : POD.x + 2.4, cx = (g + d) / 2;
+    // plan d'ensemble : du présentateur (à gauche) au dernier candidat sur scène (à droite)
+    const n = Math.min(8, Math.max(1, ...Object.values(PD.rangs))), g = POD_HOTE[0] - 0.8, d = n > 3 ? POD.x + 3.15 + (n - 4) * 1.25 + 0.7 : POD.x + 2.4, cx = (g + d) / 2;
     const dist = Math.max(9.4, ((d - g) / 2 + 0.5) / 0.68) + (PD.attente ? 2.5 : 0);   // en attente : un peu plus de recul
     PLANS.podium = { pos: [cx, PD.attente ? 4.2 : 3.5, POD.z + dist], look: [cx, 1.95, POD.z] };
     recadrer();
@@ -518,6 +565,15 @@ window.Plateau = (function () {
   P.plan = function (nom, instant, vitesse) {
     if (!P.ok || (nom === cam.nom && !instant)) return;
     let s = PLANS[nom];
+    if (!s && nom.indexOf('joueur:') === 0 && tribune[nom.slice(7)]) {
+      // un joueur de la tribune : cadré sur son gradin (dans la moitié droite, comme aux pupitres)
+      const p = tribune[nom.slice(7)].g.position;
+      s = { pos: [p.x - 0.2, p.y + 1.9, p.z + 3.4], look: [p.x - 0.75, p.y + 0.75, p.z] };
+    }
+    if (!s && nom === 'tribune' && Object.keys(tribune).length) {
+      const ps = Object.values(tribune).map(t => t.g.position), cx = ps.reduce((a, p) => a + p.x, 0) / ps.length, cz = ps.reduce((a, p) => a + p.z, 0) / ps.length;
+      s = { pos: [cx - 0.3, 7.2, cz + 9.5], look: [cx, 1.0, cz - 0.4] };   // en hauteur : par-dessus les pupitres
+    }
     if (!s && nom.indexOf('joueur:') === 0) {
       const c = candidats[nom.slice(7)]; if (!c) return;
       const p = c.g.position;
@@ -578,6 +634,7 @@ window.Plateau = (function () {
       c.bras[0].rotation.z = -0.35; c.bras[1].rotation.z = salut ? 2.6 + Math.sin(t * 12) * 0.4 : c.saute > t ? 2.7 : 0.35;
       if (c.saute > t) c.bras[0].rotation.z = -2.7;
     });
+    Object.values(tribune).forEach(c => { c.g.position.y = c.y + (c.saute > t ? Math.abs(Math.sin(t * 8 + c.ph)) * 0.4 : Math.abs(Math.sin(t * 2 + c.ph)) * 0.04); });
     animerPodium(t);
     confP.forEach((c, i) => {
       if (c.y > -5) { c.vy -= 6 * dt; c.vx *= 0.99; c.vz *= 0.99; c.x += c.vx * dt; c.y += Math.max(c.vy, -2.2) * dt; c.z += c.vz * dt; }

@@ -332,4 +332,15 @@ const REPLIQUES = {
   'trophee.mystere': ['Le prix mystère ! Personne ne sait pourquoi, mais c\'est amplement mérité.'],
 
   'panne': ['Oups, le serveur ne répond plus. Relancez le jeu sur l\'ordinateur.'],
+
+  // ── Grand groupe (jusqu'à 20 joueurs) : SOUS-TITRES SEULS, voix À ENREGISTRER (essais_voix.py --jeu). Les répliques
+  // enregistrées correspondantes parlent d'UN roi ou d'UN braqueur, fausses à partir de 6 joueurs (règle du tiers).
+  'ouverture.tribune': ['Et dans la tribune, le meilleur public du monde ! Marquez des points, et la scène vous attend.'],
+  'intro.roiTiers': ['Tous contre le roi ! Les premières places défendent la couronne ensemble, contre tout le reste du salon.'],
+  'regle.roiTiers': ['Les premières places forment le camp des rois ; tous les autres font équipe. Dans chaque camp, la première réponse touchée engage tout le monde : concertez-vous ! Le premier camp qui trouve gagne la question. Un camp qui se trompe est hors jeu, l\'autre peut encore répondre.'],
+  'reveal.roiTiers': ['La couronne tient bon ! Les rois raflent la question.'],
+  'holdup.annonceTiers': ['Mesdames et messieurs, gardez les mains bien à plat sur le canapé : ceci est un hold-up ! Les dernières places ont le droit de braquer quelqu\'un. Plusieurs duels, chacun sa question, et des butins peuvent changer de poche.'],
+  'holdup.attenteTiers': ['Les braqueurs étudient les plans de la banque… Qui seront les cibles ?'],
+  'holdup.duelTiers': ['Les duels sont lancés, chacun sur son téléphone ! Les autres, mains en l\'air et pas un geste !'],
+  'holdup.bilanTiers': ['Fin des duels ! Voyons qui repart avec le butin, et qui repart avec la honte.'],
 };

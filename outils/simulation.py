@@ -161,7 +161,7 @@ def partie(n_joueurs, manches, questions, banques, robots=()):
                     v = random.choice(s["options"])["id"]
                 err = jeu.repondre(jeton, v)
                 if jeu.type == "roi" and jeu.phase == "question":
-                    assert err is None or err.startswith(("Trop tard", "Un coéquipier", "Réponse déjà")), err
+                    assert err is None or err.startswith(("Trop tard", "Un coéquipier", "Un autre roi", "Réponse déjà")), err
                 if jeu.type == "tiroir" and jeu.phase == "question":   # une seule tentative
                     assert err in (None, "Réponse déjà validée."), err
         if jeu.phase == "question" and jeu.type == "tiroir":

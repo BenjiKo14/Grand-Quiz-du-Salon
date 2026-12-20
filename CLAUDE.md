@@ -1,7 +1,7 @@
 # Le Grand Quiz du Salon — note de reprise
 
 Jeu de quiz d'ambiance en français : un ordinateur branché sur la télé affiche le show, les joueurs
-(2 à 6) jouent avec leur téléphone (page web, même wifi). Inspiré de la dynamique des party games
+(2 à 20) jouent avec leur téléphone (page web, même wifi), jusqu'à 20 depuis le palier « soirée » (voir plus bas). Inspiré de la dynamique des party games
 télévisés avec présentateur ; tout le contenu (nom, personnages, manches, répliques) est original et doit le rester.
 
 Le propriétaire du projet parle français, code en Python, et dicte souvent ses messages à la voix.
@@ -45,7 +45,8 @@ questions par manche), options `--sans-navigateur --sans-memoire`.
   Nouvelle version : `git tag v1.1 && git push origin v1.1` (ne jamais modifier une version publiée).
 - `web/ecran.html` : écran télé (vues HTML + orchestration du plateau 3D, sous-titres, générique).
 - `web/plateau.js` : plateau 3D provisoire en three.js (décor, présentateur, candidats, public, caméras).
-- `web/telephone.html` : page des joueurs. `web/avatars.js` : les 6 avatars (2D). `web/repliques.js` : toutes les répliques.
+- `web/telephone.html` : page des joueurs. `web/avatars.js` : les 6 avatars (2D, `avatarSVG(i, couleur)`) et les récompenses
+  de la remise des prix (`recompense(place, n)`). `web/repliques.js` : toutes les répliques.
 - `questions/*.json` : les banques ; tous les fichiers `type.json` et `type_xxx.json` sont fusionnés au chargement.
 - `web/son.js` : moteur sonore de l'écran télé (voix avec priorités, musique de fond par phase, réactions du public).
 - `web/voix/` : les répliques en MP3 (`<cle>.<n>.mp3`), `index.json` = {identifiant: durée}, `textes.json` = texte dit par chaque clip.
@@ -194,6 +195,35 @@ Fait et testé en simulation (parties complètes sans erreur, jamais sur de vrai
     comportement robot. En simulation : fort ≈ 7300 points en fin de partie, moyen ≈ 4300, nul ≈ 3000.
   - Badge « Points ×N » et « PAS DE VOTE » de l'intro : dessinés sur l'écran géant (`opts.badge` de `P.ecran`), plus en HTML flottant.
   - `outils/simulation.py 1` dure maintenant environ 20 min (parties avec robots en plus).
+
+## Jusqu'à 20 joueurs (branche palier-20, 20 décembre 2026 ; docs/idees/grand-groupe.md)
+Fait par un agent, testé par simulation, tests unitaires et Chromium headless (captures à 8, 12 et 20), PAS en vrai.
+- `MAX_JOUEURS` = 20 dont `MAX_ROBOTS` = 4. Deux paliers : 2 à `PALIER_SALON` = 8 (8 pupitres, `SIEGES` dans plateau.js) ;
+  au-delà, la « soirée » : `etat.scene` = les `SUR_SCENE` = 6 premiers aux pupitres (figés entre deux manches par
+  `_maj_scene`), les autres en tribune (petits avatars simplifiés, `majTribune` dans plateau.js). Tous les seuils sont
+  envoyés dans `etat.seuils` (pas de nombre en dur dans les pages).
+- Couleur et avatar découplés : 8 `COULEURS`, 6 avatars ; la paire est unique (`_avatar_libre`). Jusqu'à 6 joueurs, rien
+  ne change (avatar i = couleur i). Un avatar pris se choisit de nouveau quand tous le sont.
+- Égalités de points : départagées au temps de réponse cumulé (`stats.t_cumul`, sans réponse = tout le chrono) dans
+  `classement()`, donc partout (roi, braqueurs, vote, prix).
+- RÈGLE DU TIERS (décision du propriétaire) : `n_defis(n)` = max(1, n // 3). Tous contre le roi : les k premières places
+  forment le camp des rois (`self.rois`, une LISTE ; deux camps, une seule question, la première place choisit le thème).
+  Le Hold-up : les k dernières places braquent, cibles distinctes, un duel ET une question par braqueur
+  (`holdup["duels"]`), en parallèle ; à k > 1 la télé ne montre que les paires et les résultats. Les champs
+  braqueur/cible/q/succes/butin restent ceux de duels[0]. De 3 à 5 joueurs, tout est comme avant.
+- Le Menteur au-delà de `SEUIL_MENTEUR` = 6 : `MENSONGES_MAX` = 5 mensonges tirés (à tour de rôle dans la manche) ; un
+  mensonge non tiré ne rapporte rien ; son propre mensonge est caché sur son téléphone (`moi.cacher`).
+  Qui dans le salon ? : 4 noms tirés dès qu'il y a plus de 4 autres joueurs (donc dès 6 : changement à 6 joueurs).
+- Télé en soirée : révélation résumée au-delà de 8 (`res.rapides` = les 3 plus rapides, nombre de joueurs par réponse),
+  classement en deux colonnes jusqu'à 12 puis top 5 + plus belle remontée (`etat.remontee`) + dernier ; générique :
+  les 6 des pupitres puis un plan de la tribune (`presentes(n)`, à garder égal dans `majOuverture`) ; remise des prix :
+  places 4+ en liste rapide (`T_LISTE_PRIX`), file d'attente = les candidats des pupitres seulement ; prix spéciaux
+  limités à `TROPHEES_MAX_GRAND` = 6. Téléphone : « 12ᵉ/18 » dans l'en-tête.
+- Voix À ENREGISTRER (sous-titres seuls pour l'instant, dans repliques.js) : `ouverture.tribune`, `intro.roiTiers`,
+  `regle.roiTiers`, `reveal.roiTiers`, `holdup.annonceTiers`, `holdup.attenteTiers`, `holdup.duelTiers`,
+  `holdup.bilanTiers`. Les voix `regle.roi`, `holdup.*` actuelles parlent d'UN roi / UN braqueur.
+- Tests : `test_roi.py` (camp des rois), `test_holdup.py` (duels parallèles), `test_robots.py` (chaque manche à 8, 12,
+  20 joueurs), `simulation.py` (parties à 8, 12 et 20).
 
 ## Son : comment ça marche
 - Le son est activé par défaut, mais les navigateurs ne le laissent démarrer qu'après un premier clic sur l'écran télé

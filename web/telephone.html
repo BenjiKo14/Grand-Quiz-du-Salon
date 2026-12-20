@@ -108,7 +108,7 @@ async function repondre(valeur) {
 }
 function boutons(options, interdit, lettres) {
   return '<div class="choix">' + options.map((o, i) => { const c = o.couleur ? [o.couleur, '#1a0b2e'] : TUILES[i % TUILES.length];
-    return '<button data-v="' + esc(o.id) + '" style="--c:' + c[0] + ';--t:' + c[1] + '"' + (o.id === interdit ? ' disabled' : '') + '>' + (lettres ? '<span>' + 'ABCDEF'[i % 6] + '</span>' : '') + '<div class="txt">' + esc(o.texte) + (o.couleur ? robo(joueur(o.id)) : '') + (o.sous ? '<small class="sous">' + esc(o.sous) + '</small>' : '') + '</div></button>'; }).join('') + '</div><div id="err"></div>';
+    return '<button data-v="' + esc(o.id) + '" style="--c:' + c[0] + ';--t:' + c[1] + (o.id === interdit && etat.moi && etat.moi.cacher ? ';display:none' : '') + '"' + (o.id === interdit ? ' disabled' : '') + '>' + (lettres ? '<span>' + 'ABCDEF'[i % 6] + '</span>' : '') + '<div class="txt">' + esc(o.texte) + (o.couleur ? robo(joueur(o.id)) : '') + (o.sous ? '<small class="sous">' + esc(o.sous) + '</small>' : '') + '</div></button>'; }).join('') + '</div><div id="err"></div>';
 }
 // ── Lettre par lettre : les lettres (sans accent ni casse) apparaissent une à une, partout à la fois (saisie.devoile) ──
 const baseLettre = c => c.normalize('NFD').replace(/[̀-ͯ]/g, '').toUpperCase();
@@ -132,13 +132,17 @@ function brancher(numerique) {
   vue.querySelectorAll('.choix button').forEach(b => b.onclick = () => repondre(numerique ? +b.dataset.v : b.dataset.v));
 }
 
-function grilleAvatars(choisi, moiId) {
+function avatarsPris(moiId) {   // les avatars pris par les autres ; quand tous le sont, plus aucun n'est bloqué
   const pris = etat.joueurs.filter(j => j.id !== moiId).map(j => j.avatar);
-  return '<div class="avatars">' + AVATARS.map((a, i) => '<button type="button" data-a="' + i + '" title="' + esc(a.nom) + '"' + (i === choisi ? ' class="choisi"' : '') + (pris.includes(i) ? ' disabled' : '') + '>' + avatarSVG(i) + '</button>').join('') + '</div>';
+  return AVATARS.every((a, i) => pris.includes(i)) ? [] : pris;
+}
+function grilleAvatars(choisi, moiId) {
+  const pris = avatarsPris(moiId), moi = moiId ? joueur(moiId) : null;
+  return '<div class="avatars">' + AVATARS.map((a, i) => '<button type="button" data-a="' + i + '" title="' + esc(a.nom) + '"' + (i === choisi ? ' class="choisi"' : '') + (pris.includes(i) ? ' disabled' : '') + '>' + avatarSVG(i, moi && i === choisi ? moi.couleur : null) + '</button>').join('') + '</div>';
 }
 function vueRejoindre() {
-  const pris = etat.joueurs.map(j => j.avatar);
-  if (avatarVoulu === null || pris.includes(avatarVoulu)) avatarVoulu = AVATARS.findIndex((a, i) => !pris.includes(i));
+  const pris = avatarsPris(null);
+  if (avatarVoulu === null || pris.includes(avatarVoulu)) avatarVoulu = Math.max(0, AVATARS.findIndex((a, i) => !pris.includes(i)));
   vue.innerHTML = '<h1>Le Grand Quiz du Salon</h1><form id="f"><input id="nom" maxlength="14" autocomplete="off" autocapitalize="words" placeholder="Votre prénom">' +
     '<p style="margin:12px 0 8px">Choisissez votre tête :</p>' + grilleAvatars(avatarVoulu, null) + '<div id="err"></div><button>Entrer sur le plateau</button></form>';
   const champ = document.getElementById('nom'); champ.value = nomSaisi; champ.oninput = () => { nomSaisi = champ.value; };
@@ -180,14 +184,16 @@ function vueIntro() {
 function bandeauCamp() {
   const m = etat.manche, moi = etat.moi;
   if (!m || m.type !== 'roi' || !moi || !moi.camp) return '';
-  const r = joueur(m.roi);
-  return moi.camp === 'roi' ? '<div class="camp roi">👑 Vous êtes le roi ! Seul·e contre tous : à vous de garder la couronne.</div>'
-    : '<div class="camp equipe">🤝 Vous jouez en équipe contre ' + (r ? nomJ(r) : 'le roi') + ' 👑. La première réponse touchée compte pour toute l\'équipe : concertez-vous à voix haute !</div>';
+  const rois = (m.rois || []).map(joueur).filter(Boolean), plusieurs = rois.length > 1;
+  const noms = rois.length > 4 ? rois.length + ' rois' : rois.map(nomJ).join(', ');
+  return moi.camp === 'roi' ? (plusieurs ? '<div class="camp roi">👑 Vous êtes dans le camp des rois (' + noms + ') ! La première réponse touchée compte pour toute la couronne.</div>'
+      : '<div class="camp roi">👑 Vous êtes le roi ! Seul·e contre tous : à vous de garder la couronne.</div>')
+    : '<div class="camp equipe">🤝 Vous jouez en équipe contre ' + (rois.length ? noms : 'le roi') + ' 👑. La première réponse touchée compte pour toute l\'équipe : concertez-vous à voix haute !</div>';
 }
-const PRIX = { 1: ['Médaille d\'or', '🥇'], 2: ['Médaille d\'argent', '🥈'], 3: ['Médaille de bronze', '🥉'], 4: ['Médaille en chocolat', '🍫'], 5: ['Médaille en carton', '📦'], 6: ['Cuillère en bois', '🥄'] };
+const rangTxt = r => r === 1 ? '1ᵉʳ' : r + 'ᵉ';   // « 12ᵉ sur 18 »
 function cartePrix(place) {
-  const p = PRIX[place] || ['', ''];
-  return '<div class="carte"><div class="gros">' + (place === 1 ? '1re' : place + 'e') + ' place</div><div class="enorme">' + p[1] + '</div><div class="gros" style="font-size:24px">' + p[0] + '</div></div>';
+  const p = RECOMPENSES[recompense(place, etat.joueurs.length)] || ['', ''];
+  return '<div class="carte"><div class="gros">' + (place === 1 ? '1re' : place + 'e') + ' place' + (etat.joueurs.length > 8 ? ' sur ' + etat.joueurs.length : '') + '</div><div class="enorme">' + p[1] + '</div><div class="gros" style="font-size:24px">' + p[0] + '</div></div>';
 }
 function vueAnnonce() {
   const a = etat.annonce || {}, m = etat.manche || {};
@@ -206,7 +212,7 @@ function vueVedette(moi) {
 // Pause entre deux manches : la suite ne démarre que lorsque tout le monde a touché « Continuer ».
 function vuePause(moi) {
   const rang = etat.classement.indexOf(moi.id) + 1, g = (etat.gains_manche || {})[moi.id] || 0;
-  const carte = '<div class="carte"><div class="gros">' + rang + (rang === 1 ? 're' : 'e') + ' place sur ' + etat.joueurs.length + '</div><p>' + nb(moi.points) + ' points' + (g ? ' (' + (g > 0 ? '+' : '−') + nb(Math.abs(g)) + ' dans cette manche)' : '') + '</p></div>';
+  const carte = '<div class="carte"><div class="gros">' + rangTxt(rang) + ' sur ' + etat.joueurs.length + '</div><p>' + nb(moi.points) + ' points' + (g ? ' (' + (g > 0 ? '+' : '−') + nb(Math.abs(g)) + ' dans cette manche)' : '') + '</p></div>';
   if (etat.moi.reponse !== null) {
     const reste = etat.joueurs.filter(j => !j.a_repondu).map(j => j.nom + robo(j));
     vue.innerHTML = '<h1>C\'est noté !</h1>' + carte + '<p>' + (reste.length ? 'On attend : ' + esc(reste.join(', ')) : 'C\'est reparti !') + '</p>'; return;
@@ -239,13 +245,14 @@ function monTrophee(moi) {
 function carteTrophee(p) { return p ? '<div class="carte bon"><div class="enorme">🏅</div><div class="gros">' + esc(p.titre) + '</div>' + (p.detail ? '<p>' + esc(p.detail) + '</p>' : '') + '</div>' : ''; }
 function vueTrophees(moi) {
   const p = monTrophee(moi);
-  vue.innerHTML = '<h1>Prix spéciaux du jury</h1>' + (p ? carteTrophee(p) : '<p class="gros" style="font-size:22px">Chacun le sien… patience !</p>');
+  const aUnPrix = etat.trophees && etat.trophees.liste.some(y => y.id === moi.id);
+  vue.innerHTML = '<h1>Prix spéciaux du jury</h1>' + (p ? carteTrophee(p) : '<p class="gros" style="font-size:22px">' + (aUnPrix ? 'Chacun le sien… patience !' : 'Regardez la télé !') + '</p>');
 }
 function vueTheme(moi) {
   const t = etat.theme, d = joueur(t.decideur);
   if (t.choisi) { vue.innerHTML = '<p>Thème choisi</p><h1>' + esc(t.choisi) + '</h1>'; return; }
   const roi = etat.manche && etat.manche.type === 'roi';
-  if (t.decideur !== moi.id) { vue.innerHTML = '<h1>Choix du thème</h1><p>' + (d ? nomJ(d) : 'Le dernier') + (roi ? ', le roi 👑,' : '') + ' choisit le thème des questions.</p>' + bandeauCamp(); return; }
+  if (t.decideur !== moi.id) { vue.innerHTML = '<h1>Choix du thème</h1><p>' + (d ? nomJ(d) : 'Le dernier') + (roi ? ((etat.manche.rois || []).length > 1 ? ', la première place 👑,' : ', le roi 👑,') : '') + ' choisit le thème des questions.</p>' + bandeauCamp(); return; }
   vue.innerHTML = '<h1>À vous de choisir !</h1><p>' + (roi ? 'Vous êtes le roi 👑 : choisissez le terrain où vous défendrez votre couronne.' : 'Vous êtes dernier : choisissez le thème qui vous arrange.') + '</p>' + boutons(etat.saisie.options, null, false);
   brancher(true);
 }
@@ -266,7 +273,7 @@ function vueEcrire() {
 // Tous contre le roi : boutons désactivés, avec la raison, dès qu'on ne peut plus répondre.
 function vueQuestionRoi() {
   const s = etat.saisie, moi = etat.moi, texte = id => { const o = s.options.find(x => x.id === id); return o ? o.texte : ''; };
-  const tete = '<div class="camp ' + moi.camp + '">' + (moi.camp === 'roi' ? '👑 Vous êtes le roi : seul·e contre tous' : '🤝 Équipe : la première réponse engage tout le monde. Concertez-vous !') + '</div>';
+  const tete = '<div class="camp ' + moi.camp + '">' + (moi.camp === 'roi' ? ((etat.manche.rois || []).length > 1 ? '👑 Camp des rois : la première réponse engage toute la couronne' : '👑 Vous êtes le roi : seul·e contre tous') : '🤝 Équipe : la première réponse engage tout le monde. Concertez-vous !') + '</div>';
   if (!moi.peut) {
     const notre = moi.camp_choix !== null && moi.camp_choix !== undefined
       ? '<div class="carte"><p>' + (moi.camp_par === moi.id ? 'Votre réponse' : 'Réponse de l\'équipe, par ' + (joueur(moi.camp_par) ? nomJ(joueur(moi.camp_par)) : '?')) + '</p><div class="gros">' + esc(texte(moi.camp_choix)) + '</div></div>' : '';
@@ -413,7 +420,7 @@ function vueReveal(moi) {
 }
 function vueScores(moi) {
   const rang = etat.classement.indexOf(moi.id) + 1;
-  vue.innerHTML = '<h1>Classement</h1><div class="carte"><div class="gros">' + rang + (rang === 1 ? 'er' : 'e') + ' sur ' + etat.joueurs.length + '</div><p>' + nb(moi.points) + ' points</p></div>';
+  vue.innerHTML = '<h1>Classement</h1><div class="carte"><div class="gros">' + rangTxt(rang) + ' sur ' + etat.joueurs.length + '</div><p>' + nb(moi.points) + ' points</p></div>';
 }
 function vueFinal(moi) {
   const gagne = etat.classement[0] === moi.id, g = joueur(etat.classement[0]);
@@ -422,64 +429,79 @@ function vueFinal(moi) {
   document.getElementById('re').onclick = async () => { await envoyer('/api/lobby'); sonder(); };
 }
 
-// ───────── Le Hold-up : la dernière place braque quelqu'un (au plus une fois par partie) ─────────
+// ───────── Le Hold-up : les dernières places braquent quelqu'un (au plus une fois par partie) ─────────
+// Règle du tiers : max(1, n // 3) braqueurs, chacun son duel et SA question (cibles distinctes). Un seul duel : comme
+// avant ; plusieurs : seuls les duellistes ont une question, les autres attendent (« Duels en cours… »).
 const nomDe = (id, defaut) => { const j = joueur(id); return j ? nomJ(j) : defaut; };
+const duelsHU = () => (etat.holdup && etat.holdup.duels) || [];
+const monDuel = moi => duelsHU().find(d => d.braqueur === moi.id || d.cible === moi.id) || null;
 function regleHoldup() {
   const h = etat.holdup;
-  return '<p>Un duel, une seule question. Réponse juste, et plus rapide que la cible (ou la cible se trompe) : la dernière place prend ' + h.part + ' % des points de la cible (au moins ' + h.mini + '). Raté : rien ne bouge.</p>';
+  return duelsHU().length > 1
+    ? '<p>' + duelsHU().length + ' duels en même temps, chacun sa question. Réponse juste, et plus rapide que sa cible (ou la cible se trompe) : le braqueur prend ' + h.part + ' % des points de sa cible (au moins ' + h.mini + '). Raté : rien ne bouge.</p>'
+    : '<p>Un duel, une seule question. Réponse juste, et plus rapide que la cible (ou la cible se trompe) : la dernière place prend ' + h.part + ' % des points de la cible (au moins ' + h.mini + '). Raté : rien ne bouge.</p>';
 }
 function vueHoldup(moi) {
-  const h = etat.holdup;
-  vue.innerHTML = '<h1>💰 Le Hold-up !</h1>' + (h.braqueur === moi.id ? '<div class="camp hu">Vous êtes à la dernière place : vous allez choisir qui braquer !</div>'
-    : '<p class="gros" style="font-size:22px">' + nomDe(h.braqueur, 'La dernière place') + ' va braquer quelqu\'un…</p>') + regleHoldup();
+  const h = etat.holdup, d = monDuel(moi), k = duelsHU().length;
+  vue.innerHTML = '<h1>💰 Le Hold-up !</h1>' + (d && d.braqueur === moi.id ? '<div class="camp hu">Vous êtes ' + (k > 1 ? 'parmi les dernières places' : 'à la dernière place') + ' : vous allez choisir qui braquer !</div>'
+    : '<p class="gros" style="font-size:22px">' + (k > 1 ? k + ' braqueurs vont choisir chacun une cible…' : nomDe(h.braqueur, 'La dernière place') + ' va braquer quelqu\'un…') + '</p>') + regleHoldup();
 }
 function vueHoldupCible(moi) {
-  const h = etat.holdup;
-  if (h.cible !== null) {
-    vue.innerHTML = h.cible === moi.id ? '<h1>🎯 C\'est vous la cible !</h1><p class="gros" style="font-size:22px">Préparez-vous au duel : répondez juste, et vite !</p>'
-      : h.braqueur === moi.id ? '<h1>Cible : ' + nomDe(h.cible, '?') + '</h1><p class="gros" style="font-size:22px">' + (h.auto ? 'Pas de choix à temps : c\'est la première place.' : 'Bon choix. Préparez-vous au duel !') + '</p>'
-      : '<h1>Cible : ' + nomDe(h.cible, '?') + '</h1><p>Le duel se prépare. Regardez la télé.</p>';
-    return;
+  const h = etat.holdup, d = monDuel(moi), k = duelsHU().length;
+  if (d && d.cible === moi.id) { vue.innerHTML = '<h1>🎯 C\'est vous la cible !</h1><p class="gros" style="font-size:22px">' + nomDe(d.braqueur, '?') + ' vous braque. Préparez-vous au duel : répondez juste, et vite !</p>'; return; }
+  if (d && d.cible !== null) { vue.innerHTML = '<h1>Cible : ' + nomDe(d.cible, '?') + '</h1><p class="gros" style="font-size:22px">' + (d.auto ? 'Pas de choix à temps : c\'est la meilleure place encore libre.' : 'Bon choix. Préparez-vous au duel !') + '</p>'; return; }
+  if (!d) {
+    if (k === 1 && h.cible !== null) { vue.innerHTML = '<h1>Cible : ' + nomDe(h.cible, '?') + '</h1><p>Le duel se prépare. Regardez la télé.</p>'; return; }
+    vue.innerHTML = '<h1>Le Hold-up</h1><p class="gros" style="font-size:22px">' + (k > 1 ? 'Les braqueurs choisissent leur cible…' : nomDe(h.braqueur, 'La dernière place') + ' choisit sa cible…') + '</p><p>Ce sera peut-être vous !</p>'; return;
   }
-  if (h.braqueur !== moi.id) { vue.innerHTML = '<h1>Le Hold-up</h1><p class="gros" style="font-size:22px">' + nomDe(h.braqueur, 'La dernière place') + ' choisit sa cible…</p><p>Ce sera peut-être vous !</p>'; return; }
-  vue.innerHTML = '<h1>Qui braquer ?</h1><p>Touchez votre cible.</p><div class="choix">' + h.options.map(o => '<button class="hu" data-v="' + o.id + '" style="--c:' + o.couleur + ';--t:#1a0b2e"><span class="hu-av">' + avatarSVG(o.avatar) + '</span><div class="txt">' + esc(o.texte) + robo(joueur(o.id)) +
+  vue.innerHTML = '<h1>Qui braquer ?</h1><p>Touchez votre cible' + (k > 1 ? ' (une cible déjà visée n\'est plus proposée)' : '') + '.</p><div class="choix">' + h.options.map(o => '<button class="hu" data-v="' + o.id + '" style="--c:' + o.couleur + ';--t:#1a0b2e"><span class="hu-av">' + avatarSVG(o.avatar, o.couleur) + '</span><div class="txt">' + esc(o.texte) + robo(joueur(o.id)) +
     '<small class="sous">' + nb(o.points) + ' points</small></div></button>').join('') + '</div><div id="err"></div>';
   brancher(true);
 }
 function vueHoldupDuel(moi) {
-  const h = etat.holdup, q = h.question, role = moi.id === h.braqueur ? 'braqueur' : moi.id === h.cible ? 'cible' : null;
-  if (!q) { vue.innerHTML = '<h1>Le duel arrive…</h1>'; return; }
+  const h = etat.holdup, q = h.question, d = monDuel(moi), role = d ? (d.braqueur === moi.id ? 'braqueur' : 'cible') : null, k = duelsHU().length;
   if (!role) {
-    vue.innerHTML = '<h1>Duel en cours</h1><p class="gros" style="font-size:22px">💰 ' + nomDe(h.braqueur, '?') + ' contre 🎯 ' + nomDe(h.cible, '?') + '</p><p>' + esc(q.texte) + '</p><p>Seules ces deux personnes répondent. Regardez la télé !</p>'; return;
+    vue.innerHTML = k > 1 ? '<h1>⚔ Duels en cours…</h1><p class="gros" style="font-size:22px">' + k + ' duels en même temps, chacun sa question.</p><p>Vous n\'êtes pas dans un duel : regardez la télé, les résultats arrivent !</p>'
+      : '<h1>Duel en cours</h1><p class="gros" style="font-size:22px">💰 ' + nomDe(h.braqueur, '?') + ' contre 🎯 ' + nomDe(h.cible, '?') + '</p>' + (q ? '<p>' + esc(q.texte) + '</p>' : '') + '<p>Seules ces deux personnes répondent. Regardez la télé !</p>';
+    return;
   }
+  if (!q) { vue.innerHTML = '<h1>Le duel arrive…</h1>'; return; }
   if (h.moi_reponse !== null) {
     const o = q.options.find(x => x.id === h.moi_reponse);
     vue.innerHTML = '<h1>C\'est noté !</h1><div class="carte"><div class="gros">' + esc(o ? o.texte : '') + '</div></div><p>Regardez la télé.</p>'; return;
   }
-  vue.innerHTML = '<div class="camp hu">' + (role === 'braqueur' ? '💰 Braquage de ' + nomDe(h.cible, '?') + ' : juste, et plus vite !' : '🎯 ' + nomDe(h.braqueur, '?') + ' vous braque : défendez votre butin !') + '</div>' +
+  vue.innerHTML = '<div class="camp hu">' + (role === 'braqueur' ? '💰 Braquage de ' + nomDe(d.cible, '?') + ' : juste, et plus vite !' : '🎯 ' + nomDe(d.braqueur, '?') + ' vous braque : défendez votre butin !') + '</div>' +
     '<p class="gros" style="font-size:20px">' + esc(q.texte) + '</p>' + boutons(q.options, null, true) + '<p id="chrono"></p>';
   brancher(true);
 }
 function vueHoldupVerdict(moi) {
-  const h = etat.holdup, v = h.verdict;
+  const h = etat.holdup, v = h.verdict, k = duelsHU().length, md = monDuel(moi);
   if (!v || maintenant() < v.t_verdict) { vue.innerHTML = '<h1>Suspense…</h1><p>Regardez la télé !</p>'; return; }
-  const d = !v.succes ? 0 : moi.id === h.braqueur ? v.butin : moi.id === h.cible ? -v.butin : null;
-  if (d === null) { vue.innerHTML = '<h1>' + (v.succes ? 'Braquage réussi !' : 'Braquage raté !') + '</h1><p class="gros" style="font-size:22px">' + (v.succes ? nomDe(h.braqueur, '?') + ' prend ' + nb(v.butin) + ' points à ' + nomDe(h.cible, '?') : 'Rien ne bouge.') + '</p>'; return; }
-  const titre = moi.id === h.braqueur ? (v.succes ? 'Braquage réussi ! 💰' : 'Braquage raté…') : (v.succes ? 'Vous avez été braqué·e…' : 'Butin sauvé ! 🛡️');
-  vue.innerHTML = '<div class="carte ' + (d > 0 || (!v.succes && moi.id === h.cible) ? 'bon' : d < 0 ? 'mauvais' : '') + '"><div class="gros">' + titre + '</div><div class="enorme">' + (d > 0 ? '+' + nb(d) : d < 0 ? '−' + nb(-d) : '0') + '</div><p>points</p></div>';
+  const r = k > 1 ? md : v, b = k > 1 ? (md || {}).braqueur : h.braqueur, c = k > 1 ? (md || {}).cible : h.cible;
+  if (!r || (moi.id !== b && moi.id !== c)) {
+    const ok = duelsHU().filter(x => x.succes).length;
+    vue.innerHTML = k > 1 ? '<h1>' + (ok ? ok + ' braquage' + (ok > 1 ? 's' : '') + ' réussi' + (ok > 1 ? 's' : '') + ' !' : 'Tous les braquages ratés !') + '</h1><p>Regardez la télé !</p>'
+      : '<h1>' + (v.succes ? 'Braquage réussi !' : 'Braquage raté !') + '</h1><p class="gros" style="font-size:22px">' + (v.succes ? nomDe(h.braqueur, '?') + ' prend ' + nb(v.butin) + ' points à ' + nomDe(h.cible, '?') : 'Rien ne bouge.') + '</p>';
+    return;
+  }
+  const d = !r.succes ? 0 : moi.id === b ? r.butin : -r.butin;
+  const titre = moi.id === b ? (r.succes ? 'Braquage réussi ! 💰' : 'Braquage raté…') : (r.succes ? 'Vous avez été braqué·e…' : 'Butin sauvé ! 🛡️');
+  vue.innerHTML = '<div class="carte ' + (d > 0 || (!r.succes && moi.id === c) ? 'bon' : d < 0 ? 'mauvais' : '') + '"><div class="gros">' + titre + '</div><div class="enorme">' + (d > 0 ? '+' + nb(d) : d < 0 ? '−' + nb(-d) : '0') + '</div><p>points</p></div>';
 }
 
 function afficher() {
   const moi = etat.moi && joueur(etat.moi.id), m = etat.manche;
   document.getElementById('monNom').textContent = moi ? moi.nom : 'Le Grand Quiz du Salon';
   document.getElementById('pastille').style.background = moi ? moi.couleur : '#50298c';
-  document.getElementById('mesPoints').textContent = moi && !['lobby', 'ouverture'].includes(etat.phase) ? nb(moi.points) + ' pts' : '';
+  document.getElementById('mesPoints').textContent = moi && !['lobby', 'ouverture'].includes(etat.phase) ? nb(moi.points) + ' pts' +
+    (etat.joueurs.length > 8 && etat.moi.rang && etat.phase !== 'prix' ? ' · ' + rangTxt(etat.moi.rang) + '/' + etat.joueurs.length : '') : '';
   const verdict = etat.phase === 'reveal' && etat.resultat && etat.resultat.t_verdict && maintenant() >= etat.resultat.t_verdict;
   const k = [moi ? moi.id : 'x', etat.phase, m ? m.numero + '.' + m.i_q : '', etat.phase === 'lobby' ? etat.joueurs.map(j => j.avatar).join('') : '', etat.moi ? etat.moi.reponse : '', verdict,
     etat.theme ? etat.theme.choisi : '', etat.vote ? etat.vote.numero : '', tirageEnCours(), etat.annonce ? etat.annonce.genre : '',
     etat.intermede ? etat.intermede.genre + '.' + etat.intermede.id : '', etat.vedette ? etat.vedette.id : '', prixRevele(moi), m ? m.impose : '', etat.phase === 'trophees' ? !!monTrophee(moi) : '', etat.phase === 'pause' ? etat.joueurs.map(j => +j.a_repondu).join('') : '',
     etat.moi && etat.moi.camp ? [etat.moi.camp, etat.moi.peut, etat.moi.pourquoi, etat.moi.info, etat.moi.camp_choix].join(',') : '',
-    etat.holdup ? [etat.holdup.cible, etat.holdup.moi_reponse, !!etat.holdup.question, etat.holdup.verdict && maintenant() >= etat.holdup.verdict.t_verdict].join(',') : ''].join('/');
+    etat.holdup ? [etat.holdup.cible, etat.holdup.moi_reponse, !!etat.holdup.question, etat.holdup.verdict && maintenant() >= etat.holdup.verdict.t_verdict,
+      duelsHU().map(d => d.cible).join('-'), etat.holdup.options.length].join(',') : ''].join('/');
   if (k === cle) return; cle = k;
   if (!['question', 'ecrire'].includes(etat.phase)) modifier = false;
   if (!moi) return vueRejoindre();

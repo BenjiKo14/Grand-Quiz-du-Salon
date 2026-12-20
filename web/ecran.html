@@ -173,7 +173,9 @@
   body.plateau #tete { display: none; }
   body.plateau #bulle { text-align: center; max-width: 80vw; box-shadow: 0 .6vh 0 #ff3d8b; }
   body.plateau #vue.p-lobby, body.plateau #vue.p-scores, body.plateau #vue.p-final { align-items: flex-start; justify-content: flex-start; }
-  body.plateau .p-lobby h1 { font-size: 5vh; margin-bottom: 1.5vh; }
+  body.plateau .p-lobby h1 { display: none; }   /* l'écran géant du plateau affiche déjà le titre */
+  body.plateau .p-lobby .lobby > div:first-child { width: 31vw; flex: none; }
+  .p-lobby .reglages .ligne span { line-height: 1.15; }
   body.plateau .p-lobby .lobby { background: rgba(18,6,34,.82); padding: 2.5vh; border-radius: 3vh; gap: 2vw; align-items: flex-start; text-align: left; }
   body.plateau .p-lobby .qr { width: 25vh; height: 25vh; }
   body.plateau .p-lobby .adresse { font-size: 2.6vh; }
@@ -192,6 +194,8 @@
   .devoile { font-family: ui-monospace, Menlo, Consolas, monospace; letter-spacing: .12em; }
   body.plateau #vue.p-prix { align-items: flex-start; justify-content: flex-start; }
   body.plateau .p-prix h1 { font-size: 3.6vh; margin: 0 0 1.2vh; background: rgba(18,6,34,.82); padding: 1vh 2.5vh; border-radius: 2vh; }
+  body.plateau .p-prix .podium.large { width: 46vw; }   /* deux colonnes, le podium 3D reste visible à droite */
+  body.plateau .p-prix .podium.large .puce { font-size: 2vh; padding: .35vh 1vh; }
   body.plateau .p-prix .podium { width: 30vw; background: rgba(18,6,34,.82); padding: 1.4vh; border-radius: 3vh; gap: .8vh; }
   body.plateau .p-prix .puce { font-size: 2.4vh; padding: .6vh 1.4vh; gap: 1vh; }
   body.plateau .p-prix .puce i { width: 2vh; height: 2vh; }
@@ -207,6 +211,11 @@
   .reglages .ligne b { flex: none; width: 7vh; white-space: nowrap; text-align: center; color: #fff; }   /* largeur fixe : « énormément » ne décale plus les boutons */
   .reglages .ligne button { flex: none; }
   .reglages button:disabled { background: #2a1245; color: #6b5a8f; cursor: default; }
+  .liste.grille2 { display: grid; grid-template-columns: 1fr 1fr; }
+  .liste.grille3 { grid-template-columns: 1fr 1fr 1fr; }
+  .liste.grille2 .puce { font-size: 2.2vh; padding: .4vh 1.2vh; gap: .8vh; }
+  .liste.grille2 .puce i { width: 2vh; height: 2vh; }
+  .liste.grille2 .puce span:not(.niv), .liste.grille2 .puce { overflow: hidden; text-overflow: ellipsis; }
   .puce .niv { font-size: .65em; font-weight: normal; color: #a892d6; margin-left: -.6vh; }
   #carton { position: fixed; left: 5vw; top: 16vh; z-index: 3; display: none; align-items: center; gap: 2vw; background: rgba(18,6,34,.85); border-radius: 4vh; padding: 2vh 4vh 2vh 2vh; border: .8vh solid var(--c, #ffd23f); animation: pop .45s cubic-bezier(.3,1.6,.5,1); }
   #carton svg { width: 20vh; height: 24vh; }
@@ -238,6 +247,32 @@
   .chrono .tuile { min-height: 8vh; font-size: 3.4vh; }
   .chrono .tuile .detail { margin-left: auto; flex: none; font-size: 3vh; color: inherit; background: rgba(0,0,0,.22); border-radius: 99vh; padding: .6vh 2vh; }
   .chrono.revele .tuile { animation: pop .45s cubic-bezier(.3,1.6,.5,1) backwards; }
+  /* ── grand groupe (plus de 8 joueurs) ── */
+  .rapides { display: flex; flex-wrap: wrap; gap: 1.2vh; justify-content: center; align-items: center; margin-top: 2vh; }
+  .nbq { margin-left: auto; flex: none; min-width: 5vh; text-align: center; background: rgba(0,0,0,.3); border-radius: 99vh; padding: .3vh 1.4vh; font-size: 3vh; }
+  .face .cote .nbq { margin: 0; }
+  .compte { font-size: 2.8vh; font-weight: bold; color: #d9c8ff; }
+  .compte b { color: #18c8b0; font-size: 3.4vh; }
+  .points { display: flex; flex-wrap: wrap; gap: .7vh; justify-content: center; max-width: 80vw; margin-top: 1vh; }
+  .points i { width: 2.4vh; height: 2.4vh; border-radius: 50%; opacity: .3; border: .3vh solid transparent; }
+  .points i.ok { opacity: 1; border-color: #fff; }
+  .course.deux .puce, body.plateau .course.deux .puce { right: auto; width: calc(50% - 3vh); }
+  .course.deux .puce:nth-child(n) { transition: top .5s cubic-bezier(.3,1.3,.5,1), left .5s cubic-bezier(.3,1.3,.5,1), box-shadow .3s; }
+  body.plateau .p-scores .podium.large, body.plateau .p-final .podium.large { width: 62vw; }
+  body.plateau .podium.serre { gap: .4vh; padding: 1.2vh 2vh; }
+  body.plateau .podium.serre .puce { font-size: 2.2vh; padding: .35vh 1.6vh; }
+  body.plateau .podium.serre .sep { line-height: .6; }
+  body.plateau .podium.serre .bouton { margin-top: 1vh !important; }
+  .podium.cols { display: grid; grid-template-columns: 1fr 1fr; gap: .8vh 1.6vh; }
+  .puce .note { font-size: .75em; color: #ffd23f; margin-left: 1vh; }
+  .sep { text-align: center; color: #a892d6; font-size: 2.2vh; line-height: 1; }
+  .tribune-noms { display: flex; flex-wrap: wrap; gap: 1vh; justify-content: center; max-width: 86vw; }
+  .liste-prix .puce { animation: pop .35s cubic-bezier(.3,1.6,.5,1) backwards; }
+  .bande { display: flex; flex-direction: column; gap: 1.2vh; margin-top: 2vh; width: 80vw; }
+  .bande .duo { display: flex; align-items: center; justify-content: center; gap: 2vw; background: rgba(42,18,69,.9); border-radius: 2vh; padding: 1vh 2vh; font-size: 2.8vh; font-weight: bold; }
+  .bande .duo .fl { color: #ffd23f; font-size: 3.4vh; }
+  .bande .duo .et { margin-left: auto; color: #d9c8ff; font-size: 2.4vh; }
+  .bande .duo.ok .et { color: #7bd94e; } .bande .duo.ko .et { color: #ff6b6b; }
 </style>
 </head>
 <body>
@@ -291,6 +326,21 @@ const noms = ids => { const n = ids.map(nom); return n.length > 1 ? n.slice(0, -
 const graine = () => etat.manche ? etat.manche.numero * 7 + etat.manche.i_q : 0;
 const puce = (j, extra, cls) => '<div class="puce ' + (cls || '') + '"><i style="background:' + j.couleur + '"></i>' + nomJ(j) + (extra || '') + '</div>';
 const signe = g => g > 0 ? '<span class="plus">+' + g + '</span>' : g < 0 ? '<span class="moins">−' + (-g) + '</span>' : '';
+// ── grand groupe (seuils envoyés par le serveur, voir PALIER_SALON et suivants dans server.py) ──
+const seuil = k => (etat.seuils || {})[k] || 99;
+const nJ = () => etat.joueurs.length;
+const resume = () => nJ() > seuil('revelation');         // révélation résumée : joueurs par réponse + les 3 plus rapides
+const rangTxt = r => r === 1 ? '1ᵉʳ' : r + 'ᵉ';
+const robots = () => etat.joueurs.filter(j => j.robot).length;
+// Les 3 plus rapides (calculés par le serveur) et le nombre de bonnes réponses : remplace la rangée des gains de chacun.
+function rapides(libelle) {
+  const r = (etat.resultat && etat.resultat.rapides) || [], g = etat.resultat.gains, bons = etat.joueurs.filter(j => g[j.id] > 0).length;
+  return '<div class="rapides"><span class="petit">' + (libelle || (bons ? bons + ' joueur' + (bons > 1 ? 's' : '') + ' sur ' + nJ() + ' marque' + (bons > 1 ? 'nt' : '') : 'Personne ne marque')) + '</span>' +
+    r.map((x, i) => joueur(x.id) ? puce(joueur(x.id), '<span class="petit" style="margin-left:1vh">' + nb(x.t) + ' s</span>' + signe(x.gain), 'mini').replace('</i>', '</i>' + ['⚡', '2.', '3.'][i] + ' ') : '').join('') + '</div>';
+}
+// Combien ont choisi chaque proposition (à la place des pastilles de chacun).
+const nbChoix = (choix, id) => Object.values(choix || {}).filter(v => v === id).length;
+const pastilleNb = n => n ? '<b class="nbq">' + n + '</b>' : '';
 
 async function envoyer(chemin, corps) {
   try {
@@ -424,16 +474,21 @@ function montrerCarton(j, etiquette, sous) {
   const sig = j.id + '|' + (etiquette || '') + '|' + (sous || '');
   if (carton.dataset.id === sig) return;
   carton.dataset.id = sig; carton.style.setProperty('--c', j.couleur);
-  carton.innerHTML = avatarSVG(j.avatar) + '<div><small>' + esc(etiquette || 'Candidat n° ' + (etat.joueurs.indexOf(j) + 1)) + '</small><b>' + nomJ(j) + '</b>' + (sous ? '<em>' + esc(sous) + '</em>' : '') + '</div>';
+  carton.innerHTML = avatarSVG(j.avatar, j.couleur) + '<div><small>' + esc(etiquette || 'Candidat n° ' + (etat.joueurs.indexOf(j) + 1)) + '</small><b>' + nomJ(j) + '</b>' + (sous ? '<em>' + esc(sous) + '</em>' : '') + '</div>';
   carton.style.display = 'none'; void carton.offsetWidth; carton.style.display = 'flex';
 }
 const PRESENTATIONS = ['{n} ! On me dit que ça a révisé toute la semaine. On m\'a menti.', '{n}, le regard du champion. Ou de la sieste, on verra.', '{n} ! Applaudissez tant que ça dure.',
   '{n}, déjà dangereux rien qu\'à la coiffure.', '{n} ! Ici pour gagner. Ou pour les chips.', '{n}, légende vivante du canapé.'];
 function tempsJeu() { return (maintenant() - etat.debut) * (etat.acc || 1); }
 function majOuverture() {
-  const t = tempsJeu(), h = Q.h, n = etat.n_ouverture || etat.joueurs.length, js = etat.joueurs.slice(0, n);
+  // Présentations : chaque candidat (salon) ; en soirée, les candidats des pupitres puis un seul plan de la tribune
+  // (n = seuils.presentes, le même calcul que presentes() dans server.py).
+  const t = tempsJeu(), h = Q.h, n = seuil('presentes'), scene = (etat.scene || []).map(joueur).filter(Boolean);
+  const js = n > scene.length ? scene.concat([{ id: 'tribune' }]) : scene;
   // Minutage calé sur la durée des voix (web/voix/) ; garder duree_ouverture() de server.py en accord.
   const T1 = 8.2, T2 = 12.7, T3 = 18.3, T4 = 25.7, tE = 30.6, PAR = 6, tF = tE + PAR * n, T_PROG = 5.4;
+  const tribuneVue = document.getElementById('tribuneNoms');
+  if (tribuneVue) tribuneVue.style.display = t >= tE && t < tF && js[Math.min(n - 1, Math.floor((t - tE) / PAR))].id === 'tribune' ? 'flex' : 'none';
   h.court = false; h.brasHaut = false; h.coiffe = 0; h.parle = false; h.tourne = 0;
   let c = null;
   if (t < T1) {
@@ -456,7 +511,9 @@ function majOuverture() {
     dire('ouverture.candidats');
   } else if (t < tF) {
     const i = Math.min(n - 1, Math.floor((t - tE) / PAR)); c = js[i]; h.parle = true; h.tourne = 0.8;
-    if (c) { Q.plan('joueur:' + c.id, false, 4); une('j' + i, () => { Q.salue(c.id, 3); applaudir(1.8); }); dire('ouverture.presentation', i + (etat.debut | 0)); }
+    if (c && c.id === 'tribune') {   // toute la tribune d'un coup (sous-titre seul : réplique à enregistrer)
+      Q.plan('tribune', false, 3); une('trib', () => { Q.sauteTous(2.5); applaudir(3); }); dire('ouverture.tribune', etat.debut | 0); c = null;
+    } else if (c) { Q.plan('joueur:' + c.id, false, 4); une('j' + i, () => { Q.salue(c.id, 3); applaudir(1.8); }); dire('ouverture.presentation', i + (etat.debut | 0)); }
   } else {
     const r = t - tF; h.parle = true; h.brasHaut = r > T_PROG;
     Q.plan(r < T_PROG ? 'hote' : 'large');
@@ -466,7 +523,9 @@ function majOuverture() {
   montrerCarton(c);
 }
 function vueOuverture() {
-  vue.innerHTML = avec3D ? '' : '<h1>Le Grand Quiz du Salon</h1><div class="rang">' + etat.joueurs.map(j => puce(j)).join('') + '</div>';
+  const scene = etat.scene || [], trib = etat.joueurs.filter(j => scene.indexOf(j.id) < 0);
+  vue.innerHTML = (avec3D ? '' : '<h1>Le Grand Quiz du Salon</h1><div class="rang">' + etat.joueurs.map(j => puce(j)).join('') + '</div>') +
+    (avec3D && trib.length ? '<div class="tribune-noms" id="tribuneNoms" style="display:none;margin-top:auto"><h1 style="width:100%;font-size:5vh;margin:0">Et dans la tribune…</h1>' + trib.map(j => puce(j, '', 'mini')).join('') + '</div>' : '');
   majOuverture();
 }
 function couper(texte, max) {   // découpe un texte en lignes pour l'écran du plateau
@@ -500,14 +559,16 @@ function majMode() {
   if (etat.phase !== 'ouverture') { P.h.court = false; P.h.coiffe = 0; P.h.tourne = 0; P.h.parle = etat.phase !== 'lobby'; P.h.brasHaut = etat.phase === 'final'; }
   // tant que le classement animé n'a pas fini de compter, les pupitres gardent les points d'avant la manche
   const avantCompte = etat.phase === 'vedette' || (etat.phase === 'scores' && !vueScores.fini);
-  P.joueurs(etat.joueurs.map(j => ({ id: j.id, nom: j.nom + robo(j), avatar: j.avatar, couleur: j.couleur, ligne: etat.phase === 'lobby' || etat.phase === 'ouverture' || (revelesPrix() || [j.id]).indexOf(j.id) < 0 ? '' : nb(j.points - (avantCompte ? (etat.gains_manche || {})[j.id] || 0 : 0)) + ' pts' })));
+  // les pupitres : la scène figée par le serveur (tout le monde jusqu'à 8, sinon les 6 premiers) ; les autres en tribune
+  const scene = etat.scene || etat.joueurs.map(j => j.id), ordre = scene.map(joueur).filter(Boolean).concat(etat.classement.filter(id => scene.indexOf(id) < 0).map(joueur));
+  P.joueurs(ordre.map(j => ({ id: j.id, tribune: scene.indexOf(j.id) < 0, nom: j.nom + robo(j), avatar: j.avatar, couleur: j.couleur, ligne: etat.phase === 'lobby' || etat.phase === 'ouverture' || (revelesPrix() || [j.id]).indexOf(j.id) < 0 ? '' : nb(j.points - (avantCompte ? (etat.gains_manche || {})[j.id] || 0 : 0)) + ' pts' })));
   if (etat.phase === 'lobby') { P.plan('lobby'); etat.joueurs.forEach(j => une('salut' + j.id + '.' + j.avatar, () => P.salue(j.id, 2.5))); }
   if (etat.phase === 'scores' || etat.phase === 'pause') P.plan('scores');
   if (etat.phase === 'vedette') { const g = etat.vedette.id; P.plan('joueur:' + g, false, 4); une('ved', () => { P.saute(g, 5); P.confettisSur(g); }); }
   if (etat.phase === 'intermede' && mp) { const x = etat.intermede; if (x.id) { P.plan('joueur:' + x.id, false, 4); une('salut', () => P.salue(x.id, 4)); } else P.plan('hoteGros'); }
   if (etat.phase === 'final') {   // tout le monde reste sur le podium, avec ses médailles et la coupe
     const g = etat.classement[0];
-    if (P.podium) { P.podium(etat.classement); etat.classement.forEach((id, k) => P.medaille(id, k + 1)); P.coupe(g); P.plan('podium'); } else P.plan('joueur:' + g);
+    if (P.podium) { P.podium(etat.classement); etat.classement.forEach((id, k) => P.medaille(id, recompense(k + 1, nJ()))); P.coupe(g); P.plan('podium'); } else P.plan('joueur:' + g);
     une('fin', () => { P.confettisSur(g); applaudir(6); });
   }
   if (etat.phase === 'intro' && mp) {
@@ -539,14 +600,15 @@ function majBandeau() {
 function vueLobby() {
   const qr = qrcode(0, 'M'); qr.addData(etat.adresse); qr.make();
   vue.innerHTML = '<h1>Le Grand Quiz du Salon</h1><div class="lobby"><div><div class="qr">' + qr.createSvgTag({ cellSize: 8, margin: 2, scalable: true }) +
-    '</div><div class="petit" style="margin-top:1.5vh">Scannez avec votre téléphone, ou ouvrez</div><div class="adresse">' + esc(etat.adresse.replace('http://', '')) + '</div></div>' +
-    '<div><div class="liste" id="liste"></div><button class="bouton" id="go">Lancer la partie</button>' +
+    '</div><div class="petit" style="margin-top:1.5vh">Scannez avec votre téléphone, ou ouvrez</div><div class="adresse">' + esc(etat.adresse.replace('http://', '')) + '</div>' +
+    // les réglages sous le QR code : la colonne des joueurs (jusqu'à 20, en grille) reste au-dessus du sous-titre
     '<div class="reglages"><div class="presets"><button data-m="4" data-q="4">Courte</button><button data-m="6" data-q="5">Normale</button><button data-m="8" data-q="6">Longue</button></div>' +
     '<div class="ligne"><span>Manches</span><button data-dm="-1">−</button><b id="cfgM"></b><button data-dm="1">+</button></div>' +
     '<div class="ligne"><span>Questions par manche</span><button data-dq="-1">−</button><b id="cfgR"></b><button data-dq="1">+</button></div>' +
     '<div class="ligne robots"><span>Robots</span><button data-robot="nul">+ Nul</button><button data-robot="moyen">+ Moyen</button><button data-robot="fort">+ Fort</button></div>' +
     '<label class="ligne" style="cursor:pointer"><span>Jean-Mi lit les règles de chaque manche</span><input type="checkbox" id="cfgE" style="width:3vh;height:3vh"></label>' +
-    '<div class="petit" id="cfgT"></div></div></div></div>';
+    '<div class="petit" id="cfgT"></div></div></div>' +
+    '<div class="colonne-joueurs"><div class="liste" id="liste"></div><button class="bouton" id="go">Lancer la partie</button></div></div>';
   document.getElementById('go').onclick = () => envoyer('/api/lancer');
   vue.querySelectorAll('.reglages button[data-robot]').forEach(b => b.onclick = () => envoyer('/api/robot', { action: 'ajouter', niveau: b.dataset.robot }));
   vue.querySelectorAll('.reglages button:not([data-robot])').forEach(b => b.onclick = () => {
@@ -566,7 +628,8 @@ function majLobby() {
       '<button title="Retirer" data-id="' + j.id + '"' + (j.robot ? ' data-robot="1"' : '') + '>✕</button>')).join('') : '<div class="petit">En attente des joueurs…</div>';
     l.querySelectorAll('button').forEach(b => b.onclick = () => b.dataset.robot ? envoyer('/api/robot', { action: 'retirer', id: +b.dataset.id }) : envoyer('/api/retirer', { id: +b.dataset.id }));
   }
-  vue.querySelectorAll('.reglages button[data-robot]').forEach(b => b.disabled = etat.joueurs.length >= 6);
+  vue.querySelectorAll('.reglages button[data-robot]').forEach(b => b.disabled = nJ() >= etat.max_joueurs || robots() >= seuil('max_robots'));
+  l.classList.toggle('grille2', nJ() > 6); l.classList.toggle('grille3', nJ() > 12);   // les noms en grille
   const c = etat.config;
   document.getElementById('cfgM').textContent = c.manches;
   document.getElementById('cfgR').textContent = c.questions;
@@ -625,7 +688,8 @@ function direSuite(cles, g, t) {
   return t > d[2] + (Son.duree(d[0] + '.' + (variante(d[0], g) + 1)) || 4.5);
 }
 function sequenceIntro() {
-  const m = etat.manche, cles = (m.impose ? ['impose'] : []).concat(['intro.' + m.type], m.explications === false ? [] : ['regle.' + m.type]);
+  const m = etat.manche, t = m.type + (m.type === 'roi' && (m.rois || []).length > 1 ? 'Tiers' : '');   // plusieurs rois : sous-titres seuls
+  const cles = (m.impose ? ['impose'] : []).concat(['intro.' + t], m.explications === false ? [] : ['regle.' + t]);
   return suite(cles, m.numero + (etat.debut | 0));
 }
 function tPresentation() { const v = etat.vote; return (maintenant() - (v && v.t_intro ? v.t_intro : etat.debut)) * (etat.acc || 1); }
@@ -646,7 +710,8 @@ function vueAnnonce() {
   const titre = a.genre === 'ecrire' ? '✍️ À vous de mentir !' : a.genre === 'voter' ? '🔎 Trouvez la vérité !' : 'Question ' + m.i_q + ' <small>/ ' + m.n_q + '</small>';
   const sous = a.genre === 'ecrire' ? 'Écrivez une fausse réponse sur votre téléphone' : a.genre === 'voter' ? 'Touchez la réponse que vous croyez vraie' : CONSIGNES[m.type] || '';
   vue.innerHTML = '<div class="petit" style="font-size:3.4vh">' + esc(m.nom) + (m.theme ? ' — ' + esc(m.theme) : '') + '</div><div class="annonce-titre">' + titre + '</div><div class="consigne">' + esc(sous) + '</div>' +
-    (m.type === 'roi' && joueur(m.roi) ? '<div class="petit" style="font-size:3.2vh;margin-top:1vh"><span class="couronne">👑</span> ' + esc(nom(m.roi)) + ' contre ' + esc(noms(etat.joueurs.filter(j => j.id !== m.roi).map(j => j.id))) + '</div>' : '');
+    (m.type === 'roi' && m.rois.length ? '<div class="petit" style="font-size:3.2vh;margin-top:1vh;max-width:86vw"><span class="couronne">👑</span> ' + esc(noms(m.rois)) + ' contre ' +
+      (nJ() - m.rois.length > 6 ? 'les ' + (nJ() - m.rois.length) + ' autres' : esc(noms(etat.joueurs.filter(j => m.rois.indexOf(j.id) < 0).map(j => j.id)))) + '</div>' : '');
   Son.jouer('ding', 0.6);
   dire(a.cle, graine());
 }
@@ -719,16 +784,26 @@ function tuiles(reveal) {
     if (reveal) {
       bonne = res.bonne === o.id;
       const src = res.options ? (res.options.find(x => x.id === o.id) || {}).votants || [] : etat.joueurs.filter(j => res.choix[j.id] === o.id).map(j => j.id);
-      qui = src.map(id => joueur(id) ? '<i title="' + esc(nom(id)) + '" style="background:' + joueur(id).couleur + '"></i>' : '').join('');
+      // grand groupe : combien ont choisi cette réponse, pas qui
+      qui = resume() ? pastilleNb(src.length) : src.map(id => joueur(id) ? '<i title="' + esc(nom(id)) + '" style="background:' + joueur(id).couleur + '"></i>' : '').join('');
+      const pieges = v => !v.length ? '' : ' — a piégé ' + (resume() ? v.length + ' joueur' + (v.length > 1 ? 's' : '') : noms(v));
       if (res.options) { const x = res.options.find(y => y.id === o.id);
-        sous = x.vrai ? 'La vérité' : x.auteurs.length ? 'Mensonge de ' + noms(x.auteurs) + (x.votants.length ? ' — a piégé ' + noms(x.votants) : '') : 'Leurre de Jean-Mi' + (x.votants.length ? ' — a piégé ' + noms(x.votants) : ''); }
+        sous = x.vrai ? 'La vérité' : x.auteurs.length ? 'Mensonge de ' + noms(x.auteurs) + pieges(x.votants) : 'Leurre de Jean-Mi' + pieges(x.votants); }
     }
     return '<div class="tuile' + (bonne ? ' bonne' : '') + '" style="--c:' + c[0] + ';--t:' + c[1] + '"><span class="lettre">' + 'ABCDEF'[i % 6] + '</span><span>' + esc(o.texte) +
-      (sous ? '<small>' + esc(sous) + '</small>' : '') + '</span><span class="qui">' + qui + '</span></div>'; }).join('') + '</div>';
+      (sous ? '<small>' + esc(sous) + '</small>' : '') + '</span>' + (resume() && reveal ? qui : '<span class="qui">' + qui + '</span>') + '</div>'; }).join('') + '</div>';
 }
-function rangReponses() { return etat.joueurs.map(j => puce(j, j.a_repondu ? ' ✓' : ' …', 'mini' + (j.a_repondu ? ' ok' : ''))).join(''); }
+function rangReponses() {
+  if (resume()) {   // grand groupe : un compteur et une pastille de couleur par joueur (allumée quand il a répondu)
+    const n = etat.joueurs.filter(j => j.a_repondu).length;
+    return '<div style="width:100%;text-align:center"><span class="compte"><b>' + n + '</b> / ' + nJ() + ' ont répondu</span><div class="points" style="margin:1vh auto 0">' +
+      etat.joueurs.map(j => '<i class="' + (j.a_repondu ? 'ok' : '') + '" title="' + esc(j.nom) + '" style="background:' + j.couleur + '"></i>').join('') + '</div></div>';
+  }
+  return etat.joueurs.map(j => puce(j, j.a_repondu ? ' ✓' : ' …', 'mini' + (j.a_repondu ? ' ok' : ''))).join('');
+}
 function rangGains() {
   const g = etat.resultat.gains;
+  if (resume()) return rapides();
   return etat.joueurs.map(j => puce(j, signe(g[j.id]) || '<span class="petit" style="margin-left:1.5vh">0</span>', 'mini')).join('');
 }
 function vueEcrire() {
@@ -755,7 +830,8 @@ function vueRevealChrono() {
   const res = etat.resultat, s = etat.saisie, g = res.gains, n = s.options.length;
   const opt = id => s.options.find(o => o.id === id), rang = id => s.options.findIndex(o => o.id === id);
   vue.innerHTML = '<div class="q moyen" style="margin-bottom:2vh">' + esc(etat.question.texte) + '</div><div class="chrono revele">' + res.bonne.map((id, i) => tuileChrono(opt(id), rang(id), i + 1, res.detail[i])).join('') + '</div>' +
-    '<div class="rang">' + etat.joueurs.map(j => puce(j, '<span class="petit" style="margin-left:1.5vh">' + (res.choix[j.id] ? res.bien[j.id] + '/' + n + (res.bien[j.id] === n ? ' 🎯' : '') : 'pas de réponse') + '</span>' + (signe(g[j.id]) || '<span class="petit" style="margin-left:1.5vh">0</span>'), 'mini')).join('') + '</div>';
+    '<div class="rang">' + (resume() ? rapides(etat.joueurs.filter(j => res.bien[j.id] === n).length + ' ordre(s) parfait(s) sur ' + nJ() + ' joueurs') :
+      etat.joueurs.map(j => puce(j, '<span class="petit" style="margin-left:1.5vh">' + (res.choix[j.id] ? res.bien[j.id] + '/' + n + (res.bien[j.id] === n ? ' 🎯' : '') : 'pas de réponse') + '</span>' + (signe(g[j.id]) || '<span class="petit" style="margin-left:1.5vh">0</span>'), 'mini')).join('')) + '</div>';
   const avec = etat.joueurs.filter(j => res.choix[j.id]), parfaits = avec.filter(j => res.bien[j.id] === n);
   if (!parfaits.length) { Son.jouer('deception', 0.6); dire('reveal.chronoPersonne', graine()); }
   else if (parfaits.length === etat.joueurs.length) { Son.jouer('bonne', 0.6); applaudir(4); dire('reveal.chronoTous', graine()); }
@@ -804,7 +880,8 @@ function vueRevealTiroir() {
   const res = etat.resultat, g = res.gains, l = res.lignes;
   const justes = l.filter(x => x.juste), premier = justes.some(x => x.indice === 1);
   vue.innerHTML = '<div class="tiroir-cat">' + esc(res.categorie.charAt(0).toUpperCase() + res.categorie.slice(1)) + ', c\'était…</div><div class="reponse-tiroir">' + esc(res.reponse) + '</div><div class="info" style="margin-top:0">' + esc(res.info || '') + '</div>' +
-    '<div class="tapes">' + l.map(x => { const j = joueur(x.id) || { nom: '?', couleur: '#888' };
+    (resume() ? '<div class="compte" style="margin-top:1.5vh"><b>' + justes.length + '</b> / ' + nJ() + ' ont trouvé' + (justes.length > 6 ? ' — les 6 plus rapides :' : '') + '</div>' : '') +
+    '<div class="tapes">' + (resume() ? justes.slice().sort((a, b) => a.indice - b.indice).slice(0, 6) : l).map(x => { const j = joueur(x.id) || { nom: '?', couleur: '#888' };
       return '<div class="tape ' + (x.texte === null ? 'vide' : x.juste ? 'juste' : 'faux') + '"><i style="background:' + j.couleur + '"></i><div class="txt">' + nomJ(j) + ' ' +
         (x.texte === null ? '<small>· pas de réponse</small><em>—</em>' : '<small>· à l\'indice ' + x.indice + '</small><em>« ' + esc(x.texte) + ' »</em>') + '</div><b>' + (x.juste ? '✓ +' + nb(g[x.id] || 0) : x.texte === null ? '' : '✗') + '</b></div>'; }).join('') + '</div>';
   if (!justes.length) { Son.jouer('deception', 0.6); dire('reveal.tiroirPersonne', graine()); }
@@ -830,18 +907,21 @@ function vueQuestion() {
 function etatCamp(k) {
   const d = etat.duel, c = d.camps[k], autre = d.camps[k === 'roi' ? 'equipe' : 'roi'];
   if (c.hors_jeu) return ['hors', '✗ Hors jeu'];
-  if (c.repondu) return ['repondu', '✓ A répondu' + (k === 'equipe' && joueur(c.par) ? ' (' + nom(c.par) + ')' : '')];
+  if (c.repondu) return ['repondu', '✓ A répondu' + ((k === 'equipe' || d.rois.length > 1) && joueur(c.par) ? ' (' + nom(c.par) + ')' : '')];
   if (d.gagnant) return ['bloque', '🔒 Trop tard'];
-  return ['', autre.hors_jeu ? 'Tout son temps…' : k === 'roi' ? 'Seule contre tous…' : 'Concertez-vous…'];
+  return ['', autre.hors_jeu ? 'Tout son temps…' : k === 'roi' ? (d.rois.length > 1 ? 'Concertez-vous…' : 'Seule contre tous…') : 'Concertez-vous…'];
 }
 function majDuel() {
   const el = document.getElementById('duel'), d = etat.duel; if (!el || !d) return;
-  const r = joueur(d.roi), er = etatCamp('roi'), ee = etatCamp('equipe');
+  // les rois : max(1, n // 3) premières places (règle du tiers) ; équipe nombreuse : des pastilles plutôt que des noms
+  const er = etatCamp('roi'), ee = etatCamp('equipe'), equipe = etat.joueurs.filter(j => d.rois.indexOf(j.id) < 0);
   const sig = JSON.stringify(d.camps) + d.gagnant;
   if (el.dataset.sig === sig) return;
   el.dataset.sig = sig;
-  el.innerHTML = '<div class="camp roi ' + er[0] + '"><div class="titre">👑 La couronne</div><div class="membres">' + (r ? puce(r, '', 'mini').replace('<i', '<span class="couronne">👑</span><i') : '') + '</div><div class="etat">' + esc(er[1]) + '</div></div>' +
-    '<div class="contre">contre</div><div class="camp equipe ' + ee[0] + '"><div class="titre">🤝 L\'équipe</div><div class="membres">' + etat.joueurs.filter(j => j.id !== d.roi).map(j => puce(j, '', 'mini' + (d.camps.equipe.par === j.id ? ' ok' : ''))).join('') + '</div><div class="etat">' + esc(ee[1]) + '</div></div>';
+  const membres = equipe.length > 8 ? '<div class="points">' + equipe.map(j => '<i class="ok" title="' + esc(j.nom) + '" style="background:' + j.couleur + '"></i>').join('') + '</div>'
+    : equipe.map(j => puce(j, '', 'mini' + (d.camps.equipe.par === j.id ? ' ok' : ''))).join('');
+  el.innerHTML = '<div class="camp roi ' + er[0] + '"><div class="titre">👑 ' + (d.rois.length > 1 ? 'Les rois' : 'La couronne') + '</div><div class="membres">' + d.rois.map(joueur).filter(Boolean).map(r => puce(r, '', 'mini' + (d.camps.roi.par === r.id ? ' ok' : '')).replace('<i', '<span class="couronne">👑</span><i')).join('') + '</div><div class="etat">' + esc(er[1]) + '</div></div>' +
+    '<div class="contre">contre</div><div class="camp equipe ' + ee[0] + '"><div class="titre">🤝 L\'équipe' + (equipe.length > 8 ? ' (' + equipe.length + ')' : '') + '</div><div class="membres">' + membres + '</div><div class="etat">' + esc(ee[1]) + '</div></div>';
 }
 function majQuestionRoi() {
   majDuel();
@@ -898,22 +978,22 @@ function vueReveal() {
 }
 // Tous contre le roi : la bonne réponse (avec les deux réponses qui comptaient), le camp gagnant, les gains.
 function vueRevealRoi() {
-  const res = etat.resultat, r = joueur(res.roi), g = res.gagnant;
-  const gains = etat.resultat.gains[g === 'roi' ? res.roi : (etat.joueurs.find(j => j.id !== res.roi) || {}).id] || 0;
-  const verdict = g === 'roi' ? '👑 La couronne gagne la question' + (r ? ' : ' + nomJ(r) + ' +' + nb(gains) : '') + ' !'
+  const res = etat.resultat, rois = res.rois.map(joueur).filter(Boolean), g = res.gagnant;
+  const gains = etat.resultat.gains[g === 'roi' ? res.rois[0] : (etat.joueurs.find(j => res.rois.indexOf(j.id) < 0) || {}).id] || 0;
+  const verdict = g === 'roi' ? '👑 ' + (rois.length > 1 ? 'Les rois gagnent la question : +' + nb(gains) + ' pour chacun' : 'La couronne gagne la question' + (rois[0] ? ' : ' + nomJ(rois[0]) + ' +' + nb(gains) : '')) + ' !'
     : g === 'equipe' ? '🤝 L\'équipe gagne la question : +' + nb(gains) + ' pour chaque membre !' : 'Personne ne marque';
-  const qui = k => { const c = res.camps[k]; return c.par === null ? 'pas de réponse' : (k === 'equipe' ? 'réponse de ' + esc(nom(c.par)) + ', ' : '') + (c.juste ? 'juste' : 'fausse'); };
+  const qui = k => { const c = res.camps[k]; return c.par === null ? 'pas de réponse' : (k === 'equipe' || rois.length > 1 ? 'réponse de ' + esc(nom(c.par)) + ', ' : '') + (c.juste ? 'juste' : 'fausse'); };
   vue.innerHTML = imageQ(true) + '<div class="q moyen">' + esc(etat.question.texte) + '</div>' + tuiles(true) +
-    '<div class="verdict ' + (g || 'personne') + '">' + verdict + '</div><div class="petit" style="margin-top:1vh">👑 Couronne : ' + qui('roi') + ' · 🤝 Équipe : ' + qui('equipe') + '</div><div class="rang">' + rangGains() + '</div>';
+    '<div class="verdict ' + (g || 'personne') + '">' + verdict + '</div><div class="petit" style="margin-top:1vh">👑 Couronne : ' + qui('roi') + ' · 🤝 Équipe : ' + qui('equipe') + '</div><div class="rang">' + (resume() ? '' : rangGains()) + '</div>';
   if (g) { Son.jouer('bonne', 0.6); applaudir(g === 'equipe' ? 4 : 2.5); } else Son.jouer('deception', 0.6);
-  dire(g === 'roi' ? 'reveal.roi' : g === 'equipe' ? 'reveal.equipe' : 'reveal.roiPersonne', graine());
+  dire(g === 'roi' ? (rois.length > 1 ? 'reveal.roiTiers' : 'reveal.roi') : g === 'equipe' ? 'reveal.equipe' : 'reveal.roiPersonne', graine());
 }
 // Plus ou moins : deux grands panneaux face à face (« A contre B »). À la révélation, la bonne proposition grossit,
 // l'autre s'estompe, et chaque panneau montre qui l'a choisie.
 function faceAFace(reveal) {
   const s = etat.saisie, res = etat.resultat;
   const cote = (o, i) => { const c = TUILES[i % TUILES.length];
-    const qui = reveal ? etat.joueurs.filter(j => res.choix[j.id] === o.id).map(j => '<i title="' + nomJ(j) + '" style="background:' + j.couleur + '"></i>').join('') : '';
+    const qui = !reveal ? '' : resume() ? pastilleNb(nbChoix(res.choix, o.id)) : etat.joueurs.filter(j => res.choix[j.id] === o.id).map(j => '<i title="' + nomJ(j) + '" style="background:' + j.couleur + '"></i>').join('');
     return '<div class="cote' + (reveal && res.bonne === o.id ? ' bonne' : '') + '" style="--c:' + c[0] + ';--t:' + c[1] + '"><span class="lettre">' + 'AB'[i] + '</span><span>' + esc(o.texte) + '</span>' + (reveal ? '<span class="qui">' + qui + '</span>' : '') + '</div>'; };
   return '<div class="face' + (reveal ? ' reveal' : '') + '">' + cote(s.options[0], 0) + '<div class="contre">contre</div>' + cote(s.options[1], 1) + '</div>';
 }
@@ -927,7 +1007,8 @@ function vueRevealPlusMoins() {
 }
 function vueQui() {
   const res = etat.resultat, max = Math.max(1, ...Object.values(res.comptes));
-  vue.innerHTML = '<div class="q moyen">' + esc(etat.question.texte) + '</div><div class="barres">' + etat.joueurs.slice().sort((a, b) => res.comptes[b.id] - res.comptes[a.id]).map(j =>
+  const proposes = Object.keys(res.comptes).map(Number).map(joueur).filter(Boolean);   // les noms proposés (4 au plus à 6 joueurs et plus)
+  vue.innerHTML = '<div class="q moyen">' + esc(etat.question.texte) + '</div><div class="barres">' + proposes.sort((a, b) => res.comptes[b.id] - res.comptes[a.id]).map(j =>
     '<div class="barre' + (res.elus.includes(j.id) ? ' elu' : '') + '"><span>' + nomJ(j) + '</span><div style="background:' + j.couleur + ';width:' + (res.comptes[j.id] / max * 40) + 'vw"></div>' + res.comptes[j.id] + '</div>').join('') +
     '</div><div class="rang">' + rangGains() + '</div>';
   if (res.elus.length) Son.jouer('bonne', 0.5);
@@ -946,9 +1027,10 @@ function vuePesee() {
   vue.innerHTML = '<div class="q moyen" style="margin-bottom:0">' + esc(etat.question.texte) + '</div>' +
     '<div class="jauge" id="jauge" style="--x:' + x(res.verite) + '"><div class="axe"></div>' +
     tri.map((l, i) => { const j = joueur(l.id) || { nom: '?', couleur: '#888' };
+      if (resume() && !l.proche && !l.perd) return '<div class="rep" style="left:' + x(l.reponse) + ';color:' + j.couleur + ';--tige:1vh"><div class="nom" style="background:' + j.couleur + ';padding:.6vh;border-radius:50%" title="' + esc(j.nom) + '"></div></div>';
       return '<div class="rep' + (l.proche ? ' est-proche' : '') + (l.perd ? ' est-perd' : '') + '" style="left:' + x(l.reponse) + ';color:' + j.couleur + ';--tige:' + (2 + (i % 3) * 7) + 'vh"><div class="nom" style="background:' + j.couleur + '">' + nomJ(j) + '</div><div class="val">' + avecUnite(l.reponse, u) + '</div></div>'; }).join('') +
     '<div class="aiguille"></div><div class="verite">' + avecUnite(res.verite, u) + ' !</div></div>' +
-    '<div class="rang" id="gains" style="margin-top:9vh;visibility:hidden">' + rangGains() + (muets.length ? '<span class="petit">Sans réponse : ' + esc(noms(muets)) + '</span>' : '') + '</div>';
+    '<div class="rang" id="gains" style="margin-top:9vh;visibility:hidden">' + rangGains() + (muets.length ? '<span class="petit">Sans réponse : ' + (resume() ? muets.length + ' joueur' + (muets.length > 1 ? 's' : '') : esc(noms(muets))) + '</span>' : '') + '</div>';
   Son.jouer('roulement', 0.7);   // trois secondes de tambour, la cymbale tombe quand la jauge part
   majPesee();
 }
@@ -973,19 +1055,37 @@ function majPesee() {
 function majReveal() { if (etat.manche.type === 'pesee') majPesee(); }
 
 // ───────── classements ─────────
+// Classement selon le nombre de joueurs : une colonne jusqu'à 8, deux jusqu'à 12 (seuils « salon » et « colonnes »),
+// au-delà un résumé : le top 5, la plus belle remontée de la manche (calculée par le serveur) et le dernier.
+function selectionResume() {
+  const c = etat.classement, r = etat.remontee, sel = c.slice(0, 5).map(id => ({ id }));
+  sel.push(null);
+  if (r && c.indexOf(r.id) > 4 && c.indexOf(r.id) < c.length - 1) { sel.push({ id: r.id, note: '▲ ' + r.places + ' place' + (r.places > 1 ? 's' : '') }); sel.push(null); }
+  sel.push({ id: c[c.length - 1] });
+  return sel;
+}
+const largeClassement = () => nJ() > seuil('salon') && nJ() <= seuil('colonnes') ? ' large' : '';
 function lignesClassement() {
-  const g = etat.gains_manche || {};
-  return etat.classement.map((id, i) => { const j = joueur(id);
-    return puce(j, '<span class="droite">' + nb(j.points) + ' pts</span>' + signe(g[id])).replace('</i>', '</i>' + (i + 1) + '. '); }).join('');
+  const g = etat.gains_manche || {}, c = etat.classement;
+  const ligne = (id, note) => { const j = joueur(id);
+    return puce(j, (note ? '<span class="note">' + esc(note) + '</span>' : '') + '<span class="droite">' + nb(j.points) + ' pts</span>' + signe(g[id])).replace('</i>', '</i>' + (c.indexOf(id) + 1) + '. '); };
+  if (nJ() <= seuil('salon')) return c.map(id => ligne(id)).join('');
+  if (nJ() <= seuil('colonnes')) return '<div class="podium cols" style="padding:0;background:none;width:auto;grid-auto-flow:column;grid-template-rows:repeat(' + Math.ceil(nJ() / 2) + ',auto)">' + c.map(id => ligne(id)).join('') + '</div>';
+  return selectionResume().map(x => x ? ligne(x.id, x.note) : '<div class="sep">⋮</div>').join('');
 }
 // Classement animé : on part du classement d'AVANT la manche, puis les compteurs montent à toute vitesse
 // et les lignes se doublent en direct, pour voir ce que la manche a changé.
 const H_LIGNE = 6.8, T_AVANT = 1.6, T_COMPTE = 2.5;   // hauteur d'une ligne (vh), pause sur l'ancien classement, durée du décompte (s)
 function vueScores() {
   const g = etat.gains_manche || {}, fin = etat.classement;
-  const js = etat.joueurs.map(j => ({ j, gain: g[j.id] || 0, avant: j.points - (g[j.id] || 0), rangFinal: fin.indexOf(j.id) }));
-  vue.innerHTML = '<h1>Classement</h1><div class="podium course" id="course" style="height:' + (js.length * H_LIGNE + (avec3D ? 3.2 : 0)) + 'vh">' + js.map(x =>
-    '<div class="puce" data-id="' + x.j.id + '"><i style="background:' + x.j.couleur + '"></i><b class="rg"></b>' + nomJ(x.j) + '<span class="droite"><span class="pts"></span> pts</span>' + signe(x.gain) + '</div>').join('') + '</div>';
+  // Jusqu'à 8 : une colonne ; jusqu'à 12 : deux colonnes (les lignes passent d'une colonne à l'autre) ; au-delà : le résumé
+  // (top 5, plus belle remontée, dernier), lignes fixes à leur rang final, seuls les compteurs défilent.
+  const sel = nJ() > seuil('colonnes') ? selectionResume() : null, deux = !sel && nJ() > seuil('salon'), haut = deux ? Math.ceil(nJ() / 2) : 0;
+  const js = etat.joueurs.filter(j => !sel || sel.some(x => x && x.id === j.id)).map(j => ({ j, gain: g[j.id] || 0, avant: j.points - (g[j.id] || 0), rangFinal: fin.indexOf(j.id), note: sel ? (sel.find(x => x && x.id === j.id) || {}).note : '' }));
+  const lignes = sel ? sel.length : deux ? haut : js.length, place = (rang, id) => sel ? sel.findIndex(x => x && x.id === id) : deux ? rang % haut : rang;
+  vue.innerHTML = '<h1>Classement</h1><div class="podium course' + (deux ? ' deux large' : '') + '" id="course" style="height:' + (lignes * H_LIGNE + (avec3D ? 3.2 : 0)) + 'vh">' + js.map(x =>
+    '<div class="puce" data-id="' + x.j.id + '"><i style="background:' + x.j.couleur + '"></i><b class="rg"></b>' + nomJ(x.j) + (x.note ? '<span class="note">' + esc(x.note) + '</span>' : '') + '<span class="droite"><span class="pts"></span> pts</span>' + signe(x.gain) + '</div>').join('') +
+    (sel ? sel.map((x, i) => x ? '' : '<div class="sep" style="position:absolute;left:0;right:0;top:' + (i * H_LIGNE + 2.6) + 'vh">⋮</div>').join('') : '') + '</div>';
   const t0 = performance.now(), ici = cle, rangs = {}; let dernierTic = 0, fini = false;
   vueScores.fini = false;
   const image = () => {
@@ -997,8 +1097,9 @@ function vueScores() {
       const l = c.querySelector('[data-id="' + x.j.id + '"]');
       if (rangs[x.j.id] !== undefined && rang < rangs[x.j.id]) { l.classList.add('monte'); setTimeout(() => l.classList.remove('monte'), 700); }   // un dépassement
       rangs[x.j.id] = rang;
-      l.style.top = (rang * H_LIGNE + (avec3D ? 1.6 : 0)) + 'vh'; l.style.zIndex = 10 - rang;
-      l.querySelector('.rg').textContent = (rang + 1) + '. '; l.querySelector('.pts').textContent = nb(x.v);
+      l.style.top = (place(rang, x.j.id) * H_LIGNE + (avec3D ? 1.6 : 0)) + 'vh'; l.style.zIndex = 30 - rang;
+      if (deux) l.style.left = rang < haut ? '2vh' : 'calc(50% + 1vh)';
+      l.querySelector('.rg').textContent = ((sel ? x.rangFinal : rang) + 1) + '. '; l.querySelector('.pts').textContent = nb(x.v);
     });
     if (k > 0 && k < 1 && t - dernierTic > 0.13 && js.some(x => x.gain)) { dernierTic = t; Son.jouer('tic', 0.25); }
     if (k >= 1 && !fini) { fini = vueScores.fini = true; Son.jouer('bonne', 0.5); applaudir(4); c.classList.add('fini'); return; }
@@ -1010,7 +1111,7 @@ function vueScores() {
 }
 // Pause entre deux manches : rien n'avance tant que les joueurs n'ont pas touché « Continuer » sur leur téléphone.
 function vuePause() {
-  vue.innerHTML = '<h1>Prêts pour la suite ?</h1><div class="podium">' + lignesClassement() + '<div class="petit" style="margin-top:1.5vh">Touchez « Continuer » sur votre téléphone</div><div class="rang" id="rang" style="margin-top:1vh;justify-content:flex-start"></div>' +
+  vue.innerHTML = '<h1>Prêts pour la suite ?</h1><div class="podium' + largeClassement() + (nJ() > seuil('salon') ? ' serre' : '') + '">' + lignesClassement() + '<div class="petit" style="margin-top:1.5vh">Touchez « Continuer » sur votre téléphone</div><div class="rang" id="rang" style="margin-top:1vh;justify-content:flex-start"></div>' +
     '<button class="bouton" id="suite" style="font-size:2.4vh;margin-top:2vh;background:#50298c;box-shadow:0 .6vh 0 #2a1245">Continuer sans attendre ▸</button></div>';
   document.getElementById('suite').onclick = () => envoyer('/api/passer');
   majPause();
@@ -1041,16 +1142,21 @@ function vueIntermede() {
 // Remise des prix à suspense (rythme donné par le serveur, voir _etapes_prix) : tout le monde attend devant le podium ;
 // pour chaque étape, Jean-Mi annonce la place, roulement de tambour, puis le nom et la médaille, et le candidat va à sa place.
 // Les places à partir de la 4e sont révélées ensemble quand il y a 5 ou 6 joueurs. Pour finir : le classement avec les points.
-const PRIX = ['', 'Médaille d\'or 🥇', 'Médaille d\'argent 🥈', 'Médaille de bronze 🥉', 'Médaille en chocolat 🍫', 'Médaille en carton 📦', 'Cuillère en bois 🥄'];
+// Au-delà de 6 joueurs, les places 4 et suivantes défilent en liste rapide (une ligne toutes les 0,6 s, du dernier au 4e).
+const PRIX = r => RECOMPENSES[recompense(r, nJ())].join(' ');   // la récompense d'une place (voir avatars.js)
 const place = r => r === 1 ? '1re place' : r + 'e place';
 const rangPrix = id => etat.prix.ordre.length - etat.prix.ordre.indexOf(id);
 function revelesPrix() {      // qui a déjà été annoncé (les autres ne montrent pas leurs points)
   const x = etat.prix, t = tempsJeu();
   return etat.phase !== 'prix' || !x || !x.etapes ? null : x.etapes.filter(e => t >= e.revele).reduce((a, e) => a.concat(e.ids), []);
 }
-function lignesPrix(ids, points) {
-  return ids.slice().sort((a, b) => rangPrix(a) - rangPrix(b)).map(id => { const j = joueur(id), r = rangPrix(id);
-    return puce(j, '<span class="droite">' + (points ? nb(j.points) + ' pts' : esc(PRIX[r])) + '</span>').replace('</i>', '</i>' + (points ? PRIX[r].split(' ').pop() + ' ' : '') + r + '. '); }).join('');
+function lignesPrix(ids, points, defile) {
+  const tri = ids.slice().sort((a, b) => rangPrix(a) - rangPrix(b));
+  const lignes = tri.map((id, i) => { const j = joueur(id), r = rangPrix(id);
+    return puce(j, '<span class="droite">' + (points ? nb(j.points) + ' pts' : esc(PRIX(r))) + '</span>').replace('</i>', '</i>' + (points ? PRIX(r).split(' ').pop() + ' ' : '') + r + '. ')
+      .replace('class="puce ', 'style="animation-delay:' + (defile ? (tri.length - 1 - i) * 0.6 : 0) + 's" class="puce '); });
+  if (tri.length <= seuil('salon')) return lignes.join('');
+  return '<div class="cols' + (defile ? ' liste-prix' : '') + '" style="display:grid;grid-template-columns:1fr 1fr;gap:.8vh 1.6vh;grid-auto-flow:column;grid-template-rows:repeat(' + Math.ceil(tri.length / 2) + ',auto)">' + lignes.join('') + '</div>';
 }
 function vuePrix() { vuePrix.cle = null; vuePrix.coupe = 0; vuePrix.cadre = null; majPrix(); }
 function majPrix() {
@@ -1058,7 +1164,7 @@ function majPrix() {
   const t = tempsJeu(), g = etat.debut | 0, podium = !!P.podium && avec3D, et = x.etapes, der = et[et.length - 1];
   if (podium) {
     P.podium(x.ordre.slice().reverse(), true);
-    et.forEach(e => { if (t >= e.revele) e.ids.forEach(id => { P.monter(id, t > e.revele + 4); if (P.arrive(id)) P.medaille(id, rangPrix(id)); }); });
+    et.forEach(e => { if (t >= e.revele) e.ids.forEach(id => { P.monter(id, t > e.revele + 4); if (P.arrive(id)) P.medaille(id, recompense(rangPrix(id), nJ())); }); });
   }
   const k = et.filter(e => t >= e.debut).length - 1, e = et[k], fini = t >= x.classement;
   // Le gagnant : après sa médaille d'or, Jean-Mi lui apporte la coupe (plan d'ensemble pendant qu'il marche).
@@ -1066,7 +1172,7 @@ function majPrix() {
     vuePrix.coupe = 1; dire('prix.coupe', g); applaudir(6);
     const j1 = joueur(der.ids[0]);
     if (podium) { montrerCarton(null); P.plan('podium', false, 3); P.coupe(j1.id);
-      setTimeout(() => { if (etat.phase === 'prix' && tempsJeu() < x.classement) { P.plan('joueur:' + j1.id, false, 4); montrerCarton(j1, place(1), PRIX[1]); } }, 3500); }
+      setTimeout(() => { if (etat.phase === 'prix' && tempsJeu() < x.classement) { P.plan('joueur:' + j1.id, false, 4); montrerCarton(j1, place(1), PRIX(1)); } }, 3500); }
     else { Q.confettisSur(j1.id); Q.saute(j1.id, 8); }
   }
   // Un candidat seul révélé : gros plan quand il est arrivé à sa place.
@@ -1076,7 +1182,7 @@ function majPrix() {
   const stade = fini ? 'classement' : k < 0 ? 'debut' : k + (t >= e.revele ? 'r' : t >= e.roulement ? 't' : 'a');
   if (stade === vuePrix.cle) return;
   vuePrix.cle = stade;
-  const deja = revelesPrix(), liste = ids => '<div class="podium">' + lignesPrix(ids) + '</div>';
+  const deja = revelesPrix(), liste = (ids, defile) => '<div class="podium' + (defile ? ' liste-prix' : '') + (ids.length > seuil('salon') ? ' large' : '') + '">' + lignesPrix(ids, false, defile) + '</div>';
   if (stade === 'debut') {
     vue.innerHTML = avec3D ? '' : '<h1>La remise des prix</h1>';
     Q.ecran('LA REMISE', ['DES PRIX']);
@@ -1085,7 +1191,7 @@ function majPrix() {
   }
   if (stade === 'classement') {
     montrerCarton(null); Q.plan(podium ? 'podium' : 'large', false, 2);
-    vue.innerHTML = '<h1>Classement final</h1>' + '<div class="podium">' + lignesPrix(etat.classement, true) + '</div>';
+    vue.innerHTML = '<h1>Classement final</h1>' + '<div class="podium' + (nJ() > seuil('salon') ? ' large' : '') + '">' + lignesPrix(etat.classement, true) + '</div>';
     applaudir(4);
     return dire('prix.classement', g);
   }
@@ -1097,18 +1203,18 @@ function majPrix() {
   }
   if (stade.endsWith('t')) return Son.jouer('roulement', 0.75);   // la cymbale tombe quand le nom apparaît
   // le nom est révélé
-  if (groupe) { montrerCarton(null); vue.innerHTML = liste(e.ids); }
-  else { const j = joueur(e.ids[0]); montrerCarton(j, place(r0), PRIX[r0]); vue.innerHTML = avec3D ? '' : liste(deja); if (!podium) Q.salue(j.id, 3); }
+  if (groupe) { montrerCarton(null); vue.innerHTML = '<h1>Au pied du podium</h1>' + liste(e.ids, true); }
+  else { const j = joueur(e.ids[0]); montrerCarton(j, place(r0), PRIX(r0)); vue.innerHTML = avec3D ? '' : liste(deja); if (!podium) Q.salue(j.id, 3); }
   if (r0 === 1) Son.jouer('bonne', 0.7);
   applaudir(r0 <= 3 ? 3.5 : 2.5);
-  dire(groupe ? 'prix.pied.' + e.ids.length : 'prix.' + r0, g);
+  dire(groupe ? 'prix.pied.' + Math.min(3, e.ids.length) : 'prix.' + r0, g);   // voix pour 2 et 3 seulement
 }
 // Prix spéciaux : un par joueur, tirés des statistiques de la partie (voir _prix_speciaux dans server.py).
 function vueTrophees() { vueTrophees.i = null; majTrophees(); }
 function majTrophees() {
   const x = etat.trophees; if (!x || etat.phase !== 'trophees') return;
   const t = tempsJeu(), i = x.debuts.filter(d => d <= t).length - 1, g = etat.debut | 0, podium = !!P.podium && avec3D;
-  if (podium) { P.podium(etat.classement); etat.classement.forEach((id, k) => P.medaille(id, k + 1)); P.coupe(etat.classement[0]); }
+  if (podium) { P.podium(etat.classement); etat.classement.forEach((id, k) => P.medaille(id, recompense(k + 1, nJ()))); P.coupe(etat.classement[0]); }
   if (i === vueTrophees.i) return;
   vueTrophees.i = i;
   if (i < 0) {
@@ -1126,7 +1232,7 @@ function majTrophees() {
 }
 function vueFinal() {
   const g = joueur(etat.classement[0]);
-  vue.innerHTML = '<div class="petit" style="font-size:3.4vh">Et la victoire revient à…</div><div class="gagnant" style="color:' + g.couleur + '">' + nomJ(g) + ' 🏆</div><div class="podium">' + lignesClassement() + ((etat.trophees || {}).liste || []).map(y => '<div class="petit" style="text-align:left;font-size:2.2vh">🏅 ' + esc(nom(y.id)) + ' — ' + esc(y.titre) + '</div>').join('') +
+  vue.innerHTML = '<div class="petit" style="font-size:3.4vh">Et la victoire revient à…</div><div class="gagnant" style="color:' + g.couleur + '">' + nomJ(g) + ' 🏆</div><div class="podium' + largeClassement() + '">' + lignesClassement() + ((etat.trophees || {}).liste || []).map(y => '<div class="petit" style="text-align:left;font-size:2.2vh">🏅 ' + esc(nom(y.id)) + ' — ' + esc(y.titre) + '</div>').join('') +
     '</div><button class="bouton" id="re">Rejouer</button>';
   document.getElementById('re').onclick = () => envoyer('/api/lobby');
   dire('final', etat.debut | 0);
@@ -1136,9 +1242,10 @@ function vueFinal() {
 PRIORITES.unshift([/^holdup\./, 3]);
 // Une grande carte de joueur : avatar, prénom, points (et un rôle en dessous).
 function carteHoldup(j, role, cls) {
-  return '<div class="carte ' + (cls || '') + '" data-id="' + j.id + '">' + avatarSVG(j.avatar) + '<h2 style="color:' + j.couleur + '">' + nomJ(j) + '</h2><p>' + nb(j.points) + ' pts</p>' + (role ? '<div class="role">' + esc(role) + '</div>' : '') + '</div>';
+  return '<div class="carte ' + (cls || '') + '" data-id="' + j.id + '">' + avatarSVG(j.avatar, j.couleur) + '<h2 style="color:' + j.couleur + '">' + nomJ(j) + '</h2><p>' + nb(j.points) + ' pts</p>' + (role ? '<div class="role">' + esc(role) + '</div>' : '') + '</div>';
 }
 function vueHoldup() {
+  if (plusieursDuels()) return bandeAnnonce();
   const h = etat.holdup, b = joueur(h.braqueur);
   vue.innerHTML = '<div class="annonce-titre" style="font-size:11vh;margin:0 0 2vh">💰 Le Hold-up !</div><div class="cartes hu-cartes" style="margin-top:0">' + (b ? carteHoldup(b, 'La dernière place', 'braqueur') : '') + '</div>' +
     '<div class="consigne" style="margin-top:2.5vh">La dernière place choisit une cible : un duel, une seule question</div>' +
@@ -1147,12 +1254,14 @@ function vueHoldup() {
   dire('holdup.annonce', etat.debut | 0);
 }
 function vueHoldupCible() {
+  if (plusieursDuels()) return bandeCible();
   const h = etat.holdup, b = joueur(h.braqueur);
   vue.innerHTML = '<h1 id="huTitre">🎯 ' + (b ? nomJ(b) : '?') + ' choisit sa cible</h1><div class="petit" id="huSous">Sur son téléphone, n\'importe qui. Sans choix, ce sera la première place.</div>' +
     '<div class="cartes hu-cartes" id="cibles" style="margin-top:3vh">' + h.options.map(o => carteHoldup(joueur(o.id) || o)).join('') + '</div><div class="temps" id="huTemps"><b id="barre"></b></div>';
   majHoldupCible();
 }
 function majHoldupCible() {
+  if (plusieursDuels()) return bandeCible();
   const h = etat.holdup, c = document.getElementById('cibles'); if (!c) return;
   if (h.cible === null) { dire('holdup.attente', etat.debut | 0); return meubler(['commentaire.attente'], etat.fin - maintenant()); }
   une('cible', () => {
@@ -1179,12 +1288,14 @@ function campHoldup(id, titre, repondu) {
   return '<div class="camp' + (repondu ? ' repondu' : '') + '"><div class="titre">' + titre + '</div><div class="membres">' + (j ? puce(j, '', 'mini' + (repondu ? ' ok' : '')) : '') + '</div><div class="etat">' + (repondu ? '✓ A répondu' : 'Réfléchit…') + '</div></div>';
 }
 function vueHoldupDuel() {
+  if (plusieursDuels()) return bandeDuel();
   const h = etat.holdup;
   vue.innerHTML = '<div class="consigne">💰 Le duel du Hold-up : la dernière place contre la cible</div><div class="q moyen">' + esc(h.question.texte) + '</div>' + tuilesHoldup(false) +
     '<div class="temps"><b id="barre"></b></div><div class="duel" id="huDuel"></div>';
   majHoldupDuel();
 }
 function majHoldupDuel() {
+  if (plusieursDuels()) return bandeDuel();
   const el = document.getElementById('huDuel'), h = etat.holdup; if (!el) return;
   const sig = h.repondu_braqueur + '/' + h.repondu_cible;
   if (el.dataset.sig !== sig) {
@@ -1201,6 +1312,7 @@ function reponseHoldup(id, icone, choix) {
   return icone + ' ' + esc(nom(id)) + ' : ' + (o ? '« ' + esc(o.texte) + ' » ' + (choix === v.bonne ? '✓' : '✗') + (v.premier === id ? ' ⚡ plus rapide' : '') : 'pas de réponse');
 }
 function vueHoldupVerdict() {
+  if (plusieursDuels()) return bandeVerdict();
   const h = etat.holdup, v = h.verdict;
   vue.innerHTML = '<div class="q moyen" style="margin-bottom:2vh">' + esc(h.question.texte) + '</div>' + tuilesHoldup(true) +
     '<div class="petit" style="margin-top:1.8vh;font-size:3vh">' + reponseHoldup(h.braqueur, '💰', v.choix_braqueur) + '<br>' + reponseHoldup(h.cible, '🎯', v.choix_cible) + '</div><div id="huVerdict" style="min-height:20vh"></div>';
@@ -1208,6 +1320,7 @@ function vueHoldupVerdict() {
   majHoldupVerdict();
 }
 function majHoldupVerdict() {
+  if (plusieursDuels()) return bandeVerdict();
   const el = document.getElementById('huVerdict'), h = etat.holdup, v = h.verdict;
   if (!el || maintenant() < v.t_verdict) return;
   if (!el.dataset.fait) {
@@ -1222,6 +1335,58 @@ function majHoldupVerdict() {
     }
   }
   dire(v.succes ? 'holdup.reussi' : 'holdup.rate', etat.debut | 0);
+}
+
+// ── Plusieurs duels en même temps (règle du tiers : max(1, n // 3) braqueurs, à partir de 6 joueurs) ──
+// La télé ne montre ni les questions ni les choix : seulement les paires (💰 braqueur ⚔ 🎯 cible), qui a répondu, puis les
+// résultats de chaque duel. Chaque duelliste a SA question sur son téléphone. Répliques « …Tiers » : sous-titres seuls.
+const plusieursDuels = () => !!(etat.holdup && (etat.holdup.duels || []).length > 1);
+function lignesDuels(verdict) {
+  const h = etat.holdup, n = (id, ic) => { const j = joueur(id); return j ? ic + ' ' + puce(j, '', 'mini') : ic + ' …'; };
+  return '<div class="bande">' + h.duels.map(d => {
+    const etatD = verdict ? (d.succes ? '💰 Réussi : +' + nb(d.butin) : '🚨 Raté') : d.cible === null ? 'choisit sa cible…' : etat.phase === 'holdup_duel'
+      ? (d.repondu_braqueur ? '✓' : '…') + ' / ' + (d.repondu_cible ? '✓' : '…') : (d.auto ? 'cible imposée' : 'cible choisie');
+    return '<div class="duo' + (verdict ? (d.succes ? ' ok' : ' ko') : '') + '">' + n(d.braqueur, '💰') + '<span class="fl">⚔</span>' + (d.cible === null ? '<span class="petit">🎯 ?</span>' : n(d.cible, '🎯')) + '<span class="et">' + etatD + '</span></div>';
+  }).join('') + '</div>';
+}
+function bandeAnnonce() {
+  const h = etat.holdup;
+  vue.innerHTML = '<div class="annonce-titre" style="font-size:11vh;margin:0 0 2vh">💰 Le Hold-up !</div><div class="consigne">' + h.duels.length + ' braqueurs : les ' + h.duels.length + ' dernières places choisissent chacune une cible</div>' +
+    lignesDuels(false) + '<div class="petit" style="font-size:2.6vh;max-width:78vw;margin-top:2vh">Un duel par braqueur, chacun sa question sur son téléphone. Réponse juste, et plus rapide que sa cible (ou la cible se trompe) : ' + h.part + ' % des points de la cible (au moins ' + h.mini + ') changent de poche.</div>';
+  Son.jouer('roulement', 0.6);
+  dire('holdup.annonceTiers', etat.debut | 0);
+}
+function bandeCible() {
+  const h = etat.holdup, sig = JSON.stringify(h.duels.map(d => d.cible));
+  if (vue.dataset.sig !== sig || !document.getElementById('bandeT')) {
+    if (vue.dataset.sig && document.getElementById('bandeT')) Son.jouer('ding', 0.5);
+    vue.dataset.sig = sig;
+    vue.innerHTML = '<h1 id="bandeT">🎯 Les braqueurs choisissent leur cible</h1><div class="petit">Sur leur téléphone, chacun une cible différente. Sans choix : la meilleure place encore libre.</div>' + lignesDuels(false) + '<div class="temps"><b id="barre"></b></div>';
+  }
+  if (h.duels.every(d => d.cible !== null)) { une('cibles', () => { Son.jouer('bonne', 0.6); applaudir(2); }); return dire('holdup.cible', etat.debut | 0); }
+  dire('holdup.attenteTiers', etat.debut | 0);
+  meubler(['commentaire.attente'], etat.fin - maintenant());
+}
+function bandeDuel() {
+  const h = etat.holdup, sig = JSON.stringify(h.duels.map(d => [d.repondu_braqueur, d.repondu_cible]));
+  if (vue.dataset.sig !== sig || !document.getElementById('bandeD')) {
+    if (vue.dataset.sig && document.getElementById('bandeD')) Son.jouer('ding', 0.4);
+    vue.dataset.sig = sig;
+    vue.innerHTML = '<div class="annonce-titre" id="bandeD" style="font-size:8vh;margin:0 0 1vh">⚔ ' + h.duels.length + ' duels en cours</div><div class="consigne">Chaque duel a sa question, sur les téléphones des duellistes</div>' + lignesDuels(false) + '<div class="temps"><b id="barre"></b></div>';
+  }
+  if (h.duels.every(d => d.repondu_braqueur && d.repondu_cible)) return dire('question.complet', etat.debut | 0);
+  dire('holdup.duelTiers', etat.debut | 0);
+  meubler(['commentaire', 'commentaire.choix'], etat.fin - maintenant());
+}
+function bandeVerdict() {
+  const h = etat.holdup, v = h.verdict || {}, voir = maintenant() >= (v.t_verdict || 0);
+  if (vue.dataset.sig !== 'v' + voir || !document.getElementById('bandeV')) {
+    vue.dataset.sig = 'v' + voir;
+    vue.innerHTML = '<h1 id="bandeV">' + (voir ? '💰 Les résultats des duels' : 'Fin des duels…') + '</h1>' + (voir ? lignesDuels(true) : '');
+    if (!voir) Son.jouer('roulement', 0.6);
+    else if (h.duels.some(d => d.succes)) { Son.jouer('bonne', 0.7); applaudir(4); } else Son.jouer('deception', 0.6);
+  }
+  dire('holdup.bilanTiers', etat.debut | 0);
 }
 
 const VUES = { lobby: [vueLobby, majLobby], ouverture: [vueOuverture, null], vote: [vueVote, majVote], intro: [vueIntro, majIntro], theme: [vueTheme, majTheme], ecrire: [vueEcrire, majQuestion],

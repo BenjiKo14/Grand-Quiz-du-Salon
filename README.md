@@ -1,7 +1,9 @@
 # Super-Quiz — Le Grand Quiz du Salon
 
 **Un jeu de quiz d'ambiance qui transforme votre salon en plateau télé.**
-Un ordinateur branché sur la télé affiche le show, et 2 à 6 joueurs répondent avec leur téléphone.
+Un ordinateur branché sur la télé affiche le show, et 2 à 20 joueurs répondent avec leur téléphone.
+De 2 à 8, tout le monde est sur scène ; au-delà, c'est la soirée : les 6 premiers du classement aux pupitres, les autres
+en tribune, et la télé résume (les 3 plus rapides, le top 5…).
 Pas d'application à installer, pas de compte, pas d'internet pendant la partie.
 
 ![Jean-Mi Paillettes accueille le salon](docs/captures/presentateur.jpg)
@@ -84,7 +86,7 @@ python server.py          # sous Windows : double-clic sur lancer.bat
 1. **Le générique.** Applaudissements, entrée de Jean-Mi, présentation des candidats.
 2. **La première manche** est toujours le QCM Éclair.
 3. **Les manches suivantes** sont votées par les joueurs parmi trois manches tirées au sort, ou parfois imposées par Jean-Mi. À partir de trois joueurs, la voix de la dernière place compte double.
-4. **Le Hold-up**, une fois par partie au plus (à partir de trois joueurs et de quatre manches) : après un classement, la dernière place désigne une cible et l'affronte sur une question. Si elle répond juste et plus vite, elle lui prend 20 % de ses points.
+4. **Le Hold-up**, une fois par partie au plus (à partir de trois joueurs et de quatre manches) : après un classement, la dernière place désigne une cible et l'affronte sur une question. Si elle répond juste et plus vite, elle lui prend 20 % de ses points. À partir de 6 joueurs, un tiers des joueurs braquent (les dernières places), chacun sa cible et sa question, tous en même temps.
 5. **La finale** est La Pesée.
 6. **La remise des prix** sur le podium, puis les prix spéciaux du jury.
 
@@ -102,16 +104,16 @@ de 1 à 12 manches et de 1 à 12 questions par manche. La durée estimée s'affi
 | **Vrai ou Faux Express** | Vrai ou faux ? Dix secondes, pas une de plus. |
 | **L'Intrus** | Quatre propositions, aucune question : trois ont un point commun, à vous de trouver l'intrus. L'explication s'affiche à la révélation. |
 | **Lettre par lettre** | Un QCM qui se dévoile lettre par lettre : tantôt la question, tantôt les réponses, tantôt les deux. Répondre avant de tout lire rapporte gros. |
-| **Le Menteur** | Chacun invente une fausse réponse crédible à une question insolite, puis tout le monde cherche la vraie. On marque en la trouvant, et en piégeant les autres. |
-| **Qui dans le salon ?** | « Qui raconte toujours la même histoire à chaque repas ? » On vote pour un joueur, et ceux qui votent comme la majorité marquent. À partir de trois joueurs. |
+| **Le Menteur** | Chacun invente une fausse réponse crédible à une question insolite, puis tout le monde cherche la vraie. On marque en la trouvant, et en piégeant les autres. Au-delà de six joueurs, cinq mensonges tirés au sort (à tour de rôle) sont proposés. |
+| **Qui dans le salon ?** | « Qui raconte toujours la même histoire à chaque repas ? » On vote pour un joueur, et ceux qui votent comme la majorité marquent. À partir de trois joueurs ; à partir de six, quatre noms tirés au sort par question. |
 | **Le QCM à la carte** | Le dernier du classement choisit le thème parmi six. |
-| **Tous contre le roi** | La première place (« le roi ») choisit le thème et joue seule contre tous les autres, réunis en équipe : une seule réponse par camp, la première touchée dans l'équipe engage tout le monde, et le premier camp qui trouve rafle la question (200 points pour le roi, ou pour chaque membre de l'équipe). À partir de trois joueurs et de la manche 4. |
+| **Tous contre le roi** | La première place (« le roi ») choisit le thème et joue seule contre tous les autres, réunis en équipe : une seule réponse par camp, la première touchée dans l'équipe engage tout le monde, et le premier camp qui trouve rafle la question (200 points pour le roi, ou pour chaque membre de l'équipe). À partir de six joueurs, le camp des rois compte un tiers des joueurs (les premières places). À partir de trois joueurs et de la manche 4. |
 | **Plus ou moins** | Deux propositions face à face : « Lequel est le plus haut ? » Huit secondes, deux boutons. |
 | **Chronologie express** | Quatre éléments à remettre dans l'ordre sur son téléphone. Tout juste, c'est le gros lot ; sinon, quelques points par élément bien placé. |
 | **Le Tiroir à indices** | Une réponse à deviner, quatre indices qui sortent un par un, du plus obscur au plus évident. Une seule tentative chacun, tapée au clavier : plus on répond tôt, plus ça rapporte (de 250 à 100 points). |
 | **La Pesée** | Estimer un nombre. Le plus proche gagne gros, le plus loin perd des points. |
 
-Pas assez de monde ? Sur l'écran d'accueil, **ajoutez des robots** (nul, moyen ou fort) : ils jouent toutes les manches, mentent au Menteur et peuvent même vous braquer au Hold-up.
+Pas assez de monde ? Sur l'écran d'accueil, **ajoutez des robots** (nul, moyen ou fort, quatre au plus) : ils jouent toutes les manches, mentent au Menteur et peuvent même vous braquer au Hold-up.
 
 ## Les questions
 

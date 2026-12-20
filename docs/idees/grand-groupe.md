@@ -112,7 +112,37 @@ réponses. Il suffirait d'un mode « sans télé » où le téléphone montre au
 
 ## Décisions (20/12/2026)
 - **Paliers** : 2 à 8, puis 9 à 20. On commence par là, en local.
-- **Roi au-delà de 10** : les 3 premiers jouent ensemble contre tous les autres.
+- ~~Roi au-delà de 10 : les 3 premiers jouent ensemble contre tous les autres.~~ Remplacé par la règle du tiers ci-dessous.
+- **Règle du tiers** (remplace « roi au-delà de 10 » et « 3 braqueurs au-delà de 10 »), à toutes les tailles :
+  k = max(1, n // 3) (3-5 joueurs → 1, 6-8 → 2, 9-11 → 3, 20 → 6). `n_defis` dans server.py.
+  - **Tous contre le roi** : toujours deux camps et une seule question. Les k premiers du classement forment le camp
+    des rois, contre tous les autres (6 joueurs : 2 contre 4 ; 20 : 6 contre 14). Dans chaque camp, la première réponse
+    touchée engage le camp ; chaque membre du camp gagnant reçoit les points entiers. Le thème est choisi par la
+    première place. La télé reste comme avant (question et choix), avec les noms des rois.
+  - **Le Hold-up** : les k derniers du classement braquent chacun quelqu'un, cibles distinctes (jamais un braqueur :
+    chaque joueur est dans un seul duel). Chaque duel a SA question, sur les deux téléphones, tous en même temps.
+    À k > 1, la télé ne montre ni les questions ni les choix : « k duels en cours » avec les paires (A ⚔ B), puis le
+    résultat de chaque duel ; les autres téléphones attendent (« Duels en cours… »). À k = 1, comme avant.
+    Sans choix à temps : la meilleure place encore libre.
+
+## Réalisé (branche palier-20, 20/12/2026)
+- 20 joueurs dont 4 robots au plus. 8 pupitres, 8 couleurs ; avatar + couleur jamais en double ; noms uniques (« Lulu 2 »).
+- Soirée (plus de 8) : les 6 premiers aux pupitres (figés entre deux manches), les autres en petits avatars simplifiés
+  sur deux gradins derrière ; le générique présente les 6 puis toute la tribune en un plan.
+- Classement télé : une colonne jusqu'à 8, deux jusqu'à 12, puis top 5 + plus belle remontée + dernier. Téléphone :
+  « 12ᵉ sur 18 » dans l'en-tête.
+- Révélation au-delà de 8 : nombre de joueurs par réponse et les 3 plus rapides (calculés par le serveur).
+- Menteur au-delà de 6 : 5 mensonges tirés, d'abord ceux dont l'auteur n'a pas encore été tiré dans la manche ;
+  un mensonge non tiré ne rapporte rien (robots compris) ; son auteur peut toujours marquer en trouvant la vérité.
+  Sur son téléphone, un joueur ne voit jamais son propre mensonge (caché, les lettres restent celles de la télé).
+- Qui dans le salon ? : 4 noms tirés par question dès qu'il y a plus de 4 autres joueurs (donc dès 6 joueurs).
+- Égalités : départagées au temps de réponse cumulé (une question sans réponse compte tout son chrono).
+- Remise des prix : places 4 et suivantes en liste rapide (0,6 s par nom), suspense sur les 3 premiers ; la file
+  d'attente devant le podium ne contient que les candidats des pupitres, rangés sans rien révéler. Médailles :
+  chocolat (4e), carton (5e à avant-dernier), cuillère en bois (dernier, dès 6 joueurs).
+- Prix spéciaux en soirée : seulement les mérités, 6 au plus (sinon 8 s par joueur).
+- Répliques nouvelles en sous-titre seul, voix à enregistrer : `ouverture.tribune`, `intro.roiTiers`, `regle.roiTiers`,
+  `reveal.roiTiers`, `holdup.annonceTiers`, `holdup.attenteTiers`, `holdup.duelTiers`, `holdup.bilanTiers`.
 - **Hébergement** : Railway, que Benjamin a déjà, comme Vercel ; il laisse le choix.
   - Recommandation : Railway, car le serveur actuel y tourne tel quel ; Vercel demanderait une réécriture complète.
 - **Comptes** : aucun au début. N'importe qui crée une salle.
