@@ -137,12 +137,12 @@ réponses. Il suffirait d'un mode « sans télé » où le téléphone montre au
 
 ---
 
-## Manche En duo (codée sur la branche `manche-duo`, 21/12/2026)
+## Manche En duo (codée sur la branche `manche-duo`, 20/12/2026)
 - Le classement est figé au début de la manche : 1er + dernier, 2e + avant-dernier, etc.
 - Seulement avec un nombre **pair** de joueurs, robots compris, et 4 au moins (`pair=True`, `min_joueurs=4`).
 - QCM : chacun répond seul, sans voir la réponse de son partenaire avant la révélation.
 - Points, à chacun des deux :
-  - même bonne réponse : la rapidité habituelle, calculée sur le plus lent des deux ;
+  - même bonne réponse : la rapidité habituelle, calculée sur le plus lent des deux (40 au moins, pour toujours battre l'erreur commune) ;
   - même mauvaise réponse : 30 points (`DUO_ACCORD_FAUX`), « au moins vous êtes d'accord » ;
   - réponses différentes, ou une seule réponse : 0.
 - Un robot y joue toujours au niveau « fort », pour ne pas pénaliser son partenaire.

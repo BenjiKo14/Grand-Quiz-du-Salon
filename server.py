@@ -132,7 +132,7 @@ POINTS_TIROIR = [250, 200, 150, 100]   # Tiroir : points (avant le multiplicateu
 TROPHEES.append(("casse", "Prix du casse du siècle"))   # Le Hold-up : un braquage réussi (stats « braquage » = le butin)
 # En duo : même bonne réponse = points de rapidité habituels (POINTS_RAPIDE_DEFAUT) calculés sur le plus LENT des deux ;
 # même MAUVAISE réponse = un petit lot de consolation (« au moins, vous êtes d'accord »), avant le multiplicateur ;
-# réponses différentes, ou une seule réponse : 0.
+# réponses différentes, ou une seule réponse : 0. Une bonne réponse commune paie toujours au moins DUO_ACCORD_FAUX + 10.
 DUO_ACCORD_FAUX = 30
 T_VERITE = 3             # Pesée : la jauge part vers la bonne réponse
 T_VERDICT = 7            # Pesée : annonce du plus proche / du plus loin
@@ -1543,7 +1543,7 @@ class Jeu:
             if accord and reps[0] == bonne:
                 lent = max(j["t_reponse"] for j in membres)
                 base = int(round((mini + (maxi - mini) * max(0.0, min(1.0, 1 - (lent - self.debut) / duree)) ** 2) / 10.0)) * 10
-                verdict = "juste"
+                base, verdict = max(base, DUO_ACCORD_FAUX + 10), "juste"   # juste paie toujours plus que faux
             elif accord:
                 base, verdict = DUO_ACCORD_FAUX, "faux"
             else:

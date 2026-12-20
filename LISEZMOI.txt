@@ -76,7 +76,7 @@ Les points
                         250 points au premier indice, puis 200, 150 et 100.
   En duo                le 1er fait equipe avec le dernier, le 2e avec l'avant-dernier... (classement
                         fige au debut de la manche). QCM, chacun repond seul sur son telephone :
-                        meme bonne reponse = de 20 a 250 points chacun, selon la rapidite du plus lent ;
+                        meme bonne reponse = de 40 a 250 points chacun, selon la rapidite du plus lent ;
                         meme mauvaise reponse = 30 points chacun ; sinon rien. Seulement avec un nombre
                         PAIR de joueurs (robots compris), 4 au moins. Un robot y joue toujours en « fort ».
   La Pesee              estimer un nombre : 150 points au plus proche (300 si c'est pile),

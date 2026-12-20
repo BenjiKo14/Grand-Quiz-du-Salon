@@ -175,13 +175,13 @@ Fait et testé en simulation (parties complètes sans erreur, jamais sur de vrai
     ont été faits pour raccourcir les plus longues.
   - Les règles parlées sont longues (`regle.roi` 20,5 s, `regle.chrono` 13,6 s) : la durée de `intro` les suit (`duree_voix`).
   - Pas encore écoutées par le propriétaire.
-- « En duo » (21 décembre 2026, branche `manche-duo`, règles du propriétaire ; clé "duo", banque qcm) : testé par
+- « En duo » (20 décembre 2026, branche `manche-duo`, règles du propriétaire ; clé "duo", banque qcm) : testé par
   `outils/test_duo.py`, simulation.py et une partie Chromium headless à 4 (2 téléphones + 2 robots), PAS sur de vrais téléphones.
   - Votable seulement avec un nombre PAIR de joueurs, robots compris, 4 au moins (`pair=True` + `min_joueurs=4`, vérifiés dans `_jouable`).
   - Paires figées au début de la manche (`_duo_former`, appelé dans `_intro`) : 1re + dernière, 2e + avant-dernière… Nombre impair
     forcé (tests seulement) : la place du milieu rejoint le dernier duo (trio), pour ne jamais planter.
   - QCM normal (`_question`), chacun répond seul. Points (`_duo_reveler`) : même BONNE réponse = rapidité habituelle
-    (POINTS_RAPIDE_DEFAUT) calculée sur le plus LENT des deux, pour chacun ; même MAUVAISE = `DUO_ACCORD_FAUX` = 30 chacun
+    (POINTS_RAPIDE_DEFAUT) calculée sur le plus LENT des deux, pour chacun, jamais moins de DUO_ACCORD_FAUX + 10 ; même MAUVAISE = `DUO_ACCORD_FAUX` = 30 chacun
     (« au moins vous êtes d'accord ») ; réponses différentes ou une seule réponse = 0. Puis × `mult()` comme partout.
   - État : `e["duo"]` = {duos, repondus (combien par duo, jamais quoi), partenaires (pour un téléphone)} ; révélation : `resultat.duos`
     (verdict juste / faux / desaccord / muet). Télé : paires sur l'écran géant à l'intro (`lignesDuosEcran`), paires à l'annonce,

@@ -54,7 +54,8 @@ def rapidite(jeu, secondes):
     """Points d'une bonne réponse donnée « secondes » après le début de la question (barème du QCM), multiplicateur compris."""
     mini, maxi = server.POINTS_RAPIDE_DEFAUT
     r = max(0.0, min(1.0, 1 - secondes / server.MANCHES["duo"]["t"]))
-    return arrondi(jeu, int(round((mini + (maxi - mini) * r ** 2) / 10.0)) * 10)
+    base = int(round((mini + (maxi - mini) * r ** 2) / 10.0)) * 10
+    return arrondi(jeu, max(base, server.DUO_ACCORD_FAUX + 10))   # juste paie toujours plus que « d'accord mais faux »
 
 
 def main():
@@ -173,6 +174,19 @@ def main():
     g = [jeu.joueurs[i]["gain"] for i in ids]
     assert g[0] == g[3] == rapidite(jeu, 0) and g[1] == g[2] == rapidite(jeu, 15) and g[1] < g[0], g
     print("3c. rapidité : %d au plus tôt, %d à 15 s : ok" % (g[0], g[1]))
+
+    # 3d. Bonne réponse commune à la dernière seconde (19 s) : jamais moins que « d'accord mais faux ».
+    jeu, jt, ids = preparer(banques, 4)
+    avancer_jusqua(jeu, "question")
+    bonne = jeu.q["bonne"]
+    faux = [o["id"] for o in jeu.saisie["options"] if o["id"] != bonne][0]
+    horloge[0] += 19
+    for k, v in ((0, bonne), (3, bonne), (1, faux), (2, faux)):
+        assert jeu.repondre(jt[k], v) is None
+    avancer_jusqua(jeu, "reveal")
+    g = [jeu.joueurs[i]["gain"] for i in ids]
+    assert g[0] == g[3] == rapidite(jeu, 19) and g[0] > g[1] == g[2] == arrondi(jeu, server.DUO_ACCORD_FAUX), g
+    print("3d. juste à la dernière seconde (%d) > d'accord mais faux (%d) : ok" % (g[0], g[1]))
 
     # 4. Les robots jouent la manche (1 humain + 3 robots, puis 4 robots) et ne la font jamais attendre.
     for humains, robots in ((1, ("nul", "moyen", "fort")), (0, ("fort", "fort", "moyen", "nul"))):
