@@ -10,6 +10,7 @@ Une partie : le QCM Éclair, des manches choisies au vote par les joueurs ou imp
 puis la finale « La Pesée ». Les points montent de manche en manche, jusqu'à doubler en finale.
 """
 import hashlib
+import functools
 import json
 import math
 import os
@@ -231,6 +232,7 @@ except (OSError, ValueError):
     VOIX = {}
 
 
+@functools.lru_cache(maxsize=None)   # VOIX ne change pas en cours de route ; etat() l'appelle des centaines de fois
 def duree_voix(cle, defaut):
     """Durée de la plus longue variante d'une réplique (« intro.qcm », « regle.vf »…), ou la valeur par défaut."""
     d = [v for k, v in VOIX.items() if k.rsplit(".", 1)[0] == cle and isinstance(v, (int, float))]
