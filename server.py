@@ -560,7 +560,8 @@ class Jeu:
             revele = roulement + T_ROULEMENT
             fin = revele + duree_voix(medaille, 5) + 2.0 + max(0, len(ids) - 3) * T_LISTE_PRIX   # la liste rapide défile
             if rangs[0] == 1:
-                fin += duree_voix("prix.coupe", 6) + 5     # après la médaille d'or, Jean-Mi apporte la coupe
+                fin += duree_voix("prix.coupe", 6) + 7     # après la médaille d'or, Jean-Mi apporte la coupe (marge : sa voix
+                                                           # peut partir en retard, la télé attend la fin de la coupe)
             etapes.append({"ids": ids, "rangs": rangs, "debut": round(t, 2), "roulement": round(roulement, 2), "revele": round(revele, 2)})
             t = fin
         return etapes, round(t, 2), t + duree_voix("prix.classement", 3) + T_CLASSEMENT_PRIX

@@ -275,7 +275,10 @@ Fait par un agent, testé par les tests unitaires et Chromium headless (planche 
   l'annonce (ce serait vendre la mèche). `opacite()` garde le réglage d'origine de chaque matériau ; fondus en temps réel.
   Un candidat seul révélé : `P.plan('marche:<id>')` cadre d'avance sa place (à droite de l'image, le carton à gauche).
 - La coupe : `prix.coupe` est demandée quand Jean-Mi a fini de parler, et `P.coupe` part quand la voix démarre (`Son.surDebut`
-  → `lancerCoupe`), décalée de `CALAGE_COUPE` (mots mesurés dans les MP3). Si ces voix sont refaites, revoir `CALAGE_COUPE`.
+  → `lancerCoupe`), décalée de `CALAGE_COUPE` (mots situés par les silences des MP3, pas par transcription). Si ces voix sont
+  refaites, revoir `CALAGE_COUPE`. Le classement attend la fin de la coupe (au plus jusqu'à 4 s de la fin de la phase) ;
+  `_etapes_prix` laisse 2 s de marge de plus. Mesuré dans Chromium sans carte graphique : une voix met 2 à 7 s à démarrer
+  après sa demande (l'ancien code lançait la coupe à la demande, donc avant la voix).
   NB : la réplique citée par le propriétaire (« Ah, ça mérite une coupe, la voici ») n'existe pas mot pour mot : c'est `prix.coupe.1`.
 
 ## Son : comment ça marche

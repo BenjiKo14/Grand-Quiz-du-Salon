@@ -1269,18 +1269,21 @@ function lignesPrix(ids, points, defile) {
 const CALAGE_COUPE = [0.2, 0.7];
 function lancerCoupe(v) {
   if (etat.phase !== 'prix' || vuePrix.coupe !== 1 || !etat.prix) return;
-  vuePrix.coupe = 2;
+  vuePrix.coupe = 2; vuePrix.finCoupe = performance.now() + ((CALAGE_COUPE[v] || 0) + 5.5) * 1000;
   const x = etat.prix, j1 = joueur(x.etapes[x.etapes.length - 1].ids[0]);
   if (!j1 || !P.podium || !avec3D) return;
   const retard = CALAGE_COUPE[v] || 0;
   P.coupe(j1.id, retard);   // horloge du plateau : pas de setTimeout, qui partirait en retard sur une machine lente
-  setTimeout(() => { if (etat.phase === 'prix' && tempsJeu() < x.classement) { P.plan('joueur:' + j1.id, false, 4); montrerCarton(j1, place(1), PRIX(1)); } }, (retard + 3.5) * 1000);
+  setTimeout(() => { if (etat.phase === 'prix' && vuePrix.cle !== 'classement') { P.plan('joueur:' + j1.id, false, 4); montrerCarton(j1, place(1), PRIX(1)); } }, (retard + 3.5) * 1000);
 }
 function vuePrix() { vuePrix.cle = null; vuePrix.coupe = 0; vuePrix.cadre = null; majPrix(); }
 function majPrix() {
   const x = etat.prix; if (!x || !x.etapes || etat.phase !== 'prix') return;
   const t = tempsJeu(), g = etat.debut | 0, podium = !!P.podium && avec3D, et = x.etapes, der = et[et.length - 1];
-  const k = et.filter(e => t >= e.debut).length - 1, e = et[k], fini = t >= x.classement;
+  // Le classement attend la fin de la coupe (voix en retard sur une machine lente), mais jamais au point de ne plus
+  // laisser 4 s pour le lire avant la fin de la phase.
+  const coupeEnCours = vuePrix.coupe === 1 || (vuePrix.coupe === 2 && performance.now() < vuePrix.finCoupe);
+  const k = et.filter(e => t >= e.debut).length - 1, e = et[k], fini = t >= x.classement && (!coupeEnCours || t >= (etat.fin - etat.debut) * (etat.acc || 1) - 4);
   if (podium) {
     P.podium(x.ordre.slice().reverse(), true);
     et.forEach(e => { if (t >= e.revele) e.ids.forEach(id => { P.monter(id, t > e.revele + 4); if (P.arrive(id)) P.medaille(id, recompense(rangPrix(id), nJ())); }); });
