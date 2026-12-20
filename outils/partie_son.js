@@ -74,6 +74,10 @@ const fs = require('fs'), path = require('path');
           for (const c of String([10, 200, 3000, 50000, 7, 99999][i])) await p.click('.pave button[data-k="' + c + '"]');
           await p.click('#okNb');
         } else if (await p.$('#val')) { await p.fill('#val', mensonges[i].slice(0, 12)); await p.click('#f button'); }
+        else if (await p.$('.rangee')) {   // Chronologie express : les 4 éléments un par un, au hasard, puis « Valider »
+          for (let n = 0; n < 4; n++) { const bs = await p.$$('.choix button'); if (bs.length) await bs[Math.floor(Math.random() * bs.length)].click(); }
+          await p.click('#okChrono');
+        }
         else { const bs = await p.$$('.choix button:not([disabled])'); if (bs.length) await bs[Math.floor(Math.random() * bs.length)].click(); }
         du[k] = now + 1e9; actes[ecran] = (actes[ecran] || 0) + 1;
       } catch (x) { erreurs.push('robot ' + i + ' sur ' + ecran + ' : ' + String(x.message).slice(0, 90)); }

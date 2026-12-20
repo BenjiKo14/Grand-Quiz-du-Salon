@@ -4,6 +4,7 @@ Usage : python outils/simulation.py [nombre de parties par configuration]
 Contrôle : toutes les étapes s'enchaînent jusqu'à « final », chaque question est annoncée, « Qui dans le salon ? »
 n'est jamais proposé à deux joueurs, « Tous contre le roi » jamais à deux, jamais avant la manche 4 ni en finale, les points montent de manche en manche, la remise des prix a lieu.
 Plus ou moins : la bonne proposition suit l'ordre d'affichage tiré au sort, gains de 50 à 150 × mult ou 0.
+Chronologie express : barème vérifié, mélange jamais déjà dans le bon ordre.
 """
 import io
 import os
@@ -60,6 +61,8 @@ def partie(n_joueurs, manches, questions, banques):
                 elif s["type"] == "texte":
                     v = "Mensonge %d" % k
                     assert s["forme"] and s["max"] >= 12
+                elif s["type"] == "ordre":        # Chronologie express : parfois le bon ordre, sinon au hasard
+                    v = list(jeu.q["bonne"]) if random.random() < 0.3 else random.sample([o["id"] for o in s["options"]], 4)
                 else:
                     v = random.choice(s["options"])["id"]
                 err = jeu.repondre(jeton, v)
@@ -79,6 +82,15 @@ def partie(n_joueurs, manches, questions, banques):
             for j in jeu.joueurs.values():
                 juste = j["reponse"] == jeu.resultat["bonne"]
                 assert (j["gain"] == 0) if not juste else hausse(50) <= j["gain"] <= hausse(150), (j["reponse"], j["gain"])
+        if jeu.phase == "question" and jeu.type == "chrono":       # jamais déjà dans le bon ordre
+            assert jeu.q["bonne"] != [0, 1, 2, 3] and sorted(jeu.q["bonne"]) == [0, 1, 2, 3]
+        if jeu.phase == "reveal" and jeu.type == "chrono" and cle != getattr(partie, "vu", None):
+            partie.vu = cle                     # Chronologie express : 4 justes = 100 à 200, sinon 25 par élément bien placé
+            r = jeu.resultat
+            for i, j in jeu.joueurs.items():
+                base = jeu.joueurs[i]["gain"] / jeu.mult()
+                assert r["bien"][i] in (0, 1, 2, 4), r["bien"]
+                assert (95 <= base <= 205) if r["bien"][i] == 4 else abs(base - 25 * r["bien"][i]) <= 5, (r["bien"][i], j["gain"])
         assert horloge[0] - t0 < 3 * 3600, "partie interminable, bloquée en " + jeu.phase
     e = jeu.etat(jetons[0], "x")
     assert sorted(e["prix"]["ordre"]) == sorted(jeu.joueurs) and "prix" in phases
