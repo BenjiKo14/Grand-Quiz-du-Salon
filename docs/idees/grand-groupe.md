@@ -118,7 +118,7 @@ réponses. Il suffirait d'un mode « sans télé » où le téléphone montre au
 - **Comptes** : aucun au début. N'importe qui crée une salle.
 - **Adresse** : l'adresse gratuite de Railway (`*.up.railway.app`), sur un nouveau projet Railway.
 - **Limites de salles** :
-  - **une salle par personne** : créer une nouvelle salle ferme l'ancienne (repérage par le navigateur et par l'adresse IP) ;
+  - **une salle par personne** : le navigateur qui crée une salle reçoit un jeton. Ce jeton, et lui seul, permet de piloter et de supprimer la salle. Créer une nouvelle salle depuis ce navigateur ferme l'ancienne. L'adresse IP (X-Forwarded-For chez Railway) sert seulement à refuser trop de créations ; elle ne ferme jamais rien, car plusieurs personnes partagent souvent la même IP (même wifi, même 4G) ;
   - **un plafond global** : 20 salles ouvertes en même temps, au maximum ;
   - on peut supprimer sa propre salle, jamais celle d'un autre.
 
