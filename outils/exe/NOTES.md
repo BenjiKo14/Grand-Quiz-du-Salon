@@ -2,6 +2,12 @@
 
 Un seul fichier à télécharger, rien à installer, pas besoin d'internet pendant la partie.
 
+**Sans rien télécharger :** le jeu existe aussi en ligne, sur https://grand-quiz-production.up.railway.app : créez une salle
+depuis l'ordinateur branché à la télé, les joueurs la rejoignent avec le QR code, en wifi comme en 4G.
+
+**Nouveau dans cette version :** jusqu'à 20 joueurs (20 avatars), la manche En duo, le temps de lire la question avant les
+propositions, l'aiguille de la Pesée qui feinte, une remise des prix plus lisible et un son plus fiable.
+
 | Ordinateur | Fichier |
 |---|---|
 | **Windows** 10 ou 11 | `Grand-Quiz-du-Salon-Windows.exe` |
