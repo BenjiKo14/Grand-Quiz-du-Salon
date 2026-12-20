@@ -118,6 +118,12 @@ def jusqua_question(jeu):
     for _ in range(50):
         with jeu.verrou:
             if jeu.phase == "question":
+                # temps de lecture : les propositions apparaissent à t_choix ; on les fait apparaître tout de suite
+                if getattr(jeu, "t_choix", None) and jeu.t_choix > time.time():
+                    decalage = jeu.t_choix - time.time() + 0.01
+                    jeu.t_choix -= decalage
+                    jeu.debut -= decalage
+                    jeu.fin -= decalage
                 return
             jeu.fin = time.time() - 0.01
             jeu.avancer()

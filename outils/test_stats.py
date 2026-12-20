@@ -75,7 +75,8 @@ def jouer(jeu, jetons, maxi=20000):
             continue
         vus.add(cle)
         if jeu.phase == "question":
-            horloge[0] += 1.5                         # le temps de lire : les réponses arrivent 1,5 s après l'affichage
+            # les réponses arrivent 1,5 s après l'apparition des propositions (après le temps de lecture, jeu.t_choix)
+            horloge[0] = max(horloge[0], getattr(jeu, "t_choix", 0) or 0) + 1.5
         for k, t in enumerate(jetons):
             j, s = jeu.joueurs[ids[t]], jeu.saisie or {}
             if jeu.phase == "vote":
