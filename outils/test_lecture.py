@@ -51,7 +51,7 @@ def preparer(banques, type_, n=4, robots=(), numero=2):
     if type_ == "menteur":                     # mensonges écrits, puis le vote (la phase « question » du Menteur)
         avancer_jusqua(jeu, "ecrire")
         for k, t in enumerate(jetons):
-            assert jeu.repondre(t, "Mensonge numéro %d" % k) is None
+            assert jeu.repondre(t, "Faux %d" % k) is None   # court : la longueur maximale dépend de la vraie réponse
     avancer_jusqua(jeu, "question")
     return jeu, jetons, ids
 
