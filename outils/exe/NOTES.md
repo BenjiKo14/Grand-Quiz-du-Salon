@@ -19,8 +19,12 @@ Un seul fichier à télécharger, rien à installer, pas besoin d'internet penda
 - **Windows** affiche peut-être « Windows a protégé votre ordinateur » (le fichier n'est pas signé) : cliquez sur
   **Informations complémentaires**, puis **Exécuter quand même**. Ensuite, si Windows demande d'autoriser l'accès au
   réseau, cliquez sur **Autoriser** : sans cela, les téléphones ne peuvent pas se connecter.
-- **Mac** : ouvrez le .zip, puis faites un **clic droit** sur `Grand-Quiz-du-Salon` → **Ouvrir** → **Ouvrir**
-  (un double-clic simple est refusé la première fois, le fichier n'étant pas signé par Apple).
+- **Mac** : ouvrez le .zip et double-cliquez sur `Grand-Quiz-du-Salon`. La première fois, macOS refuse
+  (« développeur non identifié », le fichier n'étant pas signé par Apple) : cliquez sur **OK**, puis ouvrez
+  **Réglages Système → Confidentialité et sécurité**, descendez tout en bas et cliquez sur **Ouvrir quand même** à côté
+  de « Grand-Quiz-du-Salon ». Double-cliquez à nouveau, puis **Ouvrir quand même** (mot de passe du Mac demandé).
+  Si le Mac demande d'accepter les connexions entrantes, cliquez sur **Autoriser** (sinon les téléphones ne peuvent pas
+  se connecter). Les fois suivantes, un double-clic suffit.
 - **Linux** : `tar xzf Grand-Quiz-du-Salon-Linux.tar.gz && ./Grand-Quiz-du-Salon`
 
 Le démarrage prend quelques secondes (le fichier se décompresse). L'écran télé s'ouvre dans Edge, Chrome, Chromium ou
