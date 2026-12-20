@@ -17,6 +17,7 @@ import os
 import random
 import re
 import secrets
+import select
 import socket
 import sys
 import threading
@@ -2155,6 +2156,7 @@ EN_TETE_PROPRIO = "X-Quiz-Proprio"   # le jeton secret de l'animateur (créateur
 # Routes POST de l'API d'une salle (/api/s/CODE/<route>). Toute autre est inconnue (404).
 ROUTES_JOUEURS = ("rejoindre", "repondre")                 # ouvertes à tous les téléphones
 ROUTES_PILOTAGE = ("lancer", "config", "passer", "finir_manche", "lobby", "retirer", "robot", "supprimer")
+ROUTES_LECTURE = ("etat", "flux")                          # routes GET : l'état (sondage) ou le flux poussé (SSE)
 # ↑ en ligne : jeton de l'animateur obligatoire. lancer, config (réglages), passer (générique, intro, pause), finir_manche,
 #   lobby (retour à l'accueil / rejouer), retirer (un joueur), robot (ajouter / retirer), supprimer (fermer la salle).
 #   En local, aucun jeton (comme avant) et « supprimer » n'existe pas.
@@ -2249,6 +2251,91 @@ class Salles:
 SALLES = Salles()
 
 
+# ───────────── Le flux d'état poussé (Server-Sent Events, GET /api/flux ou /api/s/CODE/flux) ─────────────
+# Le temps du jeu n'avance qu'avec avancer(). Tant qu'au moins un flux est ouvert sur un jeu, un minuteur (un fil par jeu)
+# l'appelle toutes les T_TIC_FLUX secondes et compare l'état public sérialisé (sans « maintenant ») ; s'il a changé, il
+# augmente la version et réveille les flux (Condition construite sur jeu.verrou). Chaque POST (_action) réveille aussi
+# tout de suite. Chaque flux recalcule alors SON état (jeton du téléphone) et ne l'envoie que s'il diffère du dernier envoyé,
+# plus un battement toutes les T_BATTEMENT s (état complet, « maintenant » à neuf). Le minuteur s'arrête avec le dernier
+# flux du jeu ; il ne touche jamais Salle.vu : un flux ouvert ne garde pas une salle en vie (T_INACTIF ne compte que les POST).
+# Les pages gardent le sondage (/etat) en repli : refus (503 au-delà des plafonds), coupure ou flux muet.
+MAX_FLUX_JEU = 30          # flux ouverts sur un même jeu (une salle) ; au-delà : 503, la page sonde
+MAX_FLUX = 400             # flux ouverts sur tout le serveur
+T_TIC_FLUX = 0.05          # le minuteur fait avancer le jeu toutes les 50 ms
+T_BATTEMENT = 2.0          # un état complet au moins toutes les 2 s, précédé du commentaire « : ping »
+T_VERIF_SALLE = 0.5        # un flux vérifie au moins aussi souvent que sa salle existe toujours
+T_ECRITURE_FLUX = 10       # écriture bloquée 10 s, ou (Linux) 20 s sans accusé de réception : connexion morte, flux fermé
+
+
+class Diffusion:
+    """Le minuteur et la version de l'état d'un jeu, partagés par tous ses flux."""
+
+    def __init__(self, jeu):
+        self.jeu = jeu
+        self.cond = threading.Condition(jeu.verrou)    # le verrou du jeu : wait() le relâche
+        self.version = 0
+        self.signature = None
+        self.n = 0                                      # flux ouverts (sous VERROU_FLUX)
+
+
+DIFFUSIONS = {}                 # jeu -> Diffusion
+VERROU_FLUX = threading.Lock()
+N_FLUX = [0]                    # flux ouverts, tous jeux confondus
+
+
+def signature(e):
+    """L'état sérialisé, sans l'heure du serveur (qui change à chaque appel)."""
+    return json.dumps({k: v for k, v in e.items() if k != "maintenant"}, ensure_ascii=False, default=str)
+
+
+def ouvrir_diffusion(jeu):
+    """Compte un flux de plus sur ce jeu (démarre son minuteur au besoin). None si un plafond est atteint."""
+    with VERROU_FLUX:
+        d = DIFFUSIONS.get(jeu)
+        if N_FLUX[0] >= MAX_FLUX or (d and d.n >= MAX_FLUX_JEU):
+            return None
+        if not d:
+            d = DIFFUSIONS[jeu] = Diffusion(jeu)
+            threading.Thread(target=_minuteur, args=(d,), daemon=True, name="minuteur").start()
+        d.n += 1
+        N_FLUX[0] += 1
+        return d
+
+
+def fermer_diffusion(d):
+    with VERROU_FLUX:
+        d.n -= 1
+        N_FLUX[0] -= 1
+
+
+def reveiller(jeu):
+    """Après une action (le verrou du jeu est tenu) : les flux de ce jeu recalculent tout de suite."""
+    d = DIFFUSIONS.get(jeu)
+    if d:
+        d.version += 1
+        d.cond.notify_all()
+
+
+def _minuteur(d):
+    while True:
+        with VERROU_FLUX:
+            if d.n <= 0:                                # plus aucun flux : le minuteur s'arrête
+                if DIFFUSIONS.get(d.jeu) is d:
+                    del DIFFUSIONS[d.jeu]
+                return
+        try:
+            with d.cond:
+                d.jeu.avancer()
+                sig = signature(d.jeu.etat("", ""))
+                if sig != d.signature:
+                    d.signature = sig
+                    d.version += 1
+                    d.cond.notify_all()
+        except Exception as x:                          # une erreur passagère ne doit pas laisser les flux sans minuteur
+            print("Minuteur du flux :", repr(x), file=sys.stderr, flush=True)
+        time.sleep(T_TIC_FLUX)
+
+
 class Requete(BaseHTTPRequestHandler):
     def log_message(self, *a):          # pas de journal dans la console
         pass
@@ -2330,12 +2417,64 @@ class Requete(BaseHTTPRequestHandler):
             return self._fichier("telephone.html")
         if u.path == "/demo":
             return self._fichier("demo.html")
-        if u.path == "/api/etat":
+        if u.path in ["/api/" + r for r in ROUTES_LECTURE]:
             jeton = (parse_qs(u.query).get("jeton") or [""])[0]
-            with JEU.verrou:
-                JEU.avancer()
-                return self._json(JEU.etat(jeton, ADRESSE))
+            fabriquer = lambda: self._etat(JEU, jeton, ADRESSE)
+            return self._flux(JEU, fabriquer) if u.path.endswith("/flux") else self._json(fabriquer())
         self.send_error(404)
+
+    @staticmethod
+    def _etat(jeu, jeton, adresse, salle=None):
+        """L'état vu par ce jeton : le même objet pour /etat et pour le flux."""
+        with jeu.verrou:
+            jeu.avancer()
+            e = jeu.etat(jeton, adresse)
+        if salle:
+            e["salle"] = salle.code
+        return e
+
+    def _flux(self, jeu, fabriquer, salle=None):
+        """Server-Sent Events : l'état complet dès qu'il change, et au moins toutes les T_BATTEMENT s.
+        salle (en ligne) : le flux se ferme, après un dernier {"ferme": true}, dès que la salle n'existe plus.
+        Jamais d'écriture sur la connexion en tenant le verrou du jeu."""
+        d = ouvrir_diffusion(jeu)
+        if not d:
+            return self._json({"erreur": "Trop de connexions ouvertes : la page interroge le serveur à la place."}, 503)
+        try:
+            self.send_response(200)
+            self.send_header("Content-Type", "text/event-stream; charset=utf-8")
+            self.send_header("Cache-Control", "no-cache, no-transform")
+            self.send_header("X-Accel-Buffering", "no")          # derrière un proxy (Railway) : pas de mise en tampon
+            self.end_headers()
+            self.connection.settimeout(T_ECRITURE_FLUX)
+            if hasattr(socket, "TCP_USER_TIMEOUT"):           # Linux : un téléphone disparu (sans fermer) est lâché en 20 s
+                self.connection.setsockopt(socket.IPPROTO_TCP, socket.TCP_USER_TIMEOUT, T_ECRITURE_FLUX * 2000)
+            self.wfile.write(b"retry: 3000\n\n")
+            vue, dernier, t_envoi = -1, None, -T_BATTEMENT
+            while not self._raccroche():
+                if salle and SALLES.trouver(salle.code) is not salle:     # fermée, expirée ou remplacée (sans toucher à vu)
+                    self.wfile.write(b'data: {"ferme": true}\n\n')
+                    return
+                with d.cond:
+                    reste = T_BATTEMENT - (time.monotonic() - t_envoi)
+                    if d.version == vue and reste > 0:
+                        d.cond.wait(min(reste, T_VERIF_SALLE))
+                    nouvelle, vue = d.version != vue, d.version
+                battement = time.monotonic() - t_envoi >= T_BATTEMENT
+                if not nouvelle and not battement:
+                    continue
+                e = fabriquer()
+                sig = signature(e)
+                if sig == dernier and not battement:
+                    continue
+                dernier, t_envoi = sig, time.monotonic()
+                corps = "data: " + json.dumps(e, ensure_ascii=False) + "\n\n"
+                self.wfile.write(((": ping\n" if battement else "") + corps).encode("utf-8"))
+        except OSError:                  # connexion fermée par le navigateur, ou morte (écriture bloquée T_ECRITURE_FLUX s)
+            pass
+        finally:
+            fermer_diffusion(d)
+            self.close_connection = True
 
     def _get_en_ligne(self, u):
         if u.path == "/":
@@ -2348,20 +2487,35 @@ class Requete(BaseHTTPRequestHandler):
             if m.group(2) != code or u.path.endswith("/"):
                 return self._rediriger("/%s/%s" % (m.group(1), code))
             return self._fichier("ecran.html" if m.group(1) == "s" else "telephone.html")
-        m = re.match(r"^/api/s/([A-Za-z0-9]+)/etat$", u.path)
+        m = re.match(r"^/api/s/([A-Za-z0-9]+)/(%s)$" % "|".join(ROUTES_LECTURE), u.path)
         if m:
             s = SALLES.trouver(m.group(1))
+            flux = m.group(2) == "flux"
             if not s:                                    # 200 et un drapeau : les pages retournent à l'accueil
-                return self._json({"ferme": True})
+                return self._flux_ferme() if flux else self._json({"ferme": True})
             jeton = (parse_qs(u.query).get("jeton") or [""])[0]
-            with s.jeu.verrou:
-                s.jeu.avancer()
-                e = s.jeu.etat(jeton, "%s/r/%s" % (self._url_publique(), s.code))
-            e["salle"] = s.code
-            return self._json(e)
+            adresse = "%s/r/%s" % (self._url_publique(), s.code)
+            fabriquer = lambda: self._etat(s.jeu, jeton, adresse, s)
+            return self._flux(s.jeu, fabriquer, s) if flux else self._json(fabriquer())
         if u.path in ("/jouer", "/jouer/"):
             return self._rediriger("/")
         self.send_error(404)
+
+    def _raccroche(self):
+        """Le navigateur a fermé la connexion du flux (il n'envoie jamais rien d'autre : lisible = fermée)."""
+        try:
+            return bool(select.select([self.connection], [], [], 0)[0]) and not self.connection.recv(1, socket.MSG_PEEK)
+        except OSError:
+            return True
+
+    def _flux_ferme(self):
+        corps = b'data: {"ferme": true}\n\n'
+        self.send_response(200)
+        self.send_header("Content-Type", "text/event-stream; charset=utf-8")
+        self.send_header("Cache-Control", "no-cache")
+        self.send_header("Content-Length", str(len(corps)))
+        self.end_headers()
+        self.wfile.write(corps)
 
     def _lire(self):
         n = min(int(self.headers.get("Content-Length") or 0), 10000)
@@ -2395,7 +2549,11 @@ class Requete(BaseHTTPRequestHandler):
             return self._json({"erreur": "Inconnu."}, 404)
         action = m.group(2)
         if action == "supprimer":
+            s = SALLES.trouver(m.group(1))
             err = SALLES.supprimer(m.group(1), jeton)
+            if s and not err:
+                with s.jeu.verrou:
+                    reveiller(s.jeu)               # ses flux envoient {"ferme": true} tout de suite
             return self._json({"erreur": err}, 403) if err else self._json({"ok": True})
         s = SALLES.trouver(m.group(1))
         if not s:
@@ -2438,6 +2596,7 @@ class Requete(BaseHTTPRequestHandler):
                 err, extra = jeu.api_robot(d)
             else:
                 return self._json({"erreur": "Inconnu."}, 404)
+            reveiller(jeu)                         # les flux de ce jeu recalculent sans attendre le minuteur
         if err:
             return self._json({"erreur": err}, 400)
         self._json(dict({"ok": True}, **extra))
