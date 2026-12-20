@@ -18,19 +18,10 @@ const fs = require('fs'), path = require('path');
   tv.on('pageerror', e => erreurs.push(e.message));
   tv.on('console', m => { if (m.type() === 'error') erreurs.push('console : ' + m.text()); });
   tv.on('response', r => { if (r.status() >= 400) introuvables.push(r.status() + ' ' + r.url().replace(U, '')); });
+  // Chaque son lu par le moteur (web/son.js) est noté : son.js remplit lui-même debut, fin, coupe/pos, duree, erreur.
   await tv.addInitScript(() => {
     window.__sons = [];
-    const A = window.Audio;
-    window.Audio = function (src) {
-      const a = new A(src), e = { src: String(src) }; let prec = 0;
-      window.__sons.push(e);
-      a.addEventListener('playing', () => { if (!e.debut) e.debut = Date.now(); });
-      a.addEventListener('ended', () => { e.fin = Date.now(); });
-      a.addEventListener('pause', () => { e.duree = a.duration; if (a.currentTime < a.duration - 0.2) { e.coupe = Date.now(); e.pos = a.currentTime; } });
-      a.addEventListener('timeupdate', () => { if (a.currentTime < prec - 1) e.boucles = (e.boucles || 0) + 1; prec = a.currentTime; e.duree = a.duration; });
-      a.addEventListener('error', () => { e.erreur = 1; });
-      return a;
-    };
+    document.addEventListener('DOMContentLoaded', () => { if (typeof Son !== 'undefined') Son.trace = (ev, e) => { if (ev === 'cree') window.__sons.push(e); }; });
   });
   await tv.goto(U + '/');
   await tv.waitForFunction(() => typeof etat !== 'undefined' && etat && etat.phase === 'lobby');

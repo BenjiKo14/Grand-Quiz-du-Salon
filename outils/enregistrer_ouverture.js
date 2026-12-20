@@ -23,8 +23,8 @@ const fs = require('fs'), path = require('path');
   page.on('pageerror', e => erreurs.push(e.message));
   await page.exposeFunction('__note', (k, d) => note(k, d));
   await page.addInitScript(() => {
-    const A = window.Audio;
-    window.Audio = function (src) { window.__note('voix', { src: String(src) }); return new A(src); };
+    // chaque son au moment où il part vraiment (trace du moteur web/son.js)
+    document.addEventListener('DOMContentLoaded', () => { if (typeof Son !== 'undefined') Son.trace = (ev, e) => { if (ev === 'debut') window.__note('voix', { src: e.src }); }; });
   });
 
   const cdp = await ctx.newCDPSession(page);

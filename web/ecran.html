@@ -463,7 +463,7 @@ function reglerSon(oui) {
   sonVoulu = oui;
   try { localStorage.setItem('quiz.son', oui ? '1' : '0'); } catch (e) {}
   if (oui && !Son.actif) { Son.activer(); demandees = {}; }   // la réplique affichée est redite, cette fois avec la voix
-  if (!oui && Son.actif) Son.desactiver();
+  if (!oui) Son.desactiver();   // même si le navigateur n'a pas encore laissé partir le son : il ne doit plus partir
   majMenu();
   if (etat) afficher();
 }
@@ -479,12 +479,11 @@ function majMenu() {
 const premierGeste = () => { if (sonVoulu && !Son.actif) reglerSon(true); };
 document.addEventListener('pointerdown', premierGeste, true);
 document.addEventListener('keydown', premierGeste, true);
-// Si le navigateur autorise déjà le son sans clic (lancé par l'exécutable, ou site déjà fréquenté), on l'active tout de suite :
-// un blanc de 10 ms qui se lit sans erreur suffit à le savoir.
-if (sonVoulu) {
-  const essai = new Audio('data:audio/wav;base64,UklGRnQAAABXQVZFZm10IBAAAAABAAEAQB8AAEAfAAABAAgAZGF0YVAAAACAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgA==');
-  essai.play().then(() => { if (sonVoulu && !Son.actif) reglerSon(true); }).catch(() => {});
-}
+// Son.actif n'est vrai que lorsque le navigateur laisse vraiment sortir le son : quand cela change (premier clic, son autorisé
+// d'emblée par l'exécutable ou après un clic sur l'accueil du site), la réplique affichée est redite, cette fois avec la voix.
+Son.surEtat = () => { demandees = {}; majMenu(); if (etat) afficher(); };
+// Le son est voulu : le préchargement des voix commence tout de suite, et le son part sans clic si le navigateur l'autorise.
+if (sonVoulu) Son.activer();
 document.getElementById('roue').onclick = () => { document.getElementById('menu').classList.toggle('ouvert'); majMenu(); };
 document.getElementById('mFermer').onclick = () => document.getElementById('menu').classList.remove('ouvert');
 document.getElementById('mSon').onclick = () => reglerSon(!sonVoulu);
@@ -513,6 +512,7 @@ let generiqueFini = false;
 function ambiance() {
   const p = etat.phase, type = etat.manche ? etat.manche.type : '';
   Son.brouhaha(p === 'lobby');
+  Son.jauge(p === 'lobby');   // « Chargement du son… x % », discret, seulement à l'accueil
   if (p === 'ouverture') {
     // la fanfare du générique (9 s dans le fichier) doit tomber sur l'annonce du nom (T1 = 8,2 s)
     if (!generiqueFini) Son.musique('generique', { boucle: false, depart: 1 + Math.max(0, tempsJeu()), surFin: () => { generiqueFini = true; } });
