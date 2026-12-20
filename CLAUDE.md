@@ -21,7 +21,7 @@ Le propriétaire du projet parle français, code en Python, et dicte souvent ses
 `python server.py` (bibliothèque standard uniquement), ou `lancer.bat` sous Windows.
 Écran télé : http://localhost:8000/ — téléphones : /jouer — démonstration côte à côte : /demo
 Variables utiles pour les tests : QUIZ_PORT, QUIZ_ACCELERE (accélère les minuteries), QUIZ_N_MAX (limite les
-questions par manche), options `--sans-navigateur --sans-memoire`.
+questions par manche), options `--sans-navigateur --sans-memoire --sans-stats`.
 
 ## Fichiers
 - `server.py` : tout le moteur (classe Jeu, machine à états par phases, calcul des points, API JSON, sondage toutes les 400 ms).
@@ -262,6 +262,33 @@ Fait par un agent, testé par simulation, tests unitaires et Chromium headless (
   `holdup.bilanTiers`. Les voix `regle.roi`, `holdup.*` actuelles parlent d'UN roi / UN braqueur.
 - Tests : `test_roi.py` (camp des rois), `test_holdup.py` (duels parallèles), `test_robots.py` (chaque manche à 8, 12,
   20 joueurs), `simulation.py` (parties à 8, 12 et 20).
+
+## Statistiques anonymes (branche `statistiques`, 20 décembre 2026)
+Demande du propriétaire : enregistrer des statistiques des parties pour améliorer ensuite les questions et les manches.
+Fait par un agent ; testé par `outils/test_stats.py` et `simulation.py` avec la base active, PAS en vrai ni sur Railway.
+- `stats.py` (racine) : SQLite (stdlib). Base = `QUIZ_STATS`, sinon en local `DONNEES/stats.sqlite` (à côté de server.py, ou
+  dossier utilisateur pour l'exe) ; en ligne SANS `QUIZ_STATS` : rien (disque Railway éphémère) ; `--sans-stats` : rien.
+  Hors de `main()` (tests, simulation.py), seule `QUIZ_STATS` active les statistiques : les tests n'écrivent rien par défaut.
+- Jamais bloquant : les fonctions appelées par le jeu photographient des valeurs simples et les posent dans une file
+  (`FILE_MAX` 5000, au-delà : perdu et compté) ; un fil `stats` écrit. Toute erreur est avalée (`_protege`), comptée et
+  affichée au plus une fois par minute (`[stats] …` sur la console). Schéma migré tout seul : table `version` + `MIGRATIONS`
+  (ajouter une migration à la FIN de la liste, ne jamais modifier une migration publiée).
+- Points d'accroche dans server.py (une ligne chacun) : `lancer` → `partie_debut` ; `_intro` → `manche_debut` ;
+  `_fin_vote` → `vote` ; `_reveler` (juste avant `_phase("reveal")`, car `_phase` change `self.debut`) → `question` ;
+  `_holdup_verdict` → `holdup` ; `_fin_manche` → `manche_fin` ; `_remise_des_prix` → `partie_fin` (terminée = arrivée au
+  podium) ; `retour_lobby` → `abandon`. Salle fermée/expirée, redémarrage : la partie reste `en_cours` (= abandonnée).
+- Tables : `parties`, `manches`, `votes` + `vote_candidats`, `questions` (identifiant stable = `empreinte(q)`, énoncé, thème,
+  niveau), `reponses` (une ligne par joueur et par question, `robot` = 1 pour les robots, exclus des taux).
+  Choix stable, indépendant du mélange : `bonne`/`f0…` (index dans `fausses`), `vrai`/`faux`, `a`/`b`, ordre de la Chronologie,
+  `vrai`/`leurreN`/`mensonge` au Menteur. Temps = `_temps_reponse` (comme les prix spéciaux). Pesée : estimation, écart, écart
+  relatif ; Chronologie : `ecart` = éléments mal placés.
+- AUCUNE donnée personnelle (vérifié par le test) : ni prénom, ni IP, ni jeton, ni texte écrit par un joueur (mensonges,
+  réponses du Tiroir : seulement juste/faux et l'indice), aucun choix de « Qui dans le salon ? » (des prénoms).
+  Tous contre le roi : un coéquipier qui n'a pas eu à répondre = `camp` (ni juste ni raté) ; Qui et Pesée : pas de taux.
+- Consultation : `python3 outils/stats.py [--base … --min 3 --limite 20 --csv dossier]` et la page `/stats` (GET et POST,
+  avant les routes en ligne) : 404 sans `QUIZ_STATS_CLE` ; clé dans l'en-tête `X-Quiz-Stats-Cle` ou le formulaire (POST),
+  jamais dans l'URL ; tableaux triables. Requêtes partagées : `stats.resumes()`.
+- `*.sqlite*` dans .gitignore, .railwayignore, .dockerignore. Railway : volume monté sur /data (voir outils/en-ligne.md).
 
 ## Son : comment ça marche
 - Le son est activé par défaut, mais les navigateurs ne le laissent démarrer qu'après un premier clic sur l'écran télé

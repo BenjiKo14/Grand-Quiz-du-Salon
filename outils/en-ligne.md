@@ -4,7 +4,8 @@ Le même `server.py` sert les deux modes :
 
 - **local** (par défaut, l'exécutable et `python3 server.py`) : une partie, écran sur `/`, téléphones sur `/jouer`, aucun jeton ;
 - **en ligne** (`QUIZ_EN_LIGNE=1` ou `--en-ligne`) : accueil sur `/` (« Créer une salle » / « Rejoindre avec un code »),
-  télé sur `/s/CODE`, téléphones sur `/r/CODE`, API sous `/api/s/CODE/…`. Rien n'est écrit sur disque.
+  télé sur `/s/CODE`, téléphones sur `/r/CODE`, API sous `/api/s/CODE/…`. Rien n'est écrit sur disque, sauf les
+  statistiques anonymes si `QUIZ_STATS` est réglée (voir plus bas).
 
 ## Variables
 | Variable | Rôle |
@@ -12,9 +13,11 @@ Le même `server.py` sert les deux modes :
 | `PORT` | fournie par Railway ; écoute sur 0.0.0.0 |
 | `QUIZ_URL_PUBLIQUE` | facultative, ex. `https://quiz.exemple.fr` (adresse du QR code). Sinon `https://$RAILWAY_PUBLIC_DOMAIN`, sinon l'en-tête Host |
 | `QUIZ_EN_LIGNE` | inutile sur Railway : la commande de démarrage passe `--en-ligne` |
+| `QUIZ_STATS` | facultative : chemin de la base des statistiques, sur le volume, ex. `/data/stats.sqlite`. Absente : pas de statistiques en ligne |
+| `QUIZ_STATS_CLE` | facultative : clé d'administration de la page `/stats` (longue et aléatoire). Absente : `/stats` répond 404 |
 
 Aucune clé : les voix sont déjà dans `web/voix/`. `.railwayignore` (et `.dockerignore`) excluent `.env`, `.env.*`,
-`config.json`, `deja_posees.json`, `essais-voix/`, `build/`, `dist/` : la clé Gemini ne part jamais.
+`config.json`, `deja_posees.json`, `*.sqlite*`, `essais-voix/`, `build/`, `dist/` : la clé Gemini ne part jamais.
 
 ## Fichiers de déploiement
 `railway.json` (Railpack, `python3 server.py --en-ligne --sans-navigateur`, 1 réplique, pas de mise en veille, contrôle de santé
@@ -43,3 +46,27 @@ Ensuite, à chaque mise à jour : `railway up --detach`. Journal : `railway logs
 - Charge : chaque télé sonde 2,5 fois par seconde, chaque téléphone 2 fois. Prévu pour quelques salles entre amis, pas plus.
 - Essai local du mode en ligne : `QUIZ_EN_LIGNE=1 PORT=8781 python3 server.py --sans-navigateur`, puis http://localhost:8781/.
   Tests : `python3 outils/test_salles.py`.
+
+## Statistiques (facultatif)
+Le jeu peut noter des statistiques anonymes (questions ratées ou réussies, pièges, temps, votes, durée des parties ; ni prénom,
+ni adresse IP, ni jeton, ni texte écrit par un joueur) dans une base SQLite (`stats.py`). Le disque d'un service Railway est
+effacé à chaque déploiement : il faut un **volume**.
+
+1. Créer le volume : dans le tableau de bord Railway, ouvrir le projet, clic droit sur le service (ou `⌘K` → « Volume »)
+   → « Attach volume » au service du quiz, chemin de montage **`/data`**. En ligne de commande (syntaxe à vérifier avec
+   `railway volume --help`) : `railway volume add --mount-path /data`.
+2. Régler les variables du service (onglet « Variables », ou `railway variables --set "QUIZ_STATS=/data/stats.sqlite"`,
+   syntaxe à vérifier) :
+   - `QUIZ_STATS=/data/stats.sqlite`
+   - `QUIZ_STATS_CLE=<une longue clé aléatoire>` (par exemple `python3 -c "import secrets; print(secrets.token_urlsafe(24))"`) ;
+     ne jamais la mettre dans un fichier du dépôt.
+3. Redéployer (`railway up --detach`). Le journal affiche `Statistiques: /data/stats.sqlite` au démarrage, et `[stats] …`
+   en cas d'erreur d'écriture (le jeu continue toujours).
+4. Consulter : ouvrir `https://<adresse>/stats`, taper la clé dans le formulaire (elle n'est jamais dans l'URL). Ou, avec
+   l'en-tête : `curl -H "X-Quiz-Stats-Cle: $CLE" https://<adresse>/stats`.
+5. Analyse détaillée : copier la base sur l'ordinateur (par exemple `railway ssh`, puis l'envoyer ailleurs ; à vérifier),
+   puis `python3 outils/stats.py --base stats.sqlite [--csv dossier]`.
+
+À savoir : une partie sans fin enregistrée (salle fermée ou expirée, redéploiement en pleine partie) compte comme abandonnée.
+Si le volume appartient à root et que le service n'a pas le droit d'y écrire, Railway propose la variable `RAILWAY_RUN_UID=0`
+(à vérifier) ; sans droit d'écriture, les statistiques sont simplement perdues, le jeu n'est pas touché.

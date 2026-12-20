@@ -168,6 +168,7 @@ Pour refaire des voix (`outils/essais_voix.py`), il faut une clé Gemini dans la
 | `outils/exe/`, `.github/workflows/exe.yml` | Fabrication de l'exécutable (PyInstaller) et sa publication. |
 | `railway.json`, `Procfile`, `.railwayignore`, `outils/en-ligne.md` | La version en ligne (salles) et son déploiement sur Railway. |
 | `outils/` | Scripts de test et de fabrication : parties simulées, joueurs robots, génération des voix et des sons. |
+| `stats.py`, `outils/stats.py` | Les statistiques anonymes des parties (SQLite) et leurs résumés. |
 | `IDEES.md` | Un catalogue d'idées pour la suite : nouvelles manches, rebondissements, finales. |
 | `CLAUDE.md` | Les notes de conception et l'historique des décisions. |
 
@@ -179,6 +180,21 @@ python outils/robots.py 4 --lancer # quatre joueurs robots, pour regarder seul l
 ```
 
 Les variables `QUIZ_PORT`, `QUIZ_ACCELERE` (accélère les minuteries) et `QUIZ_N_MAX` (limite les questions par manche) servent aux tests.
+
+### Statistiques des parties
+
+Pour améliorer les questions et les manches, le jeu note des **statistiques anonymes** dans un petit fichier SQLite
+(`stats.sqlite`, à côté de `server.py` ; dans le dossier de l'utilisateur pour l'exécutable) : questions réussies ou ratées,
+pièges choisis, temps de réponse, votes, durée des parties. **Aucun prénom, aucune adresse, aucun texte écrit par les
+joueurs.** Rien ne part sur internet. Pour ne rien enregistrer : `python server.py --sans-stats`.
+
+```bash
+python outils/stats.py          # questions les plus ratées, trop faciles, pièges, manches les plus votées…
+python outils/stats.py --csv resumes/   # la même chose en fichiers CSV
+```
+
+La variable `QUIZ_STATS` change l'emplacement du fichier. Avec `QUIZ_STATS_CLE`, la page `/stats` du serveur montre les
+mêmes résumés à qui connaît la clé.
 
 ### Version en ligne (en préparation)
 
