@@ -94,6 +94,30 @@
   .face .contre { align-self: center; font-size: 5vh; font-weight: bold; color: #ffd23f; text-transform: uppercase; text-shadow: 0 .5vh 0 #b3166b; }
   .face.reveal .cote:not(.bonne) { opacity: .28; transform: scale(.93); }
   .face.reveal .cote.bonne { outline: 1vh solid #fff; transform: scale(1.04); animation: pop .45s cubic-bezier(.3,1.6,.5,1); }
+  /* Le Tiroir à indices : la catégorie, les indices qui sortent un par un, le barème du moment */
+  .tiroir-cat { font-size: 3.4vh; color: #d9c8ff; margin-bottom: 1vh; }
+  .tiroir-cat b { color: #ffd23f; font-size: 4.6vh; display: block; margin-top: .4vh; }
+  .indices { display: flex; flex-direction: column; gap: 1.1vh; width: 82vw; text-align: left; }
+  .indices .ind { display: flex; align-items: center; gap: 2vh; background: rgba(42,18,69,.92); border-radius: 2vh; padding: 1.1vh 2.2vh; font-size: 3.1vh; font-weight: bold; min-height: 7.4vh; border: .4vh solid #50298c; }
+  .indices .ind .no { flex: none; width: 5vh; height: 5vh; border-radius: 50%; background: #ffd23f; color: #2a1245; display: grid; place-items: center; font-size: 2.8vh; }
+  .indices .ind.ferme { opacity: .35; font-weight: normal; color: #a892d6; }
+  .indices .ind.ferme .no { background: #50298c; color: #d9c8ff; }
+  .indices .ind.neuf { animation: pop .45s cubic-bezier(.3,1.6,.5,1); border-color: #ffd23f; }
+  .bareme { display: flex; gap: 1.2vh; justify-content: center; align-items: center; margin-top: 1.6vh; font-size: 2.6vh; font-weight: bold; color: #a892d6; }
+  .bareme span { padding: .6vh 1.8vh; border-radius: 99vh; background: #2a1245; }
+  .bareme span.actuel { background: #ff3d8b; color: #fff; font-size: 3.2vh; transform: scale(1.08); }
+  .bareme span.passe { text-decoration: line-through; opacity: .45; }
+  .reponse-tiroir { font-size: 7vh; font-weight: bold; color: #ffd23f; text-shadow: 0 .6vh 0 #b3166b; text-transform: uppercase; margin: .5vh 0 1vh; animation: pop .5s cubic-bezier(.3,1.6,.5,1); }
+  .tapes { display: grid; grid-template-columns: repeat(auto-fit, minmax(26vw, 1fr)); gap: 1.2vh 1.5vw; width: 88vw; margin-top: 2vh; }
+  .tape { display: flex; align-items: center; gap: 1.4vh; background: rgba(42,18,69,.92); border-radius: 2vh; padding: 1vh 1.8vh; font-size: 2.6vh; text-align: left; border: .4vh solid #50298c; }
+  .tape i { width: 2.6vh; height: 2.6vh; border-radius: 50%; flex: none; }
+  .tape .txt { flex: 1; min-width: 0; }
+  .tape .txt em { display: block; font-style: normal; font-weight: bold; font-size: 3vh; color: #fff; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .tape .txt small { color: #a892d6; font-size: 2vh; }
+  .tape b { font-size: 3vh; }
+  .tape.juste { border-color: #18c8b0; } .tape.juste b { color: #7bd94e; }
+  .tape.faux b { color: #ff6b6b; }
+  .tape.vide { opacity: .55; }
   /* barres (Qui dans le salon) */
   .barres { width: 70vw; display: flex; flex-direction: column; gap: 1.2vh; }
   .barre { display: flex; align-items: center; gap: 2vh; font-size: 3.2vh; font-weight: bold; }
@@ -588,6 +612,7 @@ function vueAnnonce() {
 const CONSIGNES = { qcm: 'Touchez la bonne réponse sur votre téléphone', carte: 'Touchez la bonne réponse sur votre téléphone', vf: 'Vrai ou faux ? Répondez sur votre téléphone',
   roi: 'Un camp, une réponse : le premier qui trouve gagne la question', plusmoins: 'A ou B ? Touchez la bonne sur votre téléphone', intrus: 'Touchez l\'intrus sur votre téléphone', menteur: 'Touchez la réponse que vous croyez vraie', qui: 'Votez pour quelqu\'un du salon sur votre téléphone', pesee: 'Tapez votre estimation sur votre téléphone' };
 CONSIGNES.chrono = 'Remettez les éléments dans l\'ordre sur votre téléphone';
+CONSIGNES.tiroir = 'Une seule tentative : tapez votre réponse sur votre téléphone';
 // Égalité au vote : un surligneur saute d'une manche à égalité à l'autre, de plus en plus lentement,
 // et s'arrête sur celle que le serveur a tirée au sort.
 function majTirage() {
@@ -673,9 +698,61 @@ function vueRevealChrono() {
   else if (parfaits.length === etat.joueurs.length) { Son.jouer('bonne', 0.6); applaudir(4); dire('reveal.chronoTous', graine()); }
   else { Son.jouer('bonne', 0.6); applaudir(2); dire('reveal.chronoCertains', graine()); }
 }
+// ── Le Tiroir à indices : les indices sortent un par un, le barème baisse ; on voit qui a répondu, jamais quoi ──
+function indicesTiroir(tous) {
+  const t = etat.tiroir, n = tous ? t.total : t.n;
+  return '<div class="indices" id="indices">' + Array.from({ length: t.total }, (_, i) => i < n
+    ? '<div class="ind" data-i="' + i + '"><span class="no">' + (i + 1) + '</span><span>' + esc(t.indices[i] || '') + '</span></div>'
+    : '<div class="ind ferme" data-i="' + i + '"><span class="no">' + (i + 1) + '</span><span>Indice ' + (i + 1) + ' : encore dans le tiroir…</span></div>').join('') + '</div>';
+}
+function baremeTiroir() {
+  const t = etat.tiroir, reste = t.t_suivant ? Math.max(0, Math.ceil(t.t_suivant - maintenant())) : 0;
+  return t.bareme.map((p, i) => '<span class="' + (i + 1 === t.n ? 'actuel' : i + 1 < t.n ? 'passe' : '') + '">' + (i + 1 === t.n ? 'Maintenant : ' : '') + nb(p) + ' pts</span>').join('') +
+    (t.t_suivant ? '<span style="background:none">indice suivant dans ' + reste + ' s</span>' : '<span style="background:none">dernier indice !</span>');
+}
+function vueQuestionTiroir() {
+  const t = etat.tiroir;
+  vue.innerHTML = '<div class="consigne">' + esc(CONSIGNES.tiroir) + '</div><div class="tiroir-cat">On cherche :<b>' + esc(t.categorie) + '</b></div>' + indicesTiroir(false) +
+    '<div class="bareme" id="bareme">' + baremeTiroir() + '</div><div class="temps"><b id="barre"></b></div><div class="rang" id="rang" style="margin-top:1.6vh"></div>';
+  vue.dataset.n = t.n;
+  majQuestionTiroir();
+}
+function majQuestionTiroir() {
+  const t = etat.tiroir, c = document.getElementById('indices'); if (!c || !t) return;
+  const b = document.getElementById('bareme'); if (b) b.innerHTML = baremeTiroir();
+  if (+vue.dataset.n !== t.n) {   // un nouvel indice sort du tiroir
+    vue.dataset.n = t.n;
+    t.indices.forEach((x, i) => { const e = c.querySelector('[data-i="' + i + '"]');
+      if (e && e.classList.contains('ferme')) { e.className = 'ind neuf'; e.innerHTML = '<span class="no">' + (i + 1) + '</span><span>' + esc(x) + '</span>'; } });
+    Son.jouer('ding', 0.6);
+    if (t.n === t.total) dire('tiroir.dernierIndice', graine());
+  }
+  const r = document.getElementById('rang'); if (!r) return;
+  r.innerHTML = rangReponses();
+  const reste = etat.joueurs.filter(j => !j.a_repondu), tf = etat.fin - maintenant();
+  const n = cle + ':' + (etat.joueurs.length - reste.length);
+  if (n !== nReponses) { if (nReponses.slice(0, nReponses.lastIndexOf(':')) === cle && reste.length) Son.jouer('ding', 0.3); nReponses = n; }
+  if (!reste.length) return dire('question.complet', graine());
+  if (tf < 6 && reste.length <= 2) return dire('question.presse', graine());
+  meubler(['question.tiroir', 'commentaire'], Math.min(tf, t.t_suivant ? t.t_suivant - maintenant() : tf));
+}
+// Révélation : la réponse, l'info, puis ce que chacun a tapé, à quel indice, juste ou non, et ses gains.
+function vueRevealTiroir() {
+  const res = etat.resultat, g = res.gains, l = res.lignes;
+  const justes = l.filter(x => x.juste), premier = justes.some(x => x.indice === 1);
+  vue.innerHTML = '<div class="tiroir-cat">' + esc(res.categorie.charAt(0).toUpperCase() + res.categorie.slice(1)) + ', c\'était…</div><div class="reponse-tiroir">' + esc(res.reponse) + '</div><div class="info" style="margin-top:0">' + esc(res.info || '') + '</div>' +
+    '<div class="tapes">' + l.map(x => { const j = joueur(x.id) || { nom: '?', couleur: '#888' };
+      return '<div class="tape ' + (x.texte === null ? 'vide' : x.juste ? 'juste' : 'faux') + '"><i style="background:' + j.couleur + '"></i><div class="txt">' + esc(j.nom) + ' ' +
+        (x.texte === null ? '<small>· pas de réponse</small><em>—</em>' : '<small>· à l\'indice ' + x.indice + '</small><em>« ' + esc(x.texte) + ' »</em>') + '</div><b>' + (x.juste ? '✓ +' + nb(g[x.id] || 0) : x.texte === null ? '' : '✗') + '</b></div>'; }).join('') + '</div>';
+  if (!justes.length) { Son.jouer('deception', 0.6); dire('reveal.tiroirPersonne', graine()); }
+  else if (premier) { Son.jouer('bonne', 0.7); applaudir(5); dire('reveal.tiroirPremier', graine()); }
+  else if (justes.length === etat.joueurs.length) { Son.jouer('bonne', 0.6); applaudir(4); dire('reveal.tiroirTous', graine()); }
+  else { Son.jouer('bonne', 0.6); applaudir(2); dire('reveal.tiroirCertains', graine()); }
+}
 function vueQuestion() {
   const s = etat.saisie, type = etat.manche.type;
   if (type === 'chrono') return vueQuestionChrono();
+  if (type === 'tiroir' && etat.tiroir) return vueQuestionTiroir();
   let corps = '';
   if (type === 'plusmoins') corps = faceAFace(false);
   else if (s.type === 'choix' && !s.joueurs) corps = tuiles(false);
@@ -717,6 +794,7 @@ function majQuestionRoi() {
 let nReponses = '';
 function majQuestion() {
   if (etat.phase === 'question' && etat.manche.type === 'roi') return majQuestionRoi();
+  if (etat.phase === 'question' && etat.manche.type === 'tiroir') return majQuestionTiroir();
   const r = document.getElementById('rang'); if (!r) return;
   r.innerHTML = rangReponses();
   const reste = etat.joueurs.filter(j => !j.a_repondu), t = etat.fin - maintenant(), type = etat.manche.type, s = etat.saisie;
@@ -737,6 +815,7 @@ function vueReveal() {
   if (type === 'roi') return vueRevealRoi();
   if (type === 'plusmoins') return vueRevealPlusMoins();
   if (type === 'chrono') return vueRevealChrono();
+  if (type === 'tiroir') return vueRevealTiroir();
   const res = etat.resultat;
   vue.innerHTML = imageQ(true) + '<div class="q moyen">' + esc(etat.question.texte) + '</div>' + tuiles(true) + '<div class="info">' + esc(res.info || '') + '</div><div class="rang">' + rangGains() + '</div>';
   const g = res.gains, gagnants = etat.joueurs.filter(j => g[j.id] > 0).sort((a, b) => g[b.id] - g[a.id]);
@@ -982,6 +1061,7 @@ setInterval(() => {
   const b = document.getElementById('barre');
   if (b) b.style.width = Math.max(0, Math.min(100, (etat.fin - maintenant()) / (etat.fin - etat.debut) * 100)) + '%';
   if (etat.phase === 'reveal' && etat.manche && etat.manche.type === 'pesee') majPesee();
+  if (etat.phase === 'question' && etat.manche && etat.manche.type === 'tiroir') { const b = document.getElementById('bareme'); if (b && etat.tiroir) b.innerHTML = baremeTiroir(); }
   if (etat.phase === 'intro') { majIntro(); majMode(); }
   if (etat.phase === 'ouverture') majOuverture();
   if (etat.phase === 'prix') majPrix();

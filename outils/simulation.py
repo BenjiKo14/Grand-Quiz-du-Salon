@@ -5,6 +5,7 @@ Contrôle : toutes les étapes s'enchaînent jusqu'à « final », chaque questi
 n'est jamais proposé à deux joueurs, « Tous contre le roi » jamais à deux, jamais avant la manche 4 ni en finale, les points montent de manche en manche, la remise des prix a lieu.
 Plus ou moins : la bonne proposition suit l'ordre d'affichage tiré au sort, gains de 50 à 150 × mult ou 0.
 Chronologie express : barème vérifié, mélange jamais déjà dans le bon ordre.
+Le Tiroir à indices ne révèle rien avant la fin de la question et paie selon l'indice affiché à la validation.
 """
 import io
 import os
@@ -58,6 +59,8 @@ def partie(n_joueurs, manches, questions, banques):
                 s = jeu.saisie
                 if s["type"] == "nombre":
                     v = random.choice([3, 40, 500, 6000, -5])
+                elif s.get("tiroir"):            # Tiroir à indices : la bonne réponse (en minuscules, sans accent…) ou une erreur
+                    v = random.choice([jeu.q["brut"]["reponse"].lower(), "le " + jeu.q["brut"]["reponse"], "Mauvaise réponse %d" % k])
                 elif s["type"] == "texte":
                     v = "Mensonge %d" % k
                     assert s["forme"] and s["max"] >= 12
@@ -68,6 +71,17 @@ def partie(n_joueurs, manches, questions, banques):
                 err = jeu.repondre(jeton, v)
                 if jeu.type == "roi" and jeu.phase == "question":
                     assert err is None or err.startswith(("Trop tard", "Un coéquipier", "Réponse déjà")), err
+                if jeu.type == "tiroir" and jeu.phase == "question":   # une seule tentative
+                    assert err in (None, "Réponse déjà validée."), err
+        if jeu.phase == "question" and jeu.type == "tiroir":
+            t = e["tiroir"]                     # Tiroir : jamais la réponse ni « juste » avant la révélation
+            assert "reponse" not in t and "lignes" not in t and 1 <= t["n"] <= 4 and len(t["indices"]) == t["n"]
+            assert t["points"] == jeu.points_tiroir(t["n"]) and jeu.n_indices() == t["n"]
+        if jeu.phase == "reveal" and jeu.type == "tiroir" and cle != getattr(partie, "vu", None):
+            partie.vu = cle                     # Tiroir : 250, 200, 150 ou 100 (× mult) si juste, sinon 0, jamais négatif
+            for l in jeu.resultat["lignes"]:
+                attendu = jeu.points_tiroir(l["indice"]) if l["juste"] else 0
+                assert jeu.joueurs[l["id"]]["gain"] == attendu and (l["texte"] is None) == (l["indice"] is None), (l, attendu)
         if jeu.phase == "reveal" and jeu.type == "roi" and cle != getattr(partie, "vu", None):
             partie.vu = cle                     # Tous contre le roi : toute l'équipe gagne autant, ou le roi seul
             g = {i: j["gain"] for i, j in jeu.joueurs.items()}
@@ -112,6 +126,7 @@ def main():
             d = [x[0] for x in r]
             vues = sorted({t for x in r for t in x[1]})
             rois = [x[1].index("roi") + 1 for x in r if "roi" in x[1]]       # Tous contre le roi : au plus tôt en manche 4
+            vues += ["(tiroir dans %d partie(s))" % sum("tiroir" in x[1] for x in r)]
             vues += ["(roi dans %d partie(s), dès la manche %s)" % (len(rois), min(rois) if rois else "-")]
             print("%d joueurs, %-8s : %4.1f à %4.1f min (moyenne %4.1f), %.1f intermède(s), %.1f manche(s) imposée(s) par partie ; manches vues : %s"
                   % (nj, nom, min(d), max(d), sum(d) / n, sum(x[2] for x in r) / n, sum(x[3] for x in r) / n, " ".join(vues)))

@@ -285,10 +285,40 @@ function vueRevealChrono() {
     (rep ? '<div class="etiquette">Votre ordre</div><div class="rangee">' + rep.map((id, i) => caseChrono(i + 1, opt(id), rang(id), '', id === res.bonne[i] ? 'juste' : 'faux').replace('</div></div>', '</div><span class="marque">' + (id === res.bonne[i] ? '✓' : '✗') + '</span></div>')).join('') + '</div>' : '') +
     '<div class="etiquette">Le bon ordre</div><div class="rangee">' + res.bonne.map((id, i) => caseChrono(i + 1, opt(id), rang(id), '<small>' + esc(res.detail[i]) + '</small>')).join('') + '</div>';
 }
+// Le Tiroir à indices : les indices sortis, le barème du moment, et UNE tentative à taper (figée une fois validée).
+// Les indices et le barème sont mis à jour sur place (majTiroir), sans toucher au champ où l'on tape.
+function indicesTel() {
+  const t = etat.tiroir;
+  return t.indices.map((x, i) => '<div class="indice" style="text-align:left;font-weight:normal"><b style="color:#ffd23f">' + (i + 1) + '.</b> ' + esc(x) + '</div>').join('');
+}
+function baremeTel() {
+  const t = etat.tiroir, rep = etat.moi.reponse;
+  if (rep !== null) return 'Indice ' + (etat.moi.indice || '?') + ' : ' + nb(t.bareme[(etat.moi.indice || 1) - 1]) + ' points si c\'est juste';
+  return 'Maintenant : ' + nb(t.points) + ' points' + (t.t_suivant ? ' · indice suivant dans ' + Math.max(0, Math.ceil(t.t_suivant - maintenant())) + ' s' : ' · dernier indice !');
+}
+function vueQuestionTiroir() {
+  const t = etat.tiroir, rep = etat.moi.reponse;
+  const tete = '<p>On cherche :</p><p class="gros" style="font-size:24px;color:#ffd23f">' + esc(t.categorie) + '</p><div id="indicesTel" style="display:flex;flex-direction:column;gap:8px" data-n="' + t.n + '">' + indicesTel() + '</div>';
+  if (rep !== null) {
+    vue.innerHTML = '<h1>C\'est noté !</h1><div class="carte"><p>Votre réponse</p><div class="gros">« ' + esc(rep) + ' »</div><p id="baremeTel" style="margin-top:6px">' + esc(baremeTel()) + '</p></div><p>Verdict à la fin de la question…</p>' + tete;
+    return;
+  }
+  vue.innerHTML = tete + '<div class="attendu" id="baremeTel">' + esc(baremeTel()) + '</div>' +
+    '<form id="f"><input id="val" maxlength="' + (etat.saisie.max || 40) + '" autocomplete="off" autocorrect="off" spellcheck="false" placeholder="Votre réponse">' +
+    '<div class="unite" style="margin:6px 0">Une seule tentative !</div><div id="err"></div><button>Valider</button></form><p id="chrono"></p>';
+  const champ = document.getElementById('val');
+  document.getElementById('f').onsubmit = ev => { ev.preventDefault(); if (!champ.value.trim()) return erreur('Écrivez quelque chose !'); champ.blur(); repondre(champ.value); };
+}
+function majTiroir() {
+  const t = etat.tiroir, l = document.getElementById('indicesTel'); if (!t || !l) return;
+  if (+l.dataset.n !== t.n) { l.dataset.n = t.n; l.innerHTML = indicesTel(); if (navigator.vibrate) try { navigator.vibrate(60); } catch (e) {} }
+  const b = document.getElementById('baremeTel'); if (b) b.textContent = baremeTel();
+}
 function vueQuestion() {
   const s = etat.saisie, u = s.unite, rep = etat.moi.reponse;
   if (etat.manche.type === 'roi' && etat.moi.camp) return vueQuestionRoi();
   if (s.type === 'ordre') return vueQuestionChrono();
+  if (etat.manche.type === 'tiroir' && etat.tiroir) return vueQuestionTiroir();
   if (s.type === 'choix') {
     if (rep !== null) { const o = s.options.find(x => x.id === rep);
       vue.innerHTML = '<h1>C\'est noté !</h1><div class="carte"><div class="gros">' + esc(o ? o.texte : '') + '</div></div><p>Regardez la télé.</p>'; return; }
@@ -340,6 +370,13 @@ function vueReveal(moi) {
     titre = !res.gagnant ? 'Personne ne marque' : nous ? (roi ? 'La couronne tient ! 👑' : 'L\'équipe gagne ! 🤝') : (roi ? 'La révolte l\'emporte…' : 'Le roi garde la main…');
   }
   if (type === 'pesee') { const l = res.lignes.find(x => x.id === moi.id) || {}; titre = l.proche ? (l.ecart === 0 ? 'Pile dessus !' : 'Le plus proche !') : l.perd ? 'Le plus loin…' : 'Sauvé·e !'; }
+  if (type === 'tiroir') {   // la bonne réponse, et ce qu'on avait tapé
+    const l = res.lignes.find(x => x.id === moi.id) || {};
+    titre = l.juste ? 'Trouvé à l\'indice ' + l.indice + ' !' : l.texte ? 'Raté !' : 'Pas de réponse';
+    vue.innerHTML = '<p>C\'était :</p><h1>' + esc(res.reponse) + '</h1>' + (l.texte ? '<p>Vous avez tapé « ' + esc(l.texte) + ' »</p>' : '') +
+      '<div class="carte ' + (g > 0 ? 'bon' : '') + '"><div class="gros">' + titre + '</div><div class="enorme">' + (g > 0 ? '+' + g : '0') + '</div><p>point' + (g > 1 ? 's' : '') + '</p></div>' + (res.info ? '<p>' + esc(res.info) + '</p>' : '');
+    return;
+  }
   vue.innerHTML = '<div class="carte ' + (g > 0 ? 'bon' : g < 0 ? 'mauvais' : '') + '"><div class="gros">' + titre + '</div><div class="enorme">' + (g > 0 ? '+' + g : g < 0 ? '−' + (-g) : '0') + '</div><p>point' + (Math.abs(g) > 1 ? 's' : '') + '</p></div>';
   if (type === 'plusmoins') { const o = etat.saisie && etat.saisie.options.find(x => x.id === res.bonne);   // la bonne proposition et les deux valeurs
     vue.innerHTML += '<div class="carte"><p>La bonne réponse</p><div class="gros">' + esc(o ? o.texte : '') + '</div>' + (res.info ? '<p>' + esc(res.info) + '</p>' : '') + '</div>'; }
@@ -382,6 +419,7 @@ async function sonder() {
 setInterval(sonder, 500); sonder();
 setInterval(() => {
   if (etat && (etat.phase === 'prix' || etat.phase === 'trophees')) afficher();
+  if (etat && etat.phase === 'question' && etat.tiroir) majTiroir();
   const c =document.getElementById('chrono');
   if (c && etat && ['question', 'ecrire'].includes(etat.phase)) c.textContent = 'Encore ' + Math.max(0, Math.ceil(etat.fin - maintenant())) + ' s';
 }, 250);
