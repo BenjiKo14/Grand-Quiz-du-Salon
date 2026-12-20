@@ -261,9 +261,13 @@ de ces requêtes (`avancer()`). Maintenant, les deux modes (local, exe, en ligne
   Mesuré dans Chromium headless (partie de 2 manches × 2 questions, machine chargée, rendu 3D logiciel) : requêtes /etat
   pendant la partie, avant 474 par minute en local (télé + 3 téléphones) et 651 en ligne (2 salles, télé + 2 téléphones),
   après 0 (une connexion de flux par page) ; délai médian fin de phase → état reçu par la télé, avant 340 à 505 ms, après
-  16 à 170 ms (le 90ᵉ centile, 1 à 2 s avant comme après, vient de la page occupée par le rendu 3D, pas du réseau). Coupure
-  du flux en pleine partie (proxy) : la télé sonde puis reprend le flux 2 s après ; flux muet : sondage au bout de 5 s, puis
-  flux rétabli. Aucune erreur console, parties allées au bout.
+  16 à 170 ms. Le 90ᵉ centile reste haut (avant 1,6 à 4 s, après 1 à 2 s) : décomposé à la réception, la part serveur
+  (`maintenant - debut`) ne dépasse jamais 6 ms, le reste (300 à 800 ms) tombe aux changements d'écran lourds (ouverture,
+  intro, intermède, pause, trophées) : la page est occupée (rendu 3D logiciel, machine chargée à plus de 20 sur 6 cœurs).
+  Coupure du flux en pleine partie (proxy) : la télé sonde puis reprend le flux 2 s après ; flux muet : la télé reste figée
+  jusqu'à 5 s, sonde, puis le flux revient. Parties allées au bout ; une partie en ligne a eu 2 erreurs console « voix
+  illisible … délai dépassé » (son.js, machine surchargée), pas les autres. `salles.js` (scénario « intrus ») échoue au
+  chargement de la télé de l'intrus, avec ou sans cette branche : pas lié au flux.
 - Fragile : en HTTP/1.1, un navigateur n'ouvre que 6 connexions par adresse et chaque flux en garde une (plusieurs onglets du
   jeu dans un même navigateur, /demo, chargement des voix) ; derrière Railway, la mise en tampon et la durée maximale d'une
   requête n'ont pas été essayées en vrai (le chien de garde de 5 s et la reconnexion couvrent ces cas, au prix du sondage).
