@@ -26,6 +26,8 @@ from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 from urllib.parse import parse_qs, urlparse
 
+import stats   # statistiques anonymes des parties (stats.py) : jamais bloquant, jamais d'exception
+
 # ───────────── Réglages (modifiables) ─────────────
 PORT = int(os.environ.get("QUIZ_PORT", "8000"))
 MAX_JOUEURS = 20         # robots compris
@@ -765,6 +767,7 @@ class Jeu:
         self.n_ouverture = len(self.joueurs)
         self._maj_scene()
         self._phase("ouverture", duree_ouverture(self.n_ouverture))
+        stats.partie_debut(self, EN_LIGNE, _ACC)
         return None
 
     def passer(self):
@@ -780,6 +783,7 @@ class Jeu:
             self._fin_manche()
 
     def retour_lobby(self):
+        stats.abandon(self)                            # rien si la partie était finie (ou pas commencée)
         self._remise_a_zero()
         self.plan = self._plan()
 
@@ -788,6 +792,7 @@ class Jeu:
 
     def _fin_manche(self):
         """La manche est finie : gros plan sur son meilleur score, puis le classement (ou la remise des prix)."""
+        stats.manche_fin(self)
         gains = {j["id"]: j["points"] - self.points_debut_manche.get(j["id"], 0) for j in self.joueurs.values()}
         for j in self.joueurs.values():
             j["stats"]["manche"] = max(j["stats"]["manche"], gains[j["id"]])
@@ -806,6 +811,7 @@ class Jeu:
         self._maj_scene()                              # soirée : les SUR_SCENE premiers montent sur scène
 
     def _remise_des_prix(self):
+        stats.partie_fin(self)
         ordre = list(reversed(self.classement()))      # du dernier au premier
         self._maj_scene(par_id=True)                   # soirée : les 6 premiers sur scène, dans un ordre qui ne révèle rien
         etapes, classement, fin = self._etapes_prix(ordre)
@@ -935,6 +941,7 @@ class Jeu:
         v["egalite"] = ex_aequo if len(ex_aequo) > 1 else None   # l'écran télé anime alors un tirage au sort
         v["choisi"] = random.choice(ex_aequo)
         v["dernier"] = dernier
+        stats.vote(self)
         self._intro(v["choisi"])
 
     def _intro(self, type_, impose=False):
@@ -960,6 +967,7 @@ class Jeu:
         self._phase("intro", self._t_intro(type_, impose) + (T_RESULTAT_VOTE + tirage if vote else 0))
         if vote:
             vote["t_intro"] = self.debut + (T_RESULTAT_VOTE + 0.3 + tirage) / _ACC   # heure à laquelle la manche est présentée
+        stats.manche_debut(self, impose)
 
     def n_questions(self):
         return self._n(self.type)
@@ -1566,6 +1574,7 @@ class Jeu:
         res["gains"] = {j["id"]: j["gain"] for j in js}
         res["rapides"] = self._rapides(js)
         self.resultat = res
+        stats.question(self, empreinte(self.q["brut"]), m["t"], m.get("banque", self.type))   # avant _phase (self.debut)
         self._phase("reveal", m["t_reveal"])
 
     # ── ce que voient les écrans ──
@@ -1847,6 +1856,7 @@ class Jeu:
                 s["braquage"] = max(s.get("braquage", 0), duo["butin"])
         h["succes"], h["butin"] = h["duels"][0]["succes"], h["duels"][0]["butin"]
         reussi = any(d["succes"] for d in h["duels"])
+        stats.holdup(self, T_HOLDUP_DUEL, _ACC)
         self._phase("holdup_verdict", T_HOLDUP_SUSPENSE + duree_voix("holdup.reussi" if reussi else "holdup.rate", 7) + 3)
         h["t_verdict"] = self.debut + T_HOLDUP_SUSPENSE / _ACC
 
@@ -2320,6 +2330,8 @@ class Requete(BaseHTTPRequestHandler):
         u = urlparse(self.path)
         if u.path.startswith("/web/"):
             return self._fichier(u.path[5:])
+        if u.path == "/stats":                       # statistiques : clé QUIZ_STATS_CLE (en-tête ou formulaire), sinon 404
+            return stats.page_http(self)
         if EN_LIGNE:
             return self._get_en_ligne(u)
         if u.path == "/":
@@ -2370,6 +2382,8 @@ class Requete(BaseHTTPRequestHandler):
 
     def do_POST(self):
         u = urlparse(self.path)
+        if u.path == "/stats":                       # formulaire de la clé (pas du JSON)
+            return stats.page_http(self)
         try:
             d = self._lire()
         except (ValueError, UnicodeDecodeError):
@@ -2449,6 +2463,7 @@ def main():
     print("=" * 56)
     print("  LE GRAND QUIZ DU SALON" + ("  (en ligne)" if EN_LIGNE else ""))
     BANQUES = charger_banques()
+    base_stats = stats.configurer(stats.chemin_par_defaut(DONNEES, EN_LIGNE))
     if EN_LIGNE:
         PORT = int(os.environ.get("PORT") or PORT)       # Railway fournit PORT
     else:
@@ -2465,6 +2480,7 @@ def main():
     else:
         print("  Écran télé  : http://localhost:%d/" % PORT)
         print("  Téléphones  : %s" % ADRESSE)
+    print("  Statistiques: %s" % (base_stats or "désactivées"))
     print("  (fermez cette fenêtre pour arrêter le jeu)" if EMBALLE else "  (Ctrl+C pour arrêter)")
     print("=" * 56, flush=True)
     if "--sans-navigateur" not in sys.argv and not EN_LIGNE:
