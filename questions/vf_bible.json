@@ -24,7 +24,7 @@
   "ref": "Matthieu 2:1, 11"
  },
  {
-  "q": "Moïse n'est jamais entré dans le pays de Canaan.",
+  "q": "Selon le Deutéronome, Moïse mourut sans être entré dans le pays promis.",
   "vrai": true,
   "info": "Dieu le lui fit voir depuis le mont Nebo, sans qu'il y entre.",
   "ref": "Deutéronome 34:4"
@@ -60,7 +60,7 @@
   "ref": "Colossiens 4:14"
  },
  {
-  "q": "Hérode mourut rongé par les vers, frappé par un ange.",
+  "q": "Selon les Actes, le roi Hérode mourut rongé par les vers, frappé par un ange.",
   "vrai": true,
   "info": "Pour n'avoir pas donné gloire à Dieu.",
   "ref": "Actes 12:23"
@@ -78,9 +78,9 @@
   "ref": "Luc 15:12-13"
  },
  {
-  "q": "Zacharie resta muet jusqu'à la naissance de Jean-Baptiste.",
+  "q": "Zacharie resta muet jusqu'à ce que son fils reçoive le nom de Jean.",
   "vrai": true,
-  "info": "Pour n'avoir pas cru l'ange Gabriel.",
+  "info": "Pour n'avoir pas cru l'ange Gabriel ; il reparla après avoir écrit « Jean est son nom ».",
   "ref": "Luc 1:20, 63-64"
  },
  {
@@ -132,9 +132,9 @@
   "ref": "2 Rois 22:1"
  },
  {
-  "q": "Lazare de Béthanie avait deux frères.",
-  "vrai": false,
-  "info": "Il avait deux sœurs, Marthe et Marie.",
+  "q": "Lazare de Béthanie était le frère de Marthe et de Marie.",
+  "vrai": true,
+  "info": "Marie est celle qui oignit le Seigneur d'un parfum.",
   "ref": "Jean 11:1-2"
  },
  {

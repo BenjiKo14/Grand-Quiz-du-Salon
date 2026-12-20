@@ -10,9 +10,9 @@
   "info": "Elles voient, parfois très bien, en plus de l'écholocation."
  },
  {
-  "q": "Le cœur d'une crevette se trouve dans sa tête.",
+  "q": "Le cœur d'une crevette se trouve dans la partie de son corps qui porte sa tête.",
   "vrai": true,
-  "info": "Il est logé dans le céphalothorax, la partie avant du corps."
+  "info": "Il est logé dans le céphalothorax, où la tête et le thorax sont soudés."
  },
  {
   "q": "Les chameaux stockent de l'eau dans leur bosse.",
@@ -292,7 +292,7 @@
  {
   "q": "Le mercure est liquide à température ambiante.",
   "vrai": true,
-  "info": "C'est le seul métal dans ce cas."
+  "info": "C'est le seul métal liquide à 20 °C ; le césium et le gallium fondent vers 30 °C."
  },
  {
   "q": "L'or est le meilleur conducteur électrique parmi les métaux.",
@@ -357,7 +357,7 @@
  {
   "q": "La Russie s'étend sur onze fuseaux horaires.",
   "vrai": true,
-  "info": "Record pour un territoire d'un seul tenant ; avec ses outre-mer, la France en compte encore plus."
+  "info": "De Kaliningrad au Kamtchatka ; avec ses territoires d'outre-mer, la France en compte encore plus."
  },
  {
   "q": "Le Nil se jette dans la mer Rouge.",
@@ -462,7 +462,7 @@
  {
   "q": "Charlemagne a été couronné empereur en l'an 800.",
   "vrai": true,
-  "info": "Le soir de Noël, à Rome."
+  "info": "Le jour de Noël, à Rome, par le pape Léon III."
  },
  {
   "q": "Le premier homme à marcher sur la Lune est Buzz Aldrin.",
@@ -482,7 +482,7 @@
  {
   "q": "La Statue de la Liberté est un cadeau de la France aux États-Unis.",
   "vrai": true,
-  "info": "Elle a été offerte en 1886."
+  "info": "Elle a été inaugurée à New York en 1886."
  },
  {
   "q": "Marie-Antoinette a dit : « Qu'ils mangent de la brioche ! »",
@@ -612,7 +612,7 @@
  {
   "q": "Le mot « abricot » vient de l'arabe.",
   "vrai": true,
-  "info": "Par l'arabe « al-barquq », lui-même issu du latin via le grec."
+  "info": "Par le catalan, de l'arabe « al-barqūq », lui-même issu du latin via le grec."
  },
  {
   "q": "Le mot « ketchup » est d'origine italienne.",
@@ -680,9 +680,9 @@
   "info": "C'était en 1928."
  },
  {
-  "q": "Un jour sur Vénus dure plus longtemps qu'une année vénusienne.",
+  "q": "Vénus met plus de temps à tourner sur elle-même qu'à faire le tour du Soleil.",
   "vrai": true,
-  "info": "Elle tourne sur elle-même très lentement, en 243 jours."
+  "info": "Environ 243 jours pour un tour sur elle-même, contre 225 jours pour une révolution."
  },
  {
   "q": "Saturne est la seule planète du système solaire à avoir des anneaux.",
@@ -732,7 +732,7 @@
  {
   "q": "Un marathon fait 42,195 km.",
   "vrai": true,
-  "info": "Cette distance a été fixée aux JO de Londres en 1908."
+  "info": "Distance courue aux JO de Londres en 1908, devenue officielle en 1921."
  },
  {
   "q": "Une équipe de rugby à XV compte 13 joueurs sur le terrain.",

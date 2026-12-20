@@ -163,8 +163,9 @@ def charger_banques():
             if len(bons) < len(brut):
                 print("  ! %s : %d question(s) mal formée(s) ignorée(s)." % (chemin.name, len(brut) - len(bons)))
             for q in bons:
-                if q["q"] not in vus:
-                    vus.add(q["q"])
+                cle = identite(q)                       # même énoncé mais image différente = autre question
+                if cle not in vus:
+                    vus.add(cle)
                     ok.append(q)
         if len(ok) >= MANCHES[type_]["n"]:
             banques[type_] = ok
@@ -179,8 +180,13 @@ def charger_banques():
     return banques
 
 
+def identite(q):
+    """Ce qui distingue deux questions : l'énoncé, plus l'image quand il y en a une (les drapeaux ont tous le même énoncé)."""
+    return q["q"] + ("|" + str(q["image"]) if isinstance(q, dict) and q.get("image") else "")
+
+
 def empreinte(q):
-    return hashlib.md5(q["q"].encode("utf-8")).hexdigest()[:10]
+    return hashlib.md5(identite(q).encode("utf-8")).hexdigest()[:10]
 
 
 def normaliser(s):

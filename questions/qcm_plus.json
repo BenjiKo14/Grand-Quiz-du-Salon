@@ -400,7 +400,7 @@
   "theme": "People et célébrités"
  },
  {
-  "q": "Quel animateur a présenté « Questions pour un champion » de 1988 à 2016 ?",
+  "q": "Quel animateur a présenté « Questions pour un champion » dès 1988 ?",
   "bonne": "Julien Lepers",
   "fausses": [
    "Jean-Pierre Foucault",
@@ -470,7 +470,7 @@
   "theme": "Télé et pub"
  },
  {
-  "q": "Quelle marque de moutarde a pour slogan « Il n'y a que Maille qui m'aille » ?",
+  "q": "Quelle marque de moutarde dit « Il n'y a que … qui m'aille » ?",
   "bonne": "Maille",
   "fausses": [
    "Amora",
@@ -520,16 +520,6 @@
   "theme": "Télé et pub"
  },
  {
-  "q": "Dans Koh-Lanta, quel objet protège un candidat d'une élimination ?",
-  "bonne": "Le collier d'immunité",
-  "fausses": [
-   "Le totem",
-   "La clé",
-   "L'amulette"
-  ],
-  "theme": "Télé et pub"
- },
- {
   "q": "Sur quelle chaîne passaient « Les Guignols de l'info » ?",
   "bonne": "Canal+",
   "fausses": [
@@ -550,7 +540,7 @@
   "theme": "Télé et pub"
  },
  {
-  "q": "Sur quelle chaîne est diffusé « Un dîner presque parfait » ?",
+  "q": "Sur quelle chaîne a été lancé « Un dîner presque parfait » en 2008 ?",
   "bonne": "M6",
   "fausses": [
    "TF1",
@@ -1140,7 +1130,7 @@
   "theme": "BD, mangas et dessins animés"
  },
  {
-  "q": "Comment s'appellent les deux détectives jumeaux de Tintin ?",
+  "q": "Comment s'appellent les deux détectives moustachus de Tintin ?",
   "bonne": "Dupond et Dupont",
   "fausses": [
    "Dupont et Durand",
@@ -1210,7 +1200,7 @@
   "theme": "Chanson française"
  },
  {
-  "q": "Qui est l'auteur de « Aux Champs-Élysées » ?",
+  "q": "Qui chante « Les Champs-Élysées » (1969) ?",
   "bonne": "Joe Dassin",
   "fausses": [
    "Michel Sardou",
@@ -1240,7 +1230,7 @@
   "theme": "Chanson française"
  },
  {
-  "q": "Qui a écrit et chanté « Gorille » ?",
+  "q": "Qui a écrit et chanté « Le Gorille » ?",
   "bonne": "Georges Brassens",
   "fausses": [
    "Boby Lapointe",
@@ -1430,7 +1420,7 @@
   "theme": "Disney, Pixar et films d'animation"
  },
  {
-  "q": "Quel film Pixar se passe dans la tête d'une adolescente avec Joie et Tristesse ?",
+  "q": "Quel film Pixar se passe dans la tête d'une jeune fille avec Joie et Tristesse ?",
   "bonne": "Vice-versa",
   "fausses": [
    "Soul",
@@ -1893,7 +1883,7 @@
   "q": "Que signifie « avoir les dents longues » ?",
   "bonne": "Être très ambitieux",
   "fausses": [
-   "Avoir faim",
+   "Être bavard",
    "Être en colère",
    "Être vieux"
   ],

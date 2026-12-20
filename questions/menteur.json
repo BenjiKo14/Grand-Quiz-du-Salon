@@ -192,7 +192,7 @@
   "q": "Quel minuscule animal a survécu à une exposition directe au vide spatial en 2007 ?",
   "vrai": "Le tardigrade",
   "leurres": [
-   "Le rotifère",
+   "Le cloporte",
    "Le collembole"
   ],
   "forme": "un minuscule animal au singulier, avec « Le » (ex. : Le nématode)"
@@ -645,7 +645,7 @@
    "Une salle de banquet",
    "Un puits à eau"
   ],
-  "forme": "« Un » + lieu + « sous » + complément (ex. : Un caveau sous l'arène)"
+  "forme": "« Un » + lieu + « vers » + complément (ex. : Un couloir vers l'arène)"
  },
  {
   "q": "Quel métier manuel Louis XVI pratiquait-il en passe-temps ?",
@@ -702,7 +702,7 @@
   "forme": "un prénom anglais en un mot (ex. : Archibald)"
  },
  {
-  "q": "Winnie l'ourson doit son nom à une ourse du zoo de Londres, venue de quelle ville ?",
+  "q": "Winnie l'ourson doit son nom à une ourse du zoo de Londres, baptisée d'après quelle ville ?",
   "vrai": "Winnipeg",
   "leurres": [
    "Winchester",

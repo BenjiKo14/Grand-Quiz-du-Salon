@@ -300,7 +300,7 @@
   "theme": "histoire"
  },
  {
-  "q": "Qui a découvert l'Amérique en 1492 ?",
+  "q": "Quel navigateur a atteint l'Amérique en 1492 ?",
   "bonne": "Christophe Colomb",
   "fausses": [
    "Vasco de Gama",
@@ -1050,7 +1050,7 @@
   "theme": "cuisine"
  },
  {
-  "q": "Dans quelle ville est née la salade Niçoise ?",
+  "q": "Dans quelle ville est née la salade niçoise ?",
   "bonne": "Nice",
   "fausses": [
    "Marseille",
@@ -1120,7 +1120,7 @@
   "theme": "cinéma"
  },
  {
-  "q": "Comment s'appelle le petit poisson clown héros d'un film Pixar de 2003 ?",
+  "q": "Comment s'appelle le petit poisson clown qui donne son titre à un film Pixar de 2003 ?",
   "bonne": "Nemo",
   "fausses": [
    "Dory",
@@ -1310,7 +1310,7 @@
   "theme": "cinéma"
  },
  {
-  "q": "Quel film de Christian Clavier et Jean Reno envoie des chevaliers dans le futur ?",
+  "q": "Quel film de Christian Clavier et Jean Reno envoie un chevalier et son écuyer dans le futur ?",
   "bonne": "Les Visiteurs",
   "fausses": [
    "Les Bronzés",
@@ -1350,7 +1350,7 @@
   "theme": "séries"
  },
  {
-  "q": "Dans « Stranger Things », comment s'appelle la petite fille aux pouvoirs télépathiques ?",
+  "q": "Dans « Stranger Things », comment s'appelle la petite fille aux pouvoirs surnaturels ?",
   "bonne": "Onze",
   "fausses": [
    "Nancy",
@@ -1390,7 +1390,7 @@
   "theme": "séries"
  },
  {
-  "q": "Dans « The Office » version US, comment s'appelle le patron ?",
+  "q": "Dans « The Office » version US, comment s'appelle le directeur joué par Steve Carell ?",
   "bonne": "Michael Scott",
   "fausses": [
    "Jim Halpert",
@@ -1870,7 +1870,7 @@
   "theme": "langue française"
  },
  {
-  "q": "Comment s'appelle le signe « ç » ?",
+  "q": "Comment s'appelle le signe placé sous le c dans « ç » ?",
   "bonne": "Une cédille",
   "fausses": [
    "Un tréma",
@@ -2090,7 +2090,7 @@
   "theme": "littérature"
  },
  {
-  "q": "Qui a écrit « Les Fables » dont « Le Corbeau et le Renard » ?",
+  "q": "Qui a écrit la fable « Le Corbeau et le Renard » ?",
   "bonne": "Jean de La Fontaine",
   "fausses": [
    "Charles Perrault",
@@ -2170,7 +2170,7 @@
   "theme": "inventions"
  },
  {
-  "q": "Quels frères ont inventé le cinématographe ?",
+  "q": "Quels frères ont breveté le cinématographe en 1895 ?",
   "bonne": "Les frères Lumière",
   "fausses": [
    "Les frères Wright",
@@ -2210,7 +2210,7 @@
   "theme": "inventions"
  },
  {
-  "q": "Qui a réalisé le premier vol motorisé et contrôlé en 1903 ?",
+  "q": "Qui a réalisé un vol motorisé historique à Kitty Hawk en 1903 ?",
   "bonne": "Les frères Wright",
   "fausses": [
    "Clément Ader",
@@ -2230,7 +2230,7 @@
   "theme": "inventions"
  },
  {
-  "q": "Quel inventeur français a réalisé la traversée de la Manche en avion en 1909 ?",
+  "q": "Quel aviateur français a traversé la Manche en avion en 1909 ?",
   "bonne": "Louis Blériot",
   "fausses": [
    "Clément Ader",
@@ -2260,7 +2260,7 @@
   "theme": "inventions"
  },
  {
-  "q": "Qui a inventé le premier paratonnerre ?",
+  "q": "Qui a inventé le paratonnerre ?",
   "bonne": "Benjamin Franklin",
   "fausses": [
    "Alessandro Volta",
@@ -2340,7 +2340,7 @@
   "theme": "vie quotidienne"
  },
  {
-  "q": "Quelle monnaie est utilisée en France ?",
+  "q": "Quelle monnaie est utilisée en France métropolitaine ?",
   "bonne": "L'euro",
   "fausses": [
    "Le franc",

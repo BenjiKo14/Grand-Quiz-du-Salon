@@ -44,7 +44,10 @@ Fait et testé en simulation (parties complètes sans erreur, jamais sur de vrai
   (le dernier choisit le thème), La Pesée (finale, points doublés). Vote des joueurs entre les manches ;
   en cas d'égalité, tirage au sort animé sur la télé (`vote.egalite`, `T_TIRAGE` dans server.py, `majTirage` dans ecran.html).
 - Environ 1 280 questions. Écrites par des agents ; relues par un second agent pour qcm, vf, intrus, menteur, pesee.
-  PAS de seconde relecture pour qcm_bible, vf_bible, pesee_bible, qcm_plus, qcm_actu (ce dernier vieillira).
+  Vérification générale par agents le 20 décembre 2026 : tous les fichiers relus (seconde passe pour qcm, vf, pesee, intrus,
+  menteur ; première pour les lots Bible, qcm_plus, qcm_images). qcm_actu revérifié par recherche web, sur extraits seulement
+  (pages non lues) ; il vieillira. Aucune relecture humaine complète.
+  Deux questions sont distinctes si l'énoncé OU l'image diffère (`identite` dans server.py) : les 16 drapeaux ont le même énoncé.
 - Show : générique, entrée du présentateur « Jean-Mi Paillettes », présentation des candidats (gros plan, candidat à droite,
   carton du prénom à gauche), zoom sur l'écran, sous-titres, avatars au choix. Le candidat en gros plan a une aura, les autres sont estompés (`vedette` dans plateau.js).
 - Durée : Courte (4 manches), Normale (6 manches, 6 questions en manche 1, 17 à 21 min), Longue (6 manches, 9 questions) ;

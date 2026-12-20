@@ -97,7 +97,7 @@ Environ **1 300 questions** en français, réparties dans le dossier `questions/
 
 | Manche | Questions |
 |---|---|
-| QCM (28 thèmes, dont quelques questions avec image) | 634 |
+| QCM (28 thèmes, dont quelques questions avec image) | 631 |
 | Vrai ou Faux | 198 |
 | Qui dans le salon ? | 150 |
 | La Pesée | 143 |
@@ -111,7 +111,7 @@ la télé, l'actualité 2025-2026 et un thème Bible d'un niveau relevé : l'id�
 - **Retirer un lot** : supprimer son fichier (par exemple `qcm_actu.json` quand l'actualité aura vieilli).
 - **Pas de redite** : le jeu retient les questions déjà posées d'une partie à l'autre.
 
-> Les questions ont été écrites et relues par des agents IA. Une partie des lots n'a eu qu'une seule passe :
+> Les questions ont été écrites puis vérifiées par des agents IA, sans relecture humaine complète :
 > des erreurs restent possibles, et les corrections sont les bienvenues.
 
 ## Le son et les voix
