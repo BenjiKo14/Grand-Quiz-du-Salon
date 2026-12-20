@@ -13,3 +13,4 @@ secrets*
 
 # Voix et sons générés en cours d'essai
 essais-voix/
+.claude/worktrees/

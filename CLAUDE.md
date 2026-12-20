@@ -26,7 +26,7 @@ questions par manche), options `--sans-navigateur --sans-memoire`.
 ## Fichiers
 - `server.py` : tout le moteur (classe Jeu, machine à états par phases, calcul des points, API JSON, sondage toutes les 400 ms).
   Phases : lobby → ouverture → [vote →] intro → [theme →] annonce → [ecrire → annonce →] question → reveal → … → vedette → scores
-  → [intermede →] pause → … → prix → trophees → final. Toute nouvelle phase doit avoir sa vue dans ecran.html (`VUES`) ET dans telephone.html.
+  → [intermede | holdup → holdup_cible → holdup_duel → holdup_verdict →] pause → … → prix → trophees → final. Toute nouvelle phase doit avoir sa vue dans ecran.html (`VUES`) ET dans telephone.html.
 - `web/ecran.html` : écran télé (vues HTML + orchestration du plateau 3D, sous-titres, générique).
 - `web/plateau.js` : plateau 3D provisoire en three.js (décor, présentateur, candidats, public, caméras).
 - `web/telephone.html` : page des joueurs. `web/avatars.js` : les 6 avatars (2D). `web/repliques.js` : toutes les répliques.
@@ -36,18 +36,23 @@ questions par manche), options `--sans-navigateur --sans-memoire`.
   `web/sons/` : musiques, public et petits effets, avec `index.json` des durées. Ces deux dossiers doivent être sur le PC de la soirée.
 - `outils/` : scripts de test et de fabrication (voir « Son » ci-dessous). Les tests utilisent playwright-core et un Chromium ;
   ports et chemin du navigateur se règlent par variables d'environnement (QUIZ_PORT, CHROMIUM).
-- `IDEES.md` : catalogue d'idées (22 manches, 16 rebondissements, 4 finales) ; seul « tous contre le meilleur » est réalisé (Tous contre le roi).
+- `IDEES.md` : catalogue d'idées (22 manches, 16 rebondissements, 4 finales) ; réalisés : Tous contre le roi, Plus ou moins, Chronologie express, Le Tiroir à indices, Le Hold-up.
 
 ## État
 Fait et testé en simulation (parties complètes sans erreur, jamais sur de vrais téléphones ni sur l'i5) :
-- 8 manches : QCM Éclair, Vrai ou Faux Express, L'Intrus, Le Menteur, Qui dans le salon ?, QCM à la carte
-  (le dernier choisit le thème), Tous contre le roi (voir ci-dessous), La Pesée (finale, points doublés). Vote des joueurs entre les manches ;
+- 11 manches : QCM Éclair, Vrai ou Faux Express, L'Intrus, Le Menteur, Qui dans le salon ?, QCM à la carte
+  (le dernier choisit le thème), Tous contre le roi, Plus ou moins, Chronologie express, Le Tiroir à indices (voir ci-dessous
+  pour ces quatre), La Pesée (finale, points doublés). Vote des joueurs entre les manches ;
   en cas d'égalité, tirage au sort animé sur la télé (`vote.egalite`, `T_TIRAGE` dans server.py, `majTirage` dans ecran.html).
-- Environ 1 280 questions. Écrites par des agents ; relues par un second agent pour qcm, vf, intrus, menteur, pesee.
+- Près de 1 900 questions (dont plusmoins 309, chrono 139, tiroir 147 : écrites de mémoire par des agents le 20 décembre 2026,
+  NI vérifiées en ligne NI relues ; leurs doutes : chiffres nutritionnels, dates de sortie, âges bibliques du texte hébreu).
+  Les autres banques : écrites par des agents ; relues par un second agent pour qcm, vf, intrus, menteur, pesee.
   Vérification générale par agents le 20 décembre 2026 : tous les fichiers relus (seconde passe pour qcm, vf, pesee, intrus,
   menteur ; première pour les lots Bible, qcm_plus, qcm_images). qcm_actu revérifié par recherche web, sur extraits seulement
   (pages non lues) ; il vieillira. Aucune relecture humaine complète.
   Deux questions sont distinctes si l'énoncé OU l'image diffère (`identite` dans server.py) : les 16 drapeaux ont le même énoncé.
+  `identite` tient aussi compte des deux propositions (plusmoins), des éléments à ranger (chrono), et vaut catégorie + réponse pour
+  le tiroir (pas de champ `q`) : toute nouvelle banque dont l'énoncé se répète doit y être ajoutée, sinon elle est dédoublonnée à tort.
 - Show : générique, entrée du présentateur « Jean-Mi Paillettes », présentation des candidats (gros plan, candidat à droite,
   carton du prénom à gauche), zoom sur l'écran, sous-titres, avatars au choix. Le candidat en gros plan a une aura, les autres sont estompés (`vedette` dans plateau.js).
 - Durée : Courte (4 manches), Normale (6 manches, 6 questions en manche 1, 17 à 21 min), Longue (6 manches, 9 questions) ;
@@ -115,11 +120,45 @@ Fait et testé en simulation (parties complètes sans erreur, jamais sur de vrai
     `reveal.equipe`, `reveal.roiPersonne`. Sans fichier, `dire` affiche le sous-titre et la durée de la présentation vient
     des valeurs par défaut (`t_regle=18` s pour la règle, longue). `question.roi` ne sert qu'à meubler : muette tant
     qu'elle n'a pas de voix (comme tous les commentaires). Après l'enregistrement, relancer server.py.
+- Trois manches et un rebondissement ajoutés le 20 décembre 2026 par quatre agents en parallèle, puis fusionnés. Chacun a son test
+  direct (`python outils/test_plusmoins.py`, `test_chrono.py`, `test_tiroir.py`, `test_holdup.py`, comme `test_roi.py`) et ses contrôles
+  dans simulation.py. Testés par simulation et dans un Chromium headless, PAS sur de vrais téléphones. Aucune réplique n'a de voix.
+  - « Plus ou moins » (clé "plusmoins", `{"q", "a", "b", "bonne": "a"|"b", "info", "theme"}`) : cousine du Vrai ou Faux, votable dès
+    2 joueurs, la plus courte des manches (t=8 s). L'ordre d'affichage de a et b est tiré au sort dans `_question` (`q["bonne"]` suit).
+    Points et révélation : la branche du Vrai ou Faux de `_reveler` (50 à 150 × `mult()`). Télé : `faceAFace`, `vueRevealPlusMoins` ;
+    téléphone : deux très gros boutons (`.choix.duo`). La règle affichée dit « huit secondes » : à corriger si `t` change.
+  - « Chronologie express » (clé "chrono", `{q, ordre[4] dans le bon ordre, detail[4], theme}`) : votable dès 2 joueurs, 30 s. Même
+    mélange pour tous, jamais déjà dans le bon ordre (saisie `type: "ordre"`). Téléphone (`vueQuestionChrono`) : on touche les éléments
+    dans l'ordre, « Recommencer », puis « Valider » qui fige (`_repondre_chrono`). Points : tout juste = 100 à 200 selon la rapidité,
+    sinon 25 par élément bien placé (`CHRONO_MIN/MAX/PLACE`), × `mult()`, arrondi à 5 (et non 10) pour garder 25 à ×1.
+  - « Le Tiroir à indices » (clé "tiroir", `{categorie, reponse, accepte[], indices[4], theme, info}`, validé par `_valide_tiroir`) :
+    votable dès 2 joueurs. La catégorie et le 1er indice dès le début, puis un indice toutes les `T_INDICE` = 9 s, 10 s après le 4e
+    (t=37, la plus longue par question après le Menteur). UNE tentative tapée (40 caractères), figée ; ni le téléphone ni la télé ne
+    disent si c'est juste avant la révélation. Points `POINTS_TIROIR` = 250/200/150/100 selon le nombre d'indices sortis à la validation.
+    Comparaison tolérante (`forme_tiroir`, `tiroir_juste`) : sans casse, accents, ponctuation ni article de tête, Levenshtein ≤ 1 dès
+    5 lettres et ≤ 2 dès 9. État : `e["tiroir"]`, `moi.indice` ; révélation : `resultat.lignes` (ce que chacun a tapé). Le téléphone met
+    les indices à jour sur place (`majTiroir`) pour ne pas effacer le texte en cours de saisie. À essayer en vrai : clavier ouvert.
+  - « Le Hold-up » (clé "holdup", pas une manche) : au plus une fois par partie, à 3 joueurs et 4 manches au moins. La manche après
+    laquelle il tombe est tirée au lancement (`_tirer_holdup`, `holdup_apres`) : jamais après la première ni juste avant la finale. Il
+    passe en tête de `_apres_scores` et remplace l'intermède. Annulé (pas reporté) si dernière et première place sont à égalité.
+    Phases `holdup` → `holdup_cible` (la dernière place choisit, 20 s ; sinon la première place) → `holdup_duel` (une question qcm à
+    4 propositions, seuls le braqueur et la cible répondent, 20 s) → `holdup_verdict` → `pause`. Réussi si le braqueur répond juste ET
+    que la cible se trompe, se tait ou répond juste plus tard : il lui prend 20 % de ses points, arrondis à 10, au moins 100
+    (`PART_HOLDUP`, `MIN_HOLDUP`). Raté : rien. Le butin est reporté dans `points_debut_manche`. Aucune statistique sauf
+    `stats["braquage"]` → prix spécial `casse`. Durée estimée : +60 s (`T_HOLDUP_ESTIME`).
+  - Fusion : les quatre branches ajoutaient aux mêmes endroits (MANCHES, VOTABLES, identite, CONSIGNES, vueQuestion). Relu à la main.
 - VOIX À ENREGISTRER PLUS TARD (décision du propriétaire, 20 décembre 2026 : « on les créera une autre fois ») :
   - `ouverture.bienvenue.2` à `.11` : 10 nouvelles accroches d'ouverture, tirées une par partie (`dire('ouverture.bienvenue',
     etat.debut | 0)`). Sans fichier, sous-titre seul. Elles doivent durer 7 s au plus (générique minuté sur la première, 6,9 s) :
     à vérifier après `python outils/essais_voix.py --jeu ouverture.bienvenue`.
-  - Les répliques de « Tous contre le roi » listées ci-dessus, et celles de toute manche ajoutée depuis.
+  - « Tous contre le roi » : les clés listées ci-dessus.
+  - Plus ou moins : `intro.plusmoins`, `regle.plusmoins`.
+  - Chronologie express : `intro.chrono`, `regle.chrono`, `reveal.chronoPersonne`, `reveal.chronoTous`, `reveal.chronoCertains`.
+  - Tiroir à indices : `intro.tiroir`, `regle.tiroir`, `question.tiroir`, `tiroir.dernierIndice`, `reveal.tiroirPersonne`,
+    `reveal.tiroirTous`, `reveal.tiroirPremier`, `reveal.tiroirCertains`.
+  - Hold-up : `holdup.annonce`, `holdup.attente`, `holdup.cible`, `holdup.duel`, `holdup.reussi`, `holdup.rate`, `trophee.casse`.
+  - Tant qu'une réplique n'a pas de fichier, seul son sous-titre s'affiche, et il peut être recouvert par le sous-titre d'une voix
+    existante encore en cours. Les durées de présentation viennent alors des `t_regle` de MANCHES.
 - Son (19 décembre 2026) : 153 répliques dites, 6 musiques, public, effets. Voir ci-dessous.
 
 ## Son : comment ça marche
@@ -158,5 +197,7 @@ Fait et testé en simulation (parties complètes sans erreur, jamais sur de vrai
 
 ## Plus tard
 - PAS de Blender : le propriétaire garde le plateau et les animations three.js actuels.
-- Réaliser des idées de IDEES.md. « Tous contre le meilleur » est fait (Tous contre le roi) ; reste les équipes.
+- Enregistrer les voix manquantes (liste dans « État »), puis vérifier les durées et relancer server.py.
+- Faire vérifier et relire les trois nouvelles banques (plusmoins, chrono, tiroir).
+- Réaliser d'autres idées de IDEES.md (le propriétaire a écarté « Le Sondage du salon » le 20 décembre 2026) ; reste les équipes.
 - Essayer sur de vrais téléphones et sur l'i5 sans carte graphique (charge du plateau 3D + son).

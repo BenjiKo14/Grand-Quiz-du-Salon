@@ -10,21 +10,21 @@ Légende difficulté : 🟢 facile (réutilise ce qui existe) · 🟡 moyen (nou
 
 ### A. Culture
 
-**1. Le Tiroir à Indices** 🟡
+**1. Le Tiroir à Indices** 🟡 — ✅ réalisé le 20 décembre 2026 (règles réelles : voir CLAUDE.md)
 - Principe : une réponse cachée, des indices de plus en plus faciles apparaissent toutes les 4 s. Plus tu réponds tôt, plus tu gagnes, mais une erreur te bloque jusqu'à l'indice suivant.
 - Téléphone : bouton « Je sais ! » puis QCM 4 choix.
 - Télé : indices qui s'empilent, jauge de points qui fond.
 - Barème : 500 / 400 / 300 / 200 / 100 selon l'indice ; erreur = 0 et attente.
 - Questions : 5 indices gradués + 4 propositions (« Je suis un pays… »).
 
-**2. Chronologie Express** 🟡
+**2. Chronologie Express** 🟡 — ✅ réalisé le 20 décembre 2026 (règles réelles : voir CLAUDE.md)
 - Principe : 4 événements (inventions, sorties de films, records) à remettre dans l'ordre. Le premier ordre exact rapporte le plus.
 - Téléphone : toucher les 4 cartes dans l'ordre (1, 2, 3, 4), bouton valider.
 - Télé : 4 cartes, puis révélation animée sur une frise.
 - Barème : 100 par carte bien placée + 200 si tout est juste + bonus vitesse jusqu'à 100.
 - Questions : séries de 4 éléments datés, écarts d'au moins 5 ans pour les enfants.
 
-**3. Plus ou Moins** 🟢
+**3. Plus ou Moins** 🟢 — ✅ réalisé le 20 décembre 2026 (règles réelles : voir CLAUDE.md)
 - Principe : deux éléments, lequel est le plus grand / vieux / lourd / peuplé ? Enchaînement de 8 duels en rafale.
 - Téléphone : deux gros boutons gauche/droite.
 - Télé : deux images ou noms face à face, chiffres révélés.
@@ -106,7 +106,7 @@ Légende difficulté : 🟢 facile (réutilise ce qui existe) · 🟡 moyen (nou
 - Barème : +200 ; bonus +100 si tu as aussi misé « je suis sûr » et que tu as raison, −100 si tu as tort.
 - Questions : triplets vrai/vrai/faux, la vraie étonnante, la fausse banale.
 
-**14. Le Sondage du Salon** 🟢
+**14. Le Sondage du Salon** 🟢 — ❌ écarté par le propriétaire (20 décembre 2026)
 - Principe : question d'opinion (« Combien d'entre vous ont déjà parlé à leur plante ? »). Chacun répond oui/non ET devine combien de joueurs ont dit oui.
 - Téléphone : oui/non puis nombre.
 - Télé : jauge qui se remplit, révélation.
@@ -181,7 +181,7 @@ Légende difficulté : 🟢 facile (réutilise ce qui existe) · 🟡 moyen (nou
 |---|---|---|---|---|---|
 | 1 | **Les Jokers de poche** (3 types : « Coup d'œil » retire 2 mauvaises réponses, « Doublette » double la question, « Bouclier » annule une perte) | Distribués au début, 1 par joueur tiré au sort | Choix tactique sur le téléphone | Le joker est oublié | Rappel du présentateur avant la finale : « Il reste des jokers dans les poches ! » |
 | 2 | **Le Coup de Pouce du Dernier** | Début de chaque manche après la 1 | Le dernier reçoit un joker ou +10 % sur la manche | Être dernier devient intéressant | Plafonné à un bonus par partie et par joueur |
-| 3 | **Le Hold-up** | Fin de manche 2 ou 3, si l'écart 1er–dernier > 1 000 | Le dernier répond à une question seul : juste = il vole 300 au premier | Humiliation du premier | Montant fixe, le premier peut se défendre avec son Bouclier |
+| 3 | **Le Hold-up** ✅ réalisé le 20 décembre 2026 (règles réelles dans CLAUDE.md : cible au choix, duel, 20 % des points) | Fin de manche 2 ou 3, si l'écart 1er–dernier > 1 000 | Le dernier répond à une question seul : juste = il vole 300 au premier | Humiliation du premier | Montant fixe, le premier peut se défendre avec son Bouclier |
 | 4 | **La Mise** | Avant une manche | Chacun mise 0, 100, 200 ou 300 sur « je finis dans la moitié haute de la manche » | Le premier mise tout et creuse l'écart | Mise max proportionnelle au rang : le dernier peut miser plus |
 | 5 | **Tous Contre Le Premier** | Une manche entière, annoncée en fanfare | Chaque point gagné par les autres est pris dans la cagnotte du premier (max 500) | Frustration du premier | Le premier marque double sur ses propres bonnes réponses pendant la manche |
 | 6 | **Les Équipes Surprise** | Juste avant la manche 3 | Équipes formées par classement en serpentin (1+4, 2+3) ; les points d'équipe sont partagés | Un joueur porte l'autre | Courte durée (1 manche) et chacun garde ses points personnels |

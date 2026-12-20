@@ -66,12 +66,26 @@ Les points
                         reunis en equipe (une reponse par camp ; dans l'equipe, la premiere reponse
                         touchee compte pour tous) : le premier camp qui trouve gagne 200 points, pour
                         le roi ou pour chaque membre de l'equipe. A partir de 3 joueurs et de la manche 4.
+  Plus ou moins         deux propositions face a face (« Lequel est le plus haut ? »), 8 secondes ;
+                        bonne reponse : de 50 a 150 points selon la rapidite.
+  Chronologie express   remettre 4 elements dans l'ordre en les touchant un par un, 30 secondes ;
+                        tout juste : de 100 a 200 points selon la rapidite ; sinon 25 points par
+                        element a la bonne place.
+  Le Tiroir a indices   une reponse a deviner, 4 indices qui sortent un par un ; une seule tentative,
+                        tapee au clavier (accents, majuscules et petites fautes de frappe pardonnes) :
+                        250 points au premier indice, puis 200, 150 et 100.
   La Pesee              estimer un nombre : 150 points au plus proche (300 si c'est pile),
                         50 points en moins pour le plus loin. Ne pas repondre = etre le plus loin.
   Le score ne descend jamais en dessous de zero.
 
+Le Hold-up
+  Une fois par partie au plus, a partir de 3 joueurs et de 4 manches : apres un classement,
+  le dernier choisit une cible sur son telephone, puis ils s'affrontent sur une question.
+  S'il repond juste et plus vite que sa cible (ou si elle se trompe), il lui prend 20 % de
+  ses points (au moins 100). Sinon, rien ne bouge.
+
 Les questions
-  Environ 1 300 questions dans le dossier « questions ». Tous les fichiers d'un meme type
+  Pres de 1 900 questions dans le dossier « questions ». Tous les fichiers d'un meme type
   sont reunis : qcm.json + qcm_bible.json + qcm_plus.json + qcm_actu.json + qcm_images.json,
   vf.json + vf_bible.json, etc.
   Pour ajouter des questions, creez un fichier du meme format (ex. qcm_famille.json).

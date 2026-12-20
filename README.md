@@ -70,8 +70,9 @@ python server.py          # sous Windows : double-clic sur lancer.bat
 1. **Le générique.** Applaudissements, entrée de Jean-Mi, présentation des candidats.
 2. **La première manche** est toujours le QCM Éclair.
 3. **Les manches suivantes** sont votées par les joueurs parmi trois manches tirées au sort, ou parfois imposées par Jean-Mi. À partir de trois joueurs, la voix de la dernière place compte double.
-4. **La finale** est La Pesée.
-5. **La remise des prix** sur le podium, puis les prix spéciaux du jury.
+4. **Le Hold-up**, une fois par partie au plus (à partir de trois joueurs et de quatre manches) : après un classement, la dernière place désigne une cible et l'affronte sur une question. Si elle répond juste et plus vite, elle lui prend 20 % de ses points.
+5. **La finale** est La Pesée.
+6. **La remise des prix** sur le podium, puis les prix spéciaux du jury.
 
 Les points valent de plus en plus cher au fil des manches, jusqu'au double en finale. Entre deux manches,
 la partie attend que tout le monde ait touché « Continuer » sur son téléphone.
@@ -90,17 +91,23 @@ de 1 à 12 manches et de 1 à 12 questions par manche. La durée estimée s'affi
 | **Qui dans le salon ?** | « Qui raconte toujours la même histoire à chaque repas ? » On vote pour un joueur, et ceux qui votent comme la majorité marquent. À partir de trois joueurs. |
 | **Le QCM à la carte** | Le dernier du classement choisit le thème parmi six. |
 | **Tous contre le roi** | La première place (« le roi ») choisit le thème et joue seule contre tous les autres, réunis en équipe : une seule réponse par camp, la première touchée dans l'équipe engage tout le monde, et le premier camp qui trouve rafle la question (200 points pour le roi, ou pour chaque membre de l'équipe). À partir de trois joueurs et de la manche 4. |
+| **Plus ou moins** | Deux propositions face à face : « Lequel est le plus haut ? » Huit secondes, deux boutons. |
+| **Chronologie express** | Quatre éléments à remettre dans l'ordre sur son téléphone. Tout juste, c'est le gros lot ; sinon, quelques points par élément bien placé. |
+| **Le Tiroir à indices** | Une réponse à deviner, quatre indices qui sortent un par un, du plus obscur au plus évident. Une seule tentative chacun, tapée au clavier : plus on répond tôt, plus ça rapporte (de 250 à 100 points). |
 | **La Pesée** | Estimer un nombre. Le plus proche gagne gros, le plus loin perd des points. |
 
 ## Les questions
 
-Environ **1 300 questions** en français, réparties dans le dossier `questions/` :
+Près de **1 900 questions** en français, réparties dans le dossier `questions/` :
 
 | Manche | Questions |
 |---|---|
 | QCM (28 thèmes, dont quelques questions avec image) | 631 |
 | Vrai ou Faux | 198 |
 | Qui dans le salon ? | 150 |
+| Plus ou moins | 309 |
+| Chronologie express | 139 |
+| Le Tiroir à indices | 147 |
 | La Pesée | 143 |
 | L'Intrus | 100 |
 | Le Menteur | 80 |
