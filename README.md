@@ -89,6 +89,7 @@ de 1 à 12 manches et de 1 à 12 questions par manche. La durée estimée s'affi
 | **Le Menteur** | Chacun invente une fausse réponse crédible à une question insolite, puis tout le monde cherche la vraie. On marque en la trouvant, et en piégeant les autres. |
 | **Qui dans le salon ?** | « Qui raconte toujours la même histoire à chaque repas ? » On vote pour un joueur, et ceux qui votent comme la majorité marquent. À partir de trois joueurs. |
 | **Le QCM à la carte** | Le dernier du classement choisit le thème parmi six. |
+| **Tous contre le roi** | La première place (« le roi ») choisit le thème et joue seule contre tous les autres, réunis en équipe : une seule réponse par camp, la première touchée dans l'équipe engage tout le monde, et le premier camp qui trouve rafle la question (200 points pour le roi, ou pour chaque membre de l'équipe). À partir de trois joueurs et de la manche 4. |
 | **La Pesée** | Estimer un nombre. Le plus proche gagne gros, le plus loin perd des points. |
 
 ## Les questions

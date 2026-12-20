@@ -62,6 +62,10 @@ Les points
   Qui dans le salon ?   on vote pour un joueur ; 100 points si on vote comme la majorite.
                         Cette manche n'est proposee qu'a partir de 3 joueurs.
   QCM a la carte        le dernier du classement choisit le theme parmi 6.
+  Tous contre le roi    le premier du classement choisit le theme et joue seul contre tous les autres,
+                        reunis en equipe (une reponse par camp ; dans l'equipe, la premiere reponse
+                        touchee compte pour tous) : le premier camp qui trouve gagne 200 points, pour
+                        le roi ou pour chaque membre de l'equipe. A partir de 3 joueurs et de la manche 4.
   La Pesee              estimer un nombre : 150 points au plus proche (300 si c'est pile),
                         50 points en moins pour le plus loin. Ne pas repondre = etre le plus loin.
   Le score ne descend jamais en dessous de zero.

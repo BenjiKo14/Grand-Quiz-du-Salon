@@ -36,12 +36,12 @@ questions par manche), options `--sans-navigateur --sans-memoire`.
   `web/sons/` : musiques, public et petits effets, avec `index.json` des durées. Ces deux dossiers doivent être sur le PC de la soirée.
 - `outils/` : scripts de test et de fabrication (voir « Son » ci-dessous). Les tests utilisent playwright-core et un Chromium ;
   ports et chemin du navigateur se règlent par variables d'environnement (QUIZ_PORT, CHROMIUM).
-- `IDEES.md` : catalogue d'idées (22 manches, 16 rebondissements, 4 finales) ; rien n'en est encore réalisé.
+- `IDEES.md` : catalogue d'idées (22 manches, 16 rebondissements, 4 finales) ; seul « tous contre le meilleur » est réalisé (Tous contre le roi).
 
 ## État
 Fait et testé en simulation (parties complètes sans erreur, jamais sur de vrais téléphones ni sur l'i5) :
-- 7 manches : QCM Éclair, Vrai ou Faux Express, L'Intrus, Le Menteur, Qui dans le salon ?, QCM à la carte
-  (le dernier choisit le thème), La Pesée (finale, points doublés). Vote des joueurs entre les manches ;
+- 8 manches : QCM Éclair, Vrai ou Faux Express, L'Intrus, Le Menteur, Qui dans le salon ?, QCM à la carte
+  (le dernier choisit le thème), Tous contre le roi (voir ci-dessous), La Pesée (finale, points doublés). Vote des joueurs entre les manches ;
   en cas d'égalité, tirage au sort animé sur la télé (`vote.egalite`, `T_TIRAGE` dans server.py, `majTirage` dans ecran.html).
 - Environ 1 280 questions. Écrites par des agents ; relues par un second agent pour qcm, vf, intrus, menteur, pesee.
   Vérification générale par agents le 20 décembre 2026 : tous les fichiers relus (seconde passe pour qcm, vf, pesee, intrus,
@@ -95,6 +95,31 @@ Fait et testé en simulation (parties complètes sans erreur, jamais sur de vrai
   - `python outils/robots.py 4 --lancer` : joueurs robots par l'API, pour regarder seul l'écran télé. playwright-core n'est pas
     installé dans le projet : `npm i playwright-core` dans un dossier à part, puis NODE_PATH et CHROMIUM (chrome.exe) pour partie_son.js.
   - `python outils/simulation.py` : parties entières sans navigateur (fausse horloge), vérifie l'enchaînement et donne les durées.
+- « Tous contre le roi » (20 décembre 2026, règles du propriétaire ; clé "roi", banque qcm) : testé par simulation,
+  `outils/test_roi.py` et un Chromium headless, PAS encore sur de vrais téléphones.
+  - Le roi = la première place au début de la manche (à égalité : le premier de `classement()`), pour toute la manche.
+    Tous les autres forment une équipe. Jamais à 2 joueurs (`min_joueurs=3`), jamais avant la manche 4 (`min_manche=4`,
+    vérifié dans `_jouable(type, numero)` au vote comme pour une manche imposée), jamais en finale (c'est La Pesée).
+  - Le roi choisit le thème parmi 6 (même phase `theme` que le QCM à la carte, `decideur` = le roi).
+  - QCM de rapidité, une réponse par camp (`duel` dans server.py, `_repondre_roi`, `_bloque_roi`, `_moi_roi`) : dans
+    l'équipe, la première réponse touchée engage tout le monde (les autres sont refusés). Premier camp juste = question
+    gagnée, l'autre camp est bloqué et la question s'arrête. Premier camp faux = hors jeu (affiché à tous, puisque
+    l'autre camp continue sans se presser jusqu'à la fin du chrono). Les deux faux ou personne : 0.
+  - Points : `GAIN_ROI` = 200 × `mult()` pour le roi seul, ou pour CHAQUE membre de l'équipe (pas de partage, même
+    sans avoir touché son téléphone). Statistiques : seul celui qui a répondu compte une bonne/fausse réponse ; un
+    membre dont un coéquipier a répondu n'est pas compté « sans réponse ».
+  - Télé : les deux camps face à face pendant la question (`majDuel`), verdict à la révélation (`vueRevealRoi`).
+    Téléphone : bandeau du camp, boutons grisés avec la raison (`vueQuestionRoi`, champs `moi.camp/peut/pourquoi/info`).
+  - Répliques SANS AUDIO (sous-titres seuls pour l'instant) à enregistrer avec `python outils/essais_voix.py --jeu` :
+    `intro.roi`, `regle.roi`, `theme.roi`, `question.roi`, `roi.horsJeuCouronne`, `roi.horsJeuEquipe`, `reveal.roi`,
+    `reveal.equipe`, `reveal.roiPersonne`. Sans fichier, `dire` affiche le sous-titre et la durée de la présentation vient
+    des valeurs par défaut (`t_regle=18` s pour la règle, longue). `question.roi` ne sert qu'à meubler : muette tant
+    qu'elle n'a pas de voix (comme tous les commentaires). Après l'enregistrement, relancer server.py.
+- VOIX À ENREGISTRER PLUS TARD (décision du propriétaire, 20 décembre 2026 : « on les créera une autre fois ») :
+  - `ouverture.bienvenue.2` à `.11` : 10 nouvelles accroches d'ouverture, tirées une par partie (`dire('ouverture.bienvenue',
+    etat.debut | 0)`). Sans fichier, sous-titre seul. Elles doivent durer 7 s au plus (générique minuté sur la première, 6,9 s) :
+    à vérifier après `python outils/essais_voix.py --jeu ouverture.bienvenue`.
+  - Les répliques de « Tous contre le roi » listées ci-dessus, et celles de toute manche ajoutée depuis.
 - Son (19 décembre 2026) : 153 répliques dites, 6 musiques, public, effets. Voir ci-dessous.
 
 ## Son : comment ça marche
@@ -133,6 +158,5 @@ Fait et testé en simulation (parties complètes sans erreur, jamais sur de vrai
 
 ## Plus tard
 - PAS de Blender : le propriétaire garde le plateau et les animations three.js actuels.
-- Réaliser des idées de IDEES.md. Priorité évoquée : « tous contre le meilleur » (règles du propriétaire notées dans IDEES.md :
-  pas à 2 joueurs, le joueur seul choisit le thème, les autres répondent par un vote commun ; barème à valider) et les équipes.
+- Réaliser des idées de IDEES.md. « Tous contre le meilleur » est fait (Tous contre le roi) ; reste les équipes.
 - Essayer sur de vrais téléphones et sur l'i5 sans carte graphique (charge du plateau 3D + son).

@@ -213,7 +213,9 @@ Principe commun : le premier arrive avec un avantage visible (points ou privilè
 **Règles fixées par le propriétaire (19 décembre 2026), à respecter pour toute manche « tous contre le meilleur » :**
 - Jamais à 2 joueurs : il faut au moins 3 joueurs, sinon la manche n'est pas proposée.
 - C'est le joueur seul (le meilleur) qui choisit le thème : il est désavantagé, c'est sa compensation.
-- Les autres répondent ensemble, par un vote entre eux sur chaque question (une réponse collective).
+- ~~Les autres répondent ensemble, par un vote entre eux sur chaque question (une réponse collective).~~
+  Remplacé le 20 décembre 2026 : **la première réponse d'un membre engage toute l'équipe** (l'équipe se concerte à voix haute).
+- Réalisé le 20 décembre 2026 : manche « Tous contre le roi » (voir CLAUDE.md, section État).
 - Le barème reste à décider (voir la proposition ci-dessus) ; à valider avec le propriétaire avant de coder.
 
 ### F2. L'Échelle

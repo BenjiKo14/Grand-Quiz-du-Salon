@@ -2,7 +2,7 @@
 
 Usage : python outils/simulation.py [nombre de parties par configuration]
 Contrôle : toutes les étapes s'enchaînent jusqu'à « final », chaque question est annoncée, « Qui dans le salon ? »
-n'est jamais proposé à deux joueurs, les points montent de manche en manche, la remise des prix a lieu.
+n'est jamais proposé à deux joueurs, « Tous contre le roi » jamais à deux, jamais avant la manche 4 ni en finale, les points montent de manche en manche, la remise des prix a lieu.
 """
 import io
 import os
@@ -36,9 +36,15 @@ def partie(n_joueurs, manches, questions, banques):
                 types.append(jeu.type)
                 mults.append(jeu.mult())
                 assert n_joueurs >= server.MANCHES[jeu.type].get("min_joueurs", 2), "%s à %d joueurs" % (jeu.type, n_joueurs)
+                assert jeu.i_manche + 1 >= server.MANCHES[jeu.type].get("min_manche", 1), "%s en manche %d" % (jeu.type, jeu.i_manche + 1)
+                if jeu.type == "roi":
+                    assert not jeu.finale() and jeu.roi == jeu.classement()[0]
             if jeu.phase == "vote":
                 assert all("sous" in o for o in e["saisie"]["options"]) and e["vote"]["double"] == (n_joueurs >= 3)
                 assert all(n_joueurs >= server.MANCHES[t].get("min_joueurs", 2) for t in jeu.vote["candidats"])
+                assert all(jeu.i_manche + 1 >= server.MANCHES[t].get("min_manche", 1) for t in jeu.vote["candidats"])
+            if jeu.phase == "theme" and jeu.type == "roi":
+                assert jeu.decideur == jeu.roi
             phases.append(jeu.phase)
             prec = cle
         if jeu.phase == "pause" and random.random() < 0.05:      # tout le monde touche « Continuer »
@@ -55,7 +61,15 @@ def partie(n_joueurs, manches, questions, banques):
                     assert s["forme"] and s["max"] >= 12
                 else:
                     v = random.choice(s["options"])["id"]
-                jeu.repondre(jeton, v)
+                err = jeu.repondre(jeton, v)
+                if jeu.type == "roi" and jeu.phase == "question":
+                    assert err is None or err.startswith(("Trop tard", "Un coéquipier", "Réponse déjà")), err
+        if jeu.phase == "reveal" and jeu.type == "roi" and cle != getattr(partie, "vu", None):
+            partie.vu = cle                     # Tous contre le roi : toute l'équipe gagne autant, ou le roi seul
+            g = {i: j["gain"] for i, j in jeu.joueurs.items()}
+            equipe = {g[i] for i in jeu.joueurs if i != jeu.roi}
+            gagnant = jeu.resultat["gagnant"]
+            assert len(equipe) == 1 and (gagnant == "equipe") == (equipe.pop() > 0) and (gagnant == "roi") == (g[jeu.roi] > 0), (gagnant, g)
         assert horloge[0] - t0 < 3 * 3600, "partie interminable, bloquée en " + jeu.phase
     e = jeu.etat(jetons[0], "x")
     assert sorted(e["prix"]["ordre"]) == sorted(jeu.joueurs) and "prix" in phases
@@ -76,6 +90,8 @@ def main():
             r = [partie(nj, manches, questions, banques) for _ in range(n)]
             d = [x[0] for x in r]
             vues = sorted({t for x in r for t in x[1]})
+            rois = [x[1].index("roi") + 1 for x in r if "roi" in x[1]]       # Tous contre le roi : au plus tôt en manche 4
+            vues += ["(roi dans %d partie(s), dès la manche %s)" % (len(rois), min(rois) if rois else "-")]
             print("%d joueurs, %-8s : %4.1f à %4.1f min (moyenne %4.1f), %.1f intermède(s), %.1f manche(s) imposée(s) par partie ; manches vues : %s"
                   % (nj, nom, min(d), max(d), sum(d) / n, sum(x[2] for x in r) / n, sum(x[3] for x in r) / n, " ".join(vues)))
     print("Tout s'enchaîne sans erreur.")

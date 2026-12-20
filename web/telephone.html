@@ -46,6 +46,10 @@
   .pave button { padding: 14px 0; font-size: 28px; border-radius: 18px; background: #50298c; box-shadow: 0 5px 0 #2a1245; }
   .image { max-width: 70%; max-height: 38vh; margin: 0 auto; border-radius: 18px; }
   #err { color: #ff8a8a; font-weight: bold; min-height: 22px; }
+  .camp { border-radius: 16px; padding: 10px 12px; font-size: 17px; font-weight: bold; line-height: 1.3; }
+  .camp.roi { background: #ffd23f; color: #2a1245; }
+  .camp.equipe { background: #18c8b0; color: #06302a; }
+  .indice { background: #50298c; border-radius: 14px; padding: 10px 12px; font-size: 17px; color: #fff; font-weight: bold; }
 </style>
 </head>
 <body>
@@ -128,7 +132,15 @@ function vueIntro() {
   const m = etat.manche;
   if (tirageEnCours()) { vue.innerHTML = '<h1>Égalité !</h1><p>Tirage au sort sur la télé…</p>'; return; }
   vue.innerHTML = '<p>' + (m.finale ? 'La finale' : 'Manche ' + m.numero + ' sur ' + m.total) + '</p>' + (m.impose ? '<p class="gros" style="color:#ffd23f">Choix de Jean-Mi</p>' : '') + '<h1>' + esc(m.nom) + '</h1><p>' + esc(m.regle) + '</p>' +
-    (m.mult > 1 ? '<div class="carte gros">Points ×' + nb(m.mult) + '</div>' : '') + '<p class="gros" style="font-size:22px">Écoutez Jean-Mi, il explique tout</p>';
+    (m.mult > 1 ? '<div class="carte gros">Points ×' + nb(m.mult) + '</div>' : '') + bandeauCamp() + '<p class="gros" style="font-size:22px">Écoutez Jean-Mi, il explique tout</p>';
+}
+// Tous contre le roi : chacun sait dans quel camp il joue.
+function bandeauCamp() {
+  const m = etat.manche, moi = etat.moi;
+  if (!m || m.type !== 'roi' || !moi || !moi.camp) return '';
+  const r = joueur(m.roi);
+  return moi.camp === 'roi' ? '<div class="camp roi">👑 Vous êtes le roi ! Seul·e contre tous : à vous de garder la couronne.</div>'
+    : '<div class="camp equipe">🤝 Vous jouez en équipe contre ' + esc(r ? r.nom : 'le roi') + ' 👑. La première réponse touchée compte pour toute l\'équipe : concertez-vous à voix haute !</div>';
 }
 const PRIX = { 1: ['Médaille d\'or', '🥇'], 2: ['Médaille d\'argent', '🥈'], 3: ['Médaille de bronze', '🥉'], 4: ['Médaille en chocolat', '🍫'], 5: ['Médaille en carton', '📦'], 6: ['Cuillère en bois', '🥄'] };
 function cartePrix(place) {
@@ -139,7 +151,7 @@ function vueAnnonce() {
   const a = etat.annonce || {}, m = etat.manche || {};
   if (a.genre === 'ecrire') vue.innerHTML = '<h1>Préparez-vous à mentir !</h1><p class="gros" style="font-size:22px">Vous allez écrire une fausse réponse</p>';
   else if (a.genre === 'voter') vue.innerHTML = '<h1>Maintenant, trouvez la vérité !</h1><p class="gros" style="font-size:22px">Les réponses arrivent</p>';
-  else vue.innerHTML = '<h1>Question ' + m.i_q + ' sur ' + m.n_q + '</h1><p class="gros" style="font-size:22px">La question arrive…</p>';
+  else vue.innerHTML = '<h1>Question ' + m.i_q + ' sur ' + m.n_q + '</h1><p class="gros" style="font-size:22px">La question arrive…</p>' + bandeauCamp();
 }
 function vueVedette(moi) {
   const v = etat.vedette || {}, g = (etat.gains_manche || {})[moi.id] || 0, star = joueur(v.id);
@@ -190,8 +202,9 @@ function vueTrophees(moi) {
 function vueTheme(moi) {
   const t = etat.theme, d = joueur(t.decideur);
   if (t.choisi) { vue.innerHTML = '<p>Thème choisi</p><h1>' + esc(t.choisi) + '</h1>'; return; }
-  if (t.decideur !== moi.id) { vue.innerHTML = '<h1>Choix du thème</h1><p>' + esc(d ? d.nom : 'Le dernier') + ' choisit le thème des questions.</p>'; return; }
-  vue.innerHTML = '<h1>À vous de choisir !</h1><p>Vous êtes dernier : choisissez le thème qui vous arrange.</p>' + boutons(etat.saisie.options, null, false);
+  const roi = etat.manche && etat.manche.type === 'roi';
+  if (t.decideur !== moi.id) { vue.innerHTML = '<h1>Choix du thème</h1><p>' + esc(d ? d.nom : 'Le dernier') + (roi ? ', le roi 👑,' : '') + ' choisit le thème des questions.</p>' + bandeauCamp(); return; }
+  vue.innerHTML = '<h1>À vous de choisir !</h1><p>' + (roi ? 'Vous êtes le roi 👑 : choisissez le terrain où vous défendrez votre couronne.' : 'Vous êtes dernier : choisissez le thème qui vous arrange.') + '</p>' + boutons(etat.saisie.options, null, false);
   brancher(true);
 }
 function vueEcrire() {
@@ -208,8 +221,24 @@ function vueEcrire() {
   champ.oninput = () => { reste.textContent = max - champ.value.length; };
   document.getElementById('f').onsubmit = ev => { ev.preventDefault(); if (!champ.value.trim()) return erreur('Écrivez quelque chose !'); repondre(champ.value); };
 }
+// Tous contre le roi : boutons désactivés, avec la raison, dès qu'on ne peut plus répondre.
+function vueQuestionRoi() {
+  const s = etat.saisie, moi = etat.moi, texte = id => { const o = s.options.find(x => x.id === id); return o ? o.texte : ''; };
+  const tete = '<div class="camp ' + moi.camp + '">' + (moi.camp === 'roi' ? '👑 Vous êtes le roi : seul·e contre tous' : '🤝 Équipe : la première réponse engage tout le monde. Concertez-vous !') + '</div>';
+  if (!moi.peut) {
+    const notre = moi.camp_choix !== null && moi.camp_choix !== undefined
+      ? '<div class="carte"><p>' + (moi.camp_par === moi.id ? 'Votre réponse' : 'Réponse de l\'équipe, par ' + esc((joueur(moi.camp_par) || {}).nom || '?')) + '</p><div class="gros">' + esc(texte(moi.camp_choix)) + '</div></div>' : '';
+    const p = moi.pourquoi || '', titre = /hors jeu/i.test(p) ? 'Hors jeu !' : /^Trop tard/.test(p) ? 'Trop tard !' : 'C\'est noté !';
+    vue.innerHTML = tete + '<h1>' + titre + '</h1><p class="gros" style="font-size:20px">' + esc(p.replace(/^Trop tard : (.)/, (x, c) => c.toUpperCase())) + '</p>' + notre + (moi.info ? '<div class="indice">' + esc(moi.info) + '</div>' : '') +
+      '<div class="choix">' + s.options.map((o, i) => '<button disabled style="--c:' + TUILES[i % TUILES.length][0] + ';--t:' + TUILES[i % TUILES.length][1] + '"><span>' + 'ABCDEF'[i % 6] + '</span><div class="txt">' + esc(o.texte) + '</div></button>').join('') + '</div><p>Regardez la télé.</p>';
+    return;
+  }
+  vue.innerHTML = tete + (moi.info ? '<div class="indice">' + esc(moi.info) + '</div>' : '') + '<p class="gros" style="font-size:20px">' + esc(etat.question.texte) + '</p>' + boutons(s.options, null, true) + '<p id="chrono"></p>';
+  brancher(true);
+}
 function vueQuestion() {
   const s = etat.saisie, u = s.unite, rep = etat.moi.reponse;
+  if (etat.manche.type === 'roi' && etat.moi.camp) return vueQuestionRoi();
   if (s.type === 'choix') {
     if (rep !== null) { const o = s.options.find(x => x.id === rep);
       vue.innerHTML = '<h1>C\'est noté !</h1><div class="carte"><div class="gros">' + esc(o ? o.texte : '') + '</div></div><p>Regardez la télé.</p>'; return; }
@@ -253,6 +282,10 @@ function vueReveal(moi) {
   if (type === 'pesee' && maintenant() < res.t_verdict) { vue.innerHTML = '<h1>Suspense…</h1><p>Regardez la télé !</p>'; return; }
   let titre = g > 0 ? 'Bien joué !' : g < 0 ? 'Aïe…' : 'Raté !';
   if (type === 'qui') titre = g > 0 ? 'Avec la majorité !' : 'Pas comme les autres';
+  if (type === 'roi' && etat.moi.camp) {
+    const nous = res.gagnant === etat.moi.camp, roi = etat.moi.camp === 'roi';
+    titre = !res.gagnant ? 'Personne ne marque' : nous ? (roi ? 'La couronne tient ! 👑' : 'L\'équipe gagne ! 🤝') : (roi ? 'La révolte l\'emporte…' : 'Le roi garde la main…');
+  }
   if (type === 'pesee') { const l = res.lignes.find(x => x.id === moi.id) || {}; titre = l.proche ? (l.ecart === 0 ? 'Pile dessus !' : 'Le plus proche !') : l.perd ? 'Le plus loin…' : 'Sauvé·e !'; }
   vue.innerHTML = '<div class="carte ' + (g > 0 ? 'bon' : g < 0 ? 'mauvais' : '') + '"><div class="gros">' + titre + '</div><div class="enorme">' + (g > 0 ? '+' + g : g < 0 ? '−' + (-g) : '0') + '</div><p>point' + (Math.abs(g) > 1 ? 's' : '') + '</p></div>';
 }
@@ -275,7 +308,8 @@ function afficher() {
   const verdict = etat.phase === 'reveal' && etat.resultat && etat.resultat.t_verdict && maintenant() >= etat.resultat.t_verdict;
   const k = [moi ? moi.id : 'x', etat.phase, m ? m.numero + '.' + m.i_q : '', etat.phase === 'lobby' ? etat.joueurs.map(j => j.avatar).join('') : '', etat.moi ? etat.moi.reponse : '', verdict,
     etat.theme ? etat.theme.choisi : '', etat.vote ? etat.vote.numero : '', tirageEnCours(), etat.annonce ? etat.annonce.genre : '',
-    etat.intermede ? etat.intermede.genre + '.' + etat.intermede.id : '', etat.vedette ? etat.vedette.id : '', prixRevele(moi), m ? m.impose : '', etat.phase === 'trophees' ? !!monTrophee(moi) : '', etat.phase === 'pause' ? etat.joueurs.map(j => +j.a_repondu).join('') : ''].join('/');
+    etat.intermede ? etat.intermede.genre + '.' + etat.intermede.id : '', etat.vedette ? etat.vedette.id : '', prixRevele(moi), m ? m.impose : '', etat.phase === 'trophees' ? !!monTrophee(moi) : '', etat.phase === 'pause' ? etat.joueurs.map(j => +j.a_repondu).join('') : '',
+    etat.moi && etat.moi.camp ? [etat.moi.camp, etat.moi.peut, etat.moi.pourquoi, etat.moi.info, etat.moi.camp_choix].join(',') : ''].join('/');
   if (k === cle) return; cle = k;
   if (!['question', 'ecrire'].includes(etat.phase)) modifier = false;
   if (!moi) return vueRejoindre();

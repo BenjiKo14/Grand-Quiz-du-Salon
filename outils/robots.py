@@ -78,8 +78,14 @@ def main():
                     v = MENSONGES[i][:s.get("max", 40)]
                 else:
                     v = random.choice(s["options"])["id"]
+                if m.get("type") == "roi" and e["phase"] == "question":
+                    # Tous contre le roi : chaque robot regarde son propre téléphone ; inutile d'insister s'il ne peut plus répondre
+                    moi = (appel("/api/etat?jeton=" + jeton).get("moi") or {})
+                    if not moi.get("peut"):
+                        continue
                 r = appel("/api/repondre", {"jeton": jeton, "valeur": v})
-                if r.get("erreur") and r["erreur"] not in ("Ce n'est pas à vous de choisir.", "C'est votre propre mensonge !", "Réponse déjà validée.", "Trop tard !"):
+                if r.get("erreur") and r["erreur"] not in ("Ce n'est pas à vous de choisir.", "C'est votre propre mensonge !", "Réponse déjà validée.", "Trop tard !") \
+                        and not r["erreur"].startswith(("Trop tard", "Un coéquipier")):   # Tous contre le roi : l'autre camp ou un coéquipier a été plus rapide
                     erreurs.append("%s : %s" % (ecran, r["erreur"]))
         time.sleep(0.3)
     print("Partie finie en %.1f minutes. Refus inattendus : %s" % ((time.time() - t0) / 60, erreurs or "aucun"))

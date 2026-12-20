@@ -67,6 +67,23 @@
   .cartes.fini .carte:not(.choisie) { opacity: .35; }
   .manche-nom { font-size: 11vh; font-weight: bold; color: #ffd23f; text-shadow: 0 .7vh 0 #b3166b; text-transform: uppercase; line-height: 1; margin: 2vh 0 3vh; }
   .double { display: inline-block; background: #ff3d8b; border-radius: 99vh; padding: 1vh 3vh; font-size: 3.4vh; font-weight: bold; margin-top: 3vh; transform: rotate(-3deg); }
+  /* Tous contre le roi : les deux camps face à face */
+  .duel { display: flex; align-items: stretch; justify-content: center; gap: 2vw; margin-top: 2.5vh; width: 90vw; }
+  .duel .camp { flex: 1; background: rgba(42,18,69,.9); border-radius: 2.5vh; padding: 1.4vh 2vh; border: .5vh solid #50298c; transition: opacity .4s, border-color .4s; }
+  .duel .camp.roi { flex: 0 1 30vw; border-color: #ffd23f; }
+  .duel .camp .titre { font-size: 2.6vh; font-weight: bold; color: #ffd23f; text-transform: uppercase; letter-spacing: .08em; margin-bottom: 1vh; }
+  .duel .camp .membres { display: flex; flex-wrap: wrap; gap: 1vh; justify-content: center; }
+  .duel .camp .etat { font-size: 2.6vh; font-weight: bold; margin-top: 1vh; color: #d9c8ff; }
+  .duel .camp.repondu .etat { color: #18c8b0; }
+  .duel .camp.hors { opacity: .55; border-color: #ff2d2d; }
+  .duel .camp.hors .etat { color: #ff6b6b; }
+  .duel .camp.bloque { opacity: .45; }
+  .duel .contre { align-self: center; font-size: 4vh; font-weight: bold; color: #ff3d8b; text-transform: uppercase; }
+  .couronne { font-size: 3.4vh; margin-right: -.4vh; }
+  .verdict { display: inline-block; border-radius: 99vh; padding: 1vh 3.4vh; font-size: 3.6vh; font-weight: bold; margin-top: 1.5vh; animation: pop .45s cubic-bezier(.3,1.6,.5,1); }
+  .verdict.roi { background: #ffd23f; color: #2a1245; }
+  .verdict.equipe { background: #18c8b0; color: #06302a; }
+  .verdict.personne { background: #50298c; color: #fff; }
   /* barres (Qui dans le salon) */
   .barres { width: 70vw; display: flex; flex-direction: column; gap: 1.2vh; }
   .barre { display: flex; align-items: center; gap: 2vh; font-size: 3.2vh; font-weight: bold; }
@@ -361,7 +378,7 @@ function majOuverture() {
     dire('ouverture.merci');
   } else if (t < T4) {
     Q.plan('hote'); h.x = -5; h.parle = true;
-    dire('ouverture.bienvenue');
+    dire('ouverture.bienvenue', etat.debut | 0);   // une accroche différente à chaque partie
   } else if (t < tE) {
     Q.plan('joueurs'); h.parle = true; h.tourne = 0.8;
     une('b', () => { applaudir(2.5); Q.sauteTous && Q.sauteTous(1.6); });
@@ -547,13 +564,14 @@ function vueAnnonce() {
   const a = etat.annonce, m = etat.manche;
   const titre = a.genre === 'ecrire' ? '✍️ À vous de mentir !' : a.genre === 'voter' ? '🔎 Trouvez la vérité !' : 'Question ' + m.i_q + ' <small>/ ' + m.n_q + '</small>';
   const sous = a.genre === 'ecrire' ? 'Écrivez une fausse réponse sur votre téléphone' : a.genre === 'voter' ? 'Touchez la réponse que vous croyez vraie' : CONSIGNES[m.type] || '';
-  vue.innerHTML = '<div class="petit" style="font-size:3.4vh">' + esc(m.nom) + (m.theme ? ' — ' + esc(m.theme) : '') + '</div><div class="annonce-titre">' + titre + '</div><div class="consigne">' + esc(sous) + '</div>';
+  vue.innerHTML = '<div class="petit" style="font-size:3.4vh">' + esc(m.nom) + (m.theme ? ' — ' + esc(m.theme) : '') + '</div><div class="annonce-titre">' + titre + '</div><div class="consigne">' + esc(sous) + '</div>' +
+    (m.type === 'roi' && joueur(m.roi) ? '<div class="petit" style="font-size:3.2vh;margin-top:1vh"><span class="couronne">👑</span> ' + esc(nom(m.roi)) + ' contre ' + esc(noms(etat.joueurs.filter(j => j.id !== m.roi).map(j => j.id))) + '</div>' : '');
   Son.jouer('ding', 0.6);
   dire(a.cle, graine());
 }
 // La consigne de la manche, rappelée en une ligne au-dessus de chaque question.
 const CONSIGNES = { qcm: 'Touchez la bonne réponse sur votre téléphone', carte: 'Touchez la bonne réponse sur votre téléphone', vf: 'Vrai ou faux ? Répondez sur votre téléphone',
-  intrus: 'Touchez l\'intrus sur votre téléphone', menteur: 'Touchez la réponse que vous croyez vraie', qui: 'Votez pour quelqu\'un du salon sur votre téléphone', pesee: 'Tapez votre estimation sur votre téléphone' };
+  roi: 'Un camp, une réponse : le premier qui trouve gagne la question', intrus: 'Touchez l\'intrus sur votre téléphone', menteur: 'Touchez la réponse que vous croyez vraie', qui: 'Votez pour quelqu\'un du salon sur votre téléphone', pesee: 'Tapez votre estimation sur votre téléphone' };
 // Égalité au vote : un surligneur saute d'une manche à égalité à l'autre, de plus en plus lentement,
 // et s'arrête sur celle que le serveur a tirée au sort.
 function majTirage() {
@@ -572,7 +590,8 @@ function majTirage() {
 }
 function vueTheme() {
   const t = etat.theme, d = joueur(t.decideur);
-  vue.innerHTML = '<h1>' + esc(d ? d.nom : '?') + ' choisit le thème</h1><div class="petit">Le privilège du dernier du classement.</div><div class="cartes" id="themes" style="margin-top:4vh">' +
+  const roi = etat.manche && etat.manche.type === 'roi';
+  vue.innerHTML = '<h1>' + (roi ? '👑 ' : '') + esc(d ? d.nom : '?') + ' choisit le thème</h1><div class="petit">' + (roi ? 'Le privilège de la couronne : choisir le terrain du combat.' : 'Le privilège du dernier du classement.') + '</div><div class="cartes" id="themes" style="margin-top:4vh">' +
     t.themes.map(x => '<div class="carte" data-t="' + esc(x) + '" style="width:26vw;padding:2.2vh 1vw"><h2 style="margin:0;font-size:3.4vh">' + esc(x) + '</h2></div>').join('') + '</div><div class="temps"><b id="barre"></b></div>';
   majTheme();
 }
@@ -580,7 +599,7 @@ function majTheme() {
   const t = etat.theme, d = joueur(t.decideur), c = document.getElementById('themes'); if (!c) return;
   c.classList.toggle('fini', !!t.choisi);
   c.querySelectorAll('.carte').forEach(e => e.classList.toggle('choisie', e.dataset.t === t.choisi));
-  dire(t.choisi ? 'theme.choisi' : 'theme.attente', graine());
+  dire(t.choisi ? 'theme.choisi' : etat.manche && etat.manche.type === 'roi' ? 'theme.roi' : 'theme.attente', graine());
   if (!t.choisi) meubler(['commentaire.attente'], etat.fin - maintenant());
 }
 
@@ -621,11 +640,42 @@ function vueQuestion() {
   if (s.type === 'choix' && !s.joueurs) corps = tuiles(false);
   else if (s.type === 'nombre' && s.unite) corps = '<div class="petit" style="font-size:3.2vh">Réponse en ' + esc(s.unite) + '</div>';
   vue.innerHTML = '<div class="consigne">' + esc(CONSIGNES[type] || '') + '</div>' + imageQ() + '<div class="q' + (s.type === 'choix' && !s.joueurs ? ' moyen' : '') + '">' + (type === 'vf' ? '« ' + esc(etat.question.texte) + ' »' : esc(etat.question.texte)) + '</div>' + corps +
-    '<div class="temps"><b id="barre"></b></div><div class="rang" id="rang"></div>';
+    '<div class="temps"><b id="barre"></b></div>' + (type === 'roi' ? '<div class="duel" id="duel"></div>' : '<div class="rang" id="rang"></div>');
   majQuestion();
+}
+// Tous contre le roi : la couronne d'un côté, l'équipe de l'autre, et l'état de chaque camp (jamais si la réponse est juste,
+// seulement « a répondu », « hors jeu » quand un camp s'est trompé, ou « trop tard » quand l'autre a trouvé).
+function etatCamp(k) {
+  const d = etat.duel, c = d.camps[k], autre = d.camps[k === 'roi' ? 'equipe' : 'roi'];
+  if (c.hors_jeu) return ['hors', '✗ Hors jeu'];
+  if (c.repondu) return ['repondu', '✓ A répondu' + (k === 'equipe' && joueur(c.par) ? ' (' + nom(c.par) + ')' : '')];
+  if (d.gagnant) return ['bloque', '🔒 Trop tard'];
+  return ['', autre.hors_jeu ? 'Tout son temps…' : k === 'roi' ? 'Seule contre tous…' : 'Concertez-vous…'];
+}
+function majDuel() {
+  const el = document.getElementById('duel'), d = etat.duel; if (!el || !d) return;
+  const r = joueur(d.roi), er = etatCamp('roi'), ee = etatCamp('equipe');
+  const sig = JSON.stringify(d.camps) + d.gagnant;
+  if (el.dataset.sig === sig) return;
+  el.dataset.sig = sig;
+  el.innerHTML = '<div class="camp roi ' + er[0] + '"><div class="titre">👑 La couronne</div><div class="membres">' + (r ? puce(r, '', 'mini').replace('<i', '<span class="couronne">👑</span><i') : '') + '</div><div class="etat">' + esc(er[1]) + '</div></div>' +
+    '<div class="contre">contre</div><div class="camp equipe ' + ee[0] + '"><div class="titre">🤝 L\'équipe</div><div class="membres">' + etat.joueurs.filter(j => j.id !== d.roi).map(j => puce(j, '', 'mini' + (d.camps.equipe.par === j.id ? ' ok' : ''))).join('') + '</div><div class="etat">' + esc(ee[1]) + '</div></div>';
+}
+function majQuestionRoi() {
+  majDuel();
+  const d = etat.duel; if (!d) return;
+  const n = cle + ':' + (+d.camps.roi.repondu) + (+d.camps.equipe.repondu);
+  if (n !== nReponses) { if (nReponses.slice(0, nReponses.lastIndexOf(':')) === cle) Son.jouer(d.camps.roi.hors_jeu || d.camps.equipe.hors_jeu ? 'deception' : 'ding', 0.4); nReponses = n; }
+  if (d.gagnant || (d.camps.roi.repondu && d.camps.equipe.repondu)) return dire('question.complet', graine());
+  if (d.camps.roi.hors_jeu) return dire('roi.horsJeuCouronne', graine());
+  if (d.camps.equipe.hors_jeu) return dire('roi.horsJeuEquipe', graine());
+  const t = etat.fin - maintenant();
+  if (t < 6) return dire('question.presse', graine());
+  meubler(['question.roi', 'commentaire', 'commentaire.choix'], t);
 }
 let nReponses = '';
 function majQuestion() {
+  if (etat.phase === 'question' && etat.manche.type === 'roi') return majQuestionRoi();
   const r = document.getElementById('rang'); if (!r) return;
   r.innerHTML = rangReponses();
   const reste = etat.joueurs.filter(j => !j.a_repondu), t = etat.fin - maintenant(), type = etat.manche.type, s = etat.saisie;
@@ -643,6 +693,7 @@ function vueReveal() {
   const type = etat.manche.type;
   if (type === 'pesee') return vuePesee();
   if (type === 'qui') return vueQui();
+  if (type === 'roi') return vueRevealRoi();
   const res = etat.resultat;
   vue.innerHTML = imageQ(true) + '<div class="q moyen">' + esc(etat.question.texte) + '</div>' + tuiles(true) + '<div class="info">' + esc(res.info || '') + '</div><div class="rang">' + rangGains() + '</div>';
   const g = res.gains, gagnants = etat.joueurs.filter(j => g[j.id] > 0).sort((a, b) => g[b.id] - g[a.id]);
@@ -655,6 +706,18 @@ function vueReveal() {
   } else if (!gagnants.length) { Son.jouer('deception', 0.6); dire('reveal.personne', graine()); }
   else if (gagnants.length === etat.joueurs.length) { Son.jouer('bonne', 0.6); applaudir(4); dire('reveal.tous', graine()); }
   else { Son.jouer('bonne', 0.6); applaudir(2); dire(gagnants.length === 1 && etat.joueurs.length > 2 ? 'reveal.unSeul' : 'reveal.certains', graine()); }
+}
+// Tous contre le roi : la bonne réponse (avec les deux réponses qui comptaient), le camp gagnant, les gains.
+function vueRevealRoi() {
+  const res = etat.resultat, r = joueur(res.roi), g = res.gagnant;
+  const gains = etat.resultat.gains[g === 'roi' ? res.roi : (etat.joueurs.find(j => j.id !== res.roi) || {}).id] || 0;
+  const verdict = g === 'roi' ? '👑 La couronne gagne la question' + (r ? ' : ' + esc(r.nom) + ' +' + nb(gains) : '') + ' !'
+    : g === 'equipe' ? '🤝 L\'équipe gagne la question : +' + nb(gains) + ' pour chaque membre !' : 'Personne ne marque';
+  const qui = k => { const c = res.camps[k]; return c.par === null ? 'pas de réponse' : (k === 'equipe' ? 'réponse de ' + esc(nom(c.par)) + ', ' : '') + (c.juste ? 'juste' : 'fausse'); };
+  vue.innerHTML = imageQ(true) + '<div class="q moyen">' + esc(etat.question.texte) + '</div>' + tuiles(true) +
+    '<div class="verdict ' + (g || 'personne') + '">' + verdict + '</div><div class="petit" style="margin-top:1vh">👑 Couronne : ' + qui('roi') + ' · 🤝 Équipe : ' + qui('equipe') + '</div><div class="rang">' + rangGains() + '</div>';
+  if (g) { Son.jouer('bonne', 0.6); applaudir(g === 'equipe' ? 4 : 2.5); } else Son.jouer('deception', 0.6);
+  dire(g === 'roi' ? 'reveal.roi' : g === 'equipe' ? 'reveal.equipe' : 'reveal.roiPersonne', graine());
 }
 function vueQui() {
   const res = etat.resultat, max = Math.max(1, ...Object.values(res.comptes));
