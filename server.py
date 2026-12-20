@@ -50,13 +50,17 @@ MANCHES = {
     "roi": dict(nom="Tous contre le roi", n=6, t=20, t_reveal=10, banque="qcm", min_joueurs=3, min_manche=4, t_regle=18,
                 regle="La première place, seule contre tous les autres réunis en équipe. Une seule réponse par camp : "
                       "le premier qui trouve rafle la question."),
+    # Plus ou moins : deux propositions face à face, laquelle l'emporte ? Cousine du Vrai ou Faux : deux boutons, très rapide.
+    "plusmoins": dict(nom="Plus ou moins", n=6, t=8, t_reveal=8, t_regle=7,
+                      regle="Deux propositions face à face : touchez celle qui l'emporte. Huit secondes, pas une de plus."),
     "pesee": dict(nom="La Pesée", n=4, t=30, t_reveal=16,
                   regle="Estimez un nombre. Le plus proche gagne gros, le plus loin perd des points."),
 }
 # Déroulé d'une partie : "vote" = les joueurs choisissent parmi 3 manches tirées au sort ;
 # "impose" = le présentateur choisit lui-même (tiré au sort au lancement, pour varier les parties).
 # Le nombre de manches et de questions se règle sur l'écran d'accueil (voir CONFIG_DEFAUT plus bas).
-VOTABLES = ["vf", "intrus", "menteur", "qui", "carte", "roi"]
+VOTABLES = ["vf", "intrus", "menteur", "qui", "carte", "roi",
+            "plusmoins"]
 MULT_FINALE = 2          # la dernière manche compte double ; les autres montent régulièrement de ×1 à ×2
 P_IMPOSE = 0.35          # chance qu'une manche du milieu soit imposée par le présentateur plutôt que votée
 P_INTERMEDE = 0.6        # chance d'un intermède (blague, licorne…) après un classement
@@ -139,6 +143,10 @@ def _valide(type_, q):
                 and len({normaliser(x) for x in f + [q["bonne"]]}) == len(f) + 1)
     if type_ == "vf":
         return isinstance(q.get("vrai"), bool)
+    if type_ == "plusmoins":
+        # {"q", "a", "b", "bonne": "a" ou "b", "info" (facultatif) : les deux valeurs, "theme"} ; deux propositions distinctes
+        return (_texte(q.get("a"), 80) and _texte(q.get("b"), 80) and q.get("bonne") in ("a", "b")
+                and normaliser(q["a"]) != normaliser(q["b"]) and (q.get("info") is None or _texte(q.get("info"), 200)))
     if type_ == "pesee":
         return isinstance(q.get("answer"), (int, float)) and not isinstance(q.get("answer"), bool)
     if type_ == "menteur":
@@ -188,6 +196,8 @@ def charger_banques():
 
 def identite(q):
     """Ce qui distingue deux questions : l'énoncé, plus l'image quand il y en a une (les drapeaux ont tous le même énoncé)."""
+    if isinstance(q, dict) and "a" in q and "b" in q:      # Plus ou moins : l'énoncé (« Lequel est le plus haut ? ») revient souvent
+        return q["q"] + "|" + "|".join(sorted([str(q["a"]), str(q["b"])]))
     return q["q"] + ("|" + str(q["image"]) if isinstance(q, dict) and q.get("image") else "")
 
 
@@ -701,6 +711,15 @@ class Jeu:
             self.saisie = {"type": "choix", "options": [{"id": 1, "texte": "Vrai"}, {"id": 0, "texte": "Faux"}]}
             q["bonne"] = 1 if brut["vrai"] else 0
             q["info"] = brut.get("info", "")
+        elif self.type == "plusmoins":
+            # L'ordre d'affichage est tiré au sort (le même pour tous) : la banque n'a pas à équilibrer les « a » et les « b ».
+            cotes = [brut["a"], brut["b"]]
+            echange = random.random() < 0.5
+            if echange:
+                cotes.reverse()
+            self.saisie = {"type": "choix", "options": [{"id": 0, "texte": cotes[0]}, {"id": 1, "texte": cotes[1]}]}
+            q["bonne"] = (0 if brut["bonne"] == "a" else 1) ^ (1 if echange else 0)
+            q["info"] = brut.get("info", "") or ""
         elif self.type == "pesee":
             q["unite"] = brut.get("unit", "") or ""
             self.saisie = {"type": "nombre", "unite": q["unite"]}
@@ -906,9 +925,9 @@ class Jeu:
         def rapidite(j):                               # 1 = réponse immédiate, 0 = à la dernière seconde
             return max(0.0, min(1.0, 1 - (j["t_reponse"] - self.debut) / duree))
 
-        if self.type in ("qcm", "intrus", "carte", "vf"):
-            # Juste à la dernière seconde : 50 points. Juste tout de suite : 200 (150 au Vrai ou Faux). La rapidité pèse lourd.
-            bonus = 100 if self.type == "vf" else 150
+        if self.type in ("qcm", "intrus", "carte", "vf", "plusmoins"):
+            # Juste à la dernière seconde : 50 points. Juste tout de suite : 200 (150 au Vrai ou Faux et au Plus ou moins). La rapidité pèse lourd.
+            bonus = 100 if self.type in ("vf", "plusmoins") else 150
             for j in js:
                 if j["reponse"] == self.q["bonne"]:
                     gains[j["id"]] = int(round((50 + bonus * rapidite(j)) / 10.0)) * 10
@@ -983,7 +1002,7 @@ class Jeu:
             if j["t_reponse"] and self.type != "menteur":
                 s["t_total"] += max(0.0, j["t_reponse"] - self.debut) * _ACC
                 s["t_n"] += 1
-            if self.type in ("qcm", "intrus", "carte", "vf", "menteur", "roi"):
+            if self.type in ("qcm", "intrus", "carte", "vf", "menteur", "roi", "plusmoins"):
                 s["bonnes" if j["reponse"] == self.q["bonne"] else "fausses"] += 1
         if self.type == "pesee":
             for l in res["lignes"]:

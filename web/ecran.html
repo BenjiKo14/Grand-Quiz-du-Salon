@@ -84,6 +84,16 @@
   .verdict.roi { background: #ffd23f; color: #2a1245; }
   .verdict.equipe { background: #18c8b0; color: #06302a; }
   .verdict.personne { background: #50298c; color: #fff; }
+  /* Plus ou moins : les deux propositions face à face, A contre B */
+  .face { display: flex; align-items: stretch; justify-content: center; gap: 2vw; width: 90vw; margin-top: 1vh; }
+  .face .cote { position: relative; flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2vh; min-height: 30vh; padding: 3vh 2vw; border-radius: 3vh;
+    background: var(--c); color: var(--t, #fff); font-size: 6vh; font-weight: bold; line-height: 1.1; text-align: center; box-shadow: 0 1.2vh 0 rgba(0,0,0,.35); transition: opacity .35s, transform .35s; }
+  .face .cote .lettre { width: 7vh; height: 7vh; border-radius: 50%; background: rgba(0,0,0,.25); display: grid; place-items: center; font-size: 4vh; }
+  .face .cote .qui { display: flex; flex-wrap: wrap; gap: .8vh; justify-content: center; min-height: 3.6vh; }
+  .face .cote .qui i { width: 3.6vh; height: 3.6vh; border-radius: 50%; border: .4vh solid #fff; }
+  .face .contre { align-self: center; font-size: 5vh; font-weight: bold; color: #ffd23f; text-transform: uppercase; text-shadow: 0 .5vh 0 #b3166b; }
+  .face.reveal .cote:not(.bonne) { opacity: .28; transform: scale(.93); }
+  .face.reveal .cote.bonne { outline: 1vh solid #fff; transform: scale(1.04); animation: pop .45s cubic-bezier(.3,1.6,.5,1); }
   /* barres (Qui dans le salon) */
   .barres { width: 70vw; display: flex; flex-direction: column; gap: 1.2vh; }
   .barre { display: flex; align-items: center; gap: 2vh; font-size: 3.2vh; font-weight: bold; }
@@ -571,7 +581,7 @@ function vueAnnonce() {
 }
 // La consigne de la manche, rappelée en une ligne au-dessus de chaque question.
 const CONSIGNES = { qcm: 'Touchez la bonne réponse sur votre téléphone', carte: 'Touchez la bonne réponse sur votre téléphone', vf: 'Vrai ou faux ? Répondez sur votre téléphone',
-  roi: 'Un camp, une réponse : le premier qui trouve gagne la question', intrus: 'Touchez l\'intrus sur votre téléphone', menteur: 'Touchez la réponse que vous croyez vraie', qui: 'Votez pour quelqu\'un du salon sur votre téléphone', pesee: 'Tapez votre estimation sur votre téléphone' };
+  roi: 'Un camp, une réponse : le premier qui trouve gagne la question', plusmoins: 'A ou B ? Touchez la bonne sur votre téléphone', intrus: 'Touchez l\'intrus sur votre téléphone', menteur: 'Touchez la réponse que vous croyez vraie', qui: 'Votez pour quelqu\'un du salon sur votre téléphone', pesee: 'Tapez votre estimation sur votre téléphone' };
 // Égalité au vote : un surligneur saute d'une manche à égalité à l'autre, de plus en plus lentement,
 // et s'arrête sur celle que le serveur a tirée au sort.
 function majTirage() {
@@ -637,7 +647,8 @@ function vueEcrire() {
 function vueQuestion() {
   const s = etat.saisie, type = etat.manche.type;
   let corps = '';
-  if (s.type === 'choix' && !s.joueurs) corps = tuiles(false);
+  if (type === 'plusmoins') corps = faceAFace(false);
+  else if (s.type === 'choix' && !s.joueurs) corps = tuiles(false);
   else if (s.type === 'nombre' && s.unite) corps = '<div class="petit" style="font-size:3.2vh">Réponse en ' + esc(s.unite) + '</div>';
   vue.innerHTML = '<div class="consigne">' + esc(CONSIGNES[type] || '') + '</div>' + imageQ() + '<div class="q' + (s.type === 'choix' && !s.joueurs ? ' moyen' : '') + '">' + (type === 'vf' ? '« ' + esc(etat.question.texte) + ' »' : esc(etat.question.texte)) + '</div>' + corps +
     '<div class="temps"><b id="barre"></b></div>' + (type === 'roi' ? '<div class="duel" id="duel"></div>' : '<div class="rang" id="rang"></div>');
@@ -684,7 +695,7 @@ function majQuestion() {
   if (!reste.length) return dire('question.complet', graine());
   if (t < 6 && reste.length <= 2) return dire('question.presse', graine());
   // des propositions avec une bonne réponse (pas le Vrai ou Faux, qui n'en a que deux) ?
-  const choix = etat.phase === 'question' && s && s.type === 'choix' && !s.joueurs && type !== 'vf';
+  const choix = etat.phase === 'question' && s && s.type === 'choix' && !s.joueurs && type !== 'vf' && type !== 'plusmoins';
   meubler(choix ? ['commentaire', 'commentaire.choix', 'commentaire'] : ['commentaire'], t);
 }
 
@@ -694,6 +705,7 @@ function vueReveal() {
   if (type === 'pesee') return vuePesee();
   if (type === 'qui') return vueQui();
   if (type === 'roi') return vueRevealRoi();
+  if (type === 'plusmoins') return vueRevealPlusMoins();
   const res = etat.resultat;
   vue.innerHTML = imageQ(true) + '<div class="q moyen">' + esc(etat.question.texte) + '</div>' + tuiles(true) + '<div class="info">' + esc(res.info || '') + '</div><div class="rang">' + rangGains() + '</div>';
   const g = res.gains, gagnants = etat.joueurs.filter(j => g[j.id] > 0).sort((a, b) => g[b.id] - g[a.id]);
@@ -718,6 +730,23 @@ function vueRevealRoi() {
     '<div class="verdict ' + (g || 'personne') + '">' + verdict + '</div><div class="petit" style="margin-top:1vh">👑 Couronne : ' + qui('roi') + ' · 🤝 Équipe : ' + qui('equipe') + '</div><div class="rang">' + rangGains() + '</div>';
   if (g) { Son.jouer('bonne', 0.6); applaudir(g === 'equipe' ? 4 : 2.5); } else Son.jouer('deception', 0.6);
   dire(g === 'roi' ? 'reveal.roi' : g === 'equipe' ? 'reveal.equipe' : 'reveal.roiPersonne', graine());
+}
+// Plus ou moins : deux grands panneaux face à face (« A contre B »). À la révélation, la bonne proposition grossit,
+// l'autre s'estompe, et chaque panneau montre qui l'a choisie.
+function faceAFace(reveal) {
+  const s = etat.saisie, res = etat.resultat;
+  const cote = (o, i) => { const c = TUILES[i % TUILES.length];
+    const qui = reveal ? etat.joueurs.filter(j => res.choix[j.id] === o.id).map(j => '<i title="' + esc(j.nom) + '" style="background:' + j.couleur + '"></i>').join('') : '';
+    return '<div class="cote' + (reveal && res.bonne === o.id ? ' bonne' : '') + '" style="--c:' + c[0] + ';--t:' + c[1] + '"><span class="lettre">' + 'AB'[i] + '</span><span>' + esc(o.texte) + '</span>' + (reveal ? '<span class="qui">' + qui + '</span>' : '') + '</div>'; };
+  return '<div class="face' + (reveal ? ' reveal' : '') + '">' + cote(s.options[0], 0) + '<div class="contre">contre</div>' + cote(s.options[1], 1) + '</div>';
+}
+function vueRevealPlusMoins() {
+  const res = etat.resultat, g = res.gains, gagnants = etat.joueurs.filter(j => g[j.id] > 0);
+  vue.innerHTML = '<div class="q moyen">' + esc(etat.question.texte) + '</div>' + faceAFace(true) + '<div class="info">' + esc(res.info || '') + '</div><div class="rang">' + rangGains() + '</div>';
+  // mêmes verdicts que le Vrai ou Faux
+  if (!gagnants.length) { Son.jouer('deception', 0.6); dire('reveal.personne', graine()); }
+  else if (gagnants.length === etat.joueurs.length) { Son.jouer('bonne', 0.6); applaudir(4); dire('reveal.tous', graine()); }
+  else { Son.jouer('bonne', 0.6); applaudir(2); dire(gagnants.length === 1 && etat.joueurs.length > 2 ? 'reveal.unSeul' : 'reveal.certains', graine()); }
 }
 function vueQui() {
   const res = etat.resultat, max = Math.max(1, ...Object.values(res.comptes));
