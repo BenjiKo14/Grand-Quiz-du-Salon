@@ -284,6 +284,21 @@
   .chrono .tuile { min-height: 8vh; font-size: 3.4vh; }
   .chrono .tuile .detail { margin-left: auto; flex: none; font-size: 3vh; color: inherit; background: rgba(0,0,0,.22); border-radius: 99vh; padding: .6vh 2vh; }
   .chrono.revele .tuile { animation: pop .45s cubic-bezier(.3,1.6,.5,1) backwards; }
+  /* ── Temps de lecture (etat.t_choix) : la question seule et centrée, puis les propositions arrivent une à une ── */
+  #vue.lecture .grille, #vue.lecture .chrono, #vue.lecture .face, #vue.lecture .temps, #vue.lecture .rang,
+  #vue.lecture .duel, #vue.lecture #cadreDuos { display: none; }
+  #vue .q { transition: font-size .5s; }
+  #vue.lecture .q { font-size: 6.6vh; max-width: 80vw; }
+  #vue.lecture .lisez { display: block; }
+  .lisez { display: none; font-size: 3vh; color: #d9c8ff; margin-top: 2vh; animation: lisez 1.2s ease-in-out infinite alternate; }
+  @keyframes lisez { from { opacity: .45; } }
+  #vue.choix-arrivent .grille .tuile, #vue.choix-arrivent .chrono .tuile { animation: arrive .5s cubic-bezier(.3,1.5,.5,1) backwards; }
+  #vue.choix-arrivent .tuile:nth-child(2) { animation-delay: .09s !important; }
+  #vue.choix-arrivent .tuile:nth-child(3) { animation-delay: .18s !important; }
+  #vue.choix-arrivent .tuile:nth-child(4) { animation-delay: .27s !important; }
+  #vue.choix-arrivent .tuile:nth-child(5) { animation-delay: .36s !important; }
+  #vue.choix-arrivent .temps { animation: arrive .4s ease-out backwards; }
+  @keyframes arrive { from { transform: translateY(5vh) scale(.6); opacity: 0; } }
   /* ── grand groupe (plus de 8 joueurs) ── */
   .rapides { display: flex; flex-wrap: wrap; gap: 1.2vh; justify-content: center; align-items: center; margin-top: 2vh; }
   .nbq { margin-left: auto; flex: none; min-width: 5vh; text-align: center; background: rgba(0,0,0,.3); border-radius: 99vh; padding: .3vh 1.4vh; font-size: 3vh; }
@@ -435,7 +450,7 @@ Son.surFin = r => { const meuble = r.cle.indexOf('commentaire') === 0; if (FAIT_
 // seulement après quelques secondes de silence et s'il reste le temps de le dire.
 let nMeuble = 0;
 function meubler(familles, reste) {
-  if (!Son.actif || Son.silence() < 2.5) return;
+  if (!Son.actif || Son.silence() < 2.5 || enLecture()) return;
   let c, v, u, ok = [];
   for (let k = 0; k < familles.length && !ok.length; k++) {   // si rien ne tient dans cette famille, on essaie la suivante
     c = familles[(nMeuble + k) % familles.length]; v = REPLIQUES[c] || []; u = usage[c] = usage[c] || new Array(v.length).fill(0);
@@ -1491,6 +1506,15 @@ function bandeVerdict() {
   dire('holdup.bilanTiers', etat.debut | 0);
 }
 
+// Temps de lecture : avant etat.t_choix (horloge du serveur), la question est seule ; les propositions, le chrono et
+// « qui a répondu » sont masqués par la classe « lecture » de #vue, puis arrivent avec « choix-arrivent ».
+function enLecture() { return !!(etat && etat.t_choix && ['question', 'holdup_duel'].includes(etat.phase) && maintenant() < etat.t_choix); }
+function majLecture() {
+  const l = enLecture();
+  if (l && !vue.querySelector('.lisez')) { const q = vue.querySelector('.q'); if (q) q.insertAdjacentHTML('afterend', '<div class="lisez">Lisez bien…</div>'); }
+  if (!l && vue.classList.contains('lecture')) { vue.classList.add('choix-arrivent'); Son.jouer('tic', 0.6); }
+  vue.classList.toggle('lecture', l);
+}
 const VUES = { lobby: [vueLobby, majLobby], ouverture: [vueOuverture, null], vote: [vueVote, majVote], intro: [vueIntro, majIntro], theme: [vueTheme, majTheme], ecrire: [vueEcrire, majQuestion],
   question: [vueQuestion, majQuestion], reveal: [vueReveal, majReveal], scores: [vueScores, null], final: [vueFinal, null],
   pause: [vuePause, majPause], trophees: [vueTrophees, majTrophees], annonce: [vueAnnonce, null], vedette: [vueVedette, null], intermede: [vueIntermede, null], prix: [vuePrix, majPrix] };
@@ -1501,6 +1525,7 @@ function afficher() {
   const v = VUES[etat.phase];
   majBandeau();
   if (k !== cle) { if (etat.phase !== cle.split('/')[0]) { faits = {}; if (etat.phase === 'lobby') { choisies = {}; usage = {}; demandees = {}; } } cle = k; vue.className = 'p-' + (etat.phase === 'pause' ? 'scores' : etat.phase); v[0](); } else if (v[1]) v[1]();
+  majLecture();
   majMode();
   ambiance();
 }
@@ -1520,7 +1545,8 @@ setInterval(sonder, 400); sonder();
 setInterval(() => {
   if (!etat) return;
   const b = document.getElementById('barre');
-  if (b) b.style.width = Math.max(0, Math.min(100, (etat.fin - maintenant()) / (etat.fin - etat.debut) * 100)) + '%';
+  if (b) b.style.width = Math.max(0, Math.min(100, (etat.fin - maintenant()) / (etat.fin - (etat.t_choix || etat.debut)) * 100)) + '%';
+  majLecture();
   if (etat.phase === 'reveal' && etat.manche && etat.manche.type === 'pesee') majPesee();
   if (etat.phase === 'question' && etat.manche && etat.manche.type === 'tiroir') { const b = document.getElementById('bareme'); if (b && etat.tiroir) b.innerHTML = baremeTiroir(); }
   if (etat.phase === 'intro') { majIntro(); majMode(); }

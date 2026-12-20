@@ -71,6 +71,14 @@
   .choix button span.hu-av svg { width: 100%; height: 100%; display: block; }
   .choix button.hu { min-height: 88px; font-size: 24px; }
   .camp.hu { background: #ff3d8b; color: #fff; }
+  /* Temps de lecture : la question seule, « Lisez bien… », puis les boutons (etat.t_choix) */
+  .lisez { font-size: 18px; color: #ffd23f; font-weight: bold; text-transform: uppercase; letter-spacing: .06em; animation: lisez 1.1s ease-in-out infinite alternate; }
+  @keyframes lisez { from { opacity: .45; } }
+  .lecture-q { font-size: 26px; font-weight: bold; color: #fff; line-height: 1.3; }
+  .choix.arrive button { animation: arrive .45s cubic-bezier(.3,1.5,.5,1) backwards; }
+  .choix.arrive button:nth-child(2) { animation-delay: .08s; } .choix.arrive button:nth-child(3) { animation-delay: .16s; }
+  .choix.arrive button:nth-child(4) { animation-delay: .24s; } .choix.arrive button:nth-child(5) { animation-delay: .32s; }
+  @keyframes arrive { from { transform: translateY(24px) scale(.85); opacity: 0; } }
 </style>
 </head>
 <body>
@@ -299,10 +307,27 @@ function vueEcrire() {
   champ.oninput = () => { reste.textContent = max - champ.value.length; };
   document.getElementById('f').onsubmit = ev => { ev.preventDefault(); if (!champ.value.trim()) return erreur('Écrivez quelque chose !'); repondre(champ.value); };
 }
+function teteRoi(moi) {
+  return '<div class="camp ' + moi.camp + '">' + (moi.camp === 'roi' ? ((etat.manche.rois || []).length > 1 ? '👑 Camp des rois : la première réponse engage toute la couronne' : '👑 Vous êtes le roi : seul·e contre tous') : '🤝 Équipe : la première réponse engage tout le monde. Concertez-vous !') + '</div>';
+}
+// Temps de lecture : avant etat.t_choix (horloge du serveur, maintenant()), la question seule, sans boutons ; le serveur
+// refuse toute réponse. Les boutons arrivent ensuite (classe « arrive »), et tAffiche part de là (voir afficher).
+function enLecture() { return !!(etat && etat.t_choix && ['question', 'holdup_duel'].includes(etat.phase) && maintenant() < etat.t_choix); }
+let lectureVue = '';   // la question dont on vient d'afficher la lecture (pour animer l'arrivée des boutons)
+function vueLecture(tete, texte) {
+  lectureVue = cle;
+  vue.innerHTML = (tete || '') + '<p class="lisez">Lisez bien…</p><p class="lecture-q">' + esc(texte).replace(/ ([?!:;»])/g, '\u00a0$1') + '</p><p>Les propositions arrivent.</p>';
+}
+function arriver() {   // juste après la lecture : les boutons apparaissent avec une petite animation
+  if (!lectureVue) return;
+  lectureVue = '';
+  if (!['question', 'holdup_duel'].includes(etat.phase)) return;
+  vue.querySelectorAll('.choix').forEach(c => c.classList.add('arrive'));
+}
 // Tous contre le roi : boutons désactivés, avec la raison, dès qu'on ne peut plus répondre.
 function vueQuestionRoi() {
   const s = etat.saisie, moi = etat.moi, texte = id => { const o = s.options.find(x => x.id === id); return o ? o.texte : ''; };
-  const tete = '<div class="camp ' + moi.camp + '">' + (moi.camp === 'roi' ? ((etat.manche.rois || []).length > 1 ? '👑 Camp des rois : la première réponse engage toute la couronne' : '👑 Vous êtes le roi : seul·e contre tous') : '🤝 Équipe : la première réponse engage tout le monde. Concertez-vous !') + '</div>';
+  const tete = teteRoi(moi);
   if (!moi.peut) {
     const notre = moi.camp_choix !== null && moi.camp_choix !== undefined
       ? '<div class="carte"><p>' + (moi.camp_par === moi.id ? 'Votre réponse' : 'Réponse de l\'équipe, par ' + (joueur(moi.camp_par) ? nomJ(joueur(moi.camp_par)) : '?')) + '</p><div class="gros">' + esc(texte(moi.camp_choix)) + '</div></div>' : '';
@@ -379,6 +404,7 @@ function majTiroir() {
 }
 function vueQuestion() {
   const s = etat.saisie, u = s.unite, rep = etat.moi.reponse;
+  if (enLecture()) return vueLecture(etat.manche.type === 'roi' && etat.moi.camp ? teteRoi(etat.moi) : etat.manche.type === 'duo' ? bandeauDuo() : '', etat.question.texte);
   if (etat.manche.type === 'roi' && etat.moi.camp) return vueQuestionRoi();
   if (s.type === 'ordre') return vueQuestionChrono();
   if (etat.manche.type === 'tiroir' && etat.tiroir) return vueQuestionTiroir();
@@ -497,6 +523,7 @@ function vueHoldupDuel(moi) {
     return;
   }
   if (!q) { vue.innerHTML = '<h1>Le duel arrive…</h1>'; return; }
+  if (enLecture()) return vueLecture('<div class="camp hu">' + (role === 'braqueur' ? '💰 Braquage de ' + nomDe(d.cible, '?') : '🎯 ' + nomDe(d.braqueur, '?') + ' vous braque') + '</div>', q.texte);
   if (h.moi_reponse !== null) {
     const o = q.options.find(x => x.id === h.moi_reponse);
     vue.innerHTML = '<h1>C\'est noté !</h1><div class="carte"><div class="gros">' + esc(o ? o.texte : '') + '</div></div><p>Regardez la télé.</p>'; return;
@@ -527,7 +554,7 @@ function afficher() {
   document.getElementById('mesPoints').textContent = moi && !['lobby', 'ouverture'].includes(etat.phase) ? nb(moi.points) + ' pts' +
     (etat.joueurs.length > 8 && etat.moi.rang && etat.phase !== 'prix' ? ' · ' + rangTxt(etat.moi.rang) + '/' + etat.joueurs.length : '') : '';
   const verdict = etat.phase === 'reveal' && etat.resultat && etat.resultat.t_verdict && maintenant() >= etat.resultat.t_verdict;
-  const k = [moi ? moi.id : 'x', etat.phase, m ? m.numero + '.' + m.i_q : '', etat.phase === 'lobby' ? etat.joueurs.map(j => j.avatar).join('') : '', etat.moi ? etat.moi.reponse : '', verdict,
+  const k = [moi ? moi.id : 'x', etat.phase, m ? m.numero + '.' + m.i_q : '', enLecture(), etat.phase === 'lobby' ? etat.joueurs.map(j => j.avatar).join('') : '', etat.moi ? etat.moi.reponse : '', verdict,
     etat.theme ? etat.theme.choisi : '', etat.vote ? etat.vote.numero : '', tirageEnCours(), etat.annonce ? etat.annonce.genre : '',
     etat.intermede ? etat.intermede.genre + '.' + etat.intermede.id : '', etat.vedette ? etat.vedette.id : '', prixRevele(moi), m ? m.impose : '', etat.phase === 'trophees' ? !!monTrophee(moi) : '', etat.phase === 'pause' ? etat.joueurs.map(j => +j.a_repondu).join('') : '',
     etat.moi && etat.moi.camp ? [etat.moi.camp, etat.moi.peut, etat.moi.pourquoi, etat.moi.info, etat.moi.camp_choix].join(',') : '',
@@ -541,7 +568,8 @@ function afficher() {
     vedette: vueVedette, intermede: vueIntermede, pause: vuePause, trophees: vueTrophees, scores: vueScores, prix: vuePrix, final: vueFinal };
   Object.assign(vues, { holdup: vueHoldup, holdup_cible: vueHoldupCible, holdup_duel: vueHoldupDuel, holdup_verdict: vueHoldupVerdict });
   (vues[etat.phase] || (() => { vue.innerHTML = '<h1>Regardez la télé</h1>'; }))(moi);
-  const q = etat.phase === 'question' && m ? m.numero + '.' + m.i_q : '';
+  if (!enLecture()) arriver();
+  const q = etat.phase === 'question' && m && !enLecture() ? m.numero + '.' + m.i_q : '';
   if (q !== qAffichee) { qAffichee = q; tAffiche = q ? performance.now() : null; }   // une seule fois par question
 }
 async function sonder() {
@@ -555,7 +583,7 @@ async function sonder() {
 }
 setInterval(sonder, 500); sonder();
 setInterval(() => {
-  if (etat && (etat.phase === 'prix' || etat.phase === 'trophees')) afficher();
+  if (etat && (etat.phase === 'prix' || etat.phase === 'trophees' || etat.t_choix)) afficher();   // t_choix : fin de la lecture à l'heure
   if (etat && etat.phase === 'question' && etat.tiroir) majTiroir();
   devoiler();
   const c =document.getElementById('chrono');
