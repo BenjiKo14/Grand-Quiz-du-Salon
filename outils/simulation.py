@@ -3,6 +3,7 @@
 Usage : python outils/simulation.py [nombre de parties par configuration]
 Contrôle : toutes les étapes s'enchaînent jusqu'à « final », chaque question est annoncée, « Qui dans le salon ? »
 n'est jamais proposé à deux joueurs, « Tous contre le roi » jamais à deux, jamais avant la manche 4 ni en finale, les points montent de manche en manche, la remise des prix a lieu.
+Plus ou moins : la bonne proposition suit l'ordre d'affichage tiré au sort, gains de 50 à 150 × mult ou 0.
 """
 import io
 import os
@@ -70,6 +71,14 @@ def partie(n_joueurs, manches, questions, banques):
             equipe = {g[i] for i in jeu.joueurs if i != jeu.roi}
             gagnant = jeu.resultat["gagnant"]
             assert len(equipe) == 1 and (gagnant == "equipe") == (equipe.pop() > 0) and (gagnant == "roi") == (g[jeu.roi] > 0), (gagnant, g)
+        if jeu.phase == "reveal" and jeu.type == "plusmoins" and cle != getattr(partie, "vu", None):
+            partie.vu = cle                     # Plus ou moins : la bonne proposition affichée est celle de la banque, gains de 50 à 150 × mult
+            brut, opts = jeu.q["brut"], jeu.saisie["options"]
+            assert len(opts) == 2 and opts[jeu.resultat["bonne"]]["texte"] == brut[brut["bonne"]], (opts, brut)
+            hausse = lambda x: int(round(x * jeu.mult() / 10.0)) * 10
+            for j in jeu.joueurs.values():
+                juste = j["reponse"] == jeu.resultat["bonne"]
+                assert (j["gain"] == 0) if not juste else hausse(50) <= j["gain"] <= hausse(150), (j["reponse"], j["gain"])
         assert horloge[0] - t0 < 3 * 3600, "partie interminable, bloquée en " + jeu.phase
     e = jeu.etat(jetons[0], "x")
     assert sorted(e["prix"]["ordre"]) == sorted(jeu.joueurs) and "prix" in phases

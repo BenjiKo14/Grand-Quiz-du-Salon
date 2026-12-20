@@ -49,6 +49,9 @@
   .camp { border-radius: 16px; padding: 10px 12px; font-size: 17px; font-weight: bold; line-height: 1.3; }
   .camp.roi { background: #ffd23f; color: #2a1245; }
   .camp.equipe { background: #18c8b0; color: #06302a; }
+  .choix.duo { gap: 16px; }
+  .choix.duo button { min-height: 22vh; font-size: 27px; justify-content: center; text-align: center; flex-direction: column; gap: 8px; }
+  .choix.duo button .txt { flex: none; }
   .indice { background: #50298c; border-radius: 14px; padding: 10px 12px; font-size: 17px; color: #fff; font-weight: bold; }
 </style>
 </head>
@@ -242,7 +245,9 @@ function vueQuestion() {
   if (s.type === 'choix') {
     if (rep !== null) { const o = s.options.find(x => x.id === rep);
       vue.innerHTML = '<h1>C\'est noté !</h1><div class="carte"><div class="gros">' + esc(o ? o.texte : '') + '</div></div><p>Regardez la télé.</p>'; return; }
-    vue.innerHTML = '<p class="gros" style="font-size:20px">' + esc(etat.question.texte) + '</p>' + boutons(s.options, etat.moi.interdit, !s.joueurs) + '<p id="chrono"></p>';
+    // Plus ou moins : deux très gros boutons, A en haut, B en bas, qui portent le texte des propositions
+    const duo = etat.manche.type === 'plusmoins', bt = boutons(s.options, etat.moi.interdit, !s.joueurs);
+    vue.innerHTML = '<p class="gros" style="font-size:' + (duo ? 24 : 20) + 'px">' + esc(etat.question.texte) + '</p>' + (duo ? bt.replace('<div class="choix">', '<div class="choix duo">') : bt) + '<p id="chrono"></p>';
     return brancher(true);
   }
   if (rep !== null && !modifier) {
@@ -288,6 +293,8 @@ function vueReveal(moi) {
   }
   if (type === 'pesee') { const l = res.lignes.find(x => x.id === moi.id) || {}; titre = l.proche ? (l.ecart === 0 ? 'Pile dessus !' : 'Le plus proche !') : l.perd ? 'Le plus loin…' : 'Sauvé·e !'; }
   vue.innerHTML = '<div class="carte ' + (g > 0 ? 'bon' : g < 0 ? 'mauvais' : '') + '"><div class="gros">' + titre + '</div><div class="enorme">' + (g > 0 ? '+' + g : g < 0 ? '−' + (-g) : '0') + '</div><p>point' + (Math.abs(g) > 1 ? 's' : '') + '</p></div>';
+  if (type === 'plusmoins') { const o = etat.saisie && etat.saisie.options.find(x => x.id === res.bonne);   // la bonne proposition et les deux valeurs
+    vue.innerHTML += '<div class="carte"><p>La bonne réponse</p><div class="gros">' + esc(o ? o.texte : '') + '</div>' + (res.info ? '<p>' + esc(res.info) + '</p>' : '') + '</div>'; }
 }
 function vueScores(moi) {
   const rang = etat.classement.indexOf(moi.id) + 1;

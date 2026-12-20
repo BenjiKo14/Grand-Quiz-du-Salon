@@ -57,6 +57,9 @@ const REPLIQUES = {
   'intro.roi': ['Tous contre le roi ! La première place défend sa couronne, seule contre tout le salon.',
     'La révolte gronde ! Voici Tous contre le roi : la couronne contre tout le salon.',
     'Tous contre le roi ! Aujourd\'hui, le trône vacille. Ou pas.'],
+  'intro.plusmoins': ['Plus ou moins ! Deux propositions, un seul vainqueur, et pas le temps de tergiverser.',
+    'Place à Plus ou moins ! C\'est l\'un, ou c\'est l\'autre. Et ça va très, très vite.',
+    'Plus ou moins ! Le duel le plus rapide de la télévision. Du salon, en tout cas.'],
   'intro.pesee': ['La finale ! La Pesée, à points doublés. Rien n\'est joué, tout peut basculer !', 'Mesdames et messieurs, la grande finale : la Pesée ! Les points comptent double.'],
 
   // ── pendant les questions ──
@@ -141,6 +144,9 @@ const REPLIQUES = {
   'regle.qui': ['Je pose une question sur vous. Sur votre téléphone, votez pour la personne du salon qui correspond le mieux. Si vous votez comme la majorité, vous marquez des points.'],
   'regle.carte': ['La dernière place du classement choisit le thème sur son téléphone. Ensuite, c\'est comme le QCM : une seule bonne réponse, et la rapidité paie.'],
   'regle.roi': ['La première place devient la couronne et joue seule ; tous les autres font équipe. La couronne choisit le thème. Dans l\'équipe, la première réponse touchée engage tout le monde : concertez-vous ! Le premier camp qui trouve gagne la question. Un camp qui se trompe est hors jeu, l\'autre peut encore répondre.'],
+  'regle.plusmoins': ['Deux propositions face à face. Touchez celle qui l\'emporte, et vite !',
+    'Une question, deux propositions. Touchez la bonne sur votre téléphone, sans traîner !',
+    'C\'est l\'une contre l\'autre. Touchez la gagnante, le plus vite possible !'],
   'regle.pesee': ['Je vous demande un nombre. Tapez votre estimation sur le clavier de votre téléphone. La réponse la plus proche gagne gros. La plus éloignée perd des points.'],
   // ── annonces : le présentateur prévient avant chaque changement d'écran ──
   'annonce.question': ['Question suivante !',
