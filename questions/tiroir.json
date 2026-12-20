@@ -1,0 +1,2203 @@
+[
+  {
+    "categorie": "un personnage de la Bible",
+    "reponse": "Gédéon",
+    "accepte": [],
+    "indices": [
+      "On lui donna le surnom de Jerubbaal : « que Baal plaide contre lui ».",
+      "Il demanda un signe à Dieu avec une toison de laine, mouillée puis sèche.",
+      "Dieu réduisit son armée de 32 000 hommes à seulement 300.",
+      "Avec trompettes, cruches et torches, ses 300 hommes mirent les Madianites en déroute."
+    ],
+    "theme": "bible",
+    "info": "L'association qui dépose des Bibles dans les chambres d'hôtel du monde entier porte son nom."
+  },
+  {
+    "categorie": "un personnage de la Bible",
+    "reponse": "Ruth",
+    "accepte": [],
+    "indices": [
+      "Son premier mari, mort jeune, s'appelait Machlon.",
+      "Elle glana de l'orge dans le champ d'un riche parent de sa belle-mère.",
+      "« Ton peuple sera mon peuple, et ton Dieu sera mon Dieu. »",
+      "Moabite fidèle à sa belle-mère Naomi, elle épousa Boaz."
+    ],
+    "theme": "bible",
+    "info": "Elle est l'arrière-grand-mère du roi David et figure dans la généalogie de Jésus en Matthieu 1."
+  },
+  {
+    "categorie": "un personnage de la Bible",
+    "reponse": "Jézabel",
+    "accepte": [
+      "jezabel"
+    ],
+    "indices": [
+      "Elle était la fille d'Ethbaal, roi des Sidoniens.",
+      "Elle fit lapider Naboth pour offrir sa vigne à son mari.",
+      "Après le mont Carmel, elle jura de faire mourir le prophète Élie.",
+      "Reine d'Israël, épouse d'Achab, jetée par une fenêtre et dévorée par les chiens."
+    ],
+    "theme": "bible",
+    "info": "Son nom est devenu, dans plusieurs langues, synonyme de femme perfide et manipulatrice."
+  },
+  {
+    "categorie": "un personnage de la Bible",
+    "reponse": "Zachée",
+    "accepte": [
+      "zachee"
+    ],
+    "indices": [
+      "Il était chef des collecteurs d'impôts à Jéricho, et riche.",
+      "Il promit de rendre quatre fois ce qu'il avait extorqué.",
+      "Jésus lui dit : « Il faut que je demeure aujourd'hui dans ta maison. »",
+      "Petit de taille, il grimpa sur un sycomore pour voir Jésus passer."
+    ],
+    "theme": "bible",
+    "info": "Son histoire n'est racontée que dans l'Évangile de Luc, au chapitre 19."
+  },
+  {
+    "categorie": "un personnage de la Bible",
+    "reponse": "Nicodème",
+    "accepte": [
+      "nicodeme"
+    ],
+    "indices": [
+      "Il apporta environ cent livres de myrrhe et d'aloès pour ensevelir Jésus.",
+      "Pharisien, chef des Juifs, il défendit Jésus devant ses collègues.",
+      "Il demanda comment un homme pourrait naître quand il est vieux.",
+      "Il vint trouver Jésus de nuit et entendit : « Il faut que vous naissiez de nouveau. »"
+    ],
+    "theme": "bible",
+    "info": "C'est au cours de son entretien avec Jésus qu'est prononcé le célèbre verset de Jean 3.16."
+  },
+  {
+    "categorie": "un personnage de la Bible",
+    "reponse": "Barnabas",
+    "accepte": [
+      "barnabe"
+    ],
+    "indices": [
+      "Lévite originaire de Chypre, son vrai prénom était Joseph.",
+      "Il vendit un champ et en déposa l'argent aux pieds des apôtres.",
+      "Il se sépara de Paul à cause d'un désaccord au sujet de Jean-Marc.",
+      "Son surnom signifie « fils d'encouragement » ; compagnon du premier voyage de Paul."
+    ],
+    "theme": "bible",
+    "info": "Les catholiques l'appellent saint Barnabé ; il est fêté le 11 juin."
+  },
+  {
+    "categorie": "un livre de la Bible",
+    "reponse": "Philémon",
+    "accepte": [
+      "philemon",
+      "epitre a philemon"
+    ],
+    "indices": [
+      "C'est la plus courte des lettres attribuées à Paul : un seul chapitre.",
+      "L'Église qui se réunit dans la maison du destinataire y est saluée.",
+      "Paul y joue sur le nom d'Onésime, qui signifie « utile ».",
+      "Lettre de Paul demandant à un maître d'accueillir son esclave fugitif ; juste avant Hébreux."
+    ],
+    "theme": "bible",
+    "info": "Paul y écrit de sa main : « Moi, Paul, je paierai », en se portant garant des dettes de l'esclave."
+  },
+  {
+    "categorie": "un livre de la Bible",
+    "reponse": "Lévitique",
+    "accepte": [
+      "levitique"
+    ],
+    "indices": [
+      "On y trouve le rituel du bouc envoyé dans le désert pour Azazel.",
+      "On y lit, au chapitre 19 : « Tu aimeras ton prochain comme toi-même. »",
+      "Il détaille les sacrifices et la liste des animaux purs et impurs.",
+      "Troisième livre de la Bible, entre l'Exode et les Nombres."
+    ],
+    "theme": "bible",
+    "info": "Jésus cite ce livre quand il résume la Loi par le second grand commandement."
+  },
+  {
+    "categorie": "un livre de la Bible",
+    "reponse": "Ecclésiaste",
+    "accepte": [
+      "qohelet",
+      "qoheleth",
+      "l'ecclesiaste"
+    ],
+    "indices": [
+      "Son auteur se présente comme « fils de David, roi dans Jérusalem ».",
+      "« Il y a un temps pour tout, un temps pour naître et un temps pour mourir. »",
+      "« Il n'y a rien de nouveau sous le soleil. »",
+      "Il commence par : « Vanité des vanités, tout est vanité. »"
+    ],
+    "theme": "bible",
+    "info": "Les Bibles catholiques récentes l'appellent souvent Qohéleth, « celui qui parle à l'assemblée »."
+  },
+  {
+    "categorie": "un personnage de la Bible",
+    "reponse": "Jonas",
+    "accepte": [],
+    "indices": [
+      "Il se fâcha quand le ricin qui lui donnait de l'ombre se dessécha.",
+      "Pour fuir sa mission, il embarqua à Jaffa sur un navire partant pour Tarsis.",
+      "Envoyé prêcher à Ninive, la grande ville, il vit ses habitants se repentir.",
+      "Il passa trois jours et trois nuits dans le ventre d'un grand poisson."
+    ],
+    "theme": "bible",
+    "info": "Jésus parle du « signe » de ce prophète pour annoncer ses trois jours au tombeau."
+  },
+  {
+    "categorie": "un personnage de la Bible",
+    "reponse": "Goliath",
+    "accepte": [],
+    "indices": [
+      "Sa cuirasse à écailles pesait cinq mille sicles d'airain.",
+      "Il mesurait six coudées et un empan et venait de Gath.",
+      "Champion des Philistins, il défia Israël dans la vallée d'Éla.",
+      "Géant abattu par le jeune David avec une pierre et une fronde."
+    ],
+    "theme": "bible",
+    "info": "David emporta ensuite son épée, qu'il récupéra plus tard au sanctuaire de Nob."
+  },
+  {
+    "categorie": "un personnage de la Bible",
+    "reponse": "Mathusalem",
+    "accepte": [
+      "methuselah"
+    ],
+    "indices": [
+      "Il engendra Lémec à l'âge de 187 ans.",
+      "Il était le fils d'Hénoch, qui « marcha avec Dieu ».",
+      "Il était le grand-père de Noé.",
+      "Mort à 969 ans, c'est l'homme le plus âgé mentionné dans la Bible."
+    ],
+    "theme": "bible",
+    "info": "Une grande bouteille de champagne de 6 litres porte son nom."
+  },
+  {
+    "categorie": "un personnage de la Bible",
+    "reponse": "Samson",
+    "accepte": [],
+    "indices": [
+      "Il posa une énigme à propos du miel trouvé dans le cadavre d'un lion.",
+      "Il tua mille Philistins avec une mâchoire d'âne.",
+      "Consacré dès sa naissance, le rasoir ne devait jamais passer sur sa tête.",
+      "Sa force disparut quand Dalila lui fit couper les cheveux."
+    ],
+    "theme": "bible",
+    "info": "Aveugle et enchaîné, il fit s'écrouler le temple de Dagon en repoussant deux colonnes."
+  },
+  {
+    "categorie": "un personnage de la Bible",
+    "reponse": "Élisée",
+    "accepte": [
+      "elisee"
+    ],
+    "indices": [
+      "Il fit flotter sur le Jourdain un fer de hache tombé dans l'eau.",
+      "Il guérit de la lèpre Naaman, chef de l'armée syrienne.",
+      "Des enfants se moquèrent de lui en criant « Monte, chauve ! ».",
+      "Disciple d'Élie, il ramassa son manteau quand son maître fut enlevé au ciel."
+    ],
+    "theme": "bible",
+    "info": "Il avait demandé « une double part » de l'esprit de son maître."
+  },
+  {
+    "categorie": "un personnage de la Bible",
+    "reponse": "Rahab",
+    "accepte": [],
+    "indices": [
+      "Selon la généalogie de Matthieu, elle est la mère de Boaz.",
+      "Elle cacha deux hommes sous des tiges de lin, sur son toit.",
+      "Un cordon écarlate attaché à sa fenêtre sauva sa famille.",
+      "Femme de Jéricho qui cacha les deux espions envoyés par Josué."
+    ],
+    "theme": "bible",
+    "info": "L'épître aux Hébreux la cite parmi les héros de la foi, au chapitre 11."
+  },
+  {
+    "categorie": "une ville de la Bible",
+    "reponse": "Jéricho",
+    "accepte": [
+      "jericho"
+    ],
+    "indices": [
+      "Le Deutéronome l'appelle « la ville des palmiers ».",
+      "Élisée y assainit une source en y jetant du sel.",
+      "En la quittant, Jésus y guérit l'aveugle Bartimée.",
+      "Ses murailles s'écroulèrent après sept tours et le son des trompettes."
+    ],
+    "theme": "bible",
+    "info": "C'est l'une des plus anciennes villes habitées du monde, à plus de 250 m sous le niveau de la mer."
+  },
+  {
+    "categorie": "un lieu de la Bible",
+    "reponse": "Gethsémané",
+    "accepte": [
+      "gethsemani",
+      "gethsemane",
+      "jardin des oliviers"
+    ],
+    "indices": [
+      "Son nom araméen signifie probablement « pressoir à huile ».",
+      "Un disciple y trancha l'oreille du serviteur du grand prêtre.",
+      "Jésus y trouva ses disciples endormis : « Vous n'avez pu veiller une heure ? »",
+      "Jardin du mont des Oliviers où Judas livra Jésus par un baiser."
+    ],
+    "theme": "bible",
+    "info": "Des oliviers plusieurs fois centenaires y poussent encore aujourd'hui."
+  },
+  {
+    "categorie": "une île de la Bible",
+    "reponse": "Patmos",
+    "accepte": [],
+    "indices": [
+      "Petite île grecque du Dodécanèse, dans la mer Égée.",
+      "Son plus célèbre exilé y était « à cause de la parole de Dieu ».",
+      "Une grotte y est vénérée comme le lieu de visions célestes.",
+      "C'est là que Jean reçut les révélations de l'Apocalypse."
+    ],
+    "theme": "bible",
+    "info": "Le monastère Saint-Jean-le-Théologien qui la domine est inscrit au patrimoine mondial de l'UNESCO."
+  },
+  {
+    "categorie": "un objet de la Bible",
+    "reponse": "Arche d'alliance",
+    "accepte": [
+      "arche de l'alliance",
+      "l'arche d'alliance"
+    ],
+    "indices": [
+      "Selon l'épître aux Hébreux, elle contenait la manne et le bâton fleuri d'Aaron.",
+      "Uzza mourut pour l'avoir touchée afin de la retenir.",
+      "David dansa de toute sa force devant elle en la ramenant à Jérusalem.",
+      "Coffre plaqué d'or surmonté de deux chérubins, contenant les tables de la Loi."
+    ],
+    "theme": "bible",
+    "info": "Sa disparition après la prise de Jérusalem a inspiré le film « Les Aventuriers » d'Indiana Jones."
+  },
+  {
+    "categorie": "un aliment de la Bible",
+    "reponse": "Manne",
+    "accepte": [
+      "la manne"
+    ],
+    "indices": [
+      "Elle ressemblait à de la graine de coriandre.",
+      "Elle avait le goût d'un gâteau au miel.",
+      "Gardée jusqu'au lendemain, elle pourrissait, sauf la veille du sabbat.",
+      "Nourriture tombée du ciel chaque matin pour les Hébreux dans le désert."
+    ],
+    "theme": "bible",
+    "info": "Son nom viendrait de la question des Hébreux en la voyant : « Qu'est-ce que c'est ? »"
+  },
+  {
+    "categorie": "un épisode de la Bible",
+    "reponse": "Buisson ardent",
+    "accepte": [
+      "le buisson ardent"
+    ],
+    "indices": [
+      "La scène se passe à l'Horeb, la montagne de Dieu.",
+      "L'ange de l'Éternel apparut dans une flamme de feu.",
+      "« Ôte tes souliers, car le lieu où tu te tiens est une terre sainte. »",
+      "Moïse vit une plante qui brûlait sans se consumer."
+    ],
+    "theme": "bible",
+    "info": "C'est lors de cet épisode que Dieu révèle son nom : « Je suis celui qui suis »."
+  },
+  {
+    "categorie": "un épisode de la Bible",
+    "reponse": "Tour de Babel",
+    "accepte": [
+      "babel"
+    ],
+    "indices": [
+      "On y employa la brique au lieu de la pierre et le bitume comme ciment.",
+      "Elle fut bâtie dans une plaine du pays de Schinear.",
+      "Les hommes voulaient que son sommet touche le ciel.",
+      "Dieu y confondit le langage des hommes et les dispersa sur la terre."
+    ],
+    "theme": "bible",
+    "info": "Le tableau le plus célèbre sur ce sujet est celui de Pieter Bruegel l'Ancien (1563)."
+  },
+  {
+    "categorie": "un livre de la Bible",
+    "reponse": "Apocalypse",
+    "accepte": [
+      "l'apocalypse",
+      "revelation"
+    ],
+    "indices": [
+      "Il reproche à l'Église de Laodicée d'être ni froide ni bouillante.",
+      "On y lit le nombre 666, « nombre d'un homme ».",
+      "Il décrit une Jérusalem nouvelle descendant du ciel.",
+      "C'est le dernier livre de la Bible."
+    ],
+    "theme": "bible",
+    "info": "Son titre grec signifie « dévoilement » ou « révélation », et non « catastrophe »."
+  },
+  {
+    "categorie": "un personnage de la Bible",
+    "reponse": "Néhémie",
+    "accepte": [
+      "nehemie"
+    ],
+    "indices": [
+      "Il était échanson du roi perse Artaxerxès.",
+      "Ses ouvriers travaillaient d'une main et tenaient une arme de l'autre.",
+      "Sanballat et Tobija tentèrent de l'arrêter par la moquerie et les menaces.",
+      "Il fit reconstruire les murailles de Jérusalem en 52 jours."
+    ],
+    "theme": "bible",
+    "info": "Son livre est souvent associé à celui d'Esdras, son contemporain."
+  },
+  {
+    "categorie": "un personnage de la Bible",
+    "reponse": "Esther",
+    "accepte": [],
+    "indices": [
+      "Son nom hébreu était Hadassa.",
+      "Orpheline, elle fut élevée par son cousin Mardochée.",
+      "Elle déjoua le complot d'Haman qui voulait exterminer les Juifs.",
+      "Jeune juive devenue reine de Perse, épouse du roi Assuérus."
+    ],
+    "theme": "bible",
+    "info": "La fête juive de Pourim célèbre chaque année cette délivrance."
+  },
+  {
+    "categorie": "un personnage de la Bible",
+    "reponse": "Daniel",
+    "accepte": [],
+    "indices": [
+      "À Babylone, on lui donna le nom de Beltschatsar.",
+      "Il refusa les mets du roi et ne mangea que des légumes avec de l'eau.",
+      "Il déchiffra les mots « Mené, mené, thekel, upharsin » écrits sur un mur.",
+      "Jeté dans la fosse aux lions, il en sortit sans une égratignure."
+    ],
+    "theme": "bible",
+    "info": "Ses trois compagnons furent jetés dans une fournaise ardente et en sortirent indemnes."
+  },
+  {
+    "categorie": "un personnage de la Bible",
+    "reponse": "Lazare",
+    "accepte": [
+      "lazarus"
+    ],
+    "indices": [
+      "Il habitait Béthanie, près de Jérusalem.",
+      "Ses sœurs s'appelaient Marthe et Marie.",
+      "C'est devant son tombeau que « Jésus pleura ».",
+      "Mort depuis quatre jours, il sortit du tombeau à l'appel de Jésus."
+    ],
+    "theme": "bible",
+    "info": "Après sa résurrection, les grands prêtres envisagèrent de le faire mourir lui aussi (Jean 12.10)."
+  },
+  {
+    "categorie": "un personnage de la Bible",
+    "reponse": "Étienne",
+    "accepte": [
+      "etienne",
+      "saint etienne"
+    ],
+    "indices": [
+      "Il fut l'un des sept choisis pour le service des tables.",
+      "Devant le sanhédrin, il retraça toute l'histoire d'Israël depuis Abraham.",
+      "Ses bourreaux déposèrent leurs vêtements aux pieds d'un jeune homme nommé Saul.",
+      "Premier martyr chrétien, il mourut lapidé en priant pour ses bourreaux."
+    ],
+    "theme": "bible",
+    "info": "Il est fêté le 26 décembre, au lendemain de Noël."
+  },
+  {
+    "categorie": "une fête de la Bible",
+    "reponse": "Pentecôte",
+    "accepte": [
+      "pentecote"
+    ],
+    "indices": [
+      "Ce jour-là, Pierre cita le prophète Joël dans son discours.",
+      "Environ trois mille personnes furent baptisées ce jour-là.",
+      "Des langues comme de feu se posèrent sur chacun des disciples.",
+      "Fête où le Saint-Esprit descendit sur les apôtres, cinquante jours après Pâques."
+    ],
+    "theme": "bible",
+    "info": "C'était d'abord une fête juive des moissons, Chavouot, la fête des Semaines."
+  },
+  {
+    "categorie": "un personnage de la Bible",
+    "reponse": "Melchisédek",
+    "accepte": [
+      "melchisedech",
+      "melkisedek",
+      "melchisedec"
+    ],
+    "indices": [
+      "Le psaume 110 parle d'un sacerdoce éternel « selon son ordre ».",
+      "L'épître aux Hébreux le dit « sans père, sans mère, sans généalogie ».",
+      "Il était roi de Salem et prêtre du Dieu Très-Haut.",
+      "Il offrit du pain et du vin à Abram, qui lui donna la dîme de tout."
+    ],
+    "theme": "bible",
+    "info": "Son nom signifie « roi de justice »."
+  },
+  {
+    "categorie": "une ville de la Bible",
+    "reponse": "Bethléem",
+    "accepte": [
+      "bethleem"
+    ],
+    "indices": [
+      "Son nom signifie « maison du pain ».",
+      "Rachel mourut et fut enterrée sur le chemin qui y mène.",
+      "C'était la ville de Boaz et du jeune David.",
+      "Ville de Judée où naquit Jésus, selon Matthieu et Luc."
+    ],
+    "theme": "bible",
+    "info": "Le prophète Michée l'avait annoncée comme lieu de naissance du chef d'Israël."
+  },
+  {
+    "categorie": "un personnage de la Bible",
+    "reponse": "Ponce Pilate",
+    "accepte": [
+      "pilate"
+    ],
+    "indices": [
+      "Sa femme lui fit dire de ne rien faire contre ce juste, à cause d'un rêve.",
+      "Il demanda : « Qu'est-ce que la vérité ? »",
+      "Il fit placer sur la croix l'écriteau « Roi des Juifs ».",
+      "Gouverneur romain de Judée qui se lava les mains devant la foule."
+    ],
+    "theme": "bible",
+    "info": "Une inscription portant son nom a été découverte à Césarée en 1961."
+  },
+  {
+    "categorie": "une montagne de la Bible",
+    "reponse": "Carmel",
+    "accepte": [
+      "mont carmel"
+    ],
+    "indices": [
+      "Son nom hébreu signifie « verger » ou « jardin ».",
+      "Le Cantique des cantiques y compare la tête de la bien-aimée.",
+      "Un ordre religieux né au Moyen Âge sur ses pentes porte son nom.",
+      "Élie y défia les 450 prophètes de Baal et le feu tomba du ciel."
+    ],
+    "theme": "bible",
+    "info": "Elle domine aujourd'hui la ville d'Haïfa, en Israël."
+  },
+  {
+    "categorie": "un personnage de la Bible",
+    "reponse": "Jéthro",
+    "accepte": [
+      "jethro",
+      "reuel"
+    ],
+    "indices": [
+      "Il avait sept filles qui abreuvaient leur troupeau à un puits.",
+      "Il était prêtre de Madian.",
+      "Il conseilla à son gendre de confier les petites affaires à des juges.",
+      "Beau-père de Moïse, père de Séphora."
+    ],
+    "theme": "bible",
+    "info": "Le livre de l'Exode l'appelle aussi Reuel."
+  },
+  {
+    "categorie": "un personnage de la Bible",
+    "reponse": "Bethsabée",
+    "accepte": [
+      "bethsabee",
+      "bath-sheba",
+      "bathsheba"
+    ],
+    "indices": [
+      "Elle était la fille d'Éliam.",
+      "Le prophète Nathan raconta la parabole de la brebis du pauvre à cause d'elle.",
+      "Elle était l'épouse d'Urie le Hittite.",
+      "David la vit se baigner depuis son toit ; elle devint la mère de Salomon."
+    ],
+    "theme": "bible",
+    "info": "Elle obtint de David que Salomon, et non Adonija, lui succède sur le trône."
+  },
+  {
+    "categorie": "un personnage de la Bible",
+    "reponse": "Thomas",
+    "accepte": [
+      "saint thomas"
+    ],
+    "indices": [
+      "On l'appelait Didyme, c'est-à-dire « jumeau ».",
+      "Il dit : « Allons aussi, afin de mourir avec lui. »",
+      "Il s'écria : « Mon Seigneur et mon Dieu ! »",
+      "Apôtre qui voulait mettre son doigt dans les plaies de Jésus avant de croire."
+    ],
+    "theme": "bible",
+    "info": "La tradition le fait évangéliser l'Inde, où des chrétiens se réclament encore de lui."
+  },
+  {
+    "categorie": "une ville de la Bible",
+    "reponse": "Sodome",
+    "accepte": [
+      "sodome et gomorrhe"
+    ],
+    "indices": [
+      "Ézéchiel dit que sa faute fut l'orgueil et de ne pas soutenir le pauvre.",
+      "Abraham marchanda avec Dieu jusqu'à dix justes pour l'épargner.",
+      "Lot y habitait avec sa famille.",
+      "Ville détruite par une pluie de soufre et de feu, avec Gomorrhe."
+    ],
+    "theme": "bible",
+    "info": "La femme de Lot fut changée en statue de sel en se retournant pour la regarder."
+  },
+  {
+    "categorie": "un livre de la Bible",
+    "reponse": "Psaumes",
+    "accepte": [
+      "psaume",
+      "les psaumes",
+      "livre des psaumes"
+    ],
+    "indices": [
+      "Il contient le plus long chapitre de la Bible : 176 versets.",
+      "Beaucoup de ses textes sont attribués à David, d'autres aux fils de Koré ou à Asaph.",
+      "« L'Éternel est mon berger : je ne manquerai de rien. »",
+      "Livre de 150 chants et prières, au cœur de la Bible."
+    ],
+    "theme": "bible",
+    "info": "Le texte le plus court de ce livre (le 117) est aussi le chapitre le plus court de la Bible."
+  },
+  {
+    "categorie": "un personnage de la Bible",
+    "reponse": "Abigaïl",
+    "accepte": [
+      "abigail"
+    ],
+    "indices": [
+      "Elle était l'épouse de Nabal, un homme riche et brutal de Maon.",
+      "Elle chargea des ânes de pains, de vin et de figues pour apaiser une colère.",
+      "Elle empêcha David de se venger lui-même en versant le sang.",
+      "Devenue veuve, elle épousa David."
+    ],
+    "theme": "bible",
+    "info": "La Bible la décrit comme « une femme de bon sens et belle de figure » (1 Samuel 25)."
+  },
+  {
+    "categorie": "un pays",
+    "reponse": "Islande",
+    "accepte": [
+      "l'islande"
+    ],
+    "indices": [
+      "Son parlement, l'Althing, fut fondé en 930.",
+      "Les noms de famille y finissent le plus souvent en -son ou -dóttir.",
+      "Un de ses volcans paralysa le trafic aérien européen en 2010.",
+      "Île nordique des geysers et des glaciers, capitale Reykjavik."
+    ],
+    "theme": "géographie",
+    "info": "Le mot « geyser » vient du Geysir, une source chaude de ce pays."
+  },
+  {
+    "categorie": "un pays",
+    "reponse": "Madagascar",
+    "accepte": [],
+    "indices": [
+      "Sa monnaie s'appelle l'ariary.",
+      "Les lémuriens n'y vivent à l'état sauvage nulle part ailleurs.",
+      "Sa capitale est Antananarivo.",
+      "Grande île de l'océan Indien, titre d'un film d'animation avec un lion et un zèbre."
+    ],
+    "theme": "géographie",
+    "info": "C'est la quatrième plus grande île du monde, plus grande que la France métropolitaine."
+  },
+  {
+    "categorie": "une ville",
+    "reponse": "Venise",
+    "accepte": [
+      "venezia"
+    ],
+    "indices": [
+      "Le verre de Murano y est fabriqué depuis le Moyen Âge.",
+      "Sa basilique abrite les reliques de saint Marc.",
+      "On y circule en vaporetto.",
+      "Ville italienne des gondoles et des canaux."
+    ],
+    "theme": "géographie",
+    "info": "Elle est bâtie sur plus d'une centaine d'îlots reliés par environ 400 ponts."
+  },
+  {
+    "categorie": "un pays",
+    "reponse": "Australie",
+    "accepte": [
+      "l'australie"
+    ],
+    "indices": [
+      "Sa capitale, Canberra, fut créée de toutes pièces au XXᵉ siècle.",
+      "On y trouve Uluru, monolithe sacré pour les Aborigènes.",
+      "Le koala et l'ornithorynque y vivent à l'état sauvage.",
+      "Pays-continent dont la plus grande ville est Sydney."
+    ],
+    "theme": "géographie",
+    "info": "On y compte plusieurs dizaines de millions de kangourous, plus que d'habitants."
+  },
+  {
+    "categorie": "un fleuve",
+    "reponse": "Nil",
+    "accepte": [
+      "le nil"
+    ],
+    "indices": [
+      "L'une de ses branches principales sort du lac Victoria.",
+      "Le haut barrage d'Assouan régule son cours.",
+      "Ses crues annuelles fertilisaient les terres de l'Égypte antique.",
+      "Fleuve d'Égypte où la fille de Pharaon trouva le petit Moïse."
+    ],
+    "theme": "géographie",
+    "info": "Il se forme à Khartoum par la réunion d'une branche « blanche » et d'une branche « bleue »."
+  },
+  {
+    "categorie": "une montagne",
+    "reponse": "Mont Blanc",
+    "accepte": [
+      "le mont blanc",
+      "montblanc"
+    ],
+    "indices": [
+      "Jacques Balmat et Michel Paccard en atteignirent le sommet en 1786.",
+      "Un tunnel routier de 11,6 km passe sous son massif.",
+      "Il se dresse entre la Haute-Savoie et la vallée d'Aoste.",
+      "Plus haut sommet des Alpes, il domine Chamonix."
+    ],
+    "theme": "géographie",
+    "info": "Son altitude varie de quelques mètres d'une mesure à l'autre selon l'épaisseur de sa calotte de glace."
+  },
+  {
+    "categorie": "un pays",
+    "reponse": "Canada",
+    "accepte": [
+      "le canada"
+    ],
+    "indices": [
+      "Il possède le plus long littoral du monde.",
+      "Le Nunavut, territoire inuit, en fait partie.",
+      "Sa capitale est Ottawa.",
+      "Pays à la feuille d'érable, dont le Québec parle français."
+    ],
+    "theme": "géographie",
+    "info": "Son nom viendrait d'un mot iroquoien, « kanata », qui signifie « village »."
+  },
+  {
+    "categorie": "un pays",
+    "reponse": "Japon",
+    "accepte": [
+      "le japon"
+    ],
+    "indices": [
+      "Le train à grande vitesse shinkansen y circule depuis 1964.",
+      "Kyoto en fut la capitale impériale pendant plus de mille ans.",
+      "Le mont Fuji en est le point culminant.",
+      "Le pays du Soleil-Levant, capitale Tokyo."
+    ],
+    "theme": "géographie",
+    "info": "Son nom local, Nihon ou Nippon, signifie « origine du soleil »."
+  },
+  {
+    "categorie": "un désert",
+    "reponse": "Sahara",
+    "accepte": [
+      "le sahara"
+    ],
+    "indices": [
+      "Il s'étend sur une dizaine de pays, de la Mauritanie à l'Égypte.",
+      "On y distingue l'erg, mer de dunes, et la hamada, plateau rocheux.",
+      "Les Touaregs y vivent depuis des siècles.",
+      "Le plus grand désert chaud du monde, au nord de l'Afrique."
+    ],
+    "theme": "géographie",
+    "info": "Il y a environ 6 000 ans, une grande partie de ce désert était verte, avec lacs et hippopotames."
+  },
+  {
+    "categorie": "une île",
+    "reponse": "Corse",
+    "accepte": [
+      "la corse"
+    ],
+    "indices": [
+      "Le GR20, réputé l'un des plus durs d'Europe, la traverse du nord au sud.",
+      "Ses deux départements ont pour codes 2A et 2B.",
+      "Ajaccio et Bastia en sont les principales villes.",
+      "L'île de Beauté, où naquit Napoléon."
+    ],
+    "theme": "géographie",
+    "info": "Son drapeau représente une tête de Maure au bandeau blanc relevé sur le front."
+  },
+  {
+    "categorie": "une bataille",
+    "reponse": "Waterloo",
+    "accepte": [],
+    "indices": [
+      "Wellington et Blücher y furent vainqueurs.",
+      "Victor Hugo y consacre de longues pages des Misérables.",
+      "Une chanson d'ABBA, gagnante de l'Eurovision 1974, porte son nom.",
+      "Dernière défaite de Napoléon, en Belgique, le 18 juin 1815."
+    ],
+    "theme": "histoire",
+    "info": "Le mot est devenu synonyme de défaite totale, en français comme en anglais."
+  },
+  {
+    "categorie": "un personnage historique",
+    "reponse": "Jeanne d'Arc",
+    "accepte": [
+      "jeanne"
+    ],
+    "indices": [
+      "Elle fut jugée à Rouen par l'évêque Pierre Cauchon.",
+      "Elle était née à Domrémy, en Lorraine.",
+      "Elle fit sacrer Charles VII dans la cathédrale de Reims.",
+      "La Pucelle d'Orléans, brûlée vive en 1431."
+    ],
+    "theme": "histoire",
+    "info": "Réhabilitée en 1456, elle a été canonisée en 1920."
+  },
+  {
+    "categorie": "un navire",
+    "reponse": "Titanic",
+    "accepte": [
+      "le titanic"
+    ],
+    "indices": [
+      "Son capitaine s'appelait Edward Smith.",
+      "Parti de Southampton, il fit escale à Cherbourg puis en Irlande.",
+      "Il sombra dans la nuit du 14 au 15 avril 1912.",
+      "Paquebot réputé insubmersible, coulé après avoir heurté un iceberg."
+    ],
+    "theme": "histoire",
+    "info": "Son épave, coupée en deux, n'a été retrouvée qu'en 1985 par près de 4 000 m de fond."
+  },
+  {
+    "categorie": "un monument disparu",
+    "reponse": "Mur de Berlin",
+    "accepte": [
+      "le mur de berlin",
+      "le mur"
+    ],
+    "indices": [
+      "Les autorités de l'Est l'appelaient « rempart de protection antifasciste ».",
+      "Sa construction commença dans la nuit du 12 au 13 août 1961.",
+      "Checkpoint Charlie en était le plus célèbre point de passage.",
+      "Tombé le 9 novembre 1989, il coupait en deux la capitale allemande."
+    ],
+    "theme": "histoire",
+    "info": "Mstislav Rostropovitch vint jouer du violoncelle au pied de ses ruines dès le 11 novembre 1989."
+  },
+  {
+    "categorie": "un roi de France",
+    "reponse": "Louis XIV",
+    "accepte": [
+      "louis 14"
+    ],
+    "indices": [
+      "Il révoqua l'édit de Nantes en 1685.",
+      "Il gouverna seul à partir de la mort de Mazarin, en 1661.",
+      "Son règne de 72 ans est le plus long de l'histoire de France.",
+      "Le Roi-Soleil, qui fit bâtir le château de Versailles."
+    ],
+    "theme": "histoire",
+    "info": "Il devint roi à l'âge de 4 ans, à la mort de son père Louis XIII."
+  },
+  {
+    "categorie": "un personnage historique",
+    "reponse": "Cléopâtre",
+    "accepte": [
+      "cleopatre"
+    ],
+    "indices": [
+      "Elle appartenait à la dynastie des Ptolémées, d'origine macédonienne.",
+      "Elle eut de Jules César un fils surnommé Césarion.",
+      "Alliée de Marc Antoine, elle fut vaincue par Octave à Actium.",
+      "Dernière reine d'Égypte, morte, dit-on, de la morsure d'un aspic."
+    ],
+    "theme": "histoire",
+    "info": "Elle vécut plus près dans le temps de l'invention de l'iPhone que de la construction de la pyramide de Khéops."
+  },
+  {
+    "categorie": "une ville antique",
+    "reponse": "Pompéi",
+    "accepte": [
+      "pompei",
+      "pompeii"
+    ],
+    "indices": [
+      "Ses fouilles commencèrent au milieu du XVIIIᵉ siècle.",
+      "On y a retrouvé une mosaïque « Cave canem » (« Attention au chien »).",
+      "Ville romaine de Campanie, près de Naples.",
+      "Ensevelie sous les cendres du Vésuve en l'an 79."
+    ],
+    "theme": "histoire",
+    "info": "Les moulages de ses victimes ont été obtenus en coulant du plâtre dans les vides laissés par les corps."
+  },
+  {
+    "categorie": "une bataille",
+    "reponse": "Marignan",
+    "accepte": [
+      "marignano"
+    ],
+    "indices": [
+      "François Iᵉʳ y aurait été armé chevalier par Bayard.",
+      "Elle opposa les Français aux redoutables mercenaires suisses.",
+      "Elle eut lieu près de Milan.",
+      "La bataille de 1515, la date la plus connue des écoliers français."
+    ],
+    "theme": "histoire",
+    "info": "Après cette défaite, les cantons suisses signèrent avec la France une « paix perpétuelle »."
+  },
+  {
+    "categorie": "un personnage historique",
+    "reponse": "Neil Armstrong",
+    "accepte": [
+      "armstrong"
+    ],
+    "indices": [
+      "Il avait été pilote d'essai sur l'avion-fusée X-15.",
+      "Il commandait la mission Apollo 11.",
+      "« C'est un petit pas pour l'homme, un bond de géant pour l'humanité. »",
+      "Premier homme à marcher sur la Lune, en juillet 1969."
+    ],
+    "theme": "histoire",
+    "info": "Son coéquipier Buzz Aldrin, presbytérien, prit la communion sur la Lune avant de sortir."
+  },
+  {
+    "categorie": "un personnage historique",
+    "reponse": "Charlemagne",
+    "accepte": [],
+    "indices": [
+      "Il fit d'Aix-la-Chapelle sa résidence favorite.",
+      "Il fut couronné empereur à Rome le jour de Noël de l'an 800.",
+      "Il était le fils de Pépin le Bref.",
+      "L'empereur « à la barbe fleurie », réputé avoir « inventé l'école »."
+    ],
+    "theme": "histoire",
+    "info": "Selon son biographe Éginhard, il s'exerçait à écrire mais n'y parvint jamais vraiment."
+  },
+  {
+    "categorie": "un élément chimique",
+    "reponse": "Oxygène",
+    "accepte": [
+      "oxygene",
+      "o2",
+      "dioxygene"
+    ],
+    "indices": [
+      "Son numéro atomique est 8.",
+      "C'est Lavoisier qui lui donna son nom.",
+      "Il représente environ 21 % de l'air que nous respirons.",
+      "Le gaz indispensable à notre respiration."
+    ],
+    "theme": "sciences",
+    "info": "C'est l'élément le plus abondant de la croûte terrestre, en masse."
+  },
+  {
+    "categorie": "une planète",
+    "reponse": "Mars",
+    "accepte": [],
+    "indices": [
+      "Ses deux petites lunes s'appellent Phobos et Déimos.",
+      "Olympus Mons, le plus haut volcan connu du système solaire, s'y trouve.",
+      "Les rovers Curiosity et Perseverance l'explorent.",
+      "La planète rouge, quatrième à partir du Soleil."
+    ],
+    "theme": "sciences",
+    "info": "Sa couleur vient de l'oxyde de fer, autrement dit de la rouille, qui couvre son sol."
+  },
+  {
+    "categorie": "une molécule",
+    "reponse": "ADN",
+    "accepte": [
+      "acide desoxyribonucleique"
+    ],
+    "indices": [
+      "Rosalind Franklin en obtint un célèbre cliché aux rayons X, la « photo 51 ».",
+      "Watson et Crick décrivirent sa structure en 1953.",
+      "Ses quatre bases sont notées A, T, C et G.",
+      "Molécule en double hélice qui porte notre patrimoine génétique."
+    ],
+    "theme": "sciences",
+    "info": "Déroulé, celui d'une seule de nos cellules mesurerait environ deux mètres."
+  },
+  {
+    "categorie": "un phénomène",
+    "reponse": "Photosynthèse",
+    "accepte": [
+      "photosynthese"
+    ],
+    "indices": [
+      "Elle se déroule dans les chloroplastes.",
+      "Elle transforme le dioxyde de carbone et l'eau en sucres.",
+      "Elle libère dans l'air le dioxygène que nous respirons.",
+      "Processus par lequel les plantes vertes se nourrissent grâce à la lumière."
+    ],
+    "theme": "sciences",
+    "info": "Une grande partie de l'oxygène de la planète est produite par le plancton des océans."
+  },
+  {
+    "categorie": "un médicament",
+    "reponse": "Pénicilline",
+    "accepte": [
+      "penicilline"
+    ],
+    "indices": [
+      "Une moisissure de culture contaminée fit mourir des bactéries dans une boîte de Petri.",
+      "Sa découverte date de 1928.",
+      "Alexander Fleming en est le découvreur.",
+      "Le premier antibiotique de l'histoire."
+    ],
+    "theme": "sciences",
+    "info": "Elle ne fut produite en masse qu'à partir de la Seconde Guerre mondiale."
+  },
+  {
+    "categorie": "un phénomène",
+    "reponse": "Arc-en-ciel",
+    "accepte": [
+      "arc en ciel"
+    ],
+    "indices": [
+      "Le secondaire, plus pâle, a ses couleurs inversées.",
+      "Descartes puis Newton en donnèrent l'explication.",
+      "Il résulte de la dispersion de la lumière du soleil dans des gouttes d'eau.",
+      "Signe de l'alliance après le Déluge, il montre sept couleurs."
+    ],
+    "theme": "sciences",
+    "info": "On ne peut jamais l'atteindre : il se déplace avec l'observateur."
+  },
+  {
+    "categorie": "une planète",
+    "reponse": "Jupiter",
+    "accepte": [],
+    "indices": [
+      "Sa Grande Tache rouge est une tempête observée depuis des siècles.",
+      "Galilée découvrit ses quatre plus grandes lunes en 1610.",
+      "Io, Europe, Ganymède et Callisto tournent autour d'elle.",
+      "La plus grosse planète du système solaire."
+    ],
+    "theme": "sciences",
+    "info": "Elle porte le nom du roi des dieux romains, équivalent de Zeus."
+  },
+  {
+    "categorie": "une théorie scientifique",
+    "reponse": "Big Bang",
+    "accepte": [
+      "big-bang",
+      "bigbang"
+    ],
+    "indices": [
+      "Le chanoine belge Georges Lemaître en proposa le premier l'idée.",
+      "Le fond diffus cosmologique en serait une trace encore visible.",
+      "Il se serait produit il y a environ 13,8 milliards d'années.",
+      "Le nom de l'explosion originelle de l'Univers, et d'une série sur des physiciens geeks."
+    ],
+    "theme": "sciences",
+    "info": "Son nom fut lancé en 1949 à la radio par l'astronome Fred Hoyle, qui ne croyait pas à cette théorie."
+  },
+  {
+    "categorie": "une cellule",
+    "reponse": "Neurone",
+    "accepte": [
+      "neurones"
+    ],
+    "indices": [
+      "Ses prolongements s'appellent les dendrites et l'axone.",
+      "Le cerveau humain en compte environ 86 milliards.",
+      "Il transmet l'influx nerveux.",
+      "La cellule de base du système nerveux."
+    ],
+    "theme": "sciences",
+    "info": "Ils communiquent entre eux par des jonctions appelées synapses."
+  },
+  {
+    "categorie": "un animal",
+    "reponse": "Pieuvre",
+    "accepte": [
+      "poulpe"
+    ],
+    "indices": [
+      "Elle possède trois cœurs et un sang bleu.",
+      "Elle peut changer de couleur et de texture en un instant.",
+      "Elle projette un nuage d'encre pour s'enfuir.",
+      "Mollusque à huit bras couverts de ventouses."
+    ],
+    "theme": "nature",
+    "info": "Les deux tiers de ses neurones se trouvent dans ses bras."
+  },
+  {
+    "categorie": "un animal",
+    "reponse": "Ornithorynque",
+    "accepte": [
+      "ornithorynque"
+    ],
+    "indices": [
+      "Le mâle porte un ergot venimeux sur les pattes arrière.",
+      "Il chasse les yeux fermés en détectant les champs électriques avec son bec.",
+      "C'est un mammifère qui pond des œufs.",
+      "Animal australien au bec de canard et à la queue de castor."
+    ],
+    "theme": "nature",
+    "info": "Les premiers naturalistes européens crurent à un canular fait de morceaux cousus."
+  },
+  {
+    "categorie": "un animal",
+    "reponse": "Girafe",
+    "accepte": [
+      "la girafe"
+    ],
+    "indices": [
+      "Elle a sept vertèbres cervicales, exactement comme nous.",
+      "Sa langue bleu-noir mesure environ 50 cm.",
+      "Les dessins de son pelage sont uniques à chaque individu.",
+      "Le plus grand animal terrestre, au très long cou."
+    ],
+    "theme": "nature",
+    "info": "Pour boire, elle doit écarter les pattes avant, une position qui la rend vulnérable."
+  },
+  {
+    "categorie": "un animal",
+    "reponse": "Abeille",
+    "accepte": [
+      "abeilles"
+    ],
+    "indices": [
+      "Elle indique la direction des fleurs par une danse en forme de huit.",
+      "Elle récolte la propolis, une résine qui protège sa demeure.",
+      "L'ouvrière meurt souvent après avoir piqué un mammifère.",
+      "Insecte rayé qui fabrique le miel."
+    ],
+    "theme": "nature",
+    "info": "Pour produire un kilo de miel, une colonie doit visiter des millions de fleurs."
+  },
+  {
+    "categorie": "un animal",
+    "reponse": "Baleine bleue",
+    "accepte": [
+      "rorqual bleu"
+    ],
+    "indices": [
+      "Son cœur pèse plusieurs centaines de kilos.",
+      "Elle se nourrit presque uniquement de krill.",
+      "Ses vocalises peuvent porter à des centaines de kilomètres.",
+      "Le plus grand animal ayant jamais vécu sur Terre."
+    ],
+    "theme": "nature",
+    "info": "Elle peut dépasser 30 m de long, plus que n'importe quel dinosaure connu."
+  },
+  {
+    "categorie": "un arbre",
+    "reponse": "Chêne",
+    "accepte": [
+      "chene"
+    ],
+    "indices": [
+      "Les galles de ses feuilles servaient à fabriquer l'encre des manuscrits.",
+      "Saint Louis rendait la justice sous l'un d'eux, à Vincennes.",
+      "Les tonneaux à vin sont le plus souvent faits de son bois.",
+      "Arbre dont le fruit est le gland."
+    ],
+    "theme": "nature",
+    "info": "Abraham s'installa près des « chênes de Mamré », à Hébron."
+  },
+  {
+    "categorie": "un animal",
+    "reponse": "Caméléon",
+    "accepte": [
+      "cameleon"
+    ],
+    "indices": [
+      "Ses yeux bougent indépendamment l'un de l'autre.",
+      "Sa langue projetée peut dépasser la longueur de son corps.",
+      "Près de la moitié des espèces vivent à Madagascar.",
+      "Lézard célèbre pour changer de couleur."
+    ],
+    "theme": "nature",
+    "info": "Il change surtout de couleur pour communiquer ou réguler sa température, pas pour se camoufler."
+  },
+  {
+    "categorie": "une plante",
+    "reponse": "Tournesol",
+    "accepte": [
+      "tournesols"
+    ],
+    "indices": [
+      "Ses graines sont disposées en spirales qui suivent la suite de Fibonacci.",
+      "Van Gogh en a peint plusieurs bouquets dans un vase.",
+      "Jeune, sa fleur suit la course du soleil dans la journée.",
+      "Grande fleur jaune dont on tire une huile de cuisine."
+    ],
+    "theme": "nature",
+    "info": "Sa « fleur » est en réalité un capitule formé de centaines de petites fleurs."
+  },
+  {
+    "categorie": "un animal",
+    "reponse": "Saumon",
+    "accepte": [
+      "saumons"
+    ],
+    "indices": [
+      "C'est un poisson anadrome : il naît en eau douce et grandit en mer.",
+      "Il remonte la rivière de sa naissance pour s'y reproduire.",
+      "Les grizzlis l'attrapent en plein saut dans les cascades.",
+      "Poisson à chair rose qu'on mange fumé à Noël."
+    ],
+    "theme": "nature",
+    "info": "Il retrouverait sa rivière natale en partie grâce à l'odorat."
+  },
+  {
+    "categorie": "un arbre",
+    "reponse": "Séquoia",
+    "accepte": [
+      "sequoia"
+    ],
+    "indices": [
+      "Son écorce épaisse et spongieuse le protège des incendies.",
+      "Son nom rendrait hommage à Sequoyah, créateur de l'alphabet cherokee.",
+      "Les plus grands spécimens vivent en Californie.",
+      "Arbre géant américain dont certains dépassent 100 mètres."
+    ],
+    "theme": "nature",
+    "info": "Certains spécimens géants ont plus de 3 000 ans."
+  },
+  {
+    "categorie": "un film",
+    "reponse": "Le Roi lion",
+    "accepte": [
+      "roi lion"
+    ],
+    "indices": [
+      "Hans Zimmer en signa la musique, Elton John les chansons.",
+      "Son scénario s'inspire en partie de Hamlet.",
+      "On y chante « Hakuna Matata ».",
+      "Dessin animé Disney où Simba doit succéder à son père Mufasa."
+    ],
+    "theme": "cinéma",
+    "info": "La version française de la chanson phare s'intitule « L'Histoire de la vie »."
+  },
+  {
+    "categorie": "une saga de films",
+    "reponse": "Star Wars",
+    "accepte": [
+      "la guerre des etoiles"
+    ],
+    "indices": [
+      "Le premier film tourné a pour sous-titre « Un nouvel espoir ».",
+      "Le petit maître Yoda y enseigne la Force.",
+      "« Je suis ton père. »",
+      "Saga de George Lucas avec Luke Skywalker et Dark Vador."
+    ],
+    "theme": "cinéma",
+    "info": "En VO, la célèbre réplique est « No, I am your father » : il n'y a pas de « Luke »."
+  },
+  {
+    "categorie": "un film",
+    "reponse": "Les Visiteurs",
+    "accepte": [
+      "visiteurs"
+    ],
+    "indices": [
+      "Réalisé par Jean-Marie Poiré, il sortit en 1993.",
+      "Tout part d'une potion ratée par un enchanteur.",
+      "On y entend « Okayyy ! » et « Messire ! ».",
+      "Godefroy de Montmirail et Jacquouille atterrissent au XXᵉ siècle."
+    ],
+    "theme": "cinéma",
+    "info": "Il attira près de 14 millions de spectateurs en France."
+  },
+  {
+    "categorie": "un film",
+    "reponse": "Bienvenue chez les Ch'tis",
+    "accepte": [
+      "les chtis",
+      "chtis",
+      "bienvenue chez les chtis"
+    ],
+    "indices": [
+      "Un directeur de poste est muté de Salon-de-Provence à Bergues.",
+      "Il dépassa les 20 millions d'entrées en France en 2008.",
+      "Dany Boon y joue le facteur Antoine Bailleul.",
+      "Comédie où Kad Merad découvre le Nord, le maroilles et le patois local."
+    ],
+    "theme": "cinéma",
+    "info": "Il resta le plus gros succès d'un film français en salles en France pendant des années."
+  },
+  {
+    "categorie": "un personnage de fiction",
+    "reponse": "Harry Potter",
+    "accepte": [
+      "harry",
+      "potter"
+    ],
+    "indices": [
+      "Son parrain s'appelle Sirius Black.",
+      "Il est attrapeur dans l'équipe de Quidditch de Gryffondor.",
+      "Il porte une cicatrice en forme d'éclair sur le front.",
+      "Jeune sorcier à lunettes de Poudlard, créé par J.K. Rowling."
+    ],
+    "theme": "cinéma",
+    "info": "Le premier tome fut refusé par une douzaine d'éditeurs avant d'être publié en 1997."
+  },
+  {
+    "categorie": "un film",
+    "reponse": "Jurassic Park",
+    "accepte": [],
+    "indices": [
+      "Il est adapté d'un roman de Michael Crichton.",
+      "Le mathématicien Ian Malcolm y parle de la théorie du chaos.",
+      "Un verre d'eau qui tremble annonce l'arrivée d'un T. rex.",
+      "Film de Spielberg où des dinosaures clonés s'échappent sur une île."
+    ],
+    "theme": "cinéma",
+    "info": "Le rugissement du T. rex mélange notamment des cris d'éléphanteau, de tigre et d'alligator."
+  },
+  {
+    "categorie": "une saga de films",
+    "reponse": "Le Seigneur des anneaux",
+    "accepte": [
+      "seigneur des anneaux"
+    ],
+    "indices": [
+      "Howard Shore en a composé la musique.",
+      "Peter Jackson l'a tourné en Nouvelle-Zélande.",
+      "On y croise Gandalf, Aragorn et Legolas.",
+      "Frodon doit jeter le bijou maléfique de Sauron dans la Montagne du Destin."
+    ],
+    "theme": "cinéma",
+    "info": "Son dernier volet a remporté 11 Oscars, un record partagé avec Ben-Hur et Titanic."
+  },
+  {
+    "categorie": "un personnage de BD",
+    "reponse": "Astérix",
+    "accepte": [
+      "asterix"
+    ],
+    "indices": [
+      "Il est né en 1959 dans le premier numéro du journal Pilote.",
+      "Il fut créé par René Goscinny et Albert Uderzo.",
+      "Son village résiste encore et toujours à l'envahisseur.",
+      "Petit Gaulois moustachu, ami d'Obélix, qui boit de la potion magique."
+    ],
+    "theme": "cinéma",
+    "info": "Le premier satellite français, lancé en 1965, porte son nom."
+  },
+  {
+    "categorie": "un film",
+    "reponse": "Forrest Gump",
+    "accepte": [
+      "forrest"
+    ],
+    "indices": [
+      "Le héros reçoit la médaille d'honneur pour son héroïsme au Vietnam.",
+      "Il traverse les États-Unis en courant pendant plus de trois ans.",
+      "Tom Hanks y tient le rôle-titre en 1994.",
+      "« La vie, c'est comme une boîte de chocolats. »"
+    ],
+    "theme": "cinéma",
+    "info": "Il a remporté six Oscars, dont celui du meilleur film."
+  },
+  {
+    "categorie": "une série",
+    "reponse": "Friends",
+    "accepte": [],
+    "indices": [
+      "Le café où se retrouvent les héros s'appelle Central Perk.",
+      "Ross et Rachel se disputent pour savoir s'ils « faisaient une pause ».",
+      "Six jeunes New-Yorkais, dix saisons de 1994 à 2004.",
+      "Sitcom culte avec Jennifer Aniston, Matthew Perry et Lisa Kudrow."
+    ],
+    "theme": "cinéma",
+    "info": "Le dernier épisode a été regardé par plus de 50 millions d'Américains."
+  },
+  {
+    "categorie": "une série",
+    "reponse": "Kaamelott",
+    "accepte": [],
+    "indices": [
+      "Alexandre Astier en est le créateur et l'interprète principal.",
+      "Elle débuta sur M6 en 2005 en format court de quelques minutes.",
+      "Perceval y répète « C'est pas faux ! ».",
+      "Série comique sur le roi Arthur et les chevaliers de la Table ronde."
+    ],
+    "theme": "cinéma",
+    "info": "Elle s'est prolongée au cinéma avec un premier film sorti en 2021."
+  },
+  {
+    "categorie": "un compositeur",
+    "reponse": "Mozart",
+    "accepte": [
+      "wolfgang amadeus mozart"
+    ],
+    "indices": [
+      "Il mourut à Vienne à 35 ans, en laissant un Requiem inachevé.",
+      "Il était né à Salzbourg en 1756.",
+      "Il composa l'opéra La Flûte enchantée.",
+      "Enfant prodige, auteur de « Une petite musique de nuit »."
+    ],
+    "theme": "musique",
+    "info": "Il a composé plus de 600 œuvres en à peine 35 ans de vie."
+  },
+  {
+    "categorie": "un compositeur",
+    "reponse": "Beethoven",
+    "accepte": [
+      "ludwig van beethoven"
+    ],
+    "indices": [
+      "Il était né à Bonn en 1770.",
+      "Il composa neuf symphonies.",
+      "Devenu sourd, il continua de composer jusqu'à sa mort.",
+      "Sa Neuvième contient l'« Ode à la joie », hymne européen."
+    ],
+    "theme": "musique",
+    "info": "Il dédia d'abord sa 3ᵉ symphonie à Bonaparte, avant de rayer la dédicace avec colère."
+  },
+  {
+    "categorie": "une chanteuse",
+    "reponse": "Édith Piaf",
+    "accepte": [
+      "piaf",
+      "edith piaf"
+    ],
+    "indices": [
+      "Elle s'appelait en réalité Édith Giovanna Gassion.",
+      "Le boxeur Marcel Cerdan fut son grand amour.",
+      "On la surnommait « la Môme ».",
+      "Elle chanta « La Vie en rose » et « Non, je ne regrette rien »."
+    ],
+    "theme": "musique",
+    "info": "Son nom de scène vient d'un mot d'argot parisien qui désigne un moineau."
+  },
+  {
+    "categorie": "un chanteur",
+    "reponse": "Johnny Hallyday",
+    "accepte": [
+      "johnny",
+      "hallyday"
+    ],
+    "indices": [
+      "Il est né Jean-Philippe Smet.",
+      "Il épousa Sylvie Vartan en 1965.",
+      "On le surnommait « l'idole des jeunes ».",
+      "Rockeur français de « Que je t'aime » et « Allumer le feu »."
+    ],
+    "theme": "musique",
+    "info": "Des centaines de milliers de personnes ont assisté à son hommage populaire à Paris en 2017."
+  },
+  {
+    "categorie": "un groupe",
+    "reponse": "Les Beatles",
+    "accepte": [
+      "beatles",
+      "the beatles"
+    ],
+    "indices": [
+      "Leur premier batteur s'appelait Pete Best.",
+      "Ils ont enregistré la plupart de leurs albums aux studios d'Abbey Road.",
+      "« Yellow Submarine », « Hey Jude », « Let It Be ».",
+      "Les quatre garçons de Liverpool, avec John Lennon et Paul McCartney."
+    ],
+    "theme": "musique",
+    "info": "Leur dernier concert public eut lieu sur le toit de leur maison de disques à Londres, en 1969."
+  },
+  {
+    "categorie": "un instrument de musique",
+    "reponse": "Violon",
+    "accepte": [
+      "le violon"
+    ],
+    "indices": [
+      "Antonio Stradivari en a fabriqué les plus célèbres.",
+      "Il possède quatre cordes accordées en quintes.",
+      "Paganini en était un virtuose légendaire.",
+      "Instrument à archet que l'on tient sous le menton."
+    ],
+    "theme": "musique",
+    "info": "Un « violon d'Ingres » désigne un loisir, car le peintre Ingres en jouait avec passion."
+  },
+  {
+    "categorie": "un instrument de musique",
+    "reponse": "Orgue",
+    "accepte": [
+      "l'orgue",
+      "orgues"
+    ],
+    "indices": [
+      "Ses tuyaux sont regroupés en jeux que l'on active avec des registres.",
+      "Jean-Sébastien Bach en était un virtuose.",
+      "On en joue avec plusieurs claviers et un pédalier.",
+      "Le grand instrument à tuyaux des églises et des cathédrales."
+    ],
+    "theme": "musique",
+    "info": "Mozart l'appelait « le roi des instruments »."
+  },
+  {
+    "categorie": "un groupe",
+    "reponse": "Queen",
+    "accepte": [],
+    "indices": [
+      "Leur guitariste, Brian May, est docteur en astrophysique.",
+      "Leur prestation au Live Aid en 1985 est restée légendaire.",
+      "« Bohemian Rhapsody », « Don't Stop Me Now ».",
+      "Groupe de Freddie Mercury, auteur de « We Will Rock You »."
+    ],
+    "theme": "musique",
+    "info": "Freddie Mercury, né à Zanzibar, s'appelait en réalité Farrokh Bulsara."
+  },
+  {
+    "categorie": "un chanteur",
+    "reponse": "Stromae",
+    "accepte": [],
+    "indices": [
+      "Son nom de scène est le verlan de « maestro ».",
+      "Ce chanteur belge s'appelle en réalité Paul Van Haver.",
+      "Il chante « Papaoutai » et « Formidable ».",
+      "Il a fait danser toute l'Europe avec « Alors on danse »."
+    ],
+    "theme": "musique",
+    "info": "Son père, rwandais, est mort pendant le génocide de 1994, ce qu'évoque « Papaoutai »."
+  },
+  {
+    "categorie": "un chanteur",
+    "reponse": "Michael Jackson",
+    "accepte": [
+      "jackson",
+      "mickael jackson"
+    ],
+    "indices": [
+      "Il débuta enfant avec ses frères dans un groupe de la Motown.",
+      "Son album Thriller est l'un des plus vendus de l'histoire.",
+      "Il popularisa le moonwalk.",
+      "Le « roi de la pop », au gant blanc pailleté."
+    ],
+    "theme": "musique",
+    "info": "Le clip de « Thriller » dure près de 14 minutes, comme un petit film."
+  },
+  {
+    "categorie": "un personnage de jeu vidéo",
+    "reponse": "Mario",
+    "accepte": [
+      "super mario"
+    ],
+    "indices": [
+      "Il apparut en 1981 dans Donkey Kong sous le nom de Jumpman.",
+      "Il fut créé par Shigeru Miyamoto.",
+      "Son frère s'appelle Luigi.",
+      "Plombier moustachu de Nintendo qui sauve la princesse Peach."
+    ],
+    "theme": "jeux vidéo",
+    "info": "Son prénom viendrait de Mario Segale, propriétaire de l'entrepôt de Nintendo aux États-Unis."
+  },
+  {
+    "categorie": "un jeu vidéo",
+    "reponse": "Tetris",
+    "accepte": [],
+    "indices": [
+      "Il fut créé en 1984 par le Soviétique Alekseï Pajitnov.",
+      "Il était fourni avec la Game Boy en 1989.",
+      "Ses sept pièces sont formées chacune de quatre carrés.",
+      "Jeu où l'on empile des blocs qui tombent pour compléter des lignes."
+    ],
+    "theme": "jeux vidéo",
+    "info": "Son créateur n'a touché de droits sur son jeu qu'à partir de 1996."
+  },
+  {
+    "categorie": "un personnage de jeu vidéo",
+    "reponse": "Pac-Man",
+    "accepte": [
+      "pacman"
+    ],
+    "indices": [
+      "Il fut créé en 1980 par Toru Iwatani.",
+      "Ses ennemis s'appellent Blinky, Pinky, Inky et Clyde.",
+      "Il avale des pastilles dans un labyrinthe.",
+      "Boule jaune à grande bouche poursuivie par des fantômes."
+    ],
+    "theme": "jeux vidéo",
+    "info": "Sa forme aurait été inspirée par une pizza à laquelle il manquait une part."
+  },
+  {
+    "categorie": "un jeu vidéo",
+    "reponse": "Pokémon",
+    "accepte": [
+      "pokemon"
+    ],
+    "indices": [
+      "Les premiers jeux sortirent sur Game Boy au Japon en 1996.",
+      "Le professeur Chen remet au héros sa première créature.",
+      "Son slogan : « Attrapez-les tous ! »",
+      "Pikachu en est la mascotte."
+    ],
+    "theme": "jeux vidéo",
+    "info": "Son nom est la contraction de « Pocket Monsters », « monstres de poche »."
+  },
+  {
+    "categorie": "un jeu vidéo",
+    "reponse": "Minecraft",
+    "accepte": [],
+    "indices": [
+      "Il fut créé par le Suédois Markus Persson, dit Notch.",
+      "Microsoft l'a racheté en 2014 pour 2,5 milliards de dollars.",
+      "Des Creepers verts explosent quand ils s'approchent du joueur.",
+      "Jeu tout en cubes où l'on creuse, récolte et construit."
+    ],
+    "theme": "jeux vidéo",
+    "info": "Il est l'un des jeux vidéo les plus vendus de tous les temps."
+  },
+  {
+    "categorie": "une série de jeux vidéo",
+    "reponse": "Zelda",
+    "accepte": [
+      "the legend of zelda",
+      "legend of zelda"
+    ],
+    "indices": [
+      "Le premier épisode sortit au Japon en 1986.",
+      "Le méchant récurrent s'appelle Ganon.",
+      "On y cherche les morceaux de la Triforce.",
+      "Série de Nintendo où Link, en tunique verte, sauve une princesse."
+    ],
+    "theme": "jeux vidéo",
+    "info": "Beaucoup de joueurs croient que le héros porte le nom du titre, alors que c'est celui de la princesse."
+  },
+  {
+    "categorie": "un personnage de jeu vidéo",
+    "reponse": "Sonic",
+    "accepte": [],
+    "indices": [
+      "Il fut créé par Sega en 1991 pour concurrencer Nintendo.",
+      "Son acolyte est un renard à deux queues nommé Tails.",
+      "Il ramasse des anneaux d'or.",
+      "Hérisson bleu ultra-rapide."
+    ],
+    "theme": "jeux vidéo",
+    "info": "Son ennemi juré est le docteur Robotnik, aussi appelé Eggman."
+  },
+  {
+    "categorie": "un personnage de jeu vidéo",
+    "reponse": "Lara Croft",
+    "accepte": [
+      "lara"
+    ],
+    "indices": [
+      "Elle fut créée en 1996 par le studio britannique Core Design.",
+      "Angelina Jolie l'a incarnée au cinéma.",
+      "Elle est l'héroïne de Tomb Raider.",
+      "Aventurière archéologue armée de deux pistolets."
+    ],
+    "theme": "jeux vidéo",
+    "info": "Elle est l'une des premières héroïnes féminines majeures du jeu vidéo."
+  },
+  {
+    "categorie": "un jeu vidéo",
+    "reponse": "Fortnite",
+    "accepte": [],
+    "indices": [
+      "Il est développé par Epic Games.",
+      "On y fait des danses appelées « emotes ».",
+      "Cent joueurs sautent d'un bus volant au-dessus d'une île.",
+      "Battle royale où l'on construit des murs pour se protéger, star des ados."
+    ],
+    "theme": "jeux vidéo",
+    "info": "Des concerts virtuels y ont réuni des millions de spectateurs en même temps."
+  },
+  {
+    "categorie": "une compétition sportive",
+    "reponse": "Tour de France",
+    "accepte": [
+      "le tour"
+    ],
+    "indices": [
+      "Il fut créé en 1903 par Henri Desgrange.",
+      "Son maillot à pois récompense le meilleur grimpeur.",
+      "Il s'achève traditionnellement sur les Champs-Élysées.",
+      "La Grande Boucle, course cycliste de juillet."
+    ],
+    "theme": "sport",
+    "info": "Le maillot jaune doit sa couleur au papier du journal L'Auto, qui organisait la course."
+  },
+  {
+    "categorie": "un sportif",
+    "reponse": "Zinédine Zidane",
+    "accepte": [
+      "zidane"
+    ],
+    "indices": [
+      "Il commença sa carrière professionnelle à l'AS Cannes.",
+      "Il a entraîné le Real Madrid.",
+      "Il marqua deux buts de la tête en finale de la Coupe du monde 1998.",
+      "« Zizou », exclu en finale du Mondial 2006 pour un coup de tête."
+    ],
+    "theme": "sport",
+    "info": "Il a grandi dans le quartier de la Castellane, à Marseille."
+  },
+  {
+    "categorie": "une compétition sportive",
+    "reponse": "Roland-Garros",
+    "accepte": [
+      "roland garros"
+    ],
+    "indices": [
+      "Il porte le nom du premier aviateur à avoir traversé la Méditerranée.",
+      "Son court central s'appelle Philippe-Chatrier.",
+      "Rafael Nadal y a remporté 14 titres en simple.",
+      "Tournoi du Grand Chelem sur terre battue, à Paris."
+    ],
+    "theme": "sport",
+    "info": "La terre battue y est en réalité de la brique pilée posée sur du calcaire."
+  },
+  {
+    "categorie": "une compétition sportive",
+    "reponse": "Jeux olympiques",
+    "accepte": [
+      "jo",
+      "olympiades"
+    ],
+    "indices": [
+      "Pierre de Coubertin les a fait renaître à la fin du XIXᵉ siècle.",
+      "Leur devise : « Plus vite, plus haut, plus fort ».",
+      "Leur flamme est allumée en Grèce grâce aux rayons du soleil.",
+      "Compétition aux cinq anneaux, tous les quatre ans."
+    ],
+    "theme": "sport",
+    "info": "Les premiers de l'ère moderne eurent lieu à Athènes en 1896."
+  },
+  {
+    "categorie": "un sport",
+    "reponse": "Rugby",
+    "accepte": [
+      "le rugby"
+    ],
+    "indices": [
+      "Le Tournoi des Six Nations en est la grande compétition européenne.",
+      "On y marque des essais et des transformations.",
+      "Selon la légende, William Webb Ellis le créa en courant ballon en main.",
+      "Sport au ballon ovale, avec mêlées et touches."
+    ],
+    "theme": "sport",
+    "info": "Il porte le nom d'une école anglaise, et sa Coupe du monde celui de William Webb Ellis."
+  },
+  {
+    "categorie": "un sportif",
+    "reponse": "Usain Bolt",
+    "accepte": [
+      "bolt"
+    ],
+    "indices": [
+      "Il a remporté le 100 m olympique en 2008, 2012 et 2016.",
+      "Il est jamaïcain.",
+      "Sa pose de l'archer, bras tendu vers le ciel, est célèbre.",
+      "Sprinteur qui courut le 100 m en 9 s 58 en 2009, à Berlin."
+    ],
+    "theme": "sport",
+    "info": "Sa pointe de vitesse a dépassé les 44 km/h."
+  },
+  {
+    "categorie": "une épreuve sportive",
+    "reponse": "Marathon",
+    "accepte": [
+      "le marathon"
+    ],
+    "indices": [
+      "Sa distance de 42,195 km fut fixée aux Jeux de Londres de 1908.",
+      "Selon la légende, un messager courut annoncer une victoire grecque à Athènes.",
+      "Ceux de New York, Berlin et Paris sont parmi les plus célèbres.",
+      "Course à pied de plus de 42 km."
+    ],
+    "theme": "sport",
+    "info": "La distance de 1908 permettait de partir du château de Windsor et d'arriver devant la loge royale."
+  },
+  {
+    "categorie": "un sportif",
+    "reponse": "Michael Jordan",
+    "accepte": [
+      "jordan"
+    ],
+    "indices": [
+      "Il interrompit sa carrière pour jouer au baseball en 1994.",
+      "Il remporta six titres NBA avec les Chicago Bulls.",
+      "Une marque de baskets Nike porte son nom et sa silhouette.",
+      "Légende du basket américain, numéro 23."
+    ],
+    "theme": "sport",
+    "info": "Il fut écarté de l'équipe première de son lycée la première année, ce qui le motiva."
+  },
+  {
+    "categorie": "un sport",
+    "reponse": "Pétanque",
+    "accepte": [
+      "petanque"
+    ],
+    "indices": [
+      "Elle aurait été inventée à La Ciotat en 1907.",
+      "« Tu tires ou tu pointes ? »",
+      "On vise le cochonnet.",
+      "Jeu de boules en métal des places de village du Midi."
+    ],
+    "theme": "sport",
+    "info": "Faire « Fanny », c'est perdre 13 à 0, et embrasser le postérieur d'une Fanny en effigie."
+  },
+  {
+    "categorie": "une invention",
+    "reponse": "Imprimerie",
+    "accepte": [
+      "l'imprimerie"
+    ],
+    "indices": [
+      "Elle utilisait des caractères mobiles en métal.",
+      "Le premier grand ouvrage réalisé fut une Bible, vers 1455.",
+      "Gutenberg la mit au point à Mayence.",
+      "Invention qui permit de reproduire les livres sans les recopier à la main."
+    ],
+    "theme": "inventions",
+    "info": "La Bible de Gutenberg compte 42 lignes par page ; il en reste moins d'une cinquantaine d'exemplaires."
+  },
+  {
+    "categorie": "une invention",
+    "reponse": "Téléphone",
+    "accepte": [
+      "telephone"
+    ],
+    "indices": [
+      "Graham Bell en déposa le brevet en 1876.",
+      "L'Italien Antonio Meucci en revendiquait la paternité.",
+      "On a longtemps composé les numéros en tournant un cadran.",
+      "On décroche le combiné et on dit « Allô ? »."
+    ],
+    "theme": "inventions",
+    "info": "Graham Bell proposait qu'on réponde « Ahoy ! » plutôt que « Allô »."
+  },
+  {
+    "categorie": "une invention",
+    "reponse": "Ampoule",
+    "accepte": [
+      "ampoule electrique",
+      "l'ampoule"
+    ],
+    "indices": [
+      "L'Anglais Joseph Swan la mit au point presque en même temps qu'Edison.",
+      "Son filament fut d'abord en carbone, puis en tungstène.",
+      "Le modèle à incandescence a été retiré de la vente dans l'Union européenne.",
+      "On la visse au plafond pour avoir de la lumière."
+    ],
+    "theme": "inventions",
+    "info": "Une de ces lampes brille presque sans interruption depuis 1901 dans une caserne de Livermore, en Californie."
+  },
+  {
+    "categorie": "une invention",
+    "reponse": "Vélo",
+    "accepte": [
+      "velo",
+      "bicyclette"
+    ],
+    "indices": [
+      "La draisienne, sans pédales, en est l'ancêtre.",
+      "Les Michaux y ajoutèrent des pédales sur la roue avant.",
+      "Le grand-bi avait une roue avant géante.",
+      "Deux roues, un guidon, des pédales et une chaîne."
+    ],
+    "theme": "inventions",
+    "info": "La draisienne fut inventée en 1817 par l'Allemand Karl Drais."
+  },
+  {
+    "categorie": "un objet du quotidien",
+    "reponse": "Post-it",
+    "accepte": [
+      "postit",
+      "post it"
+    ],
+    "indices": [
+      "Il est né d'une colle ratée, trop faible, mise au point chez 3M.",
+      "Un employé voulait un marque-page qui tienne dans son livre de cantiques.",
+      "Il fut commercialisé à grande échelle en 1980, en jaune canari.",
+      "Petit papier repositionnable qu'on colle sur l'écran ou le frigo."
+    ],
+    "theme": "inventions",
+    "info": "Le jaune n'était pas un choix marketing : c'était le seul papier brouillon disponible au labo voisin."
+  },
+  {
+    "categorie": "une invention",
+    "reponse": "Montgolfière",
+    "accepte": [
+      "montgolfiere"
+    ],
+    "indices": [
+      "Le premier vol habité eut lieu le 21 novembre 1783 avec Pilâtre de Rozier.",
+      "Les premiers passagers furent un mouton, un canard et un coq.",
+      "Elle fut inventée par deux frères papetiers d'Annonay.",
+      "Ballon à air chaud avec une nacelle."
+    ],
+    "theme": "inventions",
+    "info": "Le vol des animaux eut lieu à Versailles devant Louis XVI et Marie-Antoinette."
+  },
+  {
+    "categorie": "un objet du quotidien",
+    "reponse": "Stylo à bille",
+    "accepte": [
+      "stylo bille",
+      "bic",
+      "stylo"
+    ],
+    "indices": [
+      "Le Hongrois László Bíró en déposa le brevet en 1938.",
+      "Un baron français en fit le Cristal, vendu par milliards.",
+      "Une petite sphère roule à la pointe pour déposer l'encre.",
+      "Objet d'écolier qu'on mâchouille, souvent avec un capuchon bleu."
+    ],
+    "theme": "inventions",
+    "info": "Le petit trou du capuchon sert à éviter l'étouffement si on l'avale."
+  },
+  {
+    "categorie": "une invention",
+    "reponse": "Fermeture éclair",
+    "accepte": [
+      "fermeture a glissiere",
+      "zip",
+      "fermeture eclair"
+    ],
+    "indices": [
+      "L'ingénieur Gideon Sundback la perfectionna vers 1913.",
+      "Les anglophones l'appellent zipper.",
+      "Les lettres YKK figurent sur une grande partie d'entre elles.",
+      "Elle ferme un blouson avec deux rangées de dents qui s'emboîtent."
+    ],
+    "theme": "inventions",
+    "info": "En France, son nom courant vient d'une marque déposée par la société Éclair."
+  },
+  {
+    "categorie": "une invention",
+    "reponse": "Minitel",
+    "accepte": [
+      "le minitel"
+    ],
+    "indices": [
+      "Il fut lancé par les PTT au début des années 1980.",
+      "Le 3615 en était le code d'accès le plus célèbre.",
+      "Son service a été définitivement arrêté en 2012.",
+      "Terminal français à écran et clavier, ancêtre d'Internet."
+    ],
+    "theme": "inventions",
+    "info": "Des millions de ces terminaux avaient été prêtés gratuitement aux foyers français."
+  },
+  {
+    "categorie": "une spécialité",
+    "reponse": "Croissant",
+    "accepte": [
+      "croissants"
+    ],
+    "indices": [
+      "Une légende relie sa forme au siège de Vienne par les Ottomans.",
+      "Sa pâte est à la fois feuilletée et levée.",
+      "À la boulangerie, on le demande « ordinaire » ou « au beurre ».",
+      "Viennoiserie en forme de lune."
+    ],
+    "theme": "gastronomie",
+    "info": "Son ancêtre autrichien, le kipferl, a été popularisé à Paris au XIXᵉ siècle."
+  },
+  {
+    "categorie": "un plat",
+    "reponse": "Ratatouille",
+    "accepte": [],
+    "indices": [
+      "C'est à l'origine une spécialité niçoise mijotée.",
+      "Aubergines, courgettes, poivrons et tomates.",
+      "Un film Pixar de 2007 porte son nom.",
+      "Plat qui donne son titre au film d'un rat cuisinier à Paris."
+    ],
+    "theme": "gastronomie",
+    "info": "Dans le film, le critique est bouleversé parce que le plat lui rappelle la cuisine de sa mère."
+  },
+  {
+    "categorie": "un fromage",
+    "reponse": "Camembert",
+    "accepte": [],
+    "indices": [
+      "Marie Harel l'aurait mis au point à la fin du XVIIIᵉ siècle.",
+      "Sa boîte ronde en bois de peuplier date de la fin du XIXᵉ siècle.",
+      "Il bénéficie d'une AOP « de Normandie ».",
+      "Fromage normand rond, à croûte fleurie blanche."
+    ],
+    "theme": "gastronomie",
+    "info": "Il faisait partie des rations des poilus pendant la Première Guerre mondiale."
+  },
+  {
+    "categorie": "un plat",
+    "reponse": "Bouillabaisse",
+    "accepte": [],
+    "indices": [
+      "On la sert avec une rouille et des croûtons aillés.",
+      "Une charte de 1980 en fixe la recette traditionnelle.",
+      "Rascasse, vive, saint-pierre, grondin…",
+      "Soupe de poissons de Marseille."
+    ],
+    "theme": "gastronomie",
+    "info": "Son nom viendrait du provençal : « quand ça bout, tu baisses » le feu."
+  },
+  {
+    "categorie": "un dessert",
+    "reponse": "Tiramisu",
+    "accepte": [],
+    "indices": [
+      "Son nom signifie « remonte-moi » en italien.",
+      "Il contient du mascarpone.",
+      "Ses biscuits sont imbibés de café.",
+      "Dessert italien saupoudré de cacao."
+    ],
+    "theme": "gastronomie",
+    "info": "Plusieurs régions de Vénétie et du Frioul se disputent sa paternité."
+  },
+  {
+    "categorie": "une pâtisserie",
+    "reponse": "Galette des rois",
+    "accepte": [
+      "galette",
+      "couronne des rois"
+    ],
+    "indices": [
+      "Dans le Sud, on la remplace souvent par une brioche aux fruits confits.",
+      "Le plus jeune se cache sous la table pour désigner les parts.",
+      "Elle cache une fève.",
+      "On la partage à l'Épiphanie ; qui trouve la fève porte la couronne."
+    ],
+    "theme": "gastronomie",
+    "info": "L'Épiphanie commémore la visite des mages venus d'Orient à l'enfant Jésus."
+  },
+  {
+    "categorie": "une spécialité",
+    "reponse": "Sushi",
+    "accepte": [
+      "sushis"
+    ],
+    "indices": [
+      "Le riz y est assaisonné de vinaigre.",
+      "Le nigiri et le maki en sont des formes.",
+      "On le trempe dans la sauce soja avec un peu de wasabi.",
+      "Spécialité japonaise de riz et de poisson cru."
+    ],
+    "theme": "gastronomie",
+    "info": "À l'origine, le riz servait surtout à faire fermenter et conserver le poisson."
+  },
+  {
+    "categorie": "une spécialité",
+    "reponse": "Crêpe",
+    "accepte": [
+      "crepe",
+      "crepes"
+    ],
+    "indices": [
+      "On la fait sauter une pièce à la main pour avoir de l'argent toute l'année.",
+      "On en mange à la Chandeleur, le 2 février.",
+      "La version Suzette est flambée.",
+      "Fine et ronde, on la garnit de sucre, de confiture ou de chocolat."
+    ],
+    "theme": "gastronomie",
+    "info": "La Chandeleur fête la présentation de Jésus au Temple, quarante jours après Noël."
+  },
+  {
+    "categorie": "une boisson",
+    "reponse": "Champagne",
+    "accepte": [
+      "le champagne"
+    ],
+    "indices": [
+      "Le moine bénédictin Dom Pérignon est associé à son histoire.",
+      "Il subit une seconde fermentation en bouteille.",
+      "Reims et Épernay en sont les capitales.",
+      "Vin pétillant qu'on sabre pour fêter un grand moment."
+    ],
+    "theme": "gastronomie",
+    "info": "Une bouteille contient environ 5 à 6 bars de pression, trois fois plus qu'un pneu de voiture."
+  },
+  {
+    "categorie": "un plat",
+    "reponse": "Raclette",
+    "accepte": [],
+    "indices": [
+      "Le fromage d'origine bénéficie d'une AOP en Valais.",
+      "On l'accompagne de pommes de terre, de cornichons et de charcuterie.",
+      "Chacun garnit son petit poêlon.",
+      "Fromage fondu sous un appareil de table, plat des soirées d'hiver."
+    ],
+    "theme": "gastronomie",
+    "info": "À l'origine, on faisait fondre une demi-meule près du feu avant d'en racler la surface."
+  },
+  {
+    "categorie": "une personnalité",
+    "reponse": "Albert Einstein",
+    "accepte": [
+      "einstein"
+    ],
+    "indices": [
+      "Il travailla comme expert à l'Office des brevets de Berne.",
+      "On lui proposa de devenir président d'Israël en 1952 ; il refusa.",
+      "Il reçut le prix Nobel de physique pour l'effet photoélectrique.",
+      "Père de la relativité, célèbre pour E = mc²."
+    ],
+    "theme": "célébrités",
+    "info": "Son cerveau a été conservé et étudié après sa mort en 1955."
+  },
+  {
+    "categorie": "une personnalité",
+    "reponse": "Marie Curie",
+    "accepte": [
+      "curie",
+      "marie sklodowska curie"
+    ],
+    "indices": [
+      "Elle était née Maria Skłodowska, à Varsovie.",
+      "Elle nomma l'un des éléments qu'elle découvrit en hommage à son pays natal.",
+      "Elle reçut le prix Nobel de physique, puis celui de chimie.",
+      "Pionnière de la radioactivité, entrée au Panthéon avec son mari Pierre."
+    ],
+    "theme": "célébrités",
+    "info": "Ses carnets de laboratoire sont encore radioactifs et conservés dans des boîtes plombées."
+  },
+  {
+    "categorie": "une personnalité",
+    "reponse": "Napoléon",
+    "accepte": [
+      "napoleon",
+      "bonaparte",
+      "napoleon bonaparte"
+    ],
+    "indices": [
+      "Il créa les lycées et la Légion d'honneur.",
+      "Le Code civil de 1804 a longtemps porté son nom.",
+      "Il fut exilé à l'île d'Elbe, puis à Sainte-Hélène.",
+      "Empereur des Français au bicorne, la main glissée dans le gilet."
+    ],
+    "theme": "célébrités",
+    "info": "Contrairement à la légende, il n'était pas petit pour son époque : environ 1,69 m."
+  },
+  {
+    "categorie": "une personnalité",
+    "reponse": "Mère Teresa",
+    "accepte": [
+      "mere teresa",
+      "teresa",
+      "mere theresa"
+    ],
+    "indices": [
+      "Elle était née à Skopje, dans une famille albanaise.",
+      "Elle reçut le prix Nobel de la paix en 1979.",
+      "Elle fut canonisée en 2016.",
+      "Religieuse au sari blanc bordé de bleu, au service des pauvres de Calcutta."
+    ],
+    "theme": "célébrités",
+    "info": "Elle fonda la congrégation des Missionnaires de la Charité en 1950."
+  },
+  {
+    "categorie": "une personnalité",
+    "reponse": "Martin Luther King",
+    "accepte": [
+      "mlk",
+      "luther king"
+    ],
+    "indices": [
+      "Il était pasteur baptiste à Montgomery, en Alabama.",
+      "Il reçut le prix Nobel de la paix en 1964.",
+      "Il fut assassiné à Memphis en 1968.",
+      "« I have a dream. »"
+    ],
+    "theme": "célébrités",
+    "info": "Son père avait changé leurs prénoms en hommage au réformateur allemand."
+  },
+  {
+    "categorie": "une personnalité",
+    "reponse": "Charlie Chaplin",
+    "accepte": [
+      "chaplin",
+      "charlot"
+    ],
+    "indices": [
+      "Il cofonda la société United Artists en 1919.",
+      "Il finit sa vie en Suisse, au bord du lac Léman.",
+      "Il réalisa Les Temps modernes et Le Dictateur.",
+      "Créateur du vagabond au chapeau melon et à la canne."
+    ],
+    "theme": "célébrités",
+    "info": "On n'entend sa voix à l'écran qu'en 1936, dans Les Temps modernes, en chantant une chanson en charabia."
+  },
+  {
+    "categorie": "une personnalité",
+    "reponse": "Coco Chanel",
+    "accepte": [
+      "chanel",
+      "gabrielle chanel"
+    ],
+    "indices": [
+      "Son vrai prénom était Gabrielle.",
+      "Elle popularisa la « petite robe noire ».",
+      "Son parfum le plus célèbre porte le numéro 5.",
+      "Créatrice de mode au logo de deux C entrelacés."
+    ],
+    "theme": "célébrités",
+    "info": "Elle a grandi en partie dans l'orphelinat de l'abbaye d'Aubazine, en Corrèze."
+  },
+  {
+    "categorie": "une personnalité",
+    "reponse": "Léonard de Vinci",
+    "accepte": [
+      "leonard de vinci",
+      "de vinci",
+      "vinci",
+      "leonard",
+      "leonardo da vinci"
+    ],
+    "indices": [
+      "Il mourut au Clos Lucé, près d'Amboise, en 1519.",
+      "Il dessina l'Homme de Vitruve.",
+      "Il peignit La Cène sur un mur d'un couvent de Milan.",
+      "Le peintre de La Joconde."
+    ],
+    "theme": "célébrités",
+    "info": "Il écrivait souvent en miroir, de droite à gauche."
+  },
+  {
+    "categorie": "une personnalité",
+    "reponse": "Gustave Eiffel",
+    "accepte": [
+      "eiffel"
+    ],
+    "indices": [
+      "Il conçut la structure interne de la statue de la Liberté.",
+      "On lui doit le viaduc de Garabit, dans le Cantal.",
+      "Il installa un laboratoire de météorologie au sommet de son œuvre la plus connue.",
+      "Ingénieur dont le nom désigne la tour de fer construite à Paris pour 1889."
+    ],
+    "theme": "célébrités",
+    "info": "Le monument parisien devait être démonté au bout de vingt ans ; la radio l'a sauvé."
+  },
+  {
+    "categorie": "une personnalité",
+    "reponse": "Victor Hugo",
+    "accepte": [
+      "hugo"
+    ],
+    "indices": [
+      "Il passa près de quinze ans d'exil à Guernesey.",
+      "Sa fille Léopoldine se noya dans la Seine à Villequier.",
+      "Il écrivit Notre-Dame de Paris.",
+      "L'auteur des Misérables."
+    ],
+    "theme": "célébrités",
+    "info": "Plus d'un million de personnes suivirent son cercueil jusqu'au Panthéon en 1885."
+  },
+  {
+    "categorie": "une personnalité",
+    "reponse": "Molière",
+    "accepte": [
+      "moliere"
+    ],
+    "indices": [
+      "Il fonda l'Illustre Théâtre en 1643 avec la famille Béjart.",
+      "Il fut pris de malaise sur scène en jouant Le Malade imaginaire et mourut peu après.",
+      "On lui doit L'Avare, Le Misanthrope et Tartuffe.",
+      "Le français est surnommé « la langue de » ce dramaturge."
+    ],
+    "theme": "célébrités",
+    "info": "Tartuffe, qui raille les faux dévots, fut interdit pendant cinq ans."
+  }
+]

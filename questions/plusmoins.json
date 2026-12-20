@@ -1,0 +1,2474 @@
+[
+  {
+    "q": "Qui a vécu le plus longtemps ?",
+    "a": "Jacob",
+    "b": "Isaac",
+    "bonne": "b",
+    "info": "Jacob : 147 ans ; Isaac : 180 ans.",
+    "theme": "bible"
+  },
+  {
+    "q": "Qui a vécu le plus longtemps ?",
+    "a": "Joseph",
+    "b": "Abraham",
+    "bonne": "b",
+    "info": "Joseph : 110 ans ; Abraham : 175 ans.",
+    "theme": "bible"
+  },
+  {
+    "q": "Qui a vécu le plus longtemps ?",
+    "a": "Jacob",
+    "b": "Moïse",
+    "bonne": "a",
+    "info": "Jacob : 147 ans ; Moïse : 120 ans.",
+    "theme": "bible"
+  },
+  {
+    "q": "Qui a vécu le plus longtemps ?",
+    "a": "Noé",
+    "b": "Sem",
+    "bonne": "a",
+    "info": "Noé : 950 ans ; Sem : 600 ans.",
+    "theme": "bible"
+  },
+  {
+    "q": "Qui est le plus âgé ?",
+    "a": "Moïse",
+    "b": "Aaron",
+    "bonne": "b",
+    "info": "Moïse : 80 ans ; Aaron : 83 ans.",
+    "theme": "bible"
+  },
+  {
+    "q": "Quel livre a le plus de chapitres ?",
+    "a": "L'Exode",
+    "b": "La Genèse",
+    "bonne": "b",
+    "info": "L'Exode : 40 ; La Genèse : 50.",
+    "theme": "bible"
+  },
+  {
+    "q": "Quel livre a le plus de chapitres ?",
+    "a": "Jérémie",
+    "b": "Ésaïe",
+    "bonne": "b",
+    "info": "Jérémie : 52 ; Ésaïe : 66.",
+    "theme": "bible"
+  },
+  {
+    "q": "Quel livre a le plus de chapitres ?",
+    "a": "Le Lévitique",
+    "b": "Les Nombres",
+    "bonne": "b",
+    "info": "Le Lévitique : 27 ; Les Nombres : 36.",
+    "theme": "bible"
+  },
+  {
+    "q": "Quel livre a le plus de chapitres ?",
+    "a": "Le Deutéronome",
+    "b": "Josué",
+    "bonne": "a",
+    "info": "Le Deutéronome : 34 ; Josué : 24.",
+    "theme": "bible"
+  },
+  {
+    "q": "Quel livre a le plus de chapitres ?",
+    "a": "Jean",
+    "b": "Marc",
+    "bonne": "a",
+    "info": "Jean : 21 ; Marc : 16.",
+    "theme": "bible"
+  },
+  {
+    "q": "Quel livre a le plus de chapitres ?",
+    "a": "Matthieu",
+    "b": "Luc",
+    "bonne": "a",
+    "info": "Matthieu : 28 ; Luc : 24.",
+    "theme": "bible"
+  },
+  {
+    "q": "Quel livre a le plus de chapitres ?",
+    "a": "Romains",
+    "b": "Hébreux",
+    "bonne": "a",
+    "info": "Romains : 16 ; Hébreux : 13.",
+    "theme": "bible"
+  },
+  {
+    "q": "Quel livre a le plus de chapitres ?",
+    "a": "Les Proverbes",
+    "b": "Job",
+    "bonne": "b",
+    "info": "Les Proverbes : 31 ; Job : 42.",
+    "theme": "bible"
+  },
+  {
+    "q": "Quel livre a le plus de chapitres ?",
+    "a": "2 Samuel",
+    "b": "1 Samuel",
+    "bonne": "b",
+    "info": "2 Samuel : 24 ; 1 Samuel : 31.",
+    "theme": "bible"
+  },
+  {
+    "q": "Quel livre a le plus de chapitres ?",
+    "a": "Les Actes des Apôtres",
+    "b": "L'Apocalypse",
+    "bonne": "a",
+    "info": "Les Actes des Apôtres : 28 ; L'Apocalypse : 22.",
+    "theme": "bible"
+  },
+  {
+    "q": "Qui est né en premier ?",
+    "a": "Ismaël",
+    "b": "Isaac",
+    "bonne": "a",
+    "info": "Ismaël : Abraham a 86 ans ; Isaac : Abraham a 100 ans.",
+    "theme": "bible"
+  },
+  {
+    "q": "Qui est né en premier ?",
+    "a": "Absalom",
+    "b": "Salomon",
+    "bonne": "a",
+    "info": "Absalom : né à Hébron ; Salomon : né à Jérusalem.",
+    "theme": "bible"
+  },
+  {
+    "q": "Qui est né en premier ?",
+    "a": "Jean le Baptiste",
+    "b": "Jésus",
+    "bonne": "a",
+    "info": "Jean le Baptiste : 6 mois plus tôt ; Jésus : 6 mois plus tard.",
+    "theme": "bible"
+  },
+  {
+    "q": "Lequel est arrivé en premier ?",
+    "a": "Le Déluge",
+    "b": "La tour de Babel",
+    "bonne": "a",
+    "info": "Le Déluge : Genèse 7 ; La tour de Babel : Genèse 11.",
+    "theme": "bible"
+  },
+  {
+    "q": "Lequel est arrivé en premier ?",
+    "a": "La fournaise ardente",
+    "b": "La fosse aux lions",
+    "bonne": "a",
+    "info": "La fournaise ardente : Daniel 3 ; La fosse aux lions : Daniel 6.",
+    "theme": "bible"
+  },
+  {
+    "q": "Lequel est arrivé en premier ?",
+    "a": "La conversion de Paul",
+    "b": "La lapidation d'Étienne",
+    "bonne": "b",
+    "info": "La conversion de Paul : Actes 9 ; La lapidation d'Étienne : Actes 7.",
+    "theme": "bible"
+  },
+  {
+    "q": "Lequel est arrivé en premier ?",
+    "a": "L'Ascension",
+    "b": "La Pentecôte",
+    "bonne": "a",
+    "info": "L'Ascension : Actes 1 ; La Pentecôte : Actes 2.",
+    "theme": "bible"
+  },
+  {
+    "q": "Lequel est arrivé en premier ?",
+    "a": "Les noces de Cana",
+    "b": "La résurrection de Lazare",
+    "bonne": "a",
+    "info": "Les noces de Cana : Jean 2 ; La résurrection de Lazare : Jean 11.",
+    "theme": "bible"
+  },
+  {
+    "q": "Lequel est arrivé en premier ?",
+    "a": "Ruth",
+    "b": "Esther",
+    "bonne": "a",
+    "info": "Ruth : époque des Juges ; Esther : époque de l'exil.",
+    "theme": "bible"
+  },
+  {
+    "q": "Lequel est arrivé en premier ?",
+    "a": "Le baptême de Jésus",
+    "b": "La tentation au désert",
+    "bonne": "a",
+    "info": "Le baptême de Jésus : avant le désert ; La tentation au désert : après le baptême.",
+    "theme": "bible"
+  },
+  {
+    "q": "Quelle multiplication nourrit le plus ?",
+    "a": "Celle des 5 pains",
+    "b": "Celle des 7 pains",
+    "bonne": "a",
+    "info": "Celle des 5 pains : 5 000 hommes ; Celle des 7 pains : 4 000 hommes.",
+    "theme": "bible"
+  },
+  {
+    "q": "Dans l'arche de Noé, le plus grand ?",
+    "a": "Sa hauteur",
+    "b": "Sa largeur",
+    "bonne": "b",
+    "info": "Sa hauteur : 30 coudées ; Sa largeur : 50 coudées.",
+    "theme": "bible"
+  },
+  {
+    "q": "Qui est resté le plus longtemps enfermé ?",
+    "a": "Jonas dans le poisson",
+    "b": "Lazare au tombeau",
+    "bonne": "b",
+    "info": "Jonas dans le poisson : 3 jours ; Lazare au tombeau : 4 jours.",
+    "theme": "bible"
+  },
+  {
+    "q": "Qui a régné le plus longtemps ?",
+    "a": "Salomon",
+    "b": "Manassé",
+    "bonne": "b",
+    "info": "Salomon : 40 ans ; Manassé : 55 ans.",
+    "theme": "bible"
+  },
+  {
+    "q": "Qui a régné le plus longtemps ?",
+    "a": "Josias",
+    "b": "Joas",
+    "bonne": "b",
+    "info": "Josias : 31 ans ; Joas : 40 ans.",
+    "theme": "bible"
+  },
+  {
+    "q": "Qui a régné le plus longtemps ?",
+    "a": "Achab",
+    "b": "Omri",
+    "bonne": "a",
+    "info": "Achab : 22 ans ; Omri : 12 ans.",
+    "theme": "bible"
+  },
+  {
+    "q": "Où David a-t-il régné le plus longtemps ?",
+    "a": "À Jérusalem",
+    "b": "À Hébron",
+    "bonne": "a",
+    "info": "À Jérusalem : 33 ans ; À Hébron : 7 ans.",
+    "theme": "bible"
+  },
+  {
+    "q": "Qui est devenu roi le plus jeune ?",
+    "a": "Manassé",
+    "b": "Josias",
+    "bonne": "b",
+    "info": "Manassé : 12 ans ; Josias : 8 ans.",
+    "theme": "bible"
+  },
+  {
+    "q": "Qui a le plus de fils ?",
+    "a": "Job",
+    "b": "Jacob",
+    "bonne": "b",
+    "info": "Job : 7 fils ; Jacob : 12 fils.",
+    "theme": "bible"
+  },
+  {
+    "q": "Qui a le plus de fils ?",
+    "a": "Gédéon",
+    "b": "Jaïr",
+    "bonne": "a",
+    "info": "Gédéon : 70 fils ; Jaïr : 30 fils.",
+    "theme": "bible"
+  },
+  {
+    "q": "Quelle durée est la plus longue ?",
+    "a": "Service pour Léa et Rachel",
+    "b": "Séjour de Jacob chez Laban",
+    "bonne": "b",
+    "info": "Service pour Léa et Rachel : 14 ans ; Séjour de Jacob chez Laban : 20 ans.",
+    "theme": "bible"
+  },
+  {
+    "q": "Lequel est le plus haut ?",
+    "a": "Le mont Kenya",
+    "b": "Le Kilimandjaro",
+    "bonne": "b",
+    "info": "Le mont Kenya : 5 199 m ; Le Kilimandjaro : 5 895 m.",
+    "theme": "géographie"
+  },
+  {
+    "q": "Lequel est le plus haut ?",
+    "a": "Le mont Sinaï",
+    "b": "Le mont Hermon",
+    "bonne": "b",
+    "info": "Le mont Sinaï : 2 285 m ; Le mont Hermon : 2 814 m.",
+    "theme": "géographie"
+  },
+  {
+    "q": "Lequel est le plus haut ?",
+    "a": "L'Olympe",
+    "b": "Le mont Sinaï",
+    "bonne": "a",
+    "info": "L'Olympe : 2 917 m ; Le mont Sinaï : 2 285 m.",
+    "theme": "géographie"
+  },
+  {
+    "q": "Lequel est le plus haut ?",
+    "a": "Le Ballon d'Alsace",
+    "b": "Le Puy de Dôme",
+    "bonne": "b",
+    "info": "Le Ballon d'Alsace : 1 247 m ; Le Puy de Dôme : 1 465 m.",
+    "theme": "géographie"
+  },
+  {
+    "q": "Lequel est le plus haut ?",
+    "a": "Le Snowdon",
+    "b": "Le Ben Nevis",
+    "bonne": "b",
+    "info": "Le Snowdon : 1 085 m ; Le Ben Nevis : 1 345 m.",
+    "theme": "géographie"
+  },
+  {
+    "q": "Lequel est le plus haut ?",
+    "a": "Le Kilimandjaro",
+    "b": "L'Aconcagua",
+    "bonne": "b",
+    "info": "Le Kilimandjaro : 5 895 m ; L'Aconcagua : 6 961 m.",
+    "theme": "géographie"
+  },
+  {
+    "q": "Lequel est le plus long ?",
+    "a": "La Loire",
+    "b": "La Seine",
+    "bonne": "a",
+    "info": "La Loire : 1 006 km ; La Seine : 777 km.",
+    "theme": "géographie"
+  },
+  {
+    "q": "Lequel est le plus long ?",
+    "a": "Le Rhin",
+    "b": "Le Rhône",
+    "bonne": "a",
+    "info": "Le Rhin : 1 233 km ; Le Rhône : 813 km.",
+    "theme": "géographie"
+  },
+  {
+    "q": "Lequel est le plus long ?",
+    "a": "La Volga",
+    "b": "Le Danube",
+    "bonne": "a",
+    "info": "La Volga : 3 530 km ; Le Danube : 2 850 km.",
+    "theme": "géographie"
+  },
+  {
+    "q": "Lequel est le plus grand ?",
+    "a": "Madagascar",
+    "b": "L'Espagne",
+    "bonne": "a",
+    "info": "Madagascar : 587 000 km² ; L'Espagne : 506 000 km².",
+    "theme": "géographie"
+  },
+  {
+    "q": "Lequel est le plus grand ?",
+    "a": "Le Texas",
+    "b": "La France métropolitaine",
+    "bonne": "a",
+    "info": "Le Texas : 696 000 km² ; La France métropolitaine : 552 000 km².",
+    "theme": "géographie"
+  },
+  {
+    "q": "Lequel est le plus grand ?",
+    "a": "Le Royaume-Uni",
+    "b": "L'Italie",
+    "bonne": "b",
+    "info": "Le Royaume-Uni : 243 000 km² ; L'Italie : 301 000 km².",
+    "theme": "géographie"
+  },
+  {
+    "q": "Lequel est le plus grand ?",
+    "a": "La Suisse",
+    "b": "La Belgique",
+    "bonne": "a",
+    "info": "La Suisse : 41 285 km² ; La Belgique : 30 688 km².",
+    "theme": "géographie"
+  },
+  {
+    "q": "Lequel est le plus grand ?",
+    "a": "Le Vatican",
+    "b": "Monaco",
+    "bonne": "b",
+    "info": "Le Vatican : 0,44 km² ; Monaco : 2,02 km².",
+    "theme": "géographie"
+  },
+  {
+    "q": "Quel désert est le plus grand ?",
+    "a": "Le Sahara",
+    "b": "L'Antarctique",
+    "bonne": "b",
+    "info": "Le Sahara : 9,2 M km² ; L'Antarctique : 14,2 M km².",
+    "theme": "géographie"
+  },
+  {
+    "q": "Lequel est le plus haut ?",
+    "a": "La ville de La Paz",
+    "b": "La ville de Quito",
+    "bonne": "a",
+    "info": "La ville de La Paz : 3 640 m ; La ville de Quito : 2 850 m.",
+    "theme": "géographie"
+  },
+  {
+    "q": "Lequel est le plus haut ?",
+    "a": "Chamonix",
+    "b": "Briançon",
+    "bonne": "b",
+    "info": "Chamonix : 1 035 m ; Briançon : 1 326 m.",
+    "theme": "géographie"
+  },
+  {
+    "q": "Lequel est le plus haut ?",
+    "a": "Madrid",
+    "b": "Denver",
+    "bonne": "b",
+    "info": "Madrid : 650 m ; Denver : 1 609 m.",
+    "theme": "géographie"
+  },
+  {
+    "q": "Lequel est le plus loin de Paris ?",
+    "a": "Rome",
+    "b": "Lisbonne",
+    "bonne": "b",
+    "info": "Rome : 1 106 km ; Lisbonne : 1 453 km.",
+    "theme": "géographie"
+  },
+  {
+    "q": "Lequel est le plus loin de Paris ?",
+    "a": "Berlin",
+    "b": "Madrid",
+    "bonne": "b",
+    "info": "Berlin : 878 km ; Madrid : 1 053 km.",
+    "theme": "géographie"
+  },
+  {
+    "q": "Lequel est le plus loin de Paris ?",
+    "a": "Londres",
+    "b": "Bruxelles",
+    "bonne": "a",
+    "info": "Londres : 344 km ; Bruxelles : 264 km.",
+    "theme": "géographie"
+  },
+  {
+    "q": "Lequel est le plus au nord ?",
+    "a": "Paris",
+    "b": "Montréal",
+    "bonne": "a",
+    "info": "Paris : 48,9° N ; Montréal : 45,5° N.",
+    "theme": "géographie"
+  },
+  {
+    "q": "Quelle chute est la plus haute ?",
+    "a": "Les chutes du Niagara",
+    "b": "Les chutes Victoria",
+    "bonne": "b",
+    "info": "Les chutes du Niagara : 51 m ; Les chutes Victoria : 108 m.",
+    "theme": "géographie"
+  },
+  {
+    "q": "Quelle cathédrale a la flèche la plus haute ?",
+    "a": "Strasbourg",
+    "b": "Chartres",
+    "bonne": "a",
+    "info": "Strasbourg : 142 m ; Chartres : 115 m.",
+    "theme": "géographie"
+  },
+  {
+    "q": "Lequel est arrivé en premier ?",
+    "a": "La bataille de Marignan",
+    "b": "La bataille de Hastings",
+    "bonne": "b",
+    "info": "La bataille de Marignan : 1515 ; La bataille de Hastings : 1066.",
+    "theme": "histoire"
+  },
+  {
+    "q": "Lequel est arrivé en premier ?",
+    "a": "La prise de la Bastille",
+    "b": "L'indépendance américaine",
+    "bonne": "b",
+    "info": "La prise de la Bastille : 1789 ; L'indépendance américaine : 1776.",
+    "theme": "histoire"
+  },
+  {
+    "q": "Lequel est arrivé en premier ?",
+    "a": "La chute de Constantinople",
+    "b": "La découverte de l'Amérique",
+    "bonne": "a",
+    "info": "La chute de Constantinople : 1453 ; La découverte de l'Amérique : 1492.",
+    "theme": "histoire"
+  },
+  {
+    "q": "Lequel est arrivé en premier ?",
+    "a": "Le couronnement de Napoléon",
+    "b": "La bataille de Waterloo",
+    "bonne": "a",
+    "info": "Le couronnement de Napoléon : 1804 ; La bataille de Waterloo : 1815.",
+    "theme": "histoire"
+  },
+  {
+    "q": "Lequel est arrivé en premier ?",
+    "a": "Les premiers Jeux olympiques",
+    "b": "La fondation de Rome",
+    "bonne": "a",
+    "info": "Les premiers Jeux olympiques : 776 av. J.-C. ; La fondation de Rome : 753 av. J.-C..",
+    "theme": "histoire"
+  },
+  {
+    "q": "Lequel est arrivé en premier ?",
+    "a": "La mort de Jeanne d'Arc",
+    "b": "La Bible de Gutenberg",
+    "bonne": "a",
+    "info": "La mort de Jeanne d'Arc : 1431 ; La Bible de Gutenberg : 1455.",
+    "theme": "histoire"
+  },
+  {
+    "q": "Lequel est arrivé en premier ?",
+    "a": "Colomb en Amérique",
+    "b": "Vasco de Gama aux Indes",
+    "bonne": "a",
+    "info": "Colomb en Amérique : 1492 ; Vasco de Gama aux Indes : 1498.",
+    "theme": "histoire"
+  },
+  {
+    "q": "Lequel est arrivé en premier ?",
+    "a": "Le concile de Nicée",
+    "b": "L'édit de Milan",
+    "bonne": "b",
+    "info": "Le concile de Nicée : 325 ; L'édit de Milan : 313.",
+    "theme": "histoire"
+  },
+  {
+    "q": "Lequel est arrivé en premier ?",
+    "a": "Mai 68",
+    "b": "La fin de la guerre d'Algérie",
+    "bonne": "b",
+    "info": "Mai 68 : 1968 ; La fin de la guerre d'Algérie : 1962.",
+    "theme": "histoire"
+  },
+  {
+    "q": "Lequel est arrivé en premier ?",
+    "a": "Pearl Harbor",
+    "b": "Hiroshima",
+    "bonne": "a",
+    "info": "Pearl Harbor : 1941 ; Hiroshima : 1945.",
+    "theme": "histoire"
+  },
+  {
+    "q": "Lequel est arrivé en premier ?",
+    "a": "La mort de Jules César",
+    "b": "La mort de Cléopâtre",
+    "bonne": "a",
+    "info": "La mort de Jules César : 44 av. J.-C. ; La mort de Cléopâtre : 30 av. J.-C..",
+    "theme": "histoire"
+  },
+  {
+    "q": "Lequel est arrivé en premier ?",
+    "a": "Le naufrage du Titanic",
+    "b": "Le naufrage du Lusitania",
+    "bonne": "a",
+    "info": "Le naufrage du Titanic : 1912 ; Le naufrage du Lusitania : 1915.",
+    "theme": "histoire"
+  },
+  {
+    "q": "Lequel est arrivé en premier ?",
+    "a": "Notre-Dame de Paris (début)",
+    "b": "La tour de Pise (début)",
+    "bonne": "a",
+    "info": "Notre-Dame de Paris (début) : 1163 ; La tour de Pise (début) : 1173.",
+    "theme": "histoire"
+  },
+  {
+    "q": "Lequel est arrivé en premier ?",
+    "a": "La statue de la Liberté",
+    "b": "La tour Eiffel",
+    "bonne": "a",
+    "info": "La statue de la Liberté : 1886 ; La tour Eiffel : 1889.",
+    "theme": "histoire"
+  },
+  {
+    "q": "Lequel est arrivé en premier ?",
+    "a": "La tour Eiffel",
+    "b": "Big Ben",
+    "bonne": "b",
+    "info": "La tour Eiffel : 1889 ; Big Ben : 1859.",
+    "theme": "histoire"
+  },
+  {
+    "q": "Lequel est arrivé en premier ?",
+    "a": "Le métro de Paris",
+    "b": "Le métro de Londres",
+    "bonne": "b",
+    "info": "Le métro de Paris : 1900 ; Le métro de Londres : 1863.",
+    "theme": "histoire"
+  },
+  {
+    "q": "Quel règne a duré le plus longtemps ?",
+    "a": "Louis XIV",
+    "b": "Louis XV",
+    "bonne": "a",
+    "info": "Louis XIV : 72 ans ; Louis XV : 59 ans.",
+    "theme": "histoire"
+  },
+  {
+    "q": "Qui a vécu le plus longtemps ?",
+    "a": "Napoléon",
+    "b": "Louis XIV",
+    "bonne": "b",
+    "info": "Napoléon : 51 ans ; Louis XIV : 76 ans.",
+    "theme": "histoire"
+  },
+  {
+    "q": "Qui a vécu le plus longtemps ?",
+    "a": "Rousseau",
+    "b": "Voltaire",
+    "bonne": "b",
+    "info": "Rousseau : 66 ans ; Voltaire : 83 ans.",
+    "theme": "histoire"
+  },
+  {
+    "q": "Lequel est né en premier ?",
+    "a": "Saint Louis",
+    "b": "Philippe Auguste",
+    "bonne": "b",
+    "info": "Saint Louis : 1214 ; Philippe Auguste : 1165.",
+    "theme": "histoire"
+  },
+  {
+    "q": "Lequel est né en premier ?",
+    "a": "Henri IV",
+    "b": "Louis XIII",
+    "bonne": "a",
+    "info": "Henri IV : 1553 ; Louis XIII : 1601.",
+    "theme": "histoire"
+  },
+  {
+    "q": "Lequel est né en premier ?",
+    "a": "Charles de Gaulle",
+    "b": "Winston Churchill",
+    "bonne": "b",
+    "info": "Charles de Gaulle : 1890 ; Winston Churchill : 1874.",
+    "theme": "histoire"
+  },
+  {
+    "q": "Lequel est arrivé en premier ?",
+    "a": "La mort de Socrate",
+    "b": "La mort d'Alexandre",
+    "bonne": "a",
+    "info": "La mort de Socrate : 399 av. J.-C. ; La mort d'Alexandre : 323 av. J.-C..",
+    "theme": "histoire"
+  },
+  {
+    "q": "Lequel fond à la plus haute température ?",
+    "a": "Le cuivre",
+    "b": "Le fer",
+    "bonne": "b",
+    "info": "Le cuivre : 1 085 °C ; Le fer : 1 538 °C.",
+    "theme": "sciences"
+  },
+  {
+    "q": "Lequel fond à la plus haute température ?",
+    "a": "L'aluminium",
+    "b": "L'argent",
+    "bonne": "b",
+    "info": "L'aluminium : 660 °C ; L'argent : 962 °C.",
+    "theme": "sciences"
+  },
+  {
+    "q": "Lequel fond à la plus haute température ?",
+    "a": "Le plomb",
+    "b": "L'étain",
+    "bonne": "a",
+    "info": "Le plomb : 327 °C ; L'étain : 232 °C.",
+    "theme": "sciences"
+  },
+  {
+    "q": "Lequel est le plus dense ?",
+    "a": "Le plomb",
+    "b": "Le mercure",
+    "bonne": "b",
+    "info": "Le plomb : 11,3 g/cm³ ; Le mercure : 13,6 g/cm³.",
+    "theme": "sciences"
+  },
+  {
+    "q": "Lequel est le plus dense ?",
+    "a": "L'argent",
+    "b": "Le cuivre",
+    "bonne": "a",
+    "info": "L'argent : 10,5 g/cm³ ; Le cuivre : 9,0 g/cm³.",
+    "theme": "sciences"
+  },
+  {
+    "q": "Lequel est le plus dense ?",
+    "a": "Le fer",
+    "b": "Le plomb",
+    "bonne": "b",
+    "info": "Le fer : 7,9 g/cm³ ; Le plomb : 11,3 g/cm³.",
+    "theme": "sciences"
+  },
+  {
+    "q": "Lequel est le plus gros ?",
+    "a": "Jupiter",
+    "b": "Saturne",
+    "bonne": "a",
+    "info": "Jupiter : 143 000 km ; Saturne : 120 500 km.",
+    "theme": "sciences"
+  },
+  {
+    "q": "Lequel est le plus gros ?",
+    "a": "Mars",
+    "b": "Mercure",
+    "bonne": "a",
+    "info": "Mars : 6 779 km ; Mercure : 4 879 km.",
+    "theme": "sciences"
+  },
+  {
+    "q": "Lequel est le plus gros ?",
+    "a": "La Lune",
+    "b": "Pluton",
+    "bonne": "a",
+    "info": "La Lune : 3 474 km ; Pluton : 2 377 km.",
+    "theme": "sciences"
+  },
+  {
+    "q": "Lequel est le plus loin du Soleil ?",
+    "a": "Uranus",
+    "b": "Neptune",
+    "bonne": "b",
+    "info": "Uranus : 2,9 Md km ; Neptune : 4,5 Md km.",
+    "theme": "sciences"
+  },
+  {
+    "q": "Où pèse-t-on le plus lourd ?",
+    "a": "Sur Mars",
+    "b": "Sur la Lune",
+    "bonne": "a",
+    "info": "Sur Mars : g = 3,7 m/s² ; Sur la Lune : g = 1,6 m/s².",
+    "theme": "sciences"
+  },
+  {
+    "q": "Lequel est le plus chaud ?",
+    "a": "Un éclair",
+    "b": "La surface du Soleil",
+    "bonne": "a",
+    "info": "Un éclair : 30 000 °C ; La surface du Soleil : 5 500 °C.",
+    "theme": "sciences"
+  },
+  {
+    "q": "Sur Mercure, le plus long ?",
+    "a": "Un jour solaire",
+    "b": "Une année",
+    "bonne": "a",
+    "info": "Un jour solaire : 176 jours ; Une année : 88 jours.",
+    "theme": "sciences"
+  },
+  {
+    "q": "Où le son va-t-il le plus vite ?",
+    "a": "Dans l'eau",
+    "b": "Dans l'acier",
+    "bonne": "b",
+    "info": "Dans l'eau : 1 500 m/s ; Dans l'acier : 5 000 m/s.",
+    "theme": "sciences"
+  },
+  {
+    "q": "Où le son va-t-il le plus vite ?",
+    "a": "Dans l'air",
+    "b": "Dans l'eau",
+    "bonne": "b",
+    "info": "Dans l'air : 343 m/s ; Dans l'eau : 1 500 m/s.",
+    "theme": "sciences"
+  },
+  {
+    "q": "Lequel pèse le plus lourd ?",
+    "a": "Le cœur",
+    "b": "Le cerveau",
+    "bonne": "b",
+    "info": "Le cœur : 0,3 kg ; Le cerveau : 1,4 kg.",
+    "theme": "sciences"
+  },
+  {
+    "q": "Lequel pèse le plus lourd ?",
+    "a": "La peau",
+    "b": "Le foie",
+    "bonne": "a",
+    "info": "La peau : environ 4 kg ; Le foie : environ 1,5 kg.",
+    "theme": "sciences"
+  },
+  {
+    "q": "Lequel est le plus long ?",
+    "a": "L'intestin grêle",
+    "b": "Le gros intestin",
+    "bonne": "a",
+    "info": "L'intestin grêle : environ 6 m ; Le gros intestin : environ 1,5 m.",
+    "theme": "sciences"
+  },
+  {
+    "q": "Lequel est le plus grand ?",
+    "a": "2 puissance 10",
+    "b": "3 puissance 6",
+    "bonne": "a",
+    "info": "2 puissance 10 : 1 024 ; 3 puissance 6 : 729.",
+    "theme": "sciences"
+  },
+  {
+    "q": "Lequel est le plus grand ?",
+    "a": "4 puissance 5",
+    "b": "5 puissance 4",
+    "bonne": "a",
+    "info": "4 puissance 5 : 1 024 ; 5 puissance 4 : 625.",
+    "theme": "sciences"
+  },
+  {
+    "q": "Lequel est le plus grand ?",
+    "a": "2 puissance 7",
+    "b": "3 puissance 5",
+    "bonne": "b",
+    "info": "2 puissance 7 : 128 ; 3 puissance 5 : 243.",
+    "theme": "sciences"
+  },
+  {
+    "q": "Lequel est le plus grand ?",
+    "a": "2 puissance 12",
+    "b": "7 factorielle (7!)",
+    "bonne": "b",
+    "info": "2 puissance 12 : 4 096 ; 7 factorielle (7!) : 5 040.",
+    "theme": "sciences"
+  },
+  {
+    "q": "Lequel est le plus grand ?",
+    "a": "3 puissance 4",
+    "b": "4 puissance 3",
+    "bonne": "a",
+    "info": "3 puissance 4 : 81 ; 4 puissance 3 : 64.",
+    "theme": "sciences"
+  },
+  {
+    "q": "Lequel a le plus de protons ?",
+    "a": "L'argent",
+    "b": "L'or",
+    "bonne": "b",
+    "info": "L'argent : 47 ; L'or : 79.",
+    "theme": "sciences"
+  },
+  {
+    "q": "Lequel a le plus de protons ?",
+    "a": "Le zinc",
+    "b": "L'étain",
+    "bonne": "b",
+    "info": "Le zinc : 30 ; L'étain : 50.",
+    "theme": "sciences"
+  },
+  {
+    "q": "Lequel est arrivé en premier ?",
+    "a": "La découverte de Neptune",
+    "b": "La découverte d'Uranus",
+    "bonne": "b",
+    "info": "La découverte de Neptune : 1846 ; La découverte d'Uranus : 1781.",
+    "theme": "sciences"
+  },
+  {
+    "q": "Lequel est arrivé en premier ?",
+    "a": "L'Origine des espèces (Darwin)",
+    "b": "Les lois de Mendel",
+    "bonne": "a",
+    "info": "L'Origine des espèces (Darwin) : 1859 ; Les lois de Mendel : 1866.",
+    "theme": "sciences"
+  },
+  {
+    "q": "Lequel est arrivé en premier ?",
+    "a": "La lunette de Galilée",
+    "b": "Copernic (héliocentrisme)",
+    "bonne": "b",
+    "info": "La lunette de Galilée : 1609 ; Copernic (héliocentrisme) : 1543.",
+    "theme": "sciences"
+  },
+  {
+    "q": "Lequel est arrivé en premier ?",
+    "a": "Le premier pas sur la Lune",
+    "b": "Spoutnik",
+    "bonne": "b",
+    "info": "Le premier pas sur la Lune : 1969 ; Spoutnik : 1957.",
+    "theme": "sciences"
+  },
+  {
+    "q": "Lequel est arrivé en premier ?",
+    "a": "Gagarine dans l'espace",
+    "b": "Armstrong sur la Lune",
+    "bonne": "a",
+    "info": "Gagarine dans l'espace : 1961 ; Armstrong sur la Lune : 1969.",
+    "theme": "sciences"
+  },
+  {
+    "q": "Lequel court le plus vite ?",
+    "a": "Le lion",
+    "b": "Le guépard",
+    "bonne": "b",
+    "info": "Le lion : 80 km/h ; Le guépard : 110 km/h.",
+    "theme": "nature"
+  },
+  {
+    "q": "Lequel court le plus vite ?",
+    "a": "Le zèbre",
+    "b": "La gazelle de Thomson",
+    "bonne": "b",
+    "info": "Le zèbre : 65 km/h ; La gazelle de Thomson : 80 km/h.",
+    "theme": "nature"
+  },
+  {
+    "q": "Lequel pèse le plus lourd ?",
+    "a": "L'éléphant d'Afrique",
+    "b": "L'éléphant d'Asie",
+    "bonne": "a",
+    "info": "L'éléphant d'Afrique : 6 t ; L'éléphant d'Asie : 4,5 t.",
+    "theme": "nature"
+  },
+  {
+    "q": "Lequel est le plus long ?",
+    "a": "L'orque",
+    "b": "Le cachalot",
+    "bonne": "b",
+    "info": "L'orque : 8 m ; Le cachalot : 18 m.",
+    "theme": "nature"
+  },
+  {
+    "q": "Lequel a la plus grande envergure ?",
+    "a": "L'albatros hurleur",
+    "b": "L'aigle royal",
+    "bonne": "a",
+    "info": "L'albatros hurleur : 3,5 m ; L'aigle royal : 2,2 m.",
+    "theme": "nature"
+  },
+  {
+    "q": "Lequel est le plus haut ?",
+    "a": "La girafe",
+    "b": "L'éléphant d'Afrique",
+    "bonne": "a",
+    "info": "La girafe : 5,5 m ; L'éléphant d'Afrique : 3,3 m.",
+    "theme": "nature"
+  },
+  {
+    "q": "Lequel dort le plus ?",
+    "a": "Le koala",
+    "b": "Le chat",
+    "bonne": "a",
+    "info": "Le koala : 20 h par jour ; Le chat : 15 h par jour.",
+    "theme": "nature"
+  },
+  {
+    "q": "Quelle gestation est la plus longue ?",
+    "a": "La baleine bleue",
+    "b": "L'éléphant",
+    "bonne": "b",
+    "info": "La baleine bleue : 11 mois ; L'éléphant : 22 mois.",
+    "theme": "nature"
+  },
+  {
+    "q": "Quelle gestation est la plus longue ?",
+    "a": "La girafe",
+    "b": "Le cheval",
+    "bonne": "a",
+    "info": "La girafe : 15 mois ; Le cheval : 11 mois.",
+    "theme": "nature"
+  },
+  {
+    "q": "Quelle gestation est la plus longue ?",
+    "a": "La vache",
+    "b": "La brebis",
+    "bonne": "a",
+    "info": "La vache : 9 mois ; La brebis : 5 mois.",
+    "theme": "nature"
+  },
+  {
+    "q": "Lequel vit le plus longtemps ?",
+    "a": "L'éléphant",
+    "b": "La tortue géante",
+    "bonne": "b",
+    "info": "L'éléphant : 70 ans ; La tortue géante : plus de 150 ans.",
+    "theme": "nature"
+  },
+  {
+    "q": "Lequel vit le plus longtemps ?",
+    "a": "Le perroquet gris",
+    "b": "Le cheval",
+    "bonne": "a",
+    "info": "Le perroquet gris : 60 ans ; Le cheval : 30 ans.",
+    "theme": "nature"
+  },
+  {
+    "q": "Lequel a le plus de pattes ?",
+    "a": "L'araignée",
+    "b": "Le crabe",
+    "bonne": "b",
+    "info": "L'araignée : 8 ; Le crabe : 10.",
+    "theme": "nature"
+  },
+  {
+    "q": "Lequel a le plus de bras ?",
+    "a": "La pieuvre",
+    "b": "Le calmar",
+    "bonne": "b",
+    "info": "La pieuvre : 8 ; Le calmar : 10.",
+    "theme": "nature"
+  },
+  {
+    "q": "Lequel bat le plus des ailes ?",
+    "a": "L'abeille",
+    "b": "Le colibri",
+    "bonne": "a",
+    "info": "L'abeille : 230 coups/s ; Le colibri : 70 coups/s.",
+    "theme": "nature"
+  },
+  {
+    "q": "Lequel dure le plus longtemps ?",
+    "a": "Titanic",
+    "b": "Autant en emporte le vent",
+    "bonne": "b",
+    "info": "Titanic : 194 min ; Autant en emporte le vent : 238 min.",
+    "theme": "cinéma"
+  },
+  {
+    "q": "Lequel dure le plus longtemps ?",
+    "a": "Avatar",
+    "b": "Titanic",
+    "bonne": "b",
+    "info": "Avatar : 162 min ; Titanic : 194 min.",
+    "theme": "cinéma"
+  },
+  {
+    "q": "Lequel dure le plus longtemps ?",
+    "a": "Titanic",
+    "b": "Gladiator",
+    "bonne": "a",
+    "info": "Titanic : 194 min ; Gladiator : 155 min.",
+    "theme": "cinéma"
+  },
+  {
+    "q": "Lequel dure le plus longtemps ?",
+    "a": "Le Parrain",
+    "b": "Le Parrain II",
+    "bonne": "b",
+    "info": "Le Parrain : 175 min ; Le Parrain II : 202 min.",
+    "theme": "cinéma"
+  },
+  {
+    "q": "Lequel dure le plus longtemps ?",
+    "a": "HP : Reliques de la Mort 2",
+    "b": "HP : Chambre des secrets",
+    "bonne": "b",
+    "info": "HP : Reliques de la Mort 2 : 130 min ; HP : Chambre des secrets : 161 min.",
+    "theme": "cinéma"
+  },
+  {
+    "q": "Lequel est sorti en premier ?",
+    "a": "E.T.",
+    "b": "Star Wars",
+    "bonne": "b",
+    "info": "E.T. : 1982 ; Star Wars : 1977.",
+    "theme": "cinéma"
+  },
+  {
+    "q": "Lequel est sorti en premier ?",
+    "a": "Les Dents de la mer",
+    "b": "E.T.",
+    "bonne": "a",
+    "info": "Les Dents de la mer : 1975 ; E.T. : 1982.",
+    "theme": "cinéma"
+  },
+  {
+    "q": "Lequel est sorti en premier ?",
+    "a": "Indiana Jones (Aventuriers)",
+    "b": "Retour vers le futur",
+    "bonne": "a",
+    "info": "Indiana Jones (Aventuriers) : 1981 ; Retour vers le futur : 1985.",
+    "theme": "cinéma"
+  },
+  {
+    "q": "Lequel est sorti en premier ?",
+    "a": "Jurassic Park",
+    "b": "Titanic",
+    "bonne": "a",
+    "info": "Jurassic Park : 1993 ; Titanic : 1997.",
+    "theme": "cinéma"
+  },
+  {
+    "q": "Lequel est sorti en premier ?",
+    "a": "Matrix",
+    "b": "Forrest Gump",
+    "bonne": "b",
+    "info": "Matrix : 1999 ; Forrest Gump : 1994.",
+    "theme": "cinéma"
+  },
+  {
+    "q": "Lequel est sorti en premier ?",
+    "a": "Star Wars",
+    "b": "Le Parrain",
+    "bonne": "b",
+    "info": "Star Wars : 1977 ; Le Parrain : 1972.",
+    "theme": "cinéma"
+  },
+  {
+    "q": "Lequel est sorti en premier ?",
+    "a": "Psychose",
+    "b": "Les Dents de la mer",
+    "bonne": "a",
+    "info": "Psychose : 1960 ; Les Dents de la mer : 1975.",
+    "theme": "cinéma"
+  },
+  {
+    "q": "Lequel est sorti en premier ?",
+    "a": "Le Dîner de cons",
+    "b": "Les Visiteurs",
+    "bonne": "b",
+    "info": "Le Dîner de cons : 1998 ; Les Visiteurs : 1993.",
+    "theme": "cinéma"
+  },
+  {
+    "q": "Lequel est sorti en premier ?",
+    "a": "Les Bronzés",
+    "b": "Le Père Noël est une ordure",
+    "bonne": "a",
+    "info": "Les Bronzés : 1978 ; Le Père Noël est une ordure : 1982.",
+    "theme": "cinéma"
+  },
+  {
+    "q": "Lequel est sorti en premier ?",
+    "a": "La Grande Vadrouille",
+    "b": "Les Tontons flingueurs",
+    "bonne": "b",
+    "info": "La Grande Vadrouille : 1966 ; Les Tontons flingueurs : 1963.",
+    "theme": "cinéma"
+  },
+  {
+    "q": "Lequel est sorti en premier ?",
+    "a": "Bienvenue chez les Ch'tis",
+    "b": "Intouchables",
+    "bonne": "a",
+    "info": "Bienvenue chez les Ch'tis : 2008 ; Intouchables : 2011.",
+    "theme": "cinéma"
+  },
+  {
+    "q": "Lequel est sorti en premier ?",
+    "a": "Blanche-Neige (Disney)",
+    "b": "Bambi",
+    "bonne": "a",
+    "info": "Blanche-Neige (Disney) : 1937 ; Bambi : 1942.",
+    "theme": "cinéma"
+  },
+  {
+    "q": "Lequel est sorti en premier ?",
+    "a": "Shrek",
+    "b": "Toy Story",
+    "bonne": "b",
+    "info": "Shrek : 2001 ; Toy Story : 1995.",
+    "theme": "cinéma"
+  },
+  {
+    "q": "Lequel est sorti en premier ?",
+    "a": "Casablanca",
+    "b": "Les Enfants du paradis",
+    "bonne": "a",
+    "info": "Casablanca : 1942 ; Les Enfants du paradis : 1945.",
+    "theme": "cinéma"
+  },
+  {
+    "q": "Lequel est sorti en premier ?",
+    "a": "Le festival de Cannes",
+    "b": "Les Oscars",
+    "bonne": "b",
+    "info": "Le festival de Cannes : 1946 ; Les Oscars : 1929.",
+    "theme": "cinéma"
+  },
+  {
+    "q": "Quel personnage est apparu en premier ?",
+    "a": "Donald",
+    "b": "Mickey",
+    "bonne": "b",
+    "info": "Donald : 1934 ; Mickey : 1928.",
+    "theme": "cinéma"
+  },
+  {
+    "q": "Quel personnage est apparu en premier ?",
+    "a": "Donald",
+    "b": "Bugs Bunny",
+    "bonne": "a",
+    "info": "Donald : 1934 ; Bugs Bunny : 1940.",
+    "theme": "cinéma"
+  },
+  {
+    "q": "Quel personnage est apparu en premier ?",
+    "a": "Astérix",
+    "b": "Tintin",
+    "bonne": "b",
+    "info": "Astérix : 1959 ; Tintin : 1929.",
+    "theme": "cinéma"
+  },
+  {
+    "q": "Lequel est né en premier ?",
+    "a": "Buster Keaton",
+    "b": "Charlie Chaplin",
+    "bonne": "b",
+    "info": "Buster Keaton : 1895 ; Charlie Chaplin : 1889.",
+    "theme": "cinéma"
+  },
+  {
+    "q": "Lequel est né en premier ?",
+    "a": "Louis de Funès",
+    "b": "Bourvil",
+    "bonne": "a",
+    "info": "Louis de Funès : 1914 ; Bourvil : 1917.",
+    "theme": "cinéma"
+  },
+  {
+    "q": "Lequel est né en premier ?",
+    "a": "Marilyn Monroe",
+    "b": "Audrey Hepburn",
+    "bonne": "a",
+    "info": "Marilyn Monroe : 1926 ; Audrey Hepburn : 1929.",
+    "theme": "cinéma"
+  },
+  {
+    "q": "Lequel est né en premier ?",
+    "a": "Roger Moore",
+    "b": "Sean Connery",
+    "bonne": "a",
+    "info": "Roger Moore : 1927 ; Sean Connery : 1930.",
+    "theme": "cinéma"
+  },
+  {
+    "q": "Lequel est né en premier ?",
+    "a": "Louis de Funès",
+    "b": "Jean Gabin",
+    "bonne": "b",
+    "info": "Louis de Funès : 1914 ; Jean Gabin : 1904.",
+    "theme": "cinéma"
+  },
+  {
+    "q": "Lequel a eu le plus d'Oscars ?",
+    "a": "Forrest Gump",
+    "b": "Le Parrain",
+    "bonne": "a",
+    "info": "Forrest Gump : 6 ; Le Parrain : 3.",
+    "theme": "cinéma"
+  },
+  {
+    "q": "Lequel est sorti en premier ?",
+    "a": "Le Voyage dans la Lune",
+    "b": "La Sortie de l'usine Lumière",
+    "bonne": "b",
+    "info": "Le Voyage dans la Lune : 1902 ; La Sortie de l'usine Lumière : 1895.",
+    "theme": "cinéma"
+  },
+  {
+    "q": "Lequel dure le plus longtemps ?",
+    "a": "Hey Jude",
+    "b": "Bohemian Rhapsody",
+    "bonne": "a",
+    "info": "Hey Jude : 7 min 11 ; Bohemian Rhapsody : 5 min 55.",
+    "theme": "musique"
+  },
+  {
+    "q": "Lequel dure le plus longtemps ?",
+    "a": "Hotel California",
+    "b": "Stairway to Heaven",
+    "bonne": "b",
+    "info": "Hotel California : 6 min 30 ; Stairway to Heaven : 8 min 02.",
+    "theme": "musique"
+  },
+  {
+    "q": "Lequel dure le plus longtemps ?",
+    "a": "Imagine",
+    "b": "Yesterday",
+    "bonne": "a",
+    "info": "Imagine : 3 min 03 ; Yesterday : 2 min 05.",
+    "theme": "musique"
+  },
+  {
+    "q": "Lequel dure le plus longtemps ?",
+    "a": "Thriller",
+    "b": "Billie Jean",
+    "bonne": "a",
+    "info": "Thriller : 5 min 57 ; Billie Jean : 4 min 54.",
+    "theme": "musique"
+  },
+  {
+    "q": "Lequel est sorti en premier ?",
+    "a": "Abbey Road",
+    "b": "Dark Side of the Moon",
+    "bonne": "a",
+    "info": "Abbey Road : 1969 ; Dark Side of the Moon : 1973.",
+    "theme": "musique"
+  },
+  {
+    "q": "Lequel est sorti en premier ?",
+    "a": "Dark Side of the Moon",
+    "b": "Sgt. Pepper's",
+    "bonne": "b",
+    "info": "Dark Side of the Moon : 1973 ; Sgt. Pepper's : 1967.",
+    "theme": "musique"
+  },
+  {
+    "q": "Lequel est sorti en premier ?",
+    "a": "Thriller",
+    "b": "Nevermind",
+    "bonne": "a",
+    "info": "Thriller : 1982 ; Nevermind : 1991.",
+    "theme": "musique"
+  },
+  {
+    "q": "Lequel est né en premier ?",
+    "a": "Mozart",
+    "b": "Beethoven",
+    "bonne": "a",
+    "info": "Mozart : 1756 ; Beethoven : 1770.",
+    "theme": "musique"
+  },
+  {
+    "q": "Lequel est né en premier ?",
+    "a": "Vivaldi",
+    "b": "Bach",
+    "bonne": "a",
+    "info": "Vivaldi : 1678 ; Bach : 1685.",
+    "theme": "musique"
+  },
+  {
+    "q": "Lequel est né en premier ?",
+    "a": "Haydn",
+    "b": "Mozart",
+    "bonne": "a",
+    "info": "Haydn : 1732 ; Mozart : 1756.",
+    "theme": "musique"
+  },
+  {
+    "q": "Lequel est né en premier ?",
+    "a": "Wagner",
+    "b": "Brahms",
+    "bonne": "a",
+    "info": "Wagner : 1813 ; Brahms : 1833.",
+    "theme": "musique"
+  },
+  {
+    "q": "Lequel est né en premier ?",
+    "a": "Bizet",
+    "b": "Gounod",
+    "bonne": "b",
+    "info": "Bizet : 1838 ; Gounod : 1818.",
+    "theme": "musique"
+  },
+  {
+    "q": "Lequel est né en premier ?",
+    "a": "Ravel",
+    "b": "Debussy",
+    "bonne": "b",
+    "info": "Ravel : 1875 ; Debussy : 1862.",
+    "theme": "musique"
+  },
+  {
+    "q": "Lequel est né en premier ?",
+    "a": "Schubert",
+    "b": "Beethoven",
+    "bonne": "b",
+    "info": "Schubert : 1797 ; Beethoven : 1770.",
+    "theme": "musique"
+  },
+  {
+    "q": "Lequel est né en premier ?",
+    "a": "Berlioz",
+    "b": "Chopin",
+    "bonne": "a",
+    "info": "Berlioz : 1803 ; Chopin : 1810.",
+    "theme": "musique"
+  },
+  {
+    "q": "Lequel est né en premier ?",
+    "a": "Charles Aznavour",
+    "b": "Édith Piaf",
+    "bonne": "b",
+    "info": "Charles Aznavour : 1924 ; Édith Piaf : 1915.",
+    "theme": "musique"
+  },
+  {
+    "q": "Lequel est né en premier ?",
+    "a": "Georges Brassens",
+    "b": "Jacques Brel",
+    "bonne": "a",
+    "info": "Georges Brassens : 1921 ; Jacques Brel : 1929.",
+    "theme": "musique"
+  },
+  {
+    "q": "Lequel est né en premier ?",
+    "a": "Johnny Hallyday",
+    "b": "Claude François",
+    "bonne": "b",
+    "info": "Johnny Hallyday : 1943 ; Claude François : 1939.",
+    "theme": "musique"
+  },
+  {
+    "q": "Lequel est né en premier ?",
+    "a": "Elvis Presley",
+    "b": "John Lennon",
+    "bonne": "a",
+    "info": "Elvis Presley : 1935 ; John Lennon : 1940.",
+    "theme": "musique"
+  },
+  {
+    "q": "Lequel est arrivé en premier ?",
+    "a": "La mort de David Bowie",
+    "b": "La mort de Freddie Mercury",
+    "bonne": "b",
+    "info": "La mort de David Bowie : 2016 ; La mort de Freddie Mercury : 1991.",
+    "theme": "musique"
+  },
+  {
+    "q": "Lequel est arrivé en premier ?",
+    "a": "La mort de Georges Brassens",
+    "b": "La mort de Jacques Brel",
+    "bonne": "b",
+    "info": "La mort de Georges Brassens : 1981 ; La mort de Jacques Brel : 1978.",
+    "theme": "musique"
+  },
+  {
+    "q": "Lequel est arrivé en premier ?",
+    "a": "La mort de John Lennon",
+    "b": "La mort d'Elvis Presley",
+    "bonne": "b",
+    "info": "La mort de John Lennon : 1980 ; La mort d'Elvis Presley : 1977.",
+    "theme": "musique"
+  },
+  {
+    "q": "Lequel est arrivé en premier ?",
+    "a": "La mort d'Édith Piaf",
+    "b": "La mort de Dalida",
+    "bonne": "a",
+    "info": "La mort d'Édith Piaf : 1963 ; La mort de Dalida : 1987.",
+    "theme": "musique"
+  },
+  {
+    "q": "Quel groupe est né en premier ?",
+    "a": "Les Beatles",
+    "b": "Pink Floyd",
+    "bonne": "a",
+    "info": "Les Beatles : 1960 ; Pink Floyd : 1965.",
+    "theme": "musique"
+  },
+  {
+    "q": "Quel groupe est né en premier ?",
+    "a": "U2",
+    "b": "Queen",
+    "bonne": "b",
+    "info": "U2 : 1976 ; Queen : 1970.",
+    "theme": "musique"
+  },
+  {
+    "q": "Quel groupe est né en premier ?",
+    "a": "Led Zeppelin",
+    "b": "AC/DC",
+    "bonne": "a",
+    "info": "Led Zeppelin : 1968 ; AC/DC : 1973.",
+    "theme": "musique"
+  },
+  {
+    "q": "Quel groupe est né en premier ?",
+    "a": "Téléphone",
+    "b": "Indochine",
+    "bonne": "a",
+    "info": "Téléphone : 1976 ; Indochine : 1981.",
+    "theme": "musique"
+  },
+  {
+    "q": "Lequel est sorti en premier ?",
+    "a": "Douce nuit",
+    "b": "Amazing Grace",
+    "bonne": "b",
+    "info": "Douce nuit : 1818 ; Amazing Grace : 1772.",
+    "theme": "musique"
+  },
+  {
+    "q": "Lequel est sorti en premier ?",
+    "a": "Le Messie (Haendel)",
+    "b": "Passion selon saint Matthieu",
+    "bonne": "b",
+    "info": "Le Messie (Haendel) : 1741 ; Passion selon saint Matthieu : 1727.",
+    "theme": "musique"
+  },
+  {
+    "q": "Lequel est sorti en premier ?",
+    "a": "Les Gymnopédies (Satie)",
+    "b": "Le Boléro (Ravel)",
+    "bonne": "a",
+    "info": "Les Gymnopédies (Satie) : 1888 ; Le Boléro (Ravel) : 1928.",
+    "theme": "musique"
+  },
+  {
+    "q": "Lequel est sorti en premier ?",
+    "a": "La Traviata",
+    "b": "Carmen",
+    "bonne": "a",
+    "info": "La Traviata : 1853 ; Carmen : 1875.",
+    "theme": "musique"
+  },
+  {
+    "q": "Lequel est sorti en premier ?",
+    "a": "La Flûte enchantée",
+    "b": "Le Barbier de Séville",
+    "bonne": "a",
+    "info": "La Flûte enchantée : 1791 ; Le Barbier de Séville : 1816.",
+    "theme": "musique"
+  },
+  {
+    "q": "Lequel est sorti en premier ?",
+    "a": "Pong",
+    "b": "Space Invaders",
+    "bonne": "a",
+    "info": "Pong : 1972 ; Space Invaders : 1978.",
+    "theme": "jeux vidéo"
+  },
+  {
+    "q": "Lequel est sorti en premier ?",
+    "a": "Space Invaders",
+    "b": "Donkey Kong",
+    "bonne": "a",
+    "info": "Space Invaders : 1978 ; Donkey Kong : 1981.",
+    "theme": "jeux vidéo"
+  },
+  {
+    "q": "Lequel est sorti en premier ?",
+    "a": "Pac-Man",
+    "b": "Tetris",
+    "bonne": "a",
+    "info": "Pac-Man : 1980 ; Tetris : 1984.",
+    "theme": "jeux vidéo"
+  },
+  {
+    "q": "Lequel est sorti en premier ?",
+    "a": "Sonic",
+    "b": "Super Mario Bros.",
+    "bonne": "b",
+    "info": "Sonic : 1991 ; Super Mario Bros. : 1985.",
+    "theme": "jeux vidéo"
+  },
+  {
+    "q": "Lequel est sorti en premier ?",
+    "a": "Zelda (premier)",
+    "b": "Super Mario Kart",
+    "bonne": "a",
+    "info": "Zelda (premier) : 1986 ; Super Mario Kart : 1992.",
+    "theme": "jeux vidéo"
+  },
+  {
+    "q": "Lequel est sorti en premier ?",
+    "a": "GTA III",
+    "b": "Tomb Raider",
+    "bonne": "b",
+    "info": "GTA III : 2001 ; Tomb Raider : 1996.",
+    "theme": "jeux vidéo"
+  },
+  {
+    "q": "Lequel est sorti en premier ?",
+    "a": "GTA III",
+    "b": "Minecraft",
+    "bonne": "a",
+    "info": "GTA III : 2001 ; Minecraft : 2011.",
+    "theme": "jeux vidéo"
+  },
+  {
+    "q": "Lequel est sorti en premier ?",
+    "a": "Skyrim",
+    "b": "Fortnite",
+    "bonne": "a",
+    "info": "Skyrim : 2011 ; Fortnite : 2017.",
+    "theme": "jeux vidéo"
+  },
+  {
+    "q": "Lequel est sorti en premier ?",
+    "a": "La NES (Famicom)",
+    "b": "L'Atari 2600",
+    "bonne": "b",
+    "info": "La NES (Famicom) : 1983 ; L'Atari 2600 : 1977.",
+    "theme": "jeux vidéo"
+  },
+  {
+    "q": "Lequel est sorti en premier ?",
+    "a": "La NES (Famicom)",
+    "b": "La Mega Drive",
+    "bonne": "a",
+    "info": "La NES (Famicom) : 1983 ; La Mega Drive : 1988.",
+    "theme": "jeux vidéo"
+  },
+  {
+    "q": "Lequel est sorti en premier ?",
+    "a": "La Game Boy",
+    "b": "La PlayStation",
+    "bonne": "a",
+    "info": "La Game Boy : 1989 ; La PlayStation : 1994.",
+    "theme": "jeux vidéo"
+  },
+  {
+    "q": "Lequel est sorti en premier ?",
+    "a": "La Xbox",
+    "b": "La PlayStation",
+    "bonne": "b",
+    "info": "La Xbox : 2001 ; La PlayStation : 1994.",
+    "theme": "jeux vidéo"
+  },
+  {
+    "q": "Lequel est sorti en premier ?",
+    "a": "La Wii",
+    "b": "La Switch",
+    "bonne": "a",
+    "info": "La Wii : 2006 ; La Switch : 2017.",
+    "theme": "jeux vidéo"
+  },
+  {
+    "q": "Lequel est sorti en premier ?",
+    "a": "Doom",
+    "b": "Half-Life",
+    "bonne": "a",
+    "info": "Doom : 1993 ; Half-Life : 1998.",
+    "theme": "jeux vidéo"
+  },
+  {
+    "q": "Lequel est sorti en premier ?",
+    "a": "Portal",
+    "b": "Skyrim",
+    "bonne": "a",
+    "info": "Portal : 2007 ; Skyrim : 2011.",
+    "theme": "jeux vidéo"
+  },
+  {
+    "q": "Lequel est sorti en premier ?",
+    "a": "Donkey Kong",
+    "b": "Sonic",
+    "bonne": "a",
+    "info": "Donkey Kong : 1981 ; Sonic : 1991.",
+    "theme": "jeux vidéo"
+  },
+  {
+    "q": "Quelle génération compte le plus de Pokémon ?",
+    "a": "La première",
+    "b": "La deuxième (nouveaux)",
+    "bonne": "a",
+    "info": "La première : 151 ; La deuxième (nouveaux) : 100.",
+    "theme": "jeux vidéo"
+  },
+  {
+    "q": "Quelle console s'est le plus vendue ?",
+    "a": "La PlayStation 2",
+    "b": "La PlayStation",
+    "bonne": "a",
+    "info": "La PlayStation 2 : environ 155 M ; La PlayStation : environ 102 M.",
+    "theme": "jeux vidéo"
+  },
+  {
+    "q": "Lequel est le plus haut ?",
+    "a": "Le panier de basket",
+    "b": "Le but de football",
+    "bonne": "a",
+    "info": "Le panier de basket : 3,05 m ; Le but de football : 2,44 m.",
+    "theme": "sport"
+  },
+  {
+    "q": "Lequel pèse le plus lourd ?",
+    "a": "Le ballon de football",
+    "b": "Le ballon de basket",
+    "bonne": "b",
+    "info": "Le ballon de football : environ 430 g ; Le ballon de basket : environ 600 g.",
+    "theme": "sport"
+  },
+  {
+    "q": "Lequel pèse le plus lourd ?",
+    "a": "La balle de golf",
+    "b": "La balle de tennis",
+    "bonne": "b",
+    "info": "La balle de golf : 46 g ; La balle de tennis : 58 g.",
+    "theme": "sport"
+  },
+  {
+    "q": "Lequel pèse le plus lourd ?",
+    "a": "Le ballon de volley",
+    "b": "Le ballon de handball",
+    "bonne": "b",
+    "info": "Le ballon de volley : environ 270 g ; Le ballon de handball : environ 450 g.",
+    "theme": "sport"
+  },
+  {
+    "q": "Lequel est le plus long ?",
+    "a": "Un terrain de volley",
+    "b": "Un court de tennis",
+    "bonne": "b",
+    "info": "Un terrain de volley : 18 m ; Un court de tennis : 23,77 m.",
+    "theme": "sport"
+  },
+  {
+    "q": "Lequel est le plus long ?",
+    "a": "Un court de tennis",
+    "b": "Un terrain de basket",
+    "bonne": "b",
+    "info": "Un court de tennis : 23,77 m ; Un terrain de basket : 28 m.",
+    "theme": "sport"
+  },
+  {
+    "q": "Lequel est le plus long ?",
+    "a": "Un terrain de badminton",
+    "b": "Un terrain de volley",
+    "bonne": "b",
+    "info": "Un terrain de badminton : 13,40 m ; Un terrain de volley : 18 m.",
+    "theme": "sport"
+  },
+  {
+    "q": "Lequel dure le plus longtemps ?",
+    "a": "Un match de basket FIBA",
+    "b": "Un match de handball",
+    "bonne": "b",
+    "info": "Un match de basket FIBA : 40 min ; Un match de handball : 60 min.",
+    "theme": "sport"
+  },
+  {
+    "q": "Lequel a le plus de joueurs ?",
+    "a": "Le rugby à XV",
+    "b": "Le football",
+    "bonne": "a",
+    "info": "Le rugby à XV : 15 ; Le football : 11.",
+    "theme": "sport"
+  },
+  {
+    "q": "Lequel a le plus de joueurs ?",
+    "a": "Le rugby à XIII",
+    "b": "Le football",
+    "bonne": "a",
+    "info": "Le rugby à XIII : 13 ; Le football : 11.",
+    "theme": "sport"
+  },
+  {
+    "q": "Lequel a le plus de joueurs ?",
+    "a": "Le basket",
+    "b": "Le handball",
+    "bonne": "b",
+    "info": "Le basket : 5 ; Le handball : 7.",
+    "theme": "sport"
+  },
+  {
+    "q": "Lequel est arrivé en premier ?",
+    "a": "Le Tour de France",
+    "b": "Le Giro",
+    "bonne": "a",
+    "info": "Le Tour de France : 1903 ; Le Giro : 1909.",
+    "theme": "sport"
+  },
+  {
+    "q": "Lequel est arrivé en premier ?",
+    "a": "Wimbledon",
+    "b": "Roland-Garros",
+    "bonne": "a",
+    "info": "Wimbledon : 1877 ; Roland-Garros : 1891.",
+    "theme": "sport"
+  },
+  {
+    "q": "Lequel est arrivé en premier ?",
+    "a": "Les JO modernes",
+    "b": "La Coupe du monde de foot",
+    "bonne": "a",
+    "info": "Les JO modernes : 1896 ; La Coupe du monde de foot : 1930.",
+    "theme": "sport"
+  },
+  {
+    "q": "Lequel est arrivé en premier ?",
+    "a": "La Coupe du monde de foot",
+    "b": "L'Euro de football",
+    "bonne": "a",
+    "info": "La Coupe du monde de foot : 1930 ; L'Euro de football : 1960.",
+    "theme": "sport"
+  },
+  {
+    "q": "Lequel est arrivé en premier ?",
+    "a": "La Coupe du monde de rugby",
+    "b": "Le Super Bowl",
+    "bonne": "b",
+    "info": "La Coupe du monde de rugby : 1987 ; Le Super Bowl : 1967.",
+    "theme": "sport"
+  },
+  {
+    "q": "Lequel est arrivé en premier ?",
+    "a": "Les JO de Chamonix",
+    "b": "Les JO de Paris",
+    "bonne": "b",
+    "info": "Les JO de Chamonix : 1924 ; Les JO de Paris : 1900.",
+    "theme": "sport"
+  },
+  {
+    "q": "Lequel est né en premier ?",
+    "a": "Maradona",
+    "b": "Pelé",
+    "bonne": "b",
+    "info": "Maradona : 1960 ; Pelé : 1940.",
+    "theme": "sport"
+  },
+  {
+    "q": "Lequel est né en premier ?",
+    "a": "Johan Cruyff",
+    "b": "Michel Platini",
+    "bonne": "a",
+    "info": "Johan Cruyff : 1947 ; Michel Platini : 1955.",
+    "theme": "sport"
+  },
+  {
+    "q": "Lequel est né en premier ?",
+    "a": "Zinédine Zidane",
+    "b": "Michel Platini",
+    "bonne": "b",
+    "info": "Zinédine Zidane : 1972 ; Michel Platini : 1955.",
+    "theme": "sport"
+  },
+  {
+    "q": "Lequel est né en premier ?",
+    "a": "Mike Tyson",
+    "b": "Mohamed Ali",
+    "bonne": "b",
+    "info": "Mike Tyson : 1966 ; Mohamed Ali : 1942.",
+    "theme": "sport"
+  },
+  {
+    "q": "Lequel est né en premier ?",
+    "a": "Jesse Owens",
+    "b": "Carl Lewis",
+    "bonne": "a",
+    "info": "Jesse Owens : 1913 ; Carl Lewis : 1961.",
+    "theme": "sport"
+  },
+  {
+    "q": "Lequel est né en premier ?",
+    "a": "Rafael Nadal",
+    "b": "Roger Federer",
+    "bonne": "b",
+    "info": "Rafael Nadal : 1986 ; Roger Federer : 1981.",
+    "theme": "sport"
+  },
+  {
+    "q": "Quel plateau a le plus de cases ?",
+    "a": "Les échecs",
+    "b": "Les dames internationales",
+    "bonne": "b",
+    "info": "Les échecs : 64 ; Les dames internationales : 100.",
+    "theme": "sport"
+  },
+  {
+    "q": "Quel plateau a le plus de cases ?",
+    "a": "Le jeu de l'oie",
+    "b": "Le Monopoly",
+    "bonne": "a",
+    "info": "Le jeu de l'oie : 63 ; Le Monopoly : 40.",
+    "theme": "sport"
+  },
+  {
+    "q": "Lequel est arrivé en premier ?",
+    "a": "L'ampoule électrique",
+    "b": "Le téléphone",
+    "bonne": "b",
+    "info": "L'ampoule électrique : 1879 ; Le téléphone : 1876.",
+    "theme": "inventions"
+  },
+  {
+    "q": "Lequel est arrivé en premier ?",
+    "a": "La dynamite",
+    "b": "Le téléphone",
+    "bonne": "a",
+    "info": "La dynamite : 1867 ; Le téléphone : 1876.",
+    "theme": "inventions"
+  },
+  {
+    "q": "Lequel est arrivé en premier ?",
+    "a": "La locomotive Rocket",
+    "b": "Le télégraphe Morse",
+    "bonne": "a",
+    "info": "La locomotive Rocket : 1829 ; Le télégraphe Morse : 1837.",
+    "theme": "inventions"
+  },
+  {
+    "q": "Lequel est arrivé en premier ?",
+    "a": "Les lunettes",
+    "b": "L'imprimerie",
+    "bonne": "a",
+    "info": "Les lunettes : vers 1286 ; L'imprimerie : vers 1450.",
+    "theme": "inventions"
+  },
+  {
+    "q": "Lequel est arrivé en premier ?",
+    "a": "La machine à vapeur de Watt",
+    "b": "La montgolfière",
+    "bonne": "a",
+    "info": "La machine à vapeur de Watt : 1769 ; La montgolfière : 1783.",
+    "theme": "inventions"
+  },
+  {
+    "q": "Lequel est arrivé en premier ?",
+    "a": "La pile de Volta",
+    "b": "Le vaccin de Jenner",
+    "bonne": "b",
+    "info": "La pile de Volta : 1800 ; Le vaccin de Jenner : 1796.",
+    "theme": "inventions"
+  },
+  {
+    "q": "Lequel est arrivé en premier ?",
+    "a": "Le télégraphe Morse",
+    "b": "La photographie (Niépce)",
+    "bonne": "b",
+    "info": "Le télégraphe Morse : 1837 ; La photographie (Niépce) : 1826.",
+    "theme": "inventions"
+  },
+  {
+    "q": "Lequel est arrivé en premier ?",
+    "a": "L'automobile de Benz",
+    "b": "L'avion des frères Wright",
+    "bonne": "a",
+    "info": "L'automobile de Benz : 1886 ; L'avion des frères Wright : 1903.",
+    "theme": "inventions"
+  },
+  {
+    "q": "Lequel est arrivé en premier ?",
+    "a": "La télévision (Baird)",
+    "b": "Le cinématographe",
+    "bonne": "b",
+    "info": "La télévision (Baird) : 1926 ; Le cinématographe : 1895.",
+    "theme": "inventions"
+  },
+  {
+    "q": "Lequel est arrivé en premier ?",
+    "a": "Le transistor",
+    "b": "La pénicilline",
+    "bonne": "b",
+    "info": "Le transistor : 1947 ; La pénicilline : 1928.",
+    "theme": "inventions"
+  },
+  {
+    "q": "Lequel est arrivé en premier ?",
+    "a": "Le transistor",
+    "b": "Le circuit intégré",
+    "bonne": "a",
+    "info": "Le transistor : 1947 ; Le circuit intégré : 1958.",
+    "theme": "inventions"
+  },
+  {
+    "q": "Lequel est arrivé en premier ?",
+    "a": "Le World Wide Web",
+    "b": "ARPANET",
+    "bonne": "b",
+    "info": "Le World Wide Web : 1989 ; ARPANET : 1969.",
+    "theme": "inventions"
+  },
+  {
+    "q": "Lequel est arrivé en premier ?",
+    "a": "Le CD audio",
+    "b": "Le Walkman",
+    "bonne": "b",
+    "info": "Le CD audio : 1982 ; Le Walkman : 1979.",
+    "theme": "inventions"
+  },
+  {
+    "q": "Lequel est arrivé en premier ?",
+    "a": "Le DVD",
+    "b": "Le CD audio",
+    "bonne": "b",
+    "info": "Le DVD : 1995 ; Le CD audio : 1982.",
+    "theme": "inventions"
+  },
+  {
+    "q": "Lequel est arrivé en premier ?",
+    "a": "L'iPhone",
+    "b": "L'iPad",
+    "bonne": "a",
+    "info": "L'iPhone : 2007 ; L'iPad : 2010.",
+    "theme": "inventions"
+  },
+  {
+    "q": "Lequel est arrivé en premier ?",
+    "a": "Facebook",
+    "b": "Google",
+    "bonne": "b",
+    "info": "Facebook : 2004 ; Google : 1998.",
+    "theme": "inventions"
+  },
+  {
+    "q": "Lequel est arrivé en premier ?",
+    "a": "Wikipédia",
+    "b": "YouTube",
+    "bonne": "a",
+    "info": "Wikipédia : 2001 ; YouTube : 2005.",
+    "theme": "inventions"
+  },
+  {
+    "q": "Lequel est arrivé en premier ?",
+    "a": "Instagram",
+    "b": "Facebook",
+    "bonne": "b",
+    "info": "Instagram : 2010 ; Facebook : 2004.",
+    "theme": "inventions"
+  },
+  {
+    "q": "Lequel est arrivé en premier ?",
+    "a": "Le stylo-bille Biro",
+    "b": "Le Bic Cristal",
+    "bonne": "a",
+    "info": "Le stylo-bille Biro : 1938 ; Le Bic Cristal : 1950.",
+    "theme": "inventions"
+  },
+  {
+    "q": "Lequel est arrivé en premier ?",
+    "a": "Le Velcro",
+    "b": "La fermeture éclair",
+    "bonne": "b",
+    "info": "Le Velcro : 1941 ; La fermeture éclair : 1913.",
+    "theme": "inventions"
+  },
+  {
+    "q": "Lequel est arrivé en premier ?",
+    "a": "Le Post-it",
+    "b": "Le Bic Cristal",
+    "bonne": "b",
+    "info": "Le Post-it : 1980 ; Le Bic Cristal : 1950.",
+    "theme": "inventions"
+  },
+  {
+    "q": "Lequel est arrivé en premier ?",
+    "a": "Le Concorde (service)",
+    "b": "Le TGV (service)",
+    "bonne": "a",
+    "info": "Le Concorde (service) : 1976 ; Le TGV (service) : 1981.",
+    "theme": "inventions"
+  },
+  {
+    "q": "Lequel est le plus récent ?",
+    "a": "Le téléphone",
+    "b": "Le braille",
+    "bonne": "b",
+    "info": "Le téléphone : 1876 ; Le braille : 1829.",
+    "theme": "inventions"
+  },
+  {
+    "q": "Lequel est le plus calorique ?",
+    "a": "Le beurre",
+    "b": "L'huile d'olive",
+    "bonne": "b",
+    "info": "Le beurre : 745 kcal/100 g ; L'huile d'olive : 900 kcal/100 g.",
+    "theme": "gastronomie"
+  },
+  {
+    "q": "Lequel est le plus calorique ?",
+    "a": "L'avocat",
+    "b": "La banane",
+    "bonne": "a",
+    "info": "L'avocat : 160 kcal/100 g ; La banane : 90 kcal/100 g.",
+    "theme": "gastronomie"
+  },
+  {
+    "q": "Lequel est le plus calorique ?",
+    "a": "La pomme",
+    "b": "La banane",
+    "bonne": "b",
+    "info": "La pomme : 52 kcal/100 g ; La banane : 90 kcal/100 g.",
+    "theme": "gastronomie"
+  },
+  {
+    "q": "Lequel est le plus calorique ?",
+    "a": "La pomme",
+    "b": "Le raisin",
+    "bonne": "b",
+    "info": "La pomme : 52 kcal/100 g ; Le raisin : 69 kcal/100 g.",
+    "theme": "gastronomie"
+  },
+  {
+    "q": "Lequel est le plus calorique ?",
+    "a": "Le riz cuit",
+    "b": "Les pâtes cuites",
+    "bonne": "b",
+    "info": "Le riz cuit : 130 kcal/100 g ; Les pâtes cuites : 158 kcal/100 g.",
+    "theme": "gastronomie"
+  },
+  {
+    "q": "Lequel est le plus calorique ?",
+    "a": "La baguette",
+    "b": "Le croissant",
+    "bonne": "b",
+    "info": "La baguette : 270 kcal/100 g ; Le croissant : 410 kcal/100 g.",
+    "theme": "gastronomie"
+  },
+  {
+    "q": "Lequel est le plus calorique ?",
+    "a": "Le roquefort",
+    "b": "Le camembert",
+    "bonne": "a",
+    "info": "Le roquefort : 370 kcal/100 g ; Le camembert : 300 kcal/100 g.",
+    "theme": "gastronomie"
+  },
+  {
+    "q": "Lequel est le plus calorique ?",
+    "a": "La mozzarella",
+    "b": "L'emmental",
+    "bonne": "b",
+    "info": "La mozzarella : 280 kcal/100 g ; L'emmental : 380 kcal/100 g.",
+    "theme": "gastronomie"
+  },
+  {
+    "q": "Lequel est le plus calorique ?",
+    "a": "Le jambon blanc",
+    "b": "L'œuf",
+    "bonne": "b",
+    "info": "Le jambon blanc : 115 kcal/100 g ; L'œuf : 143 kcal/100 g.",
+    "theme": "gastronomie"
+  },
+  {
+    "q": "Lequel est le plus calorique ?",
+    "a": "Le sucre",
+    "b": "Le miel",
+    "bonne": "a",
+    "info": "Le sucre : 400 kcal/100 g ; Le miel : 300 kcal/100 g.",
+    "theme": "gastronomie"
+  },
+  {
+    "q": "Lequel est le plus calorique ?",
+    "a": "La pistache",
+    "b": "La noix",
+    "bonne": "b",
+    "info": "La pistache : 560 kcal/100 g ; La noix : 650 kcal/100 g.",
+    "theme": "gastronomie"
+  },
+  {
+    "q": "Lequel est le plus calorique ?",
+    "a": "Les frites",
+    "b": "Les chips",
+    "bonne": "b",
+    "info": "Les frites : 310 kcal/100 g ; Les chips : 540 kcal/100 g.",
+    "theme": "gastronomie"
+  },
+  {
+    "q": "Lequel est le plus calorique ?",
+    "a": "Le Coca-Cola",
+    "b": "Le lait entier",
+    "bonne": "b",
+    "info": "Le Coca-Cola : 42 kcal/100 ml ; Le lait entier : 64 kcal/100 ml.",
+    "theme": "gastronomie"
+  },
+  {
+    "q": "Lequel est le plus calorique ?",
+    "a": "La bière",
+    "b": "Le vin rouge",
+    "bonne": "b",
+    "info": "La bière : 43 kcal/100 ml ; Le vin rouge : 85 kcal/100 ml.",
+    "theme": "gastronomie"
+  },
+  {
+    "q": "Lequel contient le plus de vitamine C ?",
+    "a": "Le poivron rouge",
+    "b": "L'orange",
+    "bonne": "a",
+    "info": "Le poivron rouge : 128 mg/100 g ; L'orange : 53 mg/100 g.",
+    "theme": "gastronomie"
+  },
+  {
+    "q": "Lequel contient le plus de vitamine C ?",
+    "a": "L'orange",
+    "b": "Le kiwi",
+    "bonne": "b",
+    "info": "L'orange : 53 mg/100 g ; Le kiwi : 93 mg/100 g.",
+    "theme": "gastronomie"
+  },
+  {
+    "q": "Quelle bouteille est la plus grande ?",
+    "a": "Le salmanazar",
+    "b": "Le mathusalem",
+    "bonne": "a",
+    "info": "Le salmanazar : 9 L ; Le mathusalem : 6 L.",
+    "theme": "gastronomie"
+  },
+  {
+    "q": "Quelle bouteille est la plus grande ?",
+    "a": "Le réhoboam",
+    "b": "Le mathusalem",
+    "bonne": "b",
+    "info": "Le réhoboam : 4,5 L ; Le mathusalem : 6 L.",
+    "theme": "gastronomie"
+  },
+  {
+    "q": "Quelle bouteille est la plus grande ?",
+    "a": "Le salmanazar",
+    "b": "Le balthazar",
+    "bonne": "b",
+    "info": "Le salmanazar : 9 L ; Le balthazar : 12 L.",
+    "theme": "gastronomie"
+  },
+  {
+    "q": "Quelle bouteille est la plus grande ?",
+    "a": "Le nabuchodonosor",
+    "b": "Le balthazar",
+    "bonne": "a",
+    "info": "Le nabuchodonosor : 15 L ; Le balthazar : 12 L.",
+    "theme": "gastronomie"
+  },
+  {
+    "q": "Quelle bouteille est la plus grande ?",
+    "a": "Le magnum",
+    "b": "Le jéroboam",
+    "bonne": "b",
+    "info": "Le magnum : 1,5 L ; Le jéroboam : 3 L.",
+    "theme": "gastronomie"
+  },
+  {
+    "q": "Quelle bouteille est la plus grande ?",
+    "a": "Le réhoboam",
+    "b": "Le jéroboam",
+    "bonne": "a",
+    "info": "Le réhoboam : 4,5 L ; Le jéroboam : 3 L.",
+    "theme": "gastronomie"
+  },
+  {
+    "q": "Lequel est arrivé en premier ?",
+    "a": "Le Pepsi",
+    "b": "Le Coca-Cola",
+    "bonne": "b",
+    "info": "Le Pepsi : 1893 ; Le Coca-Cola : 1886.",
+    "theme": "gastronomie"
+  },
+  {
+    "q": "Lequel est arrivé en premier ?",
+    "a": "Le Petit-Beurre LU",
+    "b": "L'Oreo",
+    "bonne": "a",
+    "info": "Le Petit-Beurre LU : 1886 ; L'Oreo : 1912.",
+    "theme": "gastronomie"
+  },
+  {
+    "q": "Lequel est né en premier ?",
+    "a": "Marie Curie",
+    "b": "Sigmund Freud",
+    "bonne": "b",
+    "info": "Marie Curie : 1867 ; Sigmund Freud : 1856.",
+    "theme": "célébrités"
+  },
+  {
+    "q": "Lequel est né en premier ?",
+    "a": "Albert Einstein",
+    "b": "Marie Curie",
+    "bonne": "b",
+    "info": "Albert Einstein : 1879 ; Marie Curie : 1867.",
+    "theme": "célébrités"
+  },
+  {
+    "q": "Lequel est né en premier ?",
+    "a": "Louis Pasteur",
+    "b": "Victor Hugo",
+    "bonne": "b",
+    "info": "Louis Pasteur : 1822 ; Victor Hugo : 1802.",
+    "theme": "célébrités"
+  },
+  {
+    "q": "Lequel est né en premier ?",
+    "a": "Michel-Ange",
+    "b": "Léonard de Vinci",
+    "bonne": "b",
+    "info": "Michel-Ange : 1475 ; Léonard de Vinci : 1452.",
+    "theme": "célébrités"
+  },
+  {
+    "q": "Lequel est né en premier ?",
+    "a": "Molière",
+    "b": "Racine",
+    "bonne": "a",
+    "info": "Molière : 1622 ; Racine : 1639.",
+    "theme": "célébrités"
+  },
+  {
+    "q": "Lequel est né en premier ?",
+    "a": "Jules Verne",
+    "b": "Victor Hugo",
+    "bonne": "b",
+    "info": "Jules Verne : 1828 ; Victor Hugo : 1802.",
+    "theme": "célébrités"
+  },
+  {
+    "q": "Lequel est né en premier ?",
+    "a": "Jean-Paul II",
+    "b": "Benoît XVI",
+    "bonne": "a",
+    "info": "Jean-Paul II : 1920 ; Benoît XVI : 1927.",
+    "theme": "célébrités"
+  },
+  {
+    "q": "Lequel est né en premier ?",
+    "a": "François",
+    "b": "Jean-Paul II",
+    "bonne": "b",
+    "info": "François : 1936 ; Jean-Paul II : 1920.",
+    "theme": "célébrités"
+  },
+  {
+    "q": "Lequel est né en premier ?",
+    "a": "Thomas d'Aquin",
+    "b": "Saint François d'Assise",
+    "bonne": "b",
+    "info": "Thomas d'Aquin : vers 1225 ; Saint François d'Assise : vers 1181.",
+    "theme": "célébrités"
+  },
+  {
+    "q": "Lequel est né en premier ?",
+    "a": "Bernadette Soubirous",
+    "b": "Thérèse de Lisieux",
+    "bonne": "a",
+    "info": "Bernadette Soubirous : 1844 ; Thérèse de Lisieux : 1873.",
+    "theme": "célébrités"
+  },
+  {
+    "q": "Lequel est né en premier ?",
+    "a": "Bernadette Soubirous",
+    "b": "Le saint Curé d'Ars",
+    "bonne": "b",
+    "info": "Bernadette Soubirous : 1844 ; Le saint Curé d'Ars : 1786.",
+    "theme": "célébrités"
+  },
+  {
+    "q": "Lequel est né en premier ?",
+    "a": "Mère Teresa",
+    "b": "Jean-Paul II",
+    "bonne": "a",
+    "info": "Mère Teresa : 1910 ; Jean-Paul II : 1920.",
+    "theme": "célébrités"
+  },
+  {
+    "q": "Lequel est né en premier ?",
+    "a": "Albrecht Dürer",
+    "b": "Raphaël",
+    "bonne": "a",
+    "info": "Albrecht Dürer : 1471 ; Raphaël : 1483.",
+    "theme": "célébrités"
+  },
+  {
+    "q": "Lequel est né en premier ?",
+    "a": "Rembrandt",
+    "b": "Vermeer",
+    "bonne": "a",
+    "info": "Rembrandt : 1606 ; Vermeer : 1632.",
+    "theme": "célébrités"
+  },
+  {
+    "q": "Lequel est né en premier ?",
+    "a": "Claude Monet",
+    "b": "Vincent van Gogh",
+    "bonne": "a",
+    "info": "Claude Monet : 1840 ; Vincent van Gogh : 1853.",
+    "theme": "célébrités"
+  },
+  {
+    "q": "Lequel est né en premier ?",
+    "a": "René Magritte",
+    "b": "Salvador Dalí",
+    "bonne": "a",
+    "info": "René Magritte : 1898 ; Salvador Dalí : 1904.",
+    "theme": "célébrités"
+  },
+  {
+    "q": "Lequel est né en premier ?",
+    "a": "Henri Matisse",
+    "b": "Pablo Picasso",
+    "bonne": "a",
+    "info": "Henri Matisse : 1869 ; Pablo Picasso : 1881.",
+    "theme": "célébrités"
+  },
+  {
+    "q": "Qui a vécu le plus longtemps ?",
+    "a": "Balzac",
+    "b": "Victor Hugo",
+    "bonne": "b",
+    "info": "Balzac : 51 ans ; Victor Hugo : 83 ans.",
+    "theme": "célébrités"
+  },
+  {
+    "q": "Lequel est arrivé en premier ?",
+    "a": "Le Nobel d'Einstein",
+    "b": "Le Nobel de Marie Curie",
+    "bonne": "b",
+    "info": "Le Nobel d'Einstein : 1921 ; Le Nobel de Marie Curie : 1903.",
+    "theme": "célébrités"
+  },
+  {
+    "q": "Lequel est arrivé en premier ?",
+    "a": "Le Nobel de Sartre",
+    "b": "Le Nobel de Camus",
+    "bonne": "b",
+    "info": "Le Nobel de Sartre : 1964 ; Le Nobel de Camus : 1957.",
+    "theme": "célébrités"
+  },
+  {
+    "q": "Lequel est arrivé en premier ?",
+    "a": "Le Nobel de Mère Teresa",
+    "b": "Le Nobel d'Albert Schweitzer",
+    "bonne": "b",
+    "info": "Le Nobel de Mère Teresa : 1979 ; Le Nobel d'Albert Schweitzer : 1952.",
+    "theme": "célébrités"
+  },
+  {
+    "q": "Lequel est arrivé en premier ?",
+    "a": "Le Nobel de Mandela",
+    "b": "Le Nobel de Martin Luther King",
+    "bonne": "b",
+    "info": "Le Nobel de Mandela : 1993 ; Le Nobel de Martin Luther King : 1964.",
+    "theme": "célébrités"
+  },
+  {
+    "q": "Lequel est arrivé en premier ?",
+    "a": "La Joconde de Léonard",
+    "b": "La Cène de Léonard",
+    "bonne": "b",
+    "info": "La Joconde de Léonard : vers 1503 ; La Cène de Léonard : 1498.",
+    "theme": "célébrités"
+  },
+  {
+    "q": "Lequel est arrivé en premier ?",
+    "a": "La Nuit étoilée",
+    "b": "Le Cri de Munch",
+    "bonne": "a",
+    "info": "La Nuit étoilée : 1889 ; Le Cri de Munch : 1893.",
+    "theme": "célébrités"
+  },
+  {
+    "q": "Lequel est arrivé en premier ?",
+    "a": "Notre-Dame de Paris (Hugo)",
+    "b": "Les Misérables",
+    "bonne": "a",
+    "info": "Notre-Dame de Paris (Hugo) : 1831 ; Les Misérables : 1862.",
+    "theme": "célébrités"
+  },
+  {
+    "q": "Lequel est arrivé en premier ?",
+    "a": "Le Tour du monde en 80 jours",
+    "b": "Le Comte de Monte-Cristo",
+    "bonne": "b",
+    "info": "Le Tour du monde en 80 jours : 1872 ; Le Comte de Monte-Cristo : 1844.",
+    "theme": "célébrités"
+  },
+  {
+    "q": "Lequel est arrivé en premier ?",
+    "a": "20 000 lieues sous les mers",
+    "b": "Voyage au centre de la Terre",
+    "bonne": "b",
+    "info": "20 000 lieues sous les mers : 1870 ; Voyage au centre de la Terre : 1864.",
+    "theme": "célébrités"
+  },
+  {
+    "q": "Lequel est arrivé en premier ?",
+    "a": "Harry Potter",
+    "b": "Le Seigneur des anneaux",
+    "bonne": "b",
+    "info": "Harry Potter : 1997 ; Le Seigneur des anneaux : 1954.",
+    "theme": "célébrités"
+  },
+  {
+    "q": "Lequel est arrivé en premier ?",
+    "a": "Tintin",
+    "b": "Spirou",
+    "bonne": "a",
+    "info": "Tintin : 1929 ; Spirou : 1938.",
+    "theme": "célébrités"
+  }
+]
