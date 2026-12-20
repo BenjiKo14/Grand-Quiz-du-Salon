@@ -490,7 +490,7 @@ function prechargerVoix() {
   const sig = [cle, n, expl, cands.join(',')].join('|');
   if (sig === sigPrecharge) return;
   sigPrecharge = sig;
-  const f = [], fin = m && m.numero >= m.total;
+  const f = ['panne'], fin = m && m.numero >= m.total, avantFinale = m && m.numero === m.total - 1;   // panne : dite quand le serveur ne répond plus
   const ouverture = () => {
     f.push('ouverture.voixoff', 'ouverture.nom', 'ouverture.merci', 'ouverture.bienvenue', 'ouverture.candidats');
     f.push(['ouverture.presentation', Math.max(1, Math.min(n, seuil('presentes')))]);
@@ -525,10 +525,12 @@ function prechargerVoix() {
   } else {   // vedette, scores, pause, intermède, Hold-up
     VOIX_FIN_MANCHE.forEach(c => f.push(c)); holdup();
     if (fin) prix();
+    if (avantFinale) manche('pesee');   // la finale est toujours La Pesée
+    else if (!fin) Object.keys(REPLIQUES).filter(c => /^intro\.[a-z]+$/.test(c)).forEach(c => f.push(c));   // manche imposée : connue seulement à son intro
   }
   const tiers = n >= 6, duo = n >= 4 && n % 2 === 0, vus = {}, ids = [];
   f.forEach(x => {
-    const c = Array.isArray(x) ? x[0] : x, k = Array.isArray(x) ? x[1] : /^(commentaire|annonce\.question|question\.(complet|presse))$/.test(c) ? 2 : 1;
+    const c = Array.isArray(x) ? x[0] : x, k = Array.isArray(x) ? x[1] : /^(commentaire|annonce\.question|question\.(complet|presse)|lobby\.arrivee)$/.test(c) ? 2 : 1;
     if (vus[c] || !REPLIQUES[c]) return;
     vus[c] = 1;
     if (/Tiers$/.test(c) && !tiers) return;   // plusieurs rois, duels parallèles : seulement à 6 joueurs et plus
@@ -536,6 +538,16 @@ function prechargerVoix() {
     tirage(c, k).forEach(i => { const id = c + '.' + (i + 1); if (Son.duree(id) > 0) ids.push('v:' + id); });
   });
   Son.precharger(ids, true);
+  // Décodés d'avance : ce qui va presque sûrement suivre sur cet écran (le décodage prend du temps sur une petite machine).
+  const id = c => REPLIQUES[c] ? 'v:' + c + '.' + (tirage(c, 1)[0] + 1) : '';
+  let prep = [];
+  if (p === 'lobby') prep = ['s:musique_generique'].concat(['ouverture.voixoff', 'ouverture.nom', 'ouverture.merci', 'ouverture.bienvenue', 'ouverture.candidats'].map(id));
+  else if (p === 'ouverture') prep = tirage('ouverture.presentation', Math.max(1, Math.min(n, seuil('presentes')))).map(i => 'v:ouverture.presentation.' + (i + 1))
+    .concat(['ouverture.programme', 'ouverture.prets', 'intro.qcm'].concat(expl ? ['regle.qcm'] : []).map(id));
+  else if (p === 'intro' && m) prep = (expl ? ['regle.' + m.type] : []).concat(['annonce.premiere']).map(id);
+  else if (p === 'prix') prep = ids.filter(k => /^v:prix\./.test(k));
+  else if (p === 'trophees') prep = ((etat.trophees || {}).liste || []).map(x => id('trophee.' + x.cle)).concat([id('final')]);
+  Son.preparer(prep.filter(k => k && (k[0] === 's' || Son.duree(k.slice(2)) > 0)));
 }
 
 // ───────── le plateau 3D, le son et le générique ─────────

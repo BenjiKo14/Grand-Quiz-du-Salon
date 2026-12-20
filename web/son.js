@@ -16,7 +16,7 @@
 const Son = (() => {
   const VOL = { musique: 0.42, sousLaVoix: 0.12, brouhaha: 0.45 };
   const PARALLELE = 4;                 // téléchargements de fond simultanés
-  const BUDGET_DECODE = 48e6;          // octets de son décodé gardés en cache (PCM float32)
+  const BUDGET_DECODE = 64e6;          // octets de son décodé gardés en cache (PCM float32 ; le générique seul en fait ~29)
   const T_CHARGEMENT = 12000;          // une voix pas arrivée au bout de 12 s : sous-titre seul
   const RETARD_EFFET = 2500;           // un bruitage qui arrive avec plus de 2,5 s de retard ne sert plus à rien
   const BLANC = 'data:audio/wav;base64,UklGRnQAAABXQVZFZm10IBAAAAABAAEAQB8AAEAfAAABAAgAZGF0YVAAAACAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgA==';
@@ -178,6 +178,25 @@ const Son = (() => {
     }, e => { delete enDecodage[k]; throw e; }));
   }
 
+  // Décode d'avance quelques fichiers presque sûrs de servir bientôt (le générique à l'accueil, la suite d'une séquence) :
+  // le décodage, et non plus le réseau, est ce qui retarde le départ d'un son déjà téléchargé. Deux à la fois au plus.
+  let aPreparer = [], nPrep = 0;
+  api.preparer = function (cles) {
+    if (!ctx) return;
+    (cles || []).forEach(k => { if (/^[vs]:/.test(k) && !decodes[k] && aPreparer.indexOf(k) < 0) aPreparer.push(k); });
+    aPreparer = aPreparer.slice(-12);   // seulement les plus récentes demandes
+    preparerSuite();
+  };
+  function preparerSuite() {
+    while (nPrep < 2 && aPreparer.length) {
+      const k = aPreparer.shift();
+      if (decodes[k] || (nIndex >= 2 && (k[0] === 'v' ? voix : sons)[k.slice(2)] === undefined)) continue;
+      nPrep++;
+      const fin = () => { nPrep--; preparerSuite(); };
+      tampon(k).then(fin, fin);
+    }
+  }
+
   // ───────── lecture d'un fichier ─────────
   // o : { volume, boucle, depart (s), rattraper (ajoute le temps de chargement au départ), genre, avant () → false pour renoncer }.
   // → Promise d'une lecture { duree, position(), volume(v), arreter(fondu), surFin } une fois le son VRAIMENT parti, ou null.
@@ -302,6 +321,7 @@ const Son = (() => {
   // Demande de dire une réplique. Renvoie false si elle ne sera pas dite à voix haute.
   api.dire = function (req) {
     if (!api.actif || !voix[req.id]) { api.surDebut(req); return false; }
+    if (api.trace && !req.n) api.trace('demande', { src: adresse('v:' + req.id), pret: !!octets['v:' + req.id], decode: !!decodes['v:' + req.id] });
     if (!req.n) req.n = ++numero;
     if (enCours && enCours.req.id === req.id) return true;
     if (attente.some(r => r.id === req.id)) return true;
@@ -313,6 +333,8 @@ const Son = (() => {
       if (!enCours.entendue) { const r = enCours.req; couper(); if (r.prio >= 2) enfiler(r); lancer(req); return true; }
       if (reste() > 1.8) { couper(); lancer(req); return true; }
     }
+    // Un commentaire pour meubler (prio 1) s'efface devant une réplique utile : sinon celle-ci attendrait et l'écran aurait changé.
+    if (req.prio >= 2 && enCours.req.prio <= 1 && (!enCours.entendue || reste() > 1.2)) { couper(); lancer(req); return true; }
     return enfiler(req);
   };
   api.parle = () => !!enCours || attente.length > 0;
