@@ -544,16 +544,51 @@ function afficher() {
   const q = etat.phase === 'question' && m ? m.numero + '.' + m.i_q : '';
   if (q !== qAffichee) { qAffichee = q; tAffiche = q ? performance.now() : null; }   // une seule fois par question
 }
+function recevoir(e) {
+  if (e.ferme) { fermerFlux(); location.href = '/?fermee=' + SALLE; return; }    // salle fermée par l'animateur (ou 2 h sans action)
+  etat = e;
+  decalage = etat.maintenant - Date.now() / 1000;
+  afficher();
+}
+// Flux poussé (server.py, /flux, Server-Sent Events) : l'état arrive dès qu'il change, le même objet que /etat.
+// Repli sur le sondage de /etat si le flux est refusé, coupé ou muet (rien depuis T_FLUX_MUET) ; nouvel essai ensuite.
+// Le flux porte le jeton : il est rouvert quand le jeton change (après « rejoindre »).
+const T_FLUX_MUET = 5000;
+let flux = null, fluxJeton = '', fluxRecu = 0, fluxDepuis = 0, fluxAttente = 2000, fluxEssai = null;
+const fluxFrais = () => !!flux && fluxJeton === jeton && Date.now() - fluxRecu < T_FLUX_MUET;
+function ouvrirFlux() {
+  fluxEssai = null;
+  if (!window.EventSource || flux) return;
+  const f = flux = new EventSource(API + '/flux?jeton=' + encodeURIComponent(jeton));
+  fluxJeton = jeton; fluxDepuis = Date.now(); fluxRecu = 0;
+  f.onmessage = m => {
+    if (flux !== f) return;
+    let e; try { e = JSON.parse(m.data); } catch (x) { return; }
+    fluxRecu = Date.now(); fluxAttente = 2000;
+    try { recevoir(e); } catch (x) {}
+  };
+  f.onerror = () => { if (flux === f) couperFlux(); };
+}
+function fermerFlux() { if (flux) { flux.close(); flux = null; } fluxRecu = 0; }
+function couperFlux() {          // on sonde en attendant, et on retente le flux de plus en plus tard (jusqu'à 30 s)
+  fermerFlux();
+  if (!fluxEssai) { fluxEssai = setTimeout(ouvrirFlux, fluxAttente); fluxAttente = Math.min(fluxAttente * 2, 30000); }
+}
 async function sonder() {
+  if (flux && fluxJeton !== jeton) { fermerFlux(); ouvrirFlux(); }    // nouveau jeton : nouveau flux (et un sondage tout de suite)
+  if (fluxFrais()) return;                 // le flux apporte l'état ; après un envoi, il arrive en quelques dizaines de ms
   try {
     const r = await fetch(API + '/etat?jeton=' + encodeURIComponent(jeton)); const e = await r.json();
-    if (e.ferme) { location.href = '/?fermee=' + SALLE; return; }    // salle fermée par l'animateur (ou 2 h sans action)
-    etat = e;
-    decalage = etat.maintenant - Date.now() / 1000;
-    afficher();
+    if (!fluxFrais()) recevoir(e);        // une réponse arrivée après une poussée plus récente est ignorée
   } catch (e) {}
 }
-setInterval(sonder, 500); sonder();
+setInterval(() => {
+  if (flux && Date.now() - Math.max(fluxRecu, fluxDepuis) > T_FLUX_MUET) couperFlux();    // flux muet (proxy, veille…)
+  if (!fluxFrais()) return sonder();
+  etat.maintenant = maintenant();          // même rythme d'affichage qu'avec le sondage, sur le dernier état reçu
+  try { afficher(); } catch (e) {}
+}, 500);
+ouvrirFlux(); sonder();
 setInterval(() => {
   if (etat && (etat.phase === 'prix' || etat.phase === 'trophees')) afficher();
   if (etat && etat.phase === 'question' && etat.tiroir) majTiroir();
