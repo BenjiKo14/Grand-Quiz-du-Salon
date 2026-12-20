@@ -3,6 +3,8 @@
 Usage : python outils/simulation.py [nombre de parties par configuration]
 Contrôle : toutes les étapes s'enchaînent jusqu'à « final », chaque question est annoncée, « Qui dans le salon ? »
 n'est jamais proposé à deux joueurs, « Tous contre le roi » jamais à deux, jamais avant la manche 4 ni en finale, les points montent de manche en manche, la remise des prix a lieu.
+Le Hold-up : au plus une fois par partie, à 3 joueurs et 4 manches au moins, jamais après la première manche ni juste avant
+la finale, braqueur = dernière place, points conservés (le butin passe de la cible au braqueur), puis la pause.
 """
 import io
 import os
@@ -15,6 +17,7 @@ import server  # noqa: E402
 
 horloge = [1000.0]
 server.time.time = lambda: horloge[0]
+HOLDUPS = []          # Le Hold-up : (joueurs, manches, réussi ou non) pour chaque braquage simulé
 
 
 def partie(n_joueurs, manches, questions, banques):
@@ -24,6 +27,7 @@ def partie(n_joueurs, manches, questions, banques):
     jetons = [jeu.rejoindre("J%d" % i, "")[0] for i in range(n_joueurs)]
     assert jeu.lancer() is None
     phases, t0, prec, types, mults = [], horloge[0], None, [], []
+    total_avant = None
     while jeu.phase != "final":
         horloge[0] += 0.4
         jeu.avancer()
@@ -45,10 +49,35 @@ def partie(n_joueurs, manches, questions, banques):
                 assert all(jeu.i_manche + 1 >= server.MANCHES[t].get("min_manche", 1) for t in jeu.vote["candidats"])
             if jeu.phase == "theme" and jeu.type == "roi":
                 assert jeu.decideur == jeu.roi
+            if jeu.phase == "holdup":                 # Le Hold-up : une fois au plus, au bon endroit, la dernière place braque
+                assert "holdup" not in phases and n_joueurs >= 3 and manches >= 4, (n_joueurs, manches)
+                assert 1 <= jeu.i_manche <= len(jeu.plan) - 3 and jeu.i_manche == jeu.holdup_apres, (jeu.i_manche, jeu.plan)
+                assert jeu.holdup["braqueur"] == jeu.classement()[-1] and e["holdup"]["braqueur"] == jeu.holdup["braqueur"]
+                total_avant = sum(j["points"] for j in jeu.joueurs.values())
+            if jeu.phase == "holdup_duel":
+                h = jeu.holdup
+                assert h["cible"] in jeu.joueurs and h["cible"] != h["braqueur"]
+                q = e["holdup"]["question"]
+                assert q and len(q["options"]) == 4 and e["holdup"]["verdict"] is None
+            if jeu.phase == "holdup_verdict":
+                h = jeu.holdup
+                assert sum(j["points"] for j in jeu.joueurs.values()) == total_avant, "le butin doit seulement changer de poche"
+                assert (h["butin"] > 0) == bool(h["succes"]) or jeu.joueurs[h["cible"]]["points"] == 0
+                HOLDUPS.append((n_joueurs, manches, h["succes"]))
+            if prec and prec[0] == "holdup_verdict":
+                assert jeu.phase == "pause", jeu.phase
             phases.append(jeu.phase)
             prec = cle
         if jeu.phase == "pause" and random.random() < 0.05:      # tout le monde touche « Continuer »
             assert jeu.phase == "pause" and all(jeu.repondre(jeton, "ok") is None for jeton in jetons)
+        if jeu.phase in ("holdup_cible", "holdup_duel") and random.random() < 0.08:   # Le Hold-up : tout le monde essaie
+            for jeton in jetons:
+                if random.random() < 0.2:
+                    continue
+                h = e["holdup"]
+                opts = h["options"] if jeu.phase == "holdup_cible" else (h["question"] or {}).get("options", [])
+                err = jeu.repondre(jeton, random.choice(opts)["id"]) if opts else None
+                assert err is None or err.startswith(("Ce n'est pas à vous", "La cible est déjà", "Réponse déjà", "Choix inconnu")), err
         if jeu.phase in ("vote", "theme", "ecrire", "question") and random.random() < 0.08:
             for k, jeton in enumerate(jetons):
                 if random.random() < 0.15:
@@ -94,6 +123,8 @@ def main():
             vues += ["(roi dans %d partie(s), dès la manche %s)" % (len(rois), min(rois) if rois else "-")]
             print("%d joueurs, %-8s : %4.1f à %4.1f min (moyenne %4.1f), %.1f intermède(s), %.1f manche(s) imposée(s) par partie ; manches vues : %s"
                   % (nj, nom, min(d), max(d), sum(d) / n, sum(x[2] for x in r) / n, sum(x[3] for x in r) / n, " ".join(vues)))
+    print("Le Hold-up : %d braquage(s) dont %d réussi(s) ; jamais à 2 joueurs ni sous 4 manches : %s"
+          % (len(HOLDUPS), sum(1 for x in HOLDUPS if x[2]), all(x[0] >= 3 and x[1] >= 4 for x in HOLDUPS)))
     print("Tout s'enchaîne sans erreur.")
 
 

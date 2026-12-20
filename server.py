@@ -65,6 +65,16 @@ T_VOTE = 25
 T_RESULTAT_VOTE = 6      # résultat du vote affiché avant la présentation de la manche
 T_THEME = 20             # le dernier choisit le thème du QCM à la carte (le roi, dans « Tous contre le roi »)
 GAIN_ROI = 200           # Tous contre le roi : la question gagnée (avant le multiplicateur), pour le roi ou pour CHAQUE membre de l'équipe
+# Le Hold-up (rebondissement entre deux manches, au plus une fois par partie) : la dernière place braque un autre joueur
+# en duel sur une question de QCM. Voir le bloc « Le Hold-up » de la classe Jeu.
+T_HOLDUP_CIBLE = 20      # la dernière place choisit sa cible ; sans choix, c'est la première place
+T_HOLDUP_CHOISI = 5      # la cible est annoncée avant le duel
+T_HOLDUP_DUEL = 20       # le duel : seuls la dernière place et la cible peuvent répondre
+T_HOLDUP_SUSPENSE = 3    # verdict : la bonne réponse et les deux réponses d'abord, le transfert de points ensuite
+PART_HOLDUP = 0.2        # le butin : 20 % des points de la cible, arrondis à la dizaine…
+MIN_HOLDUP = 100         # … au moins 100, sans jamais dépasser ce que la cible possède
+T_HOLDUP_ESTIME = 60     # durée ajoutée à l'estimation quand le Hold-up peut avoir lieu (3 joueurs et 4 manches au moins)
+PHASES_HOLDUP = ("holdup", "holdup_cible", "holdup_duel", "holdup_verdict")
 T_COMPLET = 2.5          # tout le monde a répondu : on laisse ce délai avant d'enchaîner
 MIN_PAR_THEME = 8        # un thème n'est proposé que s'il a au moins autant de questions
 T_TIRAGE = 6             # égalité au vote : tirage au sort animé entre les manches à égalité
@@ -77,6 +87,7 @@ TROPHEES = [("eclair", "Prix de l'éclair"), ("tortue", "Prix de la tortue"), ("
             ("sprint", "Prix de la plus belle manche")]
 CONSOLATIONS = [("humeur", "Prix de la bonne humeur"), ("fairplay", "Prix du fair-play"), ("sourire", "Prix du plus beau sourire"),
                 ("mystere", "Prix mystère")]
+TROPHEES.append(("casse", "Prix du casse du siècle"))   # Le Hold-up : un braquage réussi (stats « braquage » = le butin)
 T_VERITE = 3             # Pesée : la jauge part vers la bonne réponse
 T_VERDICT = 7            # Pesée : annonce du plus proche / du plus loin
 _ACC = float(os.environ.get("QUIZ_ACCELERE", "1"))   # > 1 pour accélérer (tests)
@@ -254,6 +265,9 @@ class Jeu:
         self.decideur = None           # celui qui choisit le thème
         self.roi = None                # Tous contre le roi : la première place au début de la manche
         self.duel = None               # Tous contre le roi : état de la question en cours, camp par camp
+        self.holdup = None             # Le Hold-up en cours (braqueur, cible, question, réponses, verdict)
+        self.holdup_apres = None       # Le Hold-up : indice de la manche après laquelle il tombe (tiré au lancement), ou None
+        self.holdup_fait = False
         self.debut = self.fin = 0.0
         self.i_manche = -1
         self.type = None
@@ -352,6 +366,7 @@ class Jeu:
         fixe = duree_ouverture(nj) + self._secondes_manche("qcm") + self._secondes_manche("pesee") - T_SCORES + self._t_prix(nj)[-1] + 8 + 8 * nj
         fixe += nv * (T_VOTE + T_RESULTAT_VOTE)         # le vote, puis son résultat avant la présentation
         fixe += (nv + 1) * (P_INTERMEDE * 12 + 8)       # les intermèdes, en moyenne, et la pause « Continuer »
+        fixe += T_HOLDUP_ESTIME if self.config["manches"] >= 4 and nj >= 3 else 0   # Le Hold-up
         court = sum(votables[i % len(votables)] for i in range(nv))
         long_ = sum(votables[-1 - i % len(votables)] for i in range(nv)) + nv * T_TIRAGE   # au pire, égalité à chaque vote
         return int(round((fixe + court) / 60.0)), int(round((fixe + long_) / 60.0))
@@ -425,6 +440,7 @@ class Jeu:
             return "Il faut au moins 2 joueurs."
         self._remise_a_zero()
         self.plan = self._plan(tirage=True)
+        self.holdup_apres = self._tirer_holdup()
         self.n_ouverture = len(self.joueurs)
         self._phase("ouverture", duree_ouverture(self.n_ouverture))
         return None
@@ -490,6 +506,7 @@ class Jeu:
             "poire": (lambda j: st(j)["piege"] or None, lambda j: "%d fois dans le panneau" % st(j)["piege"]),
             "distrait": (lambda j: st(j)["muet"] or None, lambda j: s1(st(j)["muet"], "question") + " sans réponse"),
             "sprint": (lambda j: st(j)["manche"] or None, lambda j: "%d points en une seule manche" % st(j)["manche"]),
+            "casse": (lambda j: st(j).get("braquage") or None, lambda j: "%d points dérobés en un seul braquage" % st(j)["braquage"]),
         }
         titres, libres, liste = dict(TROPHEES + CONSOLATIONS), list(js), []
         ordre = [c for c, _ in TROPHEES]
@@ -520,6 +537,8 @@ class Jeu:
 
     def _apres_scores(self):
         """De temps en temps, une petite animation avant la manche suivante : jamais deux fois la même dans une partie."""
+        if self._holdup_possible():                    # Le Hold-up remplace l'intermède quand il tombe à cet endroit
+            return self._holdup_annonce()
         c = self.classement()
         pts = lambda i: self.joueurs[i]["points"]
         possibles = []
@@ -752,6 +771,8 @@ class Jeu:
         j = self.joueurs.get(self.jetons.get(jeton))
         if not j:
             return "Joueur inconnu : rechargez la page."
+        if self.phase in PHASES_HOLDUP:
+            return self._repondre_holdup(j, valeur)
         if self.phase == "vote":
             if valeur not in self.vote["candidats"]:
                 return "Choix inconnu."
@@ -847,6 +868,8 @@ class Jeu:
     def avancer(self):
         """Fait progresser la partie selon l'heure ; appelé à chaque requête."""
         t = time.time()
+        if self.phase in PHASES_HOLDUP:
+            return self._avancer_holdup(t)
         if self.phase == "theme":
             if t >= self.fin:
                 if not self.theme:                     # pas de choix à temps : tirage au sort
@@ -1068,6 +1091,8 @@ class Jeu:
                 e["moi"]["interdit"] = next((o["id"] for o in self.q["options"] if jid in o["auteurs"]), None)
             if self.type == "roi" and self.roi is not None and self.phase != "lobby":
                 e["moi"].update(self._moi_roi(jid))
+        if self.holdup and self.phase in PHASES_HOLDUP:
+            e["holdup"] = self._etat_holdup(jid)
         return e
 
     def _moi_roi(self, jid):
@@ -1095,6 +1120,145 @@ class Jeu:
             r["pourquoi"] = "Réponse validée."
         else:
             r["pourquoi"] = bloque
+        return r
+
+    # ── Le Hold-up ──
+    # Au plus une fois par partie, entre deux manches : la dernière place choisit une cible et l'affronte sur UNE question
+    # de QCM. Juste, et plus rapide que la cible (ou la cible se trompe, ou ne répond pas) : le butin change de poche.
+    # Phases : holdup (annonce) → holdup_cible → holdup_duel → holdup_verdict → pause, comme après un intermède.
+    def _tirer_holdup(self):
+        """Au lancement : l'indice de la manche après laquelle le Hold-up tombera, ou None. Jamais après la première manche,
+        ni juste avant la finale, ni après elle ; seulement à 3 joueurs et dans une partie de 4 manches au moins."""
+        possibles = list(range(1, len(self.plan) - 2))
+        if len(self.joueurs) < 3 or len(self.plan) < 4 or not possibles or not self._questions_holdup():
+            return None
+        return random.choice(possibles)
+
+    def _questions_holdup(self):
+        """Les questions de QCM utilisables pour le duel : sans image, exactement 4 propositions."""
+        return [q for q in self.banques.get("qcm", []) if not q.get("image") and len(q.get("fausses", [])) == 3]
+
+    def _holdup_possible(self):
+        if self.holdup_fait or self.holdup_apres is None or self.i_manche != self.holdup_apres or self.finale():
+            return False
+        c = self.classement()
+        # pas de braquage quand la dernière et la première place ont autant de points
+        return len(c) >= 3 and self.joueurs[c[-1]]["points"] < self.joueurs[c[0]]["points"]
+
+    def _holdup_annonce(self):
+        self.holdup_fait = True
+        self.intermede = None
+        self.holdup = {"braqueur": self.classement()[-1], "cible": None, "auto": False, "q": None, "reponses": {},
+                       "succes": None, "butin": 0, "t_verdict": None}
+        self._phase("holdup", duree_voix("holdup.annonce", 11) + 2.5)
+
+    def _holdup_vise(self, jid, auto=False):
+        """La cible est choisie (auto : personne n'a choisi à temps, c'est la première place) ; on l'annonce avant le duel."""
+        self.holdup.update(cible=jid, auto=auto)
+        self.fin = time.time() + T_HOLDUP_CHOISI / _ACC
+
+    def _holdup_question(self):
+        """Une question de QCM sans image, à 4 propositions, pas déjà posée ; elle est marquée comme posée."""
+        banque = self._questions_holdup()
+        vues = set(self.deja.get("qcm", []))
+        brut = random.choice([q for q in banque if empreinte(q) not in vues] or banque)
+        self.deja.setdefault("qcm", []).append(empreinte(brut))
+        if self.memoire:
+            try:
+                FICHIER_DEJA.write_text(json.dumps(self.deja), encoding="utf-8")
+            except OSError:
+                pass
+        textes = [brut["bonne"]] + list(brut["fausses"])
+        ordre = list(range(len(textes)))
+        random.shuffle(ordre)
+        return {"texte": brut["q"], "options": [{"id": k, "texte": textes[i]} for k, i in enumerate(ordre)], "bonne": ordre.index(0)}
+
+    def _holdup_verdict(self):
+        """Réussi si le braqueur répond juste ET la cible répond faux, ne répond pas, ou répond juste mais après lui.
+        Raté : rien ne bouge. La question du duel ne compte pas dans les statistiques des prix spéciaux."""
+        h = self.holdup
+        b, c, bonne = h["braqueur"], h["cible"], h["q"]["bonne"]
+        rb, rc = h["reponses"].get(b), h["reponses"].get(c)
+        juste = lambda r: r is not None and r["choix"] == bonne
+        h["succes"] = juste(rb) and (not juste(rc) or rc["t"] > rb["t"])
+        if h["succes"]:
+            pts = self.joueurs[c]["points"]
+            h["butin"] = min(pts, max(MIN_HOLDUP, int(round(pts * PART_HOLDUP / 10.0)) * 10))
+            for jid, d in ((c, -h["butin"]), (b, h["butin"])):
+                self.joueurs[jid]["points"] += d
+                # les gains « de la manche » affichés à la pause restent ceux de la manche
+                self.points_debut_manche[jid] = self.points_debut_manche.get(jid, 0) + d
+            s = self.joueurs[b]["stats"]
+            s["braquage"] = max(s.get("braquage", 0), h["butin"])
+        self._phase("holdup_verdict", T_HOLDUP_SUSPENSE + duree_voix("holdup.reussi" if h["succes"] else "holdup.rate", 7) + 3)
+        h["t_verdict"] = self.debut + T_HOLDUP_SUSPENSE / _ACC
+
+    def _avancer_holdup(self, t):
+        h = self.holdup
+        if self.phase == "holdup_duel" and h["braqueur"] in h["reponses"] and h["cible"] in h["reponses"]:
+            self.fin = min(self.fin, t + T_COMPLET / _ACC)   # les deux ont répondu : on abrège
+        if t < self.fin:
+            return
+        if self.phase == "holdup":
+            self._phase("holdup_cible", T_HOLDUP_CIBLE)
+        elif self.phase == "holdup_cible":
+            if h["cible"] is None:                     # pas de choix à temps : la première place
+                self._holdup_vise(self.classement()[0], auto=True)
+            else:
+                h["q"] = self._holdup_question()
+                self._phase("holdup_duel", T_HOLDUP_DUEL)
+        elif self.phase == "holdup_duel":
+            self._holdup_verdict()
+        else:
+            self._pause()
+
+    def _repondre_holdup(self, j, valeur):
+        h = self.holdup
+        try:
+            v = int(valeur)
+        except (TypeError, ValueError):
+            return "Choix inconnu."
+        if self.phase == "holdup_cible":
+            if j["id"] != h["braqueur"]:
+                return "Ce n'est pas à vous de choisir."
+            if h["cible"] is not None:
+                return "La cible est déjà choisie."
+            if v == j["id"] or v not in self.joueurs:
+                return "Choix inconnu."
+            self._holdup_vise(v)
+            return None
+        if self.phase == "holdup_duel":
+            if j["id"] not in (h["braqueur"], h["cible"]):
+                return "Ce n'est pas à vous de jouer : regardez le duel !"
+            if j["id"] in h["reponses"]:
+                return "Réponse déjà validée."
+            if v not in [o["id"] for o in h["q"]["options"]]:
+                return "Choix inconnu."
+            h["reponses"][j["id"]] = {"choix": v, "t": time.time()}
+            return None
+        return "Trop tard !"
+
+    def _etat_holdup(self, jid):
+        """Ce que voient la télé et les téléphones. Les réponses du duel ne sont montrées qu'au verdict."""
+        h = self.holdup
+        b, c = h["braqueur"], h["cible"]
+        r = {"braqueur": b, "cible": c, "auto": h["auto"], "part": int(round(PART_HOLDUP * 100)), "mini": MIN_HOLDUP,
+             "options": [{"id": j["id"], "texte": j["nom"], "couleur": j["couleur"], "avatar": j["avatar"], "points": j["points"]}
+                         for j in self.joueurs.values() if j["id"] != b],
+             "question": None, "repondu_braqueur": b in h["reponses"], "repondu_cible": c in h["reponses"],
+             "moi_reponse": None, "verdict": None}
+        if h["q"] and self.phase in ("holdup_duel", "holdup_verdict"):
+            r["question"] = {"texte": h["q"]["texte"], "options": h["q"]["options"]}
+            if jid in h["reponses"]:
+                r["moi_reponse"] = h["reponses"][jid]["choix"]
+        if self.phase == "holdup_verdict":
+            rb, rc = h["reponses"].get(b), h["reponses"].get(c)
+            premier = None
+            if rb and rc:
+                premier = b if rb["t"] < rc["t"] else c        # à égalité, le braquage échoue : la cible compte comme première
+            r["verdict"] = {"bonne": h["q"]["bonne"], "choix_braqueur": rb["choix"] if rb else None,
+                            "choix_cible": rc["choix"] if rc else None, "premier": premier,
+                            "succes": h["succes"], "butin": h["butin"], "t_verdict": h["t_verdict"]}
         return r
 
 

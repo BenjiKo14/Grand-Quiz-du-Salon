@@ -176,6 +176,19 @@
   #carton small { display: block; font-size: 2.6vh; color: #d9c8ff; letter-spacing: .15em; text-transform: uppercase; }
   @keyframes pop { from { transform: scale(.3) rotate(-8deg); opacity: 0; } }
   #passer { position: fixed; top: 8vh; right: 2vw; z-index: 4; display: none; font: inherit; font-size: 2.2vh; font-weight: bold; border: 0; border-radius: 99vh; padding: 1vh 2.4vh; background: rgba(42,18,69,.85); color: #d9c8ff; cursor: pointer; }
+  /* Le Hold-up : la dernière place braque quelqu'un */
+  .hu-cartes .carte { width: 19vw; padding: 1.6vh 1vw; text-align: center; }
+  .hu-cartes .carte svg { display: block; width: 11vh; height: 13vh; margin: 0 auto .6vh; }
+  .hu-cartes .carte h2 { margin: 0; font-size: 3.4vh; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .hu-cartes .carte p { font-size: 2.8vh; font-weight: bold; color: #fff; }
+  .hu-cartes .carte .role { font-size: 2.2vh; color: #ff3d8b; text-transform: uppercase; letter-spacing: .08em; margin-top: .6vh; }
+  .hu-cartes .carte.braqueur { border-color: #ff3d8b; width: 26vw; }
+  .hu-cartes .carte.braqueur svg { width: 18vh; height: 21vh; }
+  .hu-face { display: flex; align-items: center; justify-content: center; gap: 3vw; margin-top: 2vh; }
+  .hu-face .fleche { font-size: 8vh; color: #ffd23f; }
+  .hu-tr { display: flex; flex-direction: column; align-items: center; gap: 1vh; animation: pop .45s cubic-bezier(.3,1.6,.5,1); }
+  .hu-tr .delta { font-size: 9vh; font-weight: bold; line-height: 1; }
+  .hu-tr .delta.plus { color: #7bd94e; } .hu-tr .delta.moins { color: #ff6b6b; }
   #son { position: fixed; top: .9vh; right: calc(.8vw + 6.4vh); z-index: 50; display: none; font: inherit; font-size: 2.2vh; font-weight: bold; border: 0; border-radius: 99vh; padding: 1vh 2.4vh; background: #ffd23f; color: #2a1245; cursor: pointer; }
 </style>
 </head>
@@ -346,6 +359,7 @@ function ambiance() {
     return;
   }
   generiqueFini = false;
+  if (p === 'holdup_cible' || p === 'holdup_duel') return Son.musique('tension');   // Le Hold-up
   Son.musique(p === 'lobby' ? 'attente' : p === 'final' || p === 'prix' || p === 'trophees' ? 'victoire' : ['annonce', 'question', 'ecrire', 'reveal'].includes(p) ? (type === 'pesee' ? 'tension' : 'reflexion') : 'entracte', { volume: p === 'lobby' ? 0.8 : 1 });
 }
 function montrerCarton(j, etiquette, sous) {
@@ -448,6 +462,7 @@ function majMode() {
 }
 function majBandeau() {
   const m = etat.manche;
+  if (etat.phase.indexOf('holdup') === 0) { bandeau.innerHTML = 'Le Grand Quiz du Salon · <b>💰 le Hold-up</b>'; return; }
   if (etat.phase === 'lobby' || etat.phase === 'ouverture') bandeau.innerHTML = 'Le Grand Quiz du Salon';
   else if (etat.phase === 'final') bandeau.innerHTML = 'Fin de la partie';
   else if (etat.phase === 'prix') bandeau.innerHTML = 'La remise des prix';
@@ -894,9 +909,102 @@ function vueFinal() {
   dire('final', etat.debut | 0);
 }
 
+// ───────── Le Hold-up : au plus une fois par partie, la dernière place braque quelqu'un (phases holdup*) ─────────
+PRIORITES.unshift([/^holdup\./, 3]);
+// Une grande carte de joueur : avatar, prénom, points (et un rôle en dessous).
+function carteHoldup(j, role, cls) {
+  return '<div class="carte ' + (cls || '') + '" data-id="' + j.id + '">' + avatarSVG(j.avatar) + '<h2 style="color:' + j.couleur + '">' + esc(j.nom) + '</h2><p>' + nb(j.points) + ' pts</p>' + (role ? '<div class="role">' + esc(role) + '</div>' : '') + '</div>';
+}
+function vueHoldup() {
+  const h = etat.holdup, b = joueur(h.braqueur);
+  vue.innerHTML = '<div class="annonce-titre" style="font-size:11vh;margin:0 0 2vh">💰 Le Hold-up !</div><div class="cartes hu-cartes" style="margin-top:0">' + (b ? carteHoldup(b, 'La dernière place', 'braqueur') : '') + '</div>' +
+    '<div class="consigne" style="margin-top:2.5vh">La dernière place choisit une cible : un duel, une seule question</div>' +
+    '<div class="petit" style="font-size:2.8vh;max-width:78vw">Réponse juste, et plus rapide que la cible (ou la cible se trompe) : le butin, ' + h.part + ' % des points de la cible (au moins ' + h.mini + '), change de poche. Raté : rien ne bouge.</div>';
+  Son.jouer('roulement', 0.6);
+  dire('holdup.annonce', etat.debut | 0);
+}
+function vueHoldupCible() {
+  const h = etat.holdup, b = joueur(h.braqueur);
+  vue.innerHTML = '<h1 id="huTitre">🎯 ' + esc(b ? b.nom : '?') + ' choisit sa cible</h1><div class="petit" id="huSous">Sur son téléphone, n\'importe qui. Sans choix, ce sera la première place.</div>' +
+    '<div class="cartes hu-cartes" id="cibles" style="margin-top:3vh">' + h.options.map(o => carteHoldup(joueur(o.id) || o)).join('') + '</div><div class="temps" id="huTemps"><b id="barre"></b></div>';
+  majHoldupCible();
+}
+function majHoldupCible() {
+  const h = etat.holdup, c = document.getElementById('cibles'); if (!c) return;
+  if (h.cible === null) { dire('holdup.attente', etat.debut | 0); return meubler(['commentaire.attente'], etat.fin - maintenant()); }
+  une('cible', () => {
+    const j = joueur(h.cible);
+    c.classList.add('fini');
+    c.querySelectorAll('.carte').forEach(e => { const oui = +e.dataset.id === h.cible; e.classList.toggle('choisie', oui); if (oui) e.insertAdjacentHTML('beforeend', '<div class="role">La cible</div>'); });
+    document.getElementById('huTitre').textContent = '🎯 La cible : ' + (j ? j.nom : '?');
+    document.getElementById('huSous').textContent = h.auto ? 'Pas de choix à temps : c\'est la première place.' : 'Le duel se prépare…';
+    document.getElementById('huTemps').style.visibility = 'hidden';
+    Son.jouer('bonne', 0.6); applaudir(2);
+  });
+  dire('holdup.cible', etat.debut | 0);
+}
+function tuilesHoldup(reveal) {
+  const h = etat.holdup, q = h.question, v = h.verdict;
+  const une = q.options.some(o => o.texte.length > 28);
+  return '<div class="grille' + (une ? ' une' : '') + (reveal ? ' reveal' : '') + '">' + q.options.map((o, i) => {
+    const c = TUILES[i % TUILES.length];
+    const qui = reveal ? [[h.braqueur, v.choix_braqueur], [h.cible, v.choix_cible]].filter(x => x[1] === o.id && joueur(x[0])).map(x => '<i title="' + esc(nom(x[0])) + '" style="background:' + joueur(x[0]).couleur + '"></i>').join('') : '';
+    return '<div class="tuile' + (reveal && v.bonne === o.id ? ' bonne' : '') + '" style="--c:' + c[0] + ';--t:' + c[1] + '"><span class="lettre">' + 'ABCDEF'[i % 6] + '</span><span>' + esc(o.texte) + '</span><span class="qui">' + qui + '</span></div>'; }).join('') + '</div>';
+}
+function campHoldup(id, titre, repondu) {
+  const j = joueur(id);
+  return '<div class="camp' + (repondu ? ' repondu' : '') + '"><div class="titre">' + titre + '</div><div class="membres">' + (j ? puce(j, '', 'mini' + (repondu ? ' ok' : '')) : '') + '</div><div class="etat">' + (repondu ? '✓ A répondu' : 'Réfléchit…') + '</div></div>';
+}
+function vueHoldupDuel() {
+  const h = etat.holdup;
+  vue.innerHTML = '<div class="consigne">💰 Le duel du Hold-up : la dernière place contre la cible</div><div class="q moyen">' + esc(h.question.texte) + '</div>' + tuilesHoldup(false) +
+    '<div class="temps"><b id="barre"></b></div><div class="duel" id="huDuel"></div>';
+  majHoldupDuel();
+}
+function majHoldupDuel() {
+  const el = document.getElementById('huDuel'), h = etat.holdup; if (!el) return;
+  const sig = h.repondu_braqueur + '/' + h.repondu_cible;
+  if (el.dataset.sig !== sig) {
+    if (el.dataset.sig) Son.jouer('ding', 0.4);
+    el.dataset.sig = sig;
+    el.innerHTML = campHoldup(h.braqueur, '💰 La dernière place', h.repondu_braqueur) + '<div class="contre">contre</div>' + campHoldup(h.cible, '🎯 La cible', h.repondu_cible);
+  }
+  if (h.repondu_braqueur && h.repondu_cible) return dire('question.complet', etat.debut | 0);
+  dire('holdup.duel', etat.debut | 0);
+  meubler(['commentaire', 'commentaire.choix'], etat.fin - maintenant());
+}
+function reponseHoldup(id, icone, choix) {
+  const h = etat.holdup, v = h.verdict, o = h.question.options.find(x => x.id === choix);
+  return icone + ' ' + esc(nom(id)) + ' : ' + (o ? '« ' + esc(o.texte) + ' » ' + (choix === v.bonne ? '✓' : '✗') + (v.premier === id ? ' ⚡ plus rapide' : '') : 'pas de réponse');
+}
+function vueHoldupVerdict() {
+  const h = etat.holdup, v = h.verdict;
+  vue.innerHTML = '<div class="q moyen" style="margin-bottom:2vh">' + esc(h.question.texte) + '</div>' + tuilesHoldup(true) +
+    '<div class="petit" style="margin-top:1.8vh;font-size:3vh">' + reponseHoldup(h.braqueur, '💰', v.choix_braqueur) + '<br>' + reponseHoldup(h.cible, '🎯', v.choix_cible) + '</div><div id="huVerdict" style="min-height:20vh"></div>';
+  Son.jouer('roulement', 0.6);
+  majHoldupVerdict();
+}
+function majHoldupVerdict() {
+  const el = document.getElementById('huVerdict'), h = etat.holdup, v = h.verdict;
+  if (!el || maintenant() < v.t_verdict) return;
+  if (!el.dataset.fait) {
+    el.dataset.fait = 1;
+    const tr = (id, d) => { const j = joueur(id); return '<div class="hu-tr">' + (j ? puce(j, '<span class="droite">' + nb(j.points) + ' pts</span>') : '') + '<div class="delta ' + (d < 0 ? 'moins' : 'plus') + '">' + (d < 0 ? '−' : '+') + nb(Math.abs(d)) + '</div></div>'; };
+    if (v.succes) {
+      el.innerHTML = '<div class="verdict equipe">💰 Braquage réussi !</div><div class="hu-face">' + tr(h.cible, -v.butin) + '<div class="fleche">➜</div>' + tr(h.braqueur, v.butin) + '</div>';
+      Son.jouer('bonne', 0.7); applaudir(4);
+    } else {
+      el.innerHTML = '<div class="verdict personne">🚨 Braquage raté ! Rien ne bouge.</div>';
+      Son.jouer('deception', 0.6);
+    }
+  }
+  dire(v.succes ? 'holdup.reussi' : 'holdup.rate', etat.debut | 0);
+}
+
 const VUES = { lobby: [vueLobby, majLobby], ouverture: [vueOuverture, null], vote: [vueVote, majVote], intro: [vueIntro, majIntro], theme: [vueTheme, majTheme], ecrire: [vueEcrire, majQuestion],
   question: [vueQuestion, majQuestion], reveal: [vueReveal, majReveal], scores: [vueScores, null], final: [vueFinal, null],
   pause: [vuePause, majPause], trophees: [vueTrophees, majTrophees], annonce: [vueAnnonce, null], vedette: [vueVedette, null], intermede: [vueIntermede, null], prix: [vuePrix, majPrix] };
+Object.assign(VUES, { holdup: [vueHoldup, null], holdup_cible: [vueHoldupCible, majHoldupCible], holdup_duel: [vueHoldupDuel, majHoldupDuel], holdup_verdict: [vueHoldupVerdict, majHoldupVerdict] });
 function afficher() {
   const m = etat.manche;
   const k = [etat.phase, m ? m.numero + '.' + m.i_q : '', etat.adresse, etat.vote ? etat.vote.numero : ''].join('/');
