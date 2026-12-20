@@ -154,7 +154,7 @@ C'est une version de travail, jouable de bout en bout.
 
 - Le plateau 3D est calculé en direct dans le navigateur. Sur un ordinateur sans carte graphique, il peut saccader.
 - Le jeu a été essayé sur de vrais téléphones, mais surtout testé par des parties simulées.
-- Le fichier `LISEZMOI.txt` date d'une version antérieure : en cas d'écart, ce README fait foi.
+- Le mode d'emploi détaillé, avec le barème des points, est dans `LISEZMOI.txt`.
 
 ## Licence
 

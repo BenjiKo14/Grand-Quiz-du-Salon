@@ -1,4 +1,8 @@
-LE GRAND QUIZ DU SALON — version de test (graphismes provisoires)
+LE GRAND QUIZ DU SALON (Super-Quiz)
+
+Un jeu de quiz facon plateau tele : l'ordinateur branche sur la tele affiche le show,
+et 2 a 6 joueurs repondent avec leur telephone. Aucune application a installer,
+pas d'internet pendant la partie.
 
 Lancer le jeu
   Windows : double-cliquez sur lancer.bat
@@ -6,50 +10,78 @@ Lancer le jeu
   Il faut Python 3 installe. Rien d'autre a installer.
 
 Jouer
-  1. L'ecran du jeu s'ouvre dans le navigateur de l'ordinateur (a brancher sur la tele).
-  2. Chaque joueur scanne le QR code avec son telephone (meme wifi que l'ordinateur).
-  3. Au premier lancement, Windows peut demander d'autoriser Python sur le reseau : acceptez,
-     sinon les telephones ne pourront pas se connecter.
+  1. L'ecran du jeu s'ouvre dans le navigateur de l'ordinateur (a afficher sur la tele).
+  2. Chaque joueur scanne le QR code avec son telephone (meme wifi que l'ordinateur),
+     puis choisit son prenom et son avatar (6 avatars, 6 joueurs maximum).
+  3. On lance la partie depuis l'ecran de l'ordinateur : bouton « Lancer la partie ».
+  Au premier lancement, Windows peut demander d'autoriser Python sur le reseau : acceptez,
+  sinon les telephones ne pourront pas se connecter.
 
-Le show
-  Chaque joueur choisit son prenom et son avatar (6 avatars, 6 joueurs maximum).
-  Au lancement : generique, entree de Jean-Mi Paillettes sous les applaudissements,
-  presentation des candidats, puis la camera zoome sur l'ecran du plateau pour les questions.
-  Les repliques du presentateur sont en sous-titres. Bouton « Passer » pour abreger le generique.
-  Son (applaudissements) : cliquer une fois sur « Activer le son » sur l'ecran tele.
-  Le plateau 3D est provisoire et calcule en direct ; il sera remplace par des videos Blender.
+Le son
+  Le son est active par defaut, mais le navigateur ne le laisse demarrer qu'apres un premier
+  clic, n'importe ou, sur l'ecran tele. Le presentateur Jean-Mi Paillettes parle a voix haute,
+  avec musique et public ; tout ce qu'il dit est aussi sous-titre.
+  Les voix et les musiques sont dans web/voix et web/sons : ces deux dossiers doivent etre
+  presents sur l'ordinateur de la soiree.
+
+Le bouton en forme de roue dentee (en haut a droite de la tele)
+  Couper ou remettre le son, finir la manche en cours, revenir a l'accueil.
 
 Duree de la partie (reglable sur l'ecran d'accueil, avant de lancer)
-  Courte : 4 manches, environ 11 minutes.   Normale : 6 manches, environ 30 minutes.
-  Longue : 6 manches, environ 36 minutes.   On peut aussi regler a la main le nombre de
-  manches (3 a 6) et la quantite de questions par manche. Le reglage est garde (config.json).
+  Courte  : 4 manches de 4 questions, environ 13 minutes.
+  Normale : 6 manches de 5 questions, environ 22 minutes.
+  Longue  : 8 manches de 6 questions, environ 33 minutes.
+  Ces durees supposent des joueurs qui repondent vite ; la duree estimee s'affiche a l'ecran.
+  On peut aussi regler a la main : de 1 a 12 manches, de 1 a 12 questions par manche
+  (le meme nombre pour toutes les manches). Le reglage est garde d'une soiree a l'autre.
+  Case « Jean-Mi lit les regles » : a decocher quand tout le monde connait le jeu.
 
-Deroule d'une partie (2 a 6 joueurs)
-  Premiere manche : le QCM Eclair (points a la vitesse).
-  Manches suivantes : les joueurs votent parmi 3 manches tirees au sort.
-                   La voix du dernier du classement compte double.
-  Derniere manche : la finale « La Pesee », points doubles.
+Deroule d'une partie
+  Generique : entree de Jean-Mi Paillettes, presentation des candidats (bouton « Passer »).
+  Premiere manche : le QCM Eclair.
+  Manches suivantes : les joueurs votent parmi 3 manches tirees au sort, ou bien Jean-Mi
+    en impose une. A partir de 3 joueurs, la voix de la derniere place compte double.
+    En cas d'egalite, tirage au sort.
+  Derniere manche : la finale, « La Pesee ».
+  Fin de partie : remise des prix sur le podium, puis un prix special du jury par joueur.
 
-Les manches
-  QCM Eclair            4 reponses ; 100 points + jusqu'a 100 de bonus de vitesse.
-  Vrai ou Faux Express  10 secondes ; 100 points + jusqu'a 50 de bonus.
-  L'Intrus              trouver celui qui ne va pas avec les autres.
-  Le Menteur            chacun invente une fausse reponse ; 200 points si on trouve la vraie,
-                        100 points par joueur piege par son mensonge.
+  Avant chaque manche, Jean-Mi explique la regle ; avant chaque question, il previent.
+  Apres chaque manche : coup de projecteur sur le meilleur score, classement, parfois un
+  intermede. La partie attend ensuite que chaque joueur touche « Continuer » sur son
+  telephone (bouton de secours « Continuer sans attendre » sur la tele).
+
+Les points
+  Les points valent de plus en plus cher : x1 a la premiere manche, puis une montee
+  reguliere jusqu'a x2 en finale. Les valeurs ci-dessous sont celles d'avant ce multiplicateur.
+
+  QCM Eclair, L'Intrus, QCM a la carte
+                        bonne reponse : de 50 points (a la derniere seconde) a 200 (tout de suite).
+  Vrai ou Faux Express  10 secondes ; bonne reponse : de 50 a 150 points selon la rapidite.
+  Le Menteur            chacun invente une fausse reponse, puis on cherche la vraie :
+                        200 points si on la trouve, 100 points par joueur piege par son mensonge.
   Qui dans le salon ?   on vote pour un joueur ; 100 points si on vote comme la majorite.
+                        Cette manche n'est proposee qu'a partir de 3 joueurs.
   QCM a la carte        le dernier du classement choisit le theme parmi 6.
-  La Pesee              estimer un nombre ; le plus proche +200 (pile : +300),
-                        le plus loin -100. Ne pas repondre = etre le plus loin.
+  La Pesee              estimer un nombre : 150 points au plus proche (300 si c'est pile),
+                        50 points en moins pour le plus loin. Ne pas repondre = etre le plus loin.
+  Le score ne descend jamais en dessous de zero.
 
-Questions
-  Dossier « questions ». Tous les fichiers d'un meme type sont reunis :
-  qcm.json + qcm_bible.json + qcm_plus.json + qcm_actu.json, vf.json + vf_bible.json, etc.
+Les questions
+  Environ 1 300 questions dans le dossier « questions ». Tous les fichiers d'un meme type
+  sont reunis : qcm.json + qcm_bible.json + qcm_plus.json + qcm_actu.json + qcm_images.json,
+  vf.json + vf_bible.json, etc.
   Pour ajouter des questions, creez un fichier du meme format (ex. qcm_famille.json).
+  Un QCM peut avoir de 2 a 5 propositions et une image (rangee dans web/images).
   Pour retirer un lot (ex. l'actualite quand elle aura vieilli), supprimez son fichier.
   Le jeu retient les questions deja posees (deja_posees.json) pour ne pas les reposer
   d'une partie a l'autre ; supprimez ce fichier pour repartir de zero.
+  Les questions ont ete ecrites et relues par des IA : des erreurs restent possibles.
 
-Reglages
-  Haut de server.py : deroule de la partie (PLAN), nombre de questions et durees par manche.
+Pour aller plus loin
+  README.md  : presentation complete avec captures d'ecran.
+  IDEES.md   : idees de manches, de rebondissements et de finales pour la suite.
+  CLAUDE.md  : notes de conception.
+  Reglages avances : en haut de server.py (durees des chronos, nombre de joueurs...).
+  Essayer seul : « python outils/robots.py 4 --lancer » ajoute quatre joueurs robots.
 
-IDEES.md : catalogue d'idees de manches, de rebondissements et de finales pour la suite.
+Licence MIT : voir le fichier LICENSE.
