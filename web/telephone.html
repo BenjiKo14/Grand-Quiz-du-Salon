@@ -92,7 +92,10 @@ const TUILES = [['#ff3d8b', '#fff'], ['#5b8cff', '#fff'], ['#ffd23f', '#1a0b2e']
 
 const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const nb = v => Number(v).toLocaleString('fr-FR', { maximumFractionDigits: 2 });
-const avecUnite = (v, u) => nb(v) + (u ? ' ' + u : '');
+// Une année (« En quelle année… ? », sans unité) s'écrit 1970, jamais « 1 970 ».
+const estAnnee = () => { const q = etat && etat.question; return !!q && !q.unite && /\bann[ée]es?\b/i.test(q.texte || ''); };
+const nbAff = v => estAnnee() ? String(v).replace('-', '\u2212') : nb(v);
+const avecUnite = (v, u) => nbAff(v) + (u ? ' ' + u : '');
 const maintenant = () => Date.now() / 1000 + decalage;
 const joueur = id => etat.joueurs.find(j => j.id === id);
 // joueurs robots (champ « robot » non nul) : un « 🤖 » suit leur nom
@@ -407,7 +410,7 @@ function vueQuestion() {
     '<div id="err"></div><button type="button" id="okNb">Valider</button><p id="chrono"></p>';
   const aff = document.getElementById('affNb');
   const maj = () => {
-    const txt = nbChiffres === '' ? (nbNeg ? '\u2212' : '') : (nbNeg && nbChiffres !== '0' ? '\u2212' : '') + nb(nbChiffres);
+    const txt = nbChiffres === '' ? (nbNeg ? '\u2212' : '') : (nbNeg && nbChiffres !== '0' ? '\u2212' : '') + (estAnnee() ? nbChiffres : nb(nbChiffres));
     aff.innerHTML = txt ? esc(txt) + (u ? ' <small>' + esc(u) + '</small>' : '') : '<small>Tapez votre estimation' + (u ? ' en ' + esc(u) : '') + '</small>';
   };
   maj();
