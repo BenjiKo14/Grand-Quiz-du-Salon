@@ -164,6 +164,10 @@ def duree_voix(cle, defaut):
     return max(d) if d else defaut
 
 
+T_ROULEMENT = 3.0          # remise des prix : roulement de tambour avant chaque nom (la cymbale tombe vers 3 s)
+T_CLASSEMENT_PRIX = 7.0    # remise des prix : temps laissé pour lire le classement final
+
+
 def duree_ouverture(n):
     """Durée du générique, calée sur les voix : entrée du présentateur (30,6 s), 6 s par candidat,
     puis le programme et le lancement (voir majOuverture dans web/ecran.html)."""
@@ -427,13 +431,30 @@ class Jeu:
     def _t_vedette(self):
         return duree_voix("vedette", 7) + 2.5
 
+    def _etapes_prix(self, ordre):
+        """Remise des prix à suspense, du dernier au premier. Tout le monde attend devant le podium ; les places à partir
+        de la 4e sont annoncées ensemble (« au pied du podium »), puis la 3e, la 2e et la 1re, une par une.
+        Chaque étape : l'annonce de Jean-Mi, un roulement de tambour, puis le nom (révélé) et la réplique de la médaille.
+        Pour finir, le classement complet avec les points. Rend (étapes, heure du classement, heure de fin)."""
+        n, t, etapes = len(ordre), duree_voix("prix.debut", 6) + 1.0, []
+        groupes = ([ordre[:n - 3]] if n > 3 else []) + [[i] for i in ordre[max(0, n - 3):]]
+        for ids in groupes:
+            rangs = [n - ordre.index(i) for i in ids]
+            pied = len(ids) > 1
+            annonce = "prix.annonce.pied" if pied else "prix.annonce.%d" % rangs[0]
+            medaille = "prix.pied.%d" % len(ids) if pied else "prix.%d" % rangs[0]
+            roulement = t + duree_voix(annonce, 3) + 0.3
+            revele = roulement + T_ROULEMENT
+            fin = revele + duree_voix(medaille, 5) + 2.0
+            if rangs[0] == 1:
+                fin += duree_voix("prix.coupe", 6) + 5     # après la médaille d'or, Jean-Mi apporte la coupe
+            etapes.append({"ids": ids, "rangs": rangs, "debut": round(t, 2), "roulement": round(roulement, 2), "revele": round(revele, 2)})
+            t = fin
+        return etapes, round(t, 2), t + duree_voix("prix.classement", 3) + T_CLASSEMENT_PRIX
+
     def _t_prix(self, n):
-        """Heure de début de chaque prix (du dernier au premier), puis heure de fin : chacun dure le temps de sa réplique."""
-        t = [duree_voix("prix.debut", 6) + 1.5]
-        for rang in range(n, 0, -1):
-            # le premier : sa médaille, puis le présentateur lui apporte la coupe
-            t.append(t[-1] + duree_voix("prix.%d" % rang, 7) + (duree_voix("prix.coupe", 6) + 5 if rang == 1 else 2.5))
-        return t
+        """Durée totale de la remise des prix pour n joueurs (pour l'estimation de la durée de partie)."""
+        return [self._etapes_prix(list(range(n)))[2]]
 
     def regler(self, d, sauver=True):
         if self.phase_courante() != "lobby":
@@ -600,9 +621,11 @@ class Jeu:
 
     def _remise_des_prix(self):
         ordre = list(reversed(self.classement()))      # du dernier au premier
-        t = self._t_prix(len(ordre))
-        self.prix = {"ordre": ordre, "debuts": t[:-1]}  # debuts[i] : secondes (temps de jeu) avant le prix de ordre[i]
-        self._phase("prix", t[-1])
+        etapes, classement, fin = self._etapes_prix(ordre)
+        revele = {i: x["revele"] for x in etapes for i in x["ids"]}
+        # debuts[i] : secondes (temps de jeu) avant que ordre[i] soit révélé (les téléphones attendent jusque-là)
+        self.prix = {"ordre": ordre, "etapes": etapes, "classement": classement, "debuts": [revele[i] for i in ordre]}
+        self._phase("prix", fin)
 
     def _prix_speciaux(self):
         """Après le podium : un prix rigolo par joueur, d'après ce qu'il a fait pendant la partie (jamais le même tirage)."""

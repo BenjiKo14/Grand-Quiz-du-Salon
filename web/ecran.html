@@ -188,6 +188,12 @@
   body.plateau .p-final .podium { width: 27vw; padding: 1.4vh; gap: .8vh; }
   body.plateau .p-final .puce { font-size: 2.3vh; padding: .6vh 1.4vh; gap: 1vh; }
   body.plateau .p-final .puce i { width: 2vh; height: 2vh; }
+  /* remise des prix : les noms révélés et le classement final restent à gauche, le podium reste visible */
+  body.plateau #vue.p-prix { align-items: flex-start; justify-content: flex-start; }
+  body.plateau .p-prix h1 { font-size: 3.6vh; margin: 0 0 1.2vh; background: rgba(18,6,34,.82); padding: 1vh 2.5vh; border-radius: 2vh; }
+  body.plateau .p-prix .podium { width: 30vw; background: rgba(18,6,34,.82); padding: 1.4vh; border-radius: 3vh; gap: .8vh; }
+  body.plateau .p-prix .puce { font-size: 2.4vh; padding: .6vh 1.4vh; gap: 1vh; }
+  body.plateau .p-prix .puce i { width: 2vh; height: 2vh; }
   body.plateau .p-final .puce .droite { padding-left: 1vh; }
   body.plateau .p-final .puce .plus, body.plateau .p-final .puce .moins { display: none; }
   body.plateau .p-final .bouton { font-size: 2.6vh; margin-top: 1.5vh; }
@@ -488,7 +494,7 @@ function majMode() {
   if (etat.phase !== 'ouverture') { P.h.court = false; P.h.coiffe = 0; P.h.tourne = 0; P.h.parle = etat.phase !== 'lobby'; P.h.brasHaut = etat.phase === 'final'; }
   // tant que le classement animé n'a pas fini de compter, les pupitres gardent les points d'avant la manche
   const avantCompte = etat.phase === 'vedette' || (etat.phase === 'scores' && !vueScores.fini);
-  P.joueurs(etat.joueurs.map(j => ({ id: j.id, nom: j.nom, avatar: j.avatar, couleur: j.couleur, ligne: etat.phase === 'lobby' || etat.phase === 'ouverture' ? '' : nb(j.points - (avantCompte ? (etat.gains_manche || {})[j.id] || 0 : 0)) + ' pts' })));
+  P.joueurs(etat.joueurs.map(j => ({ id: j.id, nom: j.nom, avatar: j.avatar, couleur: j.couleur, ligne: etat.phase === 'lobby' || etat.phase === 'ouverture' || (revelesPrix() || [j.id]).indexOf(j.id) < 0 ? '' : nb(j.points - (avantCompte ? (etat.gains_manche || {})[j.id] || 0 : 0)) + ' pts' })));
   if (etat.phase === 'lobby') { P.plan('lobby'); etat.joueurs.forEach(j => une('salut' + j.id + '.' + j.avatar, () => P.salue(j.id, 2.5))); }
   if (etat.phase === 'scores' || etat.phase === 'pause') P.plan('scores');
   if (etat.phase === 'vedette') { const g = etat.vedette.id; P.plan('joueur:' + g, false, 4); une('ved', () => { P.saute(g, 5); P.confettisSur(g); }); }
@@ -992,38 +998,70 @@ function vueIntermede() {
   }
   dire(x.genre === 'blague' ? 'blague' : 'intermede.' + x.genre, etat.debut | 0);
 }
-// Remise des prix : du dernier au premier, un gros plan et un prix par candidat (rythme donné par le serveur).
+// Remise des prix à suspense (rythme donné par le serveur, voir _etapes_prix) : tout le monde attend devant le podium ;
+// pour chaque étape, Jean-Mi annonce la place, roulement de tambour, puis le nom et la médaille, et le candidat va à sa place.
+// Les places à partir de la 4e sont révélées ensemble quand il y a 5 ou 6 joueurs. Pour finir : le classement avec les points.
 const PRIX = ['', 'Médaille d\'or 🥇', 'Médaille d\'argent 🥈', 'Médaille de bronze 🥉', 'Médaille en chocolat 🍫', 'Médaille en carton 📦', 'Cuillère en bois 🥄'];
 const place = r => r === 1 ? '1re place' : r + 'e place';
-function vuePrix() { vuePrix.i = null; majPrix(); }
+const rangPrix = id => etat.prix.ordre.length - etat.prix.ordre.indexOf(id);
+function revelesPrix() {      // qui a déjà été annoncé (les autres ne montrent pas leurs points)
+  const x = etat.prix, t = tempsJeu();
+  return etat.phase !== 'prix' || !x || !x.etapes ? null : x.etapes.filter(e => t >= e.revele).reduce((a, e) => a.concat(e.ids), []);
+}
+function lignesPrix(ids, points) {
+  return ids.slice().sort((a, b) => rangPrix(a) - rangPrix(b)).map(id => { const j = joueur(id), r = rangPrix(id);
+    return puce(j, '<span class="droite">' + (points ? nb(j.points) + ' pts' : esc(PRIX[r])) + '</span>').replace('</i>', '</i>' + (points ? PRIX[r].split(' ').pop() + ' ' : '') + r + '. '); }).join('');
+}
+function vuePrix() { vuePrix.cle = null; vuePrix.coupe = 0; vuePrix.cadre = null; majPrix(); }
 function majPrix() {
-  const x = etat.prix; if (!x || etat.phase !== 'prix') return;
-  const n = x.ordre.length, t = tempsJeu(), i = x.debuts.filter(d => d <= t).length - 1;
-  const g = etat.debut | 0, podium = !!P.podium && avec3D;
-  if (podium) P.podium(x.ordre.slice().reverse());
-  // Le premier : après sa médaille, Jean-Mi lui apporte la coupe (plan d'ensemble pendant qu'il marche).
-  if (i === n - 1 && !vuePrix.coupe && t >= x.debuts[i] + (Son.duree('prix.1.' + (variante('prix.1', g) + 1)) || 7) + 0.6) {
-    vuePrix.coupe = 1; dire('prix.coupe', g); applaudir(6);
-    // plan d'ensemble pendant que Jean-Mi marche, puis gros plan quand la couronne se pose (3,5 s après)
-    if (podium) { const j1 = joueur(x.ordre[i]); montrerCarton(null); P.plan('podium', false, 3); P.coupe(j1.id);
-      setTimeout(() => { if (etat.phase === 'prix') { P.plan('joueur:' + j1.id, false, 4); montrerCarton(j1, place(1), PRIX[1] + ' — ' + nb(j1.points) + ' points'); } }, 3500); } else { Q.confettisSur(x.ordre[i]); Q.saute(x.ordre[i], 8); }
+  const x = etat.prix; if (!x || !x.etapes || etat.phase !== 'prix') return;
+  const t = tempsJeu(), g = etat.debut | 0, podium = !!P.podium && avec3D, et = x.etapes, der = et[et.length - 1];
+  if (podium) {
+    P.podium(x.ordre.slice().reverse(), true);
+    et.forEach(e => { if (t >= e.revele) e.ids.forEach(id => { P.monter(id, t > e.revele + 4); if (P.arrive(id)) P.medaille(id, rangPrix(id)); }); });
   }
-  if (i === vuePrix.i) return;
-  vuePrix.i = i; vuePrix.coupe = 0;
-  if (i < 0) {
+  const k = et.filter(e => t >= e.debut).length - 1, e = et[k], fini = t >= x.classement;
+  // Le gagnant : après sa médaille d'or, Jean-Mi lui apporte la coupe (plan d'ensemble pendant qu'il marche).
+  if (!fini && e === der && !vuePrix.coupe && t >= der.revele + (Son.duree('prix.1.' + (variante('prix.1', g) + 1)) || 4) + 0.6) {
+    vuePrix.coupe = 1; dire('prix.coupe', g); applaudir(6);
+    const j1 = joueur(der.ids[0]);
+    if (podium) { montrerCarton(null); P.plan('podium', false, 3); P.coupe(j1.id);
+      setTimeout(() => { if (etat.phase === 'prix' && tempsJeu() < x.classement) { P.plan('joueur:' + j1.id, false, 4); montrerCarton(j1, place(1), PRIX[1]); } }, 3500); }
+    else { Q.confettisSur(j1.id); Q.saute(j1.id, 8); }
+  }
+  // Un candidat seul révélé : gros plan quand il est arrivé à sa place.
+  if (!fini && e && t >= e.revele && e.ids.length === 1 && vuePrix.cadre !== k && (!podium || P.arrive(e.ids[0])) && !vuePrix.coupe) {
+    vuePrix.cadre = k; Q.plan('joueur:' + e.ids[0], false, 4);
+  }
+  const stade = fini ? 'classement' : k < 0 ? 'debut' : k + (t >= e.revele ? 'r' : t >= e.roulement ? 't' : 'a');
+  if (stade === vuePrix.cle) return;
+  vuePrix.cle = stade;
+  const deja = revelesPrix(), liste = ids => '<div class="podium">' + lignesPrix(ids) + '</div>';
+  if (stade === 'debut') {
     vue.innerHTML = avec3D ? '' : '<h1>La remise des prix</h1>';
     Q.ecran('LA REMISE', ['DES PRIX']);
     Q.plan(podium ? 'podium' : 'large'); montrerCarton(null); applaudir(4);
     return dire('prix.debut', g);
   }
-  const rang = n - i, j = joueur(x.ordre[i]);
-  vue.innerHTML = avec3D ? '' : '<div class="podium">' + x.ordre.slice(0, i + 1).reverse().map((id, k) => puce(joueur(id), '<span class="droite">' + PRIX[rang + k] + '</span>').replace('</i>', '</i>' + (rang + k) + '. ')).join('') + '</div>';
-  montrerCarton(j, place(rang), PRIX[rang] + ' — ' + nb(j.points) + ' points');
-  Q.plan('joueur:' + j.id, false, 4);
-  if (podium) setTimeout(() => { if (etat.phase === 'prix') P.medaille(j.id, rang); }, 1200); else Q.salue(j.id, 3);
-  if (rang === 1) Son.jouer('bonne', 0.7);
-  applaudir(rang <= 3 ? 3.5 : 2);
-  dire('prix.' + rang, g);
+  if (stade === 'classement') {
+    montrerCarton(null); Q.plan(podium ? 'podium' : 'large', false, 2);
+    vue.innerHTML = '<h1>Classement final</h1>' + '<div class="podium">' + lignesPrix(etat.classement, true) + '</div>';
+    applaudir(4);
+    return dire('prix.classement', g);
+  }
+  const groupe = e.ids.length > 1, r0 = e.rangs[0];
+  if (stade.endsWith('a')) {             // l'annonce : plan d'ensemble, on ne voit encore rien
+    montrerCarton(null); Q.plan(podium ? 'podium' : 'large', false, 2);
+    vue.innerHTML = avec3D ? '' : (deja.length ? liste(deja) : '') + '<h1>' + (groupe ? 'Au pied du podium…' : place(r0) + '…') + '</h1>';
+    return dire(groupe ? 'prix.annonce.pied' : 'prix.annonce.' + r0, g);
+  }
+  if (stade.endsWith('t')) return Son.jouer('roulement', 0.75);   // la cymbale tombe quand le nom apparaît
+  // le nom est révélé
+  if (groupe) { montrerCarton(null); vue.innerHTML = liste(e.ids); }
+  else { const j = joueur(e.ids[0]); montrerCarton(j, place(r0), PRIX[r0]); vue.innerHTML = avec3D ? '' : liste(deja); if (!podium) Q.salue(j.id, 3); }
+  if (r0 === 1) Son.jouer('bonne', 0.7);
+  applaudir(r0 <= 3 ? 3.5 : 2.5);
+  dire(groupe ? 'prix.pied.' + e.ids.length : 'prix.' + r0, g);
 }
 // Prix spéciaux : un par joueur, tirés des statistiques de la partie (voir _prix_speciaux dans server.py).
 function vueTrophees() { vueTrophees.i = null; majTrophees(); }

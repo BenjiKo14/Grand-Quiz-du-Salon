@@ -137,6 +137,11 @@ def partie(n_joueurs, manches, questions, banques):
         assert horloge[0] - t0 < 3 * 3600, "partie interminable, bloquée en " + jeu.phase
     e = jeu.etat(jetons[0], "x")
     assert sorted(e["prix"]["ordre"]) == sorted(jeu.joueurs) and "prix" in phases
+    # remise des prix à suspense : places 4+ ensemble (si 5 ou 6 joueurs), puis 3e, 2e, 1re, chacune après son roulement
+    x, n = e["prix"], len(jeu.joueurs)
+    assert [len(g["ids"]) for g in x["etapes"]] == ([n - 3] if n > 3 else []) + [1] * min(n, 3), x["etapes"]
+    assert [i for g in x["etapes"] for i in g["ids"]] == x["ordre"] and x["etapes"][-1]["rangs"] == [1]
+    assert all(g["debut"] < g["roulement"] < g["revele"] for g in x["etapes"]) and x["etapes"][-1]["revele"] < x["classement"]
     assert sorted(x["id"] for x in e["trophees"]["liste"]) == sorted(jeu.joueurs) and "trophees" in phases   # un prix spécial chacun
     assert all(x["titre"] and server.duree_voix("trophee." + x["cle"], 0) >= 0 for x in e["trophees"]["liste"])
     assert mults == sorted(mults) and mults[0] == 1 and mults[-1] == server.MULT_FINALE, mults
@@ -149,7 +154,7 @@ def main():
     n = int(sys.argv[1]) if len(sys.argv) > 1 else 30
     with redirect_stdout(io.StringIO()):
         banques = server.charger_banques()
-    for nj in (2, 3, 4, 6):
+    for nj in (2, 3, 4, 5, 6):
         for manches, questions, nom in ((4, 4, "Courte"), (6, 5, "Normale"), (8, 6, "Longue"), (12, 2, "12 manches")):
             r = [partie(nj, manches, questions, banques) for _ in range(n)]
             d = [x[0] for x in r]

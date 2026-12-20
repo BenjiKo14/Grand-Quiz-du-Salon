@@ -276,6 +276,9 @@ window.Plateau = (function () {
   // Usage (depuis ecran.html) :
   //   P.podium(ids)       ids = candidats du 1er au dernier. Installe le podium (1 au centre, 2 à gauche, 3 à droite), cache les
   //                       pupitres, met les suivants debout à droite du podium et le présentateur à gauche. À rappeler sans crainte.
+  //   P.podium(ids, true) même chose, mais tout le monde attend en rang devant le podium (ordre des pupitres : ne dit rien
+  //                       du classement) jusqu'à P.monter(id) ; rappelé sans le second argument, il place tout le monde.
+  //   P.monter(id, vite)  le candidat rejoint sa place en sautillant (vite : directement) ; P.arrive(id) : il y est.
   //   P.plan('podium')    plan d'ensemble (calculé selon le nombre de candidats) ; P.plan('joueur:<id>') cadre le candidat là où il est.
   //   P.medaille(id, r)   médaille autour du cou : 1 or, 2 argent, 3 bronze, 4 chocolat, 5 carton, 6 cuillère en bois.
   //   P.coupe(id)         séquence de 5 s : le présentateur apporte la coupe, le candidat la brandit, une couronne se pose, confettis.
@@ -326,15 +329,24 @@ window.Plateau = (function () {
     sansOmbre(couronneG);
   }
 
+  // Pose le candidat en (x, z) à la hauteur h ; marche : sur une marche du podium (sa plaque passe sur la marche).
+  function poser(c, x, z, h, marche) {
+    c.hPod = h; c.g.rotation.set(0, 0, 0); c.guy.rotation.y = 0; c.g.position.set(x, h, z + 0.75);   // le personnage est 0,75 derrière l'origine du groupe
+    if (!c.plaque) return;
+    if (marche) { c.plaque.position.set(0, 0.33 - h, -0.75 + POD.PROF / 2 + 0.012); c.plaque.rotation.x = 0; }
+    else { c.plaque.position.set(0, 0.2, 0.05); c.plaque.rotation.x = -0.95; }
+  }
+
   function placerPodium() {
     PD.rangs = {};
+    const rang = Object.keys(candidats).filter(id => PD.ids.some(i => String(i) === id)), m = rang.length;   // le rang d'attente
     PD.ids.forEach((id, k) => {
       const c = candidats[id]; if (!c) return;
       PD.rangs[id] = k + 1;
       const marche = k < 3, x = marche ? POD.x + POD.DX[k] : POD.x + 3.15 + (k - 3) * 1.25, z = marche ? POD.z : POD.z + 0.3;
-      c.hPod = marche ? POD.H[k] : 0;
+      c.fin = { x, z, h: marche ? POD.H[k] : 0, marche }; delete c.mv;
       c.pod.visible = false;
-      c.g.rotation.set(0, 0, 0); c.g.position.set(x, c.hPod, z + 0.75);   // le personnage est 0,75 derrière l'origine du groupe
+      c.hPod = 0; c.g.rotation.set(0, 0, 0);
       if (!c.jambes) {                                                   // derrière son pupitre il n'avait pas besoin de jambes
         c.jambes = new THREE.Group(); c.guy.add(c.jambes);
         [-1, 1].forEach(s => {
@@ -345,39 +357,50 @@ window.Plateau = (function () {
         c.plaque = sansOmbre(mesh(new THREE.PlaneGeometry(0.8, 0.6), new THREE.MeshBasicMaterial({ map: c.tex }), 0, 0, 0, c.g));
       }
       c.jambes.visible = c.plaque.visible = true;
-      if (marche) { c.plaque.position.set(0, 0.33 - c.hPod, -0.75 + POD.PROF / 2 + 0.012); c.plaque.rotation.x = 0; }
-      else { c.plaque.position.set(0, 0.2, 0.05); c.plaque.rotation.x = -0.95; }
+      if (PD.attente && !PD.montes[id]) poser(c, POD.x + 0.6 + (rang.indexOf(String(id)) - (m - 1) / 2) * 1.2, POD.z + 2.0, 0, false);
+      else poser(c, x, z, c.fin.h, marche);
     });
     // plan d'ensemble : du présentateur (à gauche) au dernier candidat (à droite)
     const n = Math.min(6, PD.ids.length), g = POD_HOTE[0] - 0.8, d = n > 3 ? POD.x + 3.15 + (n - 4) * 1.25 + 0.7 : POD.x + 2.4, cx = (g + d) / 2;
-    const dist = Math.max(9.4, ((d - g) / 2 + 0.5) / 0.68);
-    PLANS.podium = { pos: [cx, 3.5, POD.z + dist], look: [cx, 1.95, POD.z] };
+    const dist = Math.max(9.4, ((d - g) / 2 + 0.5) / 0.68) + (PD.attente ? 2.5 : 0);   // en attente : un peu plus de recul
+    PLANS.podium = { pos: [cx, PD.attente ? 4.2 : 3.5, POD.z + dist], look: [cx, 1.95, POD.z] };
     recadrer();
   }
   // Les places ont changé : le plan en cours (podium ou gros plan) est visé de nouveau.
   function recadrer() { const nom = cam.nom; cam.nom = ''; if (nom === 'podium' || nom.indexOf('joueur:') === 0) P.plan(nom, false, cam.v); }
 
-  P.podium = function (ids) {
+  P.podium = function (ids, attente) {
     if (!P.ok) return;
     const sig = ids && ids.length ? ids.join('|') : '';
-    if (PD && PD.sig === sig) return;
+    if (PD && PD.sig === sig) { if (!attente && PD.attente) ids.forEach(id => P.monter(id, true)); return; }
     if (PD) {                                             // on range tout
       Object.keys(PD.med).forEach(id => { const m = PD.med[id].g; if (m.parent) m.parent.remove(m); });
       [coupeG, couronneG].forEach(o => { if (o.parent) o.parent.remove(o); });
       podG.visible = false; hostParts.desk.visible = true;
       Object.keys(candidats).forEach(id => {
         const c = candidats[id]; if (c.hPod === undefined) return;
-        delete c.hPod; c.pod.visible = true; c.jambes.visible = c.plaque.visible = false;
+        delete c.hPod; delete c.mv; c.guy.rotation.y = 0; c.pod.visible = true; c.jambes.visible = c.plaque.visible = false;
         c.g.position.set(c.siege[0], 0, c.siege[1]); c.g.lookAt(2.5, 0, 16);
       });
       PD = null; recadrer();
     }
     if (!sig) return;
     if (!podG) construirePodium();
-    PD = { sig, ids: ids.slice(), rangs: {}, med: {}, coupe: null, t0: performance.now() / 1000 };
+    PD = { sig, ids: ids.slice(), rangs: {}, med: {}, coupe: null, t0: performance.now() / 1000, attente: !!attente, montes: {} };
     podG.visible = true; hostParts.desk.visible = false;
     placerPodium();
   };
+
+  P.monter = function (id, vite) {
+    const c = candidats[id];
+    if (!P.ok || !PD || !c || !c.fin || PD.montes[id]) return;
+    PD.montes[id] = true;
+    const f = c.fin, p = c.g.position;
+    if (vite) return poser(c, f.x, f.z, f.h, f.marche);
+    const de = [p.x, p.z - 0.75, c.hPod], d = Math.hypot(f.x - de[0], f.z - de[1]);
+    c.mv = { t0: performance.now() / 1000, d: 0.9 + d * 0.3, de, f, sauts: Math.max(2, Math.round(d / 0.75)) };
+  };
+  P.arrive = id => !!(PD && PD.montes[id] && candidats[id] && !candidats[id].mv);
 
   P.medaille = function (id, rang) {
     if (!P.ok || !PD || !candidats[id] || PD.med[id]) return;
@@ -425,7 +448,16 @@ window.Plateau = (function () {
     if (!PD) return;
     const k = ease((reel - PD.t0) / 0.6);                 // le podium sort du sol
     podG.scale.y = Math.max(0.001, k);
-    Object.keys(PD.rangs).forEach(id => { const c = candidats[id]; if (c && c.hPod !== undefined) c.g.position.y = c.hPod * k; });
+    Object.keys(PD.rangs).forEach(id => {
+      const c = candidats[id]; if (!c || c.hPod === undefined) return;
+      const m = c.mv;
+      if (!m) { c.g.position.y = c.hPod * k; return; }
+      // en route vers sa place : petits sauts, et un grand bond pour monter sur la marche
+      const e = Math.min(1, (reel - m.t0) / m.d), f = ease(e), dx = m.f.x - m.de[0], dz = m.f.z - m.de[1];
+      c.g.position.set(m.de[0] + dx * f, m.de[2] + (m.f.h - m.de[2]) * f + Math.abs(Math.sin(e * Math.PI * m.sauts)) * 0.3 + (m.f.h > 0 ? Math.sin(e * Math.PI) * 0.7 : 0), m.de[1] + dz * f + 0.75);
+      c.guy.rotation.y = Math.atan2(dx, dz) * (1 - ease((e - 0.7) / 0.3));   // il regarde où il va, puis se retourne vers le public
+      if (e >= 1) { delete c.mv; poser(c, m.f.x, m.f.z, m.f.h, m.f.marche); }
+    });
     Object.keys(PD.med).forEach(id => {
       const m = PD.med[id], c = candidats[id]; if (!c) return;
       if (m.g.parent !== c.guy) c.guy.add(m.g);

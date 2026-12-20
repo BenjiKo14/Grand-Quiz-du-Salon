@@ -104,6 +104,12 @@ Fait et testé en simulation (parties complètes sans erreur, jamais sur de vrai
     - Rapidité (QCM, intrus, carte) : de 50 points (dernière seconde) à 200 (immédiat) ; Vrai ou Faux : 50 à 150. Pesée : 400 pour la
       valeur exacte au lieu de 200, réplique `pesee.pile`.
     - Remise des prix sur un podium 3D (`P.podium`, `P.medaille`, `P.coupe` dans plateau.js) : médailles au cou, Jean-Mi apporte
+    - Remise des prix à suspense (20 décembre 2026, demande du propriétaire : « on voit directement ») : tout le monde attend en
+      rang devant le podium (`P.podium(ids, true)`, ordre des pupitres), pas de points sur les plaques ni sur les téléphones avant
+      d'être révélé. Étapes calculées par `_etapes_prix` (server.py) : places 4+ ensemble à 5-6 joueurs (`prix.annonce.pied`,
+      `prix.pied.<n>`), sinon une par une ; chaque étape = annonce `prix.annonce.<place>`, roulement de tambour 3 s (`T_ROULEMENT`),
+      nom révélé, le candidat rejoint sa place en sautillant (`P.monter`, `P.arrive`), médaille `prix.<place>` ; puis la coupe, puis
+      le classement final avec les points (`prix.classement`). Testé à 3 et 6 joueurs dans Chromium headless (captures), pas en vrai.
       la coupe au premier. Puis `trophees` : un prix spécial par joueur tiré des statistiques de la partie (`TROPHEES`,
       `_prix_speciaux` dans server.py, répliques `trophee.<clé>`), différent à chaque partie.
     - Classement entre deux manches animé (validé par le propriétaire sur une démonstration, vitesse « rapide ») : on part des points
