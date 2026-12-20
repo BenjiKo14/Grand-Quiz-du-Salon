@@ -90,14 +90,24 @@ def main():
     assert len(set(paires)) == len(paires) and all(c in server.COULEURS for _, c in paires), paires
     noms = [j["nom"] for j in jeu.joueurs.values()]
     assert len({n.lower() for n in noms}) == len(noms) and "Lou 2" in noms, noms   # noms uniques (suffixe chiffre)
-    # les 8 premiers ont chacun leur couleur ; les 6 premiers ont l'avatar de leur choix tant qu'il est libre
+    assert len({a for a, _ in paires}) == len(paires), paires     # autant d'avatars que de joueurs : tous différents
+    # les 8 premiers ont chacun leur couleur ; un avatar pris est donné au suivant libre, et refusé à qui veut en changer
+    assert server.N_AVATARS >= server.MAX_JOUEURS
     j8 = server.Jeu(banques, memoire=False)
     for i in range(8):
         j8.rejoindre("P%d" % i, "", avatar=0)
     assert len({j["couleur"] for j in j8.joueurs.values()}) == 8
-    assert [j["avatar"] for j in j8.joueurs.values()][:6] == [0, 1, 2, 3, 4, 5]
-    tj = j8.rejoindre("P9", "")[0]
-    assert j8.rejoindre("", tj, avatar=0)[1] is None            # tous les avatars sont pris : on peut reprendre le 0
+    assert [j["avatar"] for j in j8.joueurs.values()] == list(range(8))
+    tj = j8.rejoindre("P9", "", avatar=15)[0]
+    assert j8.joueurs[j8.jetons[tj]]["avatar"] == 15
+    assert j8.rejoindre("", tj, avatar=0)[1] == "Cet avatar est déjà pris."
+    assert j8.rejoindre("", tj, avatar=19)[1] is None and j8.joueurs[j8.jetons[tj]]["avatar"] == 19
+    # 20 joueurs qui veulent tous le même avatar : 20 avatars différents, chacun avec une couleur
+    j20 = server.Jeu(banques, memoire=False)
+    for i in range(server.MAX_JOUEURS):
+        j20.rejoindre("Q%d" % i, "", avatar=3)
+    assert sorted(j["avatar"] for j in j20.joueurs.values()) == list(range(server.MAX_JOUEURS))
+    assert all(j["couleur"] in server.COULEURS for j in j20.joueurs.values())
     print("2. limites (%d robots, %d joueurs), paires avatar + couleur uniques : ok" % (server.MAX_ROBOTS, server.MAX_JOUEURS))
 
     # 3. Hors de l'accueil : ni ajout ni retrait.

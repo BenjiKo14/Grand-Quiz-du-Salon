@@ -445,7 +445,7 @@ function dire(c, g, qui) {
   // Refusée parce que le présentateur parlait encore : elle sera redemandée tant que cet écran est là.
   if (!dite && Son.aVoix(id)) delete demandees[ici + '>' + id];
 }
-Son.surDebut = r => parler(r.texte, r.qui);
+Son.surDebut = r => { parler(r.texte, r.qui); if (r.cle === 'prix.coupe') lancerCoupe(+r.id.split('.').pop() - 1); };
 // Le public rit après les répliques qui s'y prêtent.
 const FAIT_RIRE = /^(ouverture\.(merci|bienvenue|presentation|programme)|lobby\.arrivee|commentaire|blague|intermede|impose|prix\.[2-6]|trophee|reveal\.(personne|certains)|menteur|qui\.|theme\.choisi|vote\.clos|final|pesee\.(verdict|reponses))/;
 Son.surFin = r => { const meuble = r.cle.indexOf('commentaire') === 0; if (FAIT_RIRE.test(r.cle) && Math.random() < (meuble ? 0.45 : 0.85)) Son.jouer('rires', r.cle.indexOf('ouverture') === 0 ? 0.75 : meuble ? 0.4 : 0.55); };
@@ -641,7 +641,7 @@ function majMode() {
   if (etat.phase === 'intermede' && mp) { const x = etat.intermede; if (x.id) { P.plan('joueur:' + x.id, false, 4); une('salut', () => P.salue(x.id, 4)); } else P.plan('hoteGros'); }
   if (etat.phase === 'final') {   // tout le monde reste sur le podium, avec ses médailles et la coupe
     const g = etat.classement[0];
-    if (P.podium) { P.podium(etat.classement); etat.classement.forEach((id, k) => P.medaille(id, recompense(k + 1, nJ()))); P.coupe(g); P.plan('podium'); } else P.plan('joueur:' + g);
+    if (P.podium) { P.podium(etat.classement); P.enAvant(null); etat.classement.forEach((id, k) => P.medaille(id, recompense(k + 1, nJ()))); P.coupe(g); P.plan('podium'); } else P.plan('joueur:' + g);
     une('fin', () => { P.confettisSur(g); applaudir(6); });
   }
   if (etat.phase === 'intro' && mp) {
@@ -1310,26 +1310,55 @@ function lignesPrix(ids, points, defile) {
   if (tri.length <= seuil('salon')) return lignes.join('');
   return '<div class="cols' + (defile ? ' liste-prix' : '') + '" style="display:grid;grid-template-columns:1fr 1fr;gap:.8vh 1.6vh;grid-auto-flow:column;grid-template-rows:repeat(' + Math.ceil(tri.length / 2) + ',auto)">' + lignes.join('') + '</div>';
 }
+// La coupe : Jean-Mi doit la tendre AU MOMENT où il dit « La voici ! » (prix.coupe). La réplique est demandée quand il a fini
+// de parler (sinon elle attendrait son tour et partirait en retard), et l'animation P.coupe part quand la voix démarre
+// vraiment (Son.surDebut), décalée selon la variante. Dans P.coupe, Jean-Mi marche 1,9 s, tend la coupe de 1,9 à 2,4 s,
+// elle change de main de 2,5 à 3,0 s et la couronne se pose de 3,5 à 4,1 s. Mots mesurés dans les voix (silences) :
+// prix.coupe.1 « La voici ! » de 2,7 à 3,3 s ; prix.coupe.2 « la coupe du Grand Quiz du Salon ! » de 1,4 à 3,8 s puis
+// « la couronne » vers 4,3 s. Si une voix est refaite, revoir ces décalages (secondes entre le début de la voix et P.coupe).
+const CALAGE_COUPE = [0.2, 0.7];
+function lancerCoupe(v) {
+  if (etat.phase !== 'prix' || vuePrix.coupe !== 1 || !etat.prix) return;
+  vuePrix.coupe = 2; vuePrix.finCoupe = performance.now() + ((CALAGE_COUPE[v] || 0) + 5.5) * 1000;
+  const x = etat.prix, j1 = joueur(x.etapes[x.etapes.length - 1].ids[0]);
+  if (!j1 || !P.podium || !avec3D) return;
+  const retard = CALAGE_COUPE[v] || 0;
+  P.coupe(j1.id, retard);   // horloge du plateau : pas de setTimeout, qui partirait en retard sur une machine lente
+  setTimeout(() => { if (etat.phase === 'prix' && vuePrix.cle !== 'classement') { P.plan('joueur:' + j1.id, false, 4); montrerCarton(j1, place(1), PRIX(1)); } }, (retard + 3.5) * 1000);
+}
 function vuePrix() { vuePrix.cle = null; vuePrix.coupe = 0; vuePrix.cadre = null; majPrix(); }
 function majPrix() {
   const x = etat.prix; if (!x || !x.etapes || etat.phase !== 'prix') return;
   const t = tempsJeu(), g = etat.debut | 0, podium = !!P.podium && avec3D, et = x.etapes, der = et[et.length - 1];
+  // Le classement attend la fin de la coupe (voix en retard sur une machine lente), mais jamais au point de ne plus
+  // laisser 4 s pour le lire avant la fin de la phase.
+  const coupeEnCours = vuePrix.coupe === 1 || (vuePrix.coupe === 2 && performance.now() < vuePrix.finCoupe);
+  const k = et.filter(e => t >= e.debut).length - 1, e = et[k], fini = t >= x.classement && (!coupeEnCours || t >= (etat.fin - etat.debut) * (etat.acc || 1) - 4);
   if (podium) {
     P.podium(x.ordre.slice().reverse(), true);
     et.forEach(e => { if (t >= e.revele) e.ids.forEach(id => { P.monter(id, t > e.revele + 4); if (P.arrive(id)) P.medaille(id, recompense(rangPrix(id), nJ())); }); });
+    // Mis en avant dès que son nom est révélé (jamais pendant l'annonce : ce serait vendre la mèche) jusqu'à l'annonce
+    // suivante : sa marche, sa médaille, et pour le premier la coupe. Les autres s'estompent pour ne jamais le cacher.
+    P.enAvant(!fini && e && t >= e.revele ? e.ids : null);
   }
-  const k = et.filter(e => t >= e.debut).length - 1, e = et[k], fini = t >= x.classement;
   // Le gagnant : après sa médaille d'or, Jean-Mi lui apporte la coupe (plan d'ensemble pendant qu'il marche).
-  if (!fini && e === der && !vuePrix.coupe && t >= der.revele + (Son.duree('prix.1.' + (variante('prix.1', g) + 1)) || 4) + 0.6) {
-    vuePrix.coupe = 1; dire('prix.coupe', g); applaudir(6);
+  const tCoupe = der.revele + (Son.duree('prix.1.' + (variante('prix.1', g) + 1)) || 4) + 0.6;
+  if (!fini && e === der && !vuePrix.coupe && t >= tCoupe && ((!Son.parle() && Son.silence() > 0.3) || t >= tCoupe + 6)) {
+    vuePrix.coupe = 1; vuePrix.tCoupe = performance.now(); applaudir(6);
     const j1 = joueur(der.ids[0]);
-    if (podium) { montrerCarton(null); P.plan('podium', false, 3); P.coupe(j1.id);
-      setTimeout(() => { if (etat.phase === 'prix' && tempsJeu() < x.classement) { P.plan('joueur:' + j1.id, false, 4); montrerCarton(j1, place(1), PRIX(1)); } }, 3500); }
+    if (podium) { montrerCarton(null); P.plan('podium', false, 3); }
     else { Q.confettisSur(j1.id); Q.saute(j1.id, 8); }
+    dire('prix.coupe', g);   // lance la coupe (lancerCoupe) quand la voix démarre, ou tout de suite sans le son
   }
-  // Un candidat seul révélé : gros plan quand il est arrivé à sa place.
-  if (!fini && e && t >= e.revele && e.ids.length === 1 && vuePrix.cadre !== k && (!podium || P.arrive(e.ids[0])) && !vuePrix.coupe) {
-    vuePrix.cadre = k; Q.plan('joueur:' + e.ids[0], false, 4);
+  // Filet : la voix n'est jamais partie (refusée, abandonnée ou illisible) et plus personne ne parle : la coupe arrive quand
+  // même. Tant qu'une voix se charge ou attend son tour (Son.parle), on attend : sur une machine lente, une voix met
+  // plusieurs secondes à démarrer (mesuré jusqu'à 7 s dans Chromium sans carte graphique).
+  if (vuePrix.coupe === 1 && performance.now() - vuePrix.tCoupe > 1500 && !Son.parle()) lancerCoupe(0);
+  // Un candidat seul révélé : la caméra cadre tout de suite sa place (il y entre en sautillant, à droite de l'image, le
+  // carton de son nom à gauche ne le cache jamais), puis le gros plan habituel quand il y est.
+  if (!fini && e && t >= e.revele && e.ids.length === 1 && !vuePrix.coupe) {
+    const id = e.ids[0], arrive = !podium || P.arrive(id);
+    if (vuePrix.cadre !== k + (arrive ? 'j' : 'm')) { vuePrix.cadre = k + (arrive ? 'j' : 'm'); Q.plan((arrive ? 'joueur:' : 'marche:') + id, false, 4); }
   }
   const stade = fini ? 'classement' : k < 0 ? 'debut' : k + (t >= e.revele ? 'r' : t >= e.roulement ? 't' : 'a');
   if (stade === vuePrix.cle) return;
@@ -1366,7 +1395,7 @@ function vueTrophees() { vueTrophees.i = null; majTrophees(); }
 function majTrophees() {
   const x = etat.trophees; if (!x || etat.phase !== 'trophees') return;
   const t = tempsJeu(), i = x.debuts.filter(d => d <= t).length - 1, g = etat.debut | 0, podium = !!P.podium && avec3D;
-  if (podium) { P.podium(etat.classement); etat.classement.forEach((id, k) => P.medaille(id, recompense(k + 1, nJ()))); P.coupe(etat.classement[0]); }
+  if (podium) { P.podium(etat.classement); P.enAvant(null); etat.classement.forEach((id, k) => P.medaille(id, recompense(k + 1, nJ()))); P.coupe(etat.classement[0]); }
   if (i === vueTrophees.i) return;
   vueTrophees.i = i;
   if (i < 0) {

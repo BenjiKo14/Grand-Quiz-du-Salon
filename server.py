@@ -225,11 +225,11 @@ DONNEES = dossier_donnees()                                                     
 WEB = BASE / "web"
 DOSSIER_QUESTIONS = BASE / "questions"
 FICHIER_DEJA = DONNEES / "deja_posees.json"
-# Un avatar = une couleur (même ordre que dans web/avatars.js).
-# Un joueur = un avatar (accessoire, N_AVATARS) + une couleur ; la paire est unique. Jusqu'à 6 joueurs, l'avatar i a sa
-# couleur COULEURS[i] comme avant ; ensuite les couleurs 7 et 8, puis les couleurs se répètent avec un autre avatar.
+# Un joueur = un avatar (accessoire, N_AVATARS, même ordre que AVATARS dans web/avatars.js) + une couleur.
+# Il y a autant d'avatars que de joueurs possibles : chacun a le sien (un avatar pris est refusé). La couleur vient en plus :
+# l'avatar i prend COULEURS[i % 8] si personne ne l'a, sinon la moins utilisée ; au-delà de 8 joueurs elles se répètent.
 COULEURS = ["#ff3d8b", "#18c8b0", "#ffd23f", "#5b8cff", "#ff7a3d", "#a56bff", "#7bd94e", "#f2efe6"]
-N_AVATARS = 6
+N_AVATARS = 20
 # Réglages de la partie, modifiables sur l'écran d'accueil et gardés dans config.json.
 # manches : de 1 à 12 (QCM d'ouverture, manches votées ou imposées, finale). questions : de 1 à 12, le même nombre
 # pour toutes les manches, exactement celui qui est affiché (rien d'autre ne le modifie).
@@ -586,7 +586,8 @@ class Jeu:
             revele = roulement + T_ROULEMENT
             fin = revele + duree_voix(medaille, 5) + 2.0 + max(0, len(ids) - 3) * T_LISTE_PRIX   # la liste rapide défile
             if rangs[0] == 1:
-                fin += duree_voix("prix.coupe", 6) + 5     # après la médaille d'or, Jean-Mi apporte la coupe
+                fin += duree_voix("prix.coupe", 6) + 7     # après la médaille d'or, Jean-Mi apporte la coupe (marge : sa voix
+                                                           # peut partir en retard, la télé attend la fin de la coupe)
             etapes.append({"ids": ids, "rangs": rangs, "debut": round(t, 2), "roulement": round(roulement, 2), "revele": round(revele, 2)})
             t = fin
         return etapes, round(t, 2), t + duree_voix("prix.classement", 3) + T_CLASSEMENT_PRIX
@@ -679,7 +680,8 @@ class Jeu:
         usage = lambda c: sum(j["couleur"] == c for j in autres)
         libres = [c for c in COULEURS if (a, c) not in paires]
         # la couleur de l'avatar si personne ne l'a, sinon la moins utilisée (à égalité : dans l'ordre de COULEURS)
-        couleur = COULEURS[a] if COULEURS[a] in libres and not usage(COULEURS[a]) else min(libres, key=lambda c: (usage(c), COULEURS.index(c)))
+        propre = COULEURS[a % len(COULEURS)]
+        couleur = propre if propre in libres and not usage(propre) else min(libres, key=lambda c: (usage(c), COULEURS.index(c)))
         return a, couleur, ok or voulu is None
 
     def rejoindre(self, nom, jeton, avatar=None):

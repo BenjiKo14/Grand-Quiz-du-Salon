@@ -30,9 +30,10 @@
   .carte { background: #2a1245; border-radius: 18px; padding: 18px; }
   .bon { background: #0b4d43; } .mauvais { background: #5a0f1c; }
   .unite { font-size: 18px; color: #d9c8ff; }
-  .avatars { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
-  .avatars button { padding: 6px; border-radius: 18px; background: #2a1245; box-shadow: none; border: 4px solid transparent; }
-  .avatars button svg { width: 100%; height: 84px; display: block; }
+  /* 20 avatars (un par joueur possible) : 5 rangées de 4, assez petites pour que « Entrer sur le plateau » reste proche */
+  .avatars { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; }
+  .avatars button { padding: 3px; border-radius: 14px; background: #2a1245; box-shadow: none; border: 3px solid transparent; }
+  .avatars button svg { width: 100%; height: 58px; display: block; }
   .avatars button.choisi { border-color: #ffd23f; background: #50298c; }
   .avatars button:disabled { opacity: .25; }
   button, .pave { touch-action: manipulation; }
@@ -557,7 +558,7 @@ function afficher() {
   document.getElementById('mesPoints').textContent = moi && !['lobby', 'ouverture'].includes(etat.phase) ? nb(moi.points) + ' pts' +
     (etat.joueurs.length > 8 && etat.moi.rang && etat.phase !== 'prix' ? ' · ' + rangTxt(etat.moi.rang) + '/' + etat.joueurs.length : '') : '';
   const verdict = etat.phase === 'reveal' && etat.resultat && etat.resultat.t_verdict && maintenant() >= etat.resultat.t_verdict;
-  const k = [moi ? moi.id : 'x', etat.phase, m ? m.numero + '.' + m.i_q : '', enLecture(), etat.phase === 'lobby' ? etat.joueurs.map(j => j.avatar).join('') : '', etat.moi ? etat.moi.reponse : '', verdict,
+  const k = [moi ? moi.id : 'x', etat.phase, m ? m.numero + '.' + m.i_q : '', enLecture(), etat.phase === 'lobby' ? etat.joueurs.map(j => j.avatar).join(',') : '', etat.moi ? etat.moi.reponse : '', verdict,
     etat.theme ? etat.theme.choisi : '', etat.vote ? etat.vote.numero : '', tirageEnCours(), etat.annonce ? etat.annonce.genre : '',
     etat.intermede ? etat.intermede.genre + '.' + etat.intermede.id : '', etat.vedette ? etat.vedette.id : '', prixRevele(moi), m ? m.impose : '', etat.phase === 'trophees' ? !!monTrophee(moi) : '', etat.phase === 'pause' ? etat.joueurs.map(j => +j.a_repondu).join('') : '',
     etat.moi && etat.moi.camp ? [etat.moi.camp, etat.moi.peut, etat.moi.pourquoi, etat.moi.info, etat.moi.camp_choix].join(',') : '',
