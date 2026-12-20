@@ -133,7 +133,7 @@ def dossier_donnees():
     return d
 
 
-BASE = Path(getattr(sys, "_MEIPASS", "")) if EMBALLE else Path(__file__).resolve().parent   # web/ et questions/
+BASE = Path(getattr(sys, "_MEIPASS", "")).resolve() if EMBALLE else Path(__file__).resolve().parent   # web/ et questions/
 DONNEES = dossier_donnees()                                                                  # fichiers écrits par le jeu
 WEB = BASE / "web"
 DOSSIER_QUESTIONS = BASE / "questions"

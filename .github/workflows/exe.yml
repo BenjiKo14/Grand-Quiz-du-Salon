@@ -36,8 +36,8 @@ jobs:
         shell: bash
         run: |
           if [ "$RUNNER_OS" = Windows ]; then EXE=dist/Grand-Quiz-du-Salon.exe; else EXE=dist/Grand-Quiz-du-Salon; fi
-          BROWSER=true "$EXE" > sortie.txt 2>&1 &
-          python outils/exe/verifier.py http://127.0.0.1:8000 || { echo "--- sortie de l'exécutable :"; cat sortie.txt; exit 1; }
+          PYTHONUNBUFFERED=1 BROWSER=true "$EXE" > sortie.txt 2>&1 &
+          python outils/exe/verifier.py http://127.0.0.1 || { echo "--- sortie de l'exécutable :"; cat sortie.txt; exit 1; }
           if [ "$RUNNER_OS" = Windows ]; then taskkill //F //IM Grand-Quiz-du-Salon.exe || true; else kill $! || true; fi
       - name: Emballer
         shell: bash
