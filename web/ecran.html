@@ -243,6 +243,21 @@
   #carton b { font-size: 9vh; color: var(--c, #ffd23f); text-transform: uppercase; }
   #carton em { display: block; font-style: normal; font-weight: bold; font-size: 3.6vh; color: #fff; }
   .consigne { display: inline-block; background: #18c8b0; color: #06302a; border-radius: 99vh; padding: .8vh 3vh; font-size: 3.2vh; font-weight: bold; margin-bottom: 1.5vh; }
+  /* En duo : les paires côte à côte, combien ont répondu dans chaque duo, puis le verdict de chaque duo */
+  .duos { display: flex; flex-wrap: wrap; gap: 1.2vh 1.6vw; justify-content: center; margin-top: 2vh; max-width: 94vw; }
+  .duo { display: flex; align-items: center; gap: .8vh; background: rgba(42,18,69,.92); border: .4vh solid #50298c; border-radius: 99vh; padding: .5vh 1.4vh; transition: border-color .3s; }
+  .duo .puce { background: none; padding: .3vh .6vh; }
+  .duo .et { font-size: 2.6vh; font-weight: bold; color: #ff3d8b; }
+  .duo .compte { font-size: 2.4vh; font-weight: bold; color: #a892d6; margin-left: .6vh; min-width: 4.6vh; }
+  .duo.un { border-color: #ffd23f; } .duo.un .compte { color: #ffd23f; }
+  .duo.deux { border-color: #18c8b0; } .duo.deux .compte { color: #18c8b0; }
+  .duos.grand .duo { padding: 1vh 2vh; } .duos.grand .puce.mini { font-size: 3vh; } .duos.grand .puce.mini i { width: 2.6vh; height: 2.6vh; }
+  .duos.verdicts .duo { flex-direction: column; border-radius: 2vh; padding: .8vh 1.6vh; gap: .2vh; }
+  .duos.verdicts .paire { display: flex; align-items: center; gap: .6vh; }
+  .duos.verdicts .avis { font-size: 2.4vh; font-weight: bold; }
+  .duo.juste { border-color: #7bd94e; } .duo.juste .avis { color: #7bd94e; }
+  .duo.faux { border-color: #ffd23f; } .duo.faux .avis { color: #ffd23f; }
+  .duo.desaccord, .duo.muet { opacity: .8; } .duo.desaccord .avis, .duo.muet .avis { color: #ff6b6b; }
   .annonce-titre { font-size: 13vh; font-weight: bold; color: #ffd23f; text-shadow: 0 .7vh 0 #b3166b; text-transform: uppercase; line-height: 1; margin: 2vh 0 3vh; animation: pop .45s cubic-bezier(.3,1.6,.5,1); }
   .annonce-titre small { font-size: 6vh; color: #d9c8ff; text-shadow: none; }
   .cadeau { height: 46vh; border: 1vh solid #fff; border-radius: 3vh; box-shadow: 0 1vh 4vh rgba(0,0,0,.5); animation: pop .6s cubic-bezier(.3,1.6,.5,1); }
@@ -616,6 +631,7 @@ function majMode() {
     // manche imposée : tant que Jean-Mi dit « pas de vote », l'écran l'affiche, puis passe à la manche
     const x = seq.filter(e => e[2] <= tPresentation()).pop(), badge = m.mult > 1 ? 'POINTS ×' + nb(m.mult) + ' !' : '';
     if (m.impose && x && x[0] === 'impose') une('impose' + m.numero, () => P.ecran('PAS DE VOTE !', ['Jean-Mi choisit la manche !'], { badge }));
+    else if (m.type === 'duo' && etat.duo) une('ecran' + m.numero, () => P.ecran(m.nom.toUpperCase(), lignesDuosEcran(), etat.duo.duos.length <= 3 ? { size: 60, step: 80, badge } : { size: 46, step: 62, badge }));   // les paires
     else une('ecran' + m.numero, () => P.ecran(m.nom.toUpperCase(), couper(m.regle, 38), { size: 46, step: 62, badge }));
     // Jean-Mi annonce la manche face caméra, puis on regarde l'écran du plateau pendant qu'il lit la règle.
     P.plan(r < 1.3 ? 'zoomEcran' : tPresentation() >= seq[seq.length - 1][2] + (m.explications === false ? 2.5 : 0) ? 'ecran' : 'hote', false, r > 1.3 ? 2.6 : 4.5);
@@ -711,7 +727,8 @@ function vueIntro() {
   const impose = m.impose && !avec3D ? '<h1 id="impose">Pas de vote : Jean-Mi choisit !</h1>' : '';
   if (avec3D) vue.innerHTML = '';
   else vue.innerHTML = impose + '<div class="petit" style="font-size:3.4vh">' + (m.finale ? 'La finale' : 'Manche ' + m.numero + ' sur ' + m.total) + '</div><div class="manche-nom">' + esc(m.nom) +
-    '</div><div class="q moyen" style="max-width:70vw">' + esc(m.regle) + '</div>' + (m.mult > 1 ? '<div class="double">Points ×' + nb(m.mult) + ' !</div>' : '');
+    '</div><div class="q moyen" style="max-width:70vw">' + esc(m.regle) + '</div>' + (m.mult > 1 ? '<div class="double">Points ×' + nb(m.mult) + ' !</div>' : '') +
+    (m.type === 'duo' && etat.duo ? duosHTML(' grand') : '');
   direIntro();
 }
 // Ce que Jean-Mi dit pour présenter la manche, dans l'ordre : [clé, graine, début en secondes].
@@ -750,6 +767,7 @@ function vueAnnonce() {
   const titre = a.genre === 'ecrire' ? '✍️ À vous de mentir !' : a.genre === 'voter' ? '🔎 Trouvez la vérité !' : 'Question ' + m.i_q + ' <small>/ ' + m.n_q + '</small>';
   const sous = a.genre === 'ecrire' ? 'Écrivez une fausse réponse sur votre téléphone' : a.genre === 'voter' ? 'Touchez la réponse que vous croyez vraie' : CONSIGNES[m.type] || '';
   vue.innerHTML = '<div class="petit" style="font-size:3.4vh">' + esc(m.nom) + (m.theme ? ' — ' + esc(m.theme) : '') + '</div><div class="annonce-titre">' + titre + '</div><div class="consigne">' + esc(sous) + '</div>' +
+    (m.type === 'duo' && etat.duo ? duosHTML('') : '') +
     (m.type === 'roi' && m.rois.length ? '<div class="petit" style="font-size:3.2vh;margin-top:1vh;max-width:86vw"><span class="couronne">👑</span> ' + esc(noms(m.rois)) + ' contre ' +
       (nJ() - m.rois.length > 6 ? 'les ' + (nJ() - m.rois.length) + ' autres' : esc(noms(etat.joueurs.filter(j => m.rois.indexOf(j.id) < 0).map(j => j.id)))) + '</div>' : '');
   Son.jouer('ding', 0.6);
@@ -759,6 +777,7 @@ function vueAnnonce() {
 const CONSIGNES = { qcm: 'Touchez la bonne réponse sur votre téléphone', carte: 'Touchez la bonne réponse sur votre téléphone', vf: 'Vrai ou faux ? Répondez sur votre téléphone',
   roi: 'Un camp, une réponse : le premier qui trouve gagne la question', plusmoins: 'A ou B ? Touchez la bonne sur votre téléphone', intrus: 'Touchez l\'intrus sur votre téléphone', menteur: 'Touchez la réponse que vous croyez vraie', qui: 'Votez pour quelqu\'un du salon sur votre téléphone', pesee: 'Tapez votre estimation sur votre téléphone' };
 CONSIGNES.chrono = 'Remettez les éléments dans l\'ordre sur votre téléphone';
+CONSIGNES.duo = 'Touchez la même bonne réponse que votre duo, sans vous concerter';
 CONSIGNES.lettres = 'Touchez la bonne réponse sur votre téléphone, sans attendre toutes les lettres';
 const DEVOILE_TITRE = { question: 'La question se dévoile…', reponses: 'Les réponses se dévoilent…', tout: 'Tout se dévoile : question et réponses !' };
 // ── Lettre par lettre : les lettres (sans accent ni casse) apparaissent une à une, partout à la fois (saisie.devoile) ──
@@ -929,8 +948,48 @@ function vueRevealTiroir() {
   else if (justes.length === etat.joueurs.length) { Son.jouer('bonne', 0.6); applaudir(4); dire('reveal.tiroirTous', graine()); }
   else { Son.jouer('bonne', 0.6); applaudir(2); dire('reveal.tiroirCertains', graine()); }
 }
+// ── En duo : les paires (figées au début de la manche), combien ont répondu par duo (jamais quoi), puis un verdict par duo ──
+function lignesDuosEcran() {   // l'écran géant du plateau : une paire par ligne, ou deux s'il y en a beaucoup (pas d'emoji sur le canevas)
+  const p = etat.duo.duos.map(d => d.map(id => joueur(id) ? joueur(id).nom : '?').join('  +  '));
+  if (p.length <= 4) return p;
+  const l = []; for (let i = 0; i < p.length; i += 2) l.push(p.slice(i, i + 2).join('     ·     ')); return l;
+}
+function paireDuo(d) { return d.map(id => joueur(id) ? puce(joueur(id), '', 'mini') : '').join('<span class="et">+</span>'); }
+function duosHTML(cls) {
+  const x = etat.duo, enQuestion = etat.phase === 'question';
+  return '<div class="duos' + cls + '" id="duos">' + x.duos.map((d, k) => { const n = x.repondus[k];
+    return '<div class="duo' + (enQuestion ? (n >= d.length ? ' deux' : n ? ' un' : '') : '') + '">' + paireDuo(d) + (enQuestion ? '<span class="compte">' + n + '/' + d.length + (n >= d.length ? ' ✓' : '') + '</span>' : '') + '</div>'; }).join('') + '</div>';
+}
+function vueQuestionDuo() {
+  vue.innerHTML = '<div class="consigne">' + esc(CONSIGNES.duo) + '</div>' + imageQ() + '<div class="q moyen">' + esc(etat.question.texte) + '</div>' + tuiles(false) +
+    '<div class="temps"><b id="barre"></b></div><div id="cadreDuos"></div>';
+  majQuestionDuo();
+}
+function majQuestionDuo() {
+  const c = document.getElementById('cadreDuos'), x = etat.duo; if (!c || !x) return;
+  const sig = x.repondus.join(',');
+  if (c.dataset.sig !== sig) { c.dataset.sig = sig; c.innerHTML = duosHTML(''); }
+  const reste = etat.joueurs.filter(j => !j.a_repondu), t = etat.fin - maintenant();
+  const n = cle + ':' + (etat.joueurs.length - reste.length);
+  if (n !== nReponses) { if (nReponses.slice(0, nReponses.lastIndexOf(':')) === cle && reste.length) Son.jouer('ding', 0.3); nReponses = n; }
+  if (!reste.length) return dire('question.complet', graine());
+  if (t < 6 && reste.length <= 2) return dire('question.presse', graine());
+  meubler(['question.duo', 'commentaire', 'commentaire.choix'], t);
+}
+const AVIS_DUO = { juste: '✅ D\'accord et juste', faux: '🤝 D\'accord… mais faux', desaccord: '✗ Pas d\'accord', muet: '✗ Il manque une réponse' };
+function vueRevealDuo() {
+  const res = etat.resultat, g = res.gains;
+  vue.innerHTML = imageQ(true) + '<div class="q moyen">' + esc(etat.question.texte) + '</div>' + tuiles(true) +
+    '<div class="duos verdicts">' + res.duos.map(d => { const gain = g[d.ids[0]] || 0;
+      return '<div class="duo ' + d.verdict + '"><div class="paire">' + paireDuo(d.ids) + '</div><div class="avis">' + AVIS_DUO[d.verdict] + (gain > 0 ? ' : +' + nb(gain) + ' chacun' : '') + '</div></div>'; }).join('') + '</div>';
+  const v = res.duos.map(d => d.verdict);
+  if (v.includes('faux')) { Son.jouer('rires', 0.5); if (v.includes('juste')) applaudir(2); dire('reveal.duoFaux', graine()); }
+  else if (v.includes('juste')) { Son.jouer('bonne', 0.6); applaudir(v.every(x => x === 'juste') ? 4 : 2.5); dire('reveal.duoAccord', graine()); }
+  else { Son.jouer('deception', 0.6); dire('reveal.duoDesaccord', graine()); }
+}
 function vueQuestion() {
   const s = etat.saisie, type = etat.manche.type;
+  if (type === 'duo' && etat.duo) return vueQuestionDuo();
   if (type === 'chrono') return vueQuestionChrono();
   if (type === 'tiroir' && etat.tiroir) return vueQuestionTiroir();
   let corps = '';
@@ -979,6 +1038,7 @@ let nReponses = '';
 function majQuestion() {
   if (etat.phase === 'question' && etat.manche.type === 'roi') return majQuestionRoi();
   if (etat.phase === 'question' && etat.manche.type === 'tiroir') return majQuestionTiroir();
+  if (etat.phase === 'question' && etat.manche.type === 'duo') return majQuestionDuo();
   const r = document.getElementById('rang'); if (!r) return;
   r.innerHTML = rangReponses();
   const reste = etat.joueurs.filter(j => !j.a_repondu), t = etat.fin - maintenant(), type = etat.manche.type, s = etat.saisie;
@@ -1000,6 +1060,7 @@ function vueReveal() {
   if (type === 'plusmoins') return vueRevealPlusMoins();
   if (type === 'chrono') return vueRevealChrono();
   if (type === 'tiroir') return vueRevealTiroir();
+  if (type === 'duo' && etat.resultat.duos) return vueRevealDuo();
   const res = etat.resultat;
   vue.innerHTML = imageQ(true) + '<div class="q moyen">' + esc(etat.question.texte) + '</div>' + tuiles(true) + '<div class="info">' + esc(res.info || '') + '</div><div class="rang">' + rangGains() + '</div>';
   const g = res.gains, gagnants = etat.joueurs.filter(j => g[j.id] > 0).sort((a, b) => g[b.id] - g[a.id]);

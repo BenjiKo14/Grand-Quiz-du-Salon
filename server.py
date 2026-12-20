@@ -87,6 +87,11 @@ MANCHES = {
     "tiroir": dict(nom="Le Tiroir à indices", n=4, t=37, t_reveal=15, t_regle=13,
                    regle="Quatre indices sortent un par un. Une seule tentative chacun : "
                          "plus tôt vous trouvez, plus ça rapporte."),
+    # En duo : le classement figé au début de la manche forme les paires (1er avec dernier, 2e avec avant-dernier…).
+    # pair : jamais proposée avec un nombre impair de joueurs (robots compris). Voir le bloc « En duo » de la classe Jeu.
+    "duo": dict(nom="En duo", n=6, t=20, t_reveal=12, banque="qcm", min_joueurs=4, pair=True, t_regle=15,
+                regle="La première place fait équipe avec la dernière, la deuxième avec l'avant-dernière… "
+                      "Même bonne réponse que votre duo, sans vous concerter : des points pour les deux. Même erreur : un petit lot."),
     "pesee": dict(nom="La Pesée", n=4, t=30, t_reveal=16,
                   regle="Estimez un nombre. Le plus proche gagne gros, le plus loin perd des points."),
 }
@@ -98,6 +103,7 @@ VOTABLES = ["vf", "intrus", "menteur", "qui", "carte", "roi",
 VOTABLES += ["chrono"]   # Chronologie express
 VOTABLES.append("lettres")         # Lettre par lettre
 VOTABLES.append("tiroir")          # Le Tiroir à indices : dès 2 joueurs, jamais en finale
+VOTABLES.append("duo")             # En duo : nombre PAIR de joueurs, 4 au moins
 MULT_FINALE = 2          # la dernière manche compte double ; les autres montent régulièrement de ×1 à ×2
 P_IMPOSE = 0.35          # chance qu'une manche du milieu soit imposée par le présentateur plutôt que votée
 P_INTERMEDE = 0.6        # chance d'un intermède (blague, licorne…) après un classement
@@ -142,6 +148,10 @@ CONSOLATIONS = [("humeur", "Prix de la bonne humeur"), ("fairplay", "Prix du fai
 T_INDICE = 9             # Tiroir à indices : un nouvel indice toutes les 9 s (le premier dès le début de la question)
 POINTS_TIROIR = [250, 200, 150, 100]   # Tiroir : points (avant le multiplicateur) selon le nombre d'indices affichés à la validation
 TROPHEES.append(("casse", "Prix du casse du siècle"))   # Le Hold-up : un braquage réussi (stats « braquage » = le butin)
+# En duo : même bonne réponse = points de rapidité habituels (POINTS_RAPIDE_DEFAUT) calculés sur le plus LENT des deux ;
+# même MAUVAISE réponse = un petit lot de consolation (« au moins, vous êtes d'accord »), avant le multiplicateur ;
+# réponses différentes, ou une seule réponse : 0. Une bonne réponse commune paie toujours au moins DUO_ACCORD_FAUX + 10.
+DUO_ACCORD_FAUX = 30
 T_VERITE = 3             # Pesée : la jauge part vers la bonne réponse
 T_VERDICT = 7            # Pesée : annonce du plus proche / du plus loin
 _ACC = float(os.environ.get("QUIZ_ACCELERE", "1"))   # > 1 pour accélérer (tests)
@@ -481,6 +491,7 @@ class Jeu:
         self.decideur = None           # celui qui choisit le thème
         self.rois = []                 # Tous contre le roi : les n_defis(n) premières places au début de la manche (une seule de 3 à 5)
         self.duel = None               # Tous contre le roi : état de la question en cours, camp par camp
+        self.duos = None               # En duo : les paires d'ids, figées au début de la manche
         self.holdup = None             # Le Hold-up en cours (braqueur, cible, question, réponses, verdict)
         self.holdup_apres = None       # Le Hold-up : indice de la manche après laquelle il tombe (tiré au lancement), ou None
         self.holdup_fait = False
@@ -516,6 +527,8 @@ class Jeu:
         numero : numéro de la manche à choisir (1 = la première) ; certaines manches n'arrivent qu'en cours de partie."""
         m = MANCHES[type_]
         if numero is not None and numero < m.get("min_manche", 1):
+            return False
+        if m.get("pair") and len(self.joueurs) % 2:       # En duo : personne ne doit rester sans partenaire
             return False
         return type_ in self.banques and max(2, len(self.joueurs)) >= m.get("min_joueurs", 2)
 
@@ -939,6 +952,7 @@ class Jeu:
         # le camp des rois jusqu'au bout de la manche ; tous les autres font équipe.
         self.rois = self.classement()[:n_defis(len(self.joueurs))] if type_ == "roi" else []
         self.vus_manche = set()
+        self.duos = self._duo_former() if type_ == "duo" else None
         self.points_debut_manche = {j["id"]: j["points"] for j in self.joueurs.values()}
         # Après un vote, l'écran montre d'abord le résultat (et le tirage au sort s'il y a égalité).
         vote = self.vote if self.vote and self.vote.get("choisi") == type_ else None
@@ -1027,7 +1041,7 @@ class Jeu:
             return self._question_tiroir(brut)
         q = {"texte": brut.get("q", TEXTE_INTRUS) if self.type == "intrus" else brut["q"], "unite": "", "brut": brut, "image": brut.get("image") if isinstance(brut, dict) else None}
         m = MANCHES[self.type]
-        if self.type in ("qcm", "intrus", "carte", "roi", "lettres"):
+        if self.type in ("qcm", "intrus", "carte", "roi", "lettres", "duo"):
             textes = [brut["bonne"]] + list(brut["fausses"])
             ordre = list(range(len(textes)))
             random.shuffle(ordre)
@@ -1452,6 +1466,9 @@ class Jeu:
                    # seules les deux réponses qui comptent (le roi, et le membre qui a répondu pour l'équipe)
                    "choix": {c["par"]: c["choix"] for c in d["camps"].values() if c["par"] is not None}}
 
+        elif self.type == "duo":
+            res = self._duo_reveler(js, gains, duree)
+
         elif self.type == "tiroir":
             # Juste : 250, 200, 150 ou 100 selon le nombre d'indices affichés à la validation. Faux ou rien : 0.
             reps, brut = self.q["reponses"], self.q["brut"]
@@ -1520,7 +1537,7 @@ class Jeu:
             if j["t_reponse"] and self.type != "menteur":
                 s["t_total"] += max(0.0, j["t_reponse"] - self.debut) * _ACC
                 s["t_n"] += 1
-            if self.type in ("qcm", "intrus", "carte", "vf", "menteur", "roi", "plusmoins", "lettres"):
+            if self.type in ("qcm", "intrus", "carte", "vf", "menteur", "roi", "plusmoins", "lettres", "duo"):
                 s["bonnes" if j["reponse"] == self.q["bonne"] else "fausses"] += 1
             if self.type == "chrono":                  # bonne réponse = l'ordre entièrement juste
                 s["bonnes" if j["reponse"] == self.q["bonne"] else "fausses"] += 1
@@ -1632,6 +1649,8 @@ class Jeu:
                 e["moi"]["indice"] = self.q["reponses"][jid]["indice"]
         if self.holdup and self.phase in PHASES_HOLDUP:
             e["holdup"] = self._etat_holdup(jid)
+        if self.type == "duo" and self.duos and self.phase in ("intro", "annonce", "question", "reveal"):
+            e["duo"] = self._duo_etat(jid)
         return e
 
     def _remontee(self):
@@ -1672,6 +1691,63 @@ class Jeu:
         else:
             r["pourquoi"] = bloque
         return r
+
+    # ── En duo ──
+    # Au début de la manche, le classement est figé : la 1re place fait équipe avec la dernière, la 2e avec l'avant-dernière…
+    # Chacun répond seul sur son téléphone (la réponse du partenaire n'est montrée qu'à la révélation). Points : voir
+    # DUO_ACCORD_FAUX. Les gains vont à chacun, au classement individuel. Les robots jouent comme au QCM (saisie « choix »).
+    def _duo_former(self):
+        """Les paires, du haut vers le bas du classement. Nombre impair (jamais en partie, mais possible quand une manche est
+        forcée, par exemple dans les tests) : la place du milieu rejoint le dernier duo, qui devient un trio."""
+        c = self.classement()
+        n = len(c)
+        duos = [[c[i], c[n - 1 - i]] for i in range(n // 2)]
+        if n % 2 and duos:
+            duos[-1].append(c[n // 2])
+        return duos or [list(c)]
+
+    def duo_de(self, jid):
+        return next((d for d in self.duos or [] if jid in d), [jid])
+
+    def _duo_reveler(self, js, gains, duree):
+        """Accord sur la bonne réponse : rapidité du plus lent (même barème que le QCM), pour chacun. Accord sur une mauvaise :
+        DUO_ACCORD_FAUX chacun. Sinon 0. Remplit gains (avant le multiplicateur) et rend le résultat de la révélation."""
+        mini, maxi = POINTS_RAPIDE_DEFAUT
+        bonne, lignes = self.q["bonne"], []
+        for d in self.duos:
+            membres = [self.joueurs[i] for i in d if i in self.joueurs]
+            reps = [j["reponse"] for j in membres]
+            accord = len(membres) > 1 and all(r is not None for r in reps) and len(set(reps)) == 1
+            if accord and reps[0] == bonne:
+                lent = max(j["t_reponse"] for j in membres)
+                base = int(round((mini + (maxi - mini) * max(0.0, min(1.0, 1 - (lent - self.debut) / duree)) ** 2) / 10.0)) * 10
+                base, verdict = max(base, DUO_ACCORD_FAUX + 10), "juste"   # juste paie toujours plus que faux
+            elif accord:
+                base, verdict = DUO_ACCORD_FAUX, "faux"
+            else:
+                base = 0
+                verdict = "muet" if any(r is None for r in reps) else "desaccord"
+            for j in membres:
+                gains[j["id"]] = base
+            lignes.append({"ids": [j["id"] for j in membres], "verdict": verdict, "repondu": sum(r is not None for r in reps)})
+        return {"bonne": bonne, "choix": {j["id"]: j["reponse"] for j in js}, "info": "", "duos": lignes}
+
+    def _duo_etat(self, jid):
+        """Ce que voient la télé et les téléphones : les paires, combien ont répondu dans chaque duo (jamais quoi),
+        et pour un téléphone, son (ou ses) partenaire(s)."""
+        r = {"duos": self.duos, "repondus": [sum(1 for i in d if i in self.joueurs and self.joueurs[i]["reponse"] is not None)
+                                             for d in self.duos]}
+        if jid in self.joueurs:
+            r["partenaires"] = [i for i in self.duo_de(jid) if i != jid]
+        return r
+
+    def _duo_niveau_robot(self, j):
+        """Le niveau avec lequel un robot joue la phase qui commence. En duo, pendant les questions, un robot joue TOUJOURS
+        au niveau « fort » (chances et vitesse), quel que soit son réglage, pour ne pas pénaliser son partenaire (décision du
+        propriétaire). Son niveau réglé (j["robot"]) ne change pas : il reprend dès la fin de la manche."""
+        if self.type == "duo" and self.phase == "question":
+            return ROBOTS["fort"]
+        return ROBOTS[j["robot"]]
 
     # ── Le Hold-up ──
     # Au plus une fois par partie, entre deux manches : la dernière place choisit une cible et l'affronte sur UNE question
@@ -1887,7 +1963,7 @@ class Jeu:
         for j in self.joueurs.values():
             if not j["robot"]:
                 continue
-            plan = self._plan_robot(j, ROBOTS[j["robot"]])
+            plan = self._plan_robot(j, self._duo_niveau_robot(j))
             if plan:
                 heure = self.debut + plan[0] / _ACC
                 self.actions_robots.append([heure, j["id"], plan[1], heure])   # [heure, id, action, heure prévue au départ]

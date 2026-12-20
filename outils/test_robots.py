@@ -218,7 +218,8 @@ def main():
         for type_ in server.MANCHES:
             if type_ not in banques:
                 continue
-            jeu, jt, ids = nouveau(banques, humains=0, robots=("sur",) * 3, questions=2)
+            n = 4 if server.MANCHES[type_].get("pair") else 3          # En duo : un nombre pair de joueurs
+            jeu, jt, ids = nouveau(banques, humains=0, robots=("sur",) * n, questions=2)
             assert jeu.lancer() is None
             essais = espionner(jeu)
             jouer_manche(jeu, type_)
