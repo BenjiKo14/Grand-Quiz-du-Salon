@@ -1,0 +1,74 @@
+# Fabrique l'exécutable du jeu pour Windows, Mac et Linux (PyInstaller ne fabrique que pour le système où il tourne),
+# puis, pour une étiquette v*, publie une Release GitHub avec les trois fichiers à télécharger.
+#   git tag v1.0 && git push origin v1.0      → Release « v1.0 »
+#   Onglet Actions → « Exécutable » → Run workflow : fabrique seulement (fichiers dans les artefacts du run)
+name: Exécutable
+
+on:
+  push:
+    tags: ["v*"]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  fabriquer:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - os: windows-latest
+            fichier: Grand-Quiz-du-Salon-Windows.exe
+          - os: macos-latest           # Mac à puce Apple (M1 et suivants)
+            fichier: Grand-Quiz-du-Salon-Mac.zip
+          - os: ubuntu-22.04           # glibc ancienne : marche sur la plupart des Linux récents
+            fichier: Grand-Quiz-du-Salon-Linux.tar.gz
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-python@v6
+        with:
+          python-version: "3.12"
+      - run: pip install pyinstaller pillow
+      - run: python outils/exe/fabriquer.py
+      - name: Vérifier que l'exécutable démarre et sert le jeu
+        shell: bash
+        run: |
+          EXE=dist/Grand-Quiz-du-Salon; [ -f "$EXE.exe" ] && EXE="$EXE.exe"
+          BROWSER=true "$EXE" > sortie.txt 2>&1 &
+          for i in $(seq 1 60); do curl -s -o /dev/null http://127.0.0.1:8000/ && break; sleep 1; done
+          curl -sf http://127.0.0.1:8000/ | grep -q "Grand Quiz"
+          curl -sf -o /dev/null http://127.0.0.1:8000/web/voix/index.json
+          curl -sf http://127.0.0.1:8000/api/etat | grep -q lobby
+          echo "L'exécutable répond."
+          kill $! 2>/dev/null || true
+          if [ "$RUNNER_OS" = Windows ]; then taskkill //F //IM Grand-Quiz-du-Salon.exe || true; fi
+      - name: Emballer
+        shell: bash
+        run: |
+          cd dist
+          case "${{ runner.os }}" in
+            Windows) mv Grand-Quiz-du-Salon.exe "${{ matrix.fichier }}" ;;
+            macOS)   chmod +x Grand-Quiz-du-Salon && zip -q "${{ matrix.fichier }}" Grand-Quiz-du-Salon ;;
+            Linux)   chmod +x Grand-Quiz-du-Salon && tar czf "${{ matrix.fichier }}" Grand-Quiz-du-Salon ;;
+          esac
+      - uses: actions/upload-artifact@v5
+        with:
+          name: ${{ matrix.fichier }}
+          path: dist/${{ matrix.fichier }}
+
+  publier:
+    if: startsWith(github.ref, 'refs/tags/v')
+    needs: fabriquer
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/download-artifact@v5
+        with:
+          path: fichiers
+          merge-multiple: true
+      - name: Créer la Release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh release create "${{ github.ref_name }}" fichiers/* --title "Le Grand Quiz du Salon ${{ github.ref_name }}" --notes-file outils/exe/NOTES.md

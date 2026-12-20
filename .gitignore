@@ -14,3 +14,8 @@ secrets*
 # Voix et sons générés en cours d'essai
 essais-voix/
 .claude/worktrees/
+
+# Fabrication de l'exécutable (outils/exe/fabriquer.py)
+build/
+dist/
+*.spec

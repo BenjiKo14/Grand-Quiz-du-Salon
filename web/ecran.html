@@ -371,6 +371,12 @@ function majMenu() {
 const premierGeste = () => { if (sonVoulu && !Son.actif) reglerSon(true); };
 document.addEventListener('pointerdown', premierGeste, true);
 document.addEventListener('keydown', premierGeste, true);
+// Si le navigateur autorise déjà le son sans clic (lancé par l'exécutable, ou site déjà fréquenté), on l'active tout de suite :
+// un blanc de 10 ms qui se lit sans erreur suffit à le savoir.
+if (sonVoulu) {
+  const essai = new Audio('data:audio/wav;base64,UklGRnQAAABXQVZFZm10IBAAAAABAAEAQB8AAEAfAAABAAgAZGF0YVAAAACAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgA==');
+  essai.play().then(() => { if (sonVoulu && !Son.actif) reglerSon(true); }).catch(() => {});
+}
 document.getElementById('roue').onclick = () => { document.getElementById('menu').classList.toggle('ouvert'); majMenu(); };
 document.getElementById('mFermer').onclick = () => document.getElementById('menu').classList.remove('ouvert');
 document.getElementById('mSon').onclick = () => reglerSon(!sonVoulu);

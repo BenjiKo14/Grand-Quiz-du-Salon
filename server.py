@@ -111,10 +111,33 @@ T_VERITE = 3             # Pesée : la jauge part vers la bonne réponse
 T_VERDICT = 7            # Pesée : annonce du plus proche / du plus loin
 _ACC = float(os.environ.get("QUIZ_ACCELERE", "1"))   # > 1 pour accélérer (tests)
 
-BASE = Path(__file__).resolve().parent
+EMBALLE = getattr(sys, "frozen", False)    # lancé depuis l'exécutable fabriqué par PyInstaller (outils/exe/)
+
+
+def dossier_donnees():
+    """Où garder les réglages et les questions déjà posées. À côté de server.py en temps normal ; pour l'exécutable,
+    dans le dossier de l'utilisateur (le contenu de l'exe est décompressé dans un dossier temporaire effacé à la sortie)."""
+    if not EMBALLE:
+        return Path(__file__).resolve().parent
+    if sys.platform == "win32":
+        racine = Path(os.environ.get("APPDATA") or Path.home())
+    elif sys.platform == "darwin":
+        racine = Path.home() / "Library" / "Application Support"
+    else:
+        racine = Path(os.environ.get("XDG_DATA_HOME") or Path.home() / ".local" / "share")
+    d = racine / "Super-Quiz"
+    try:
+        d.mkdir(parents=True, exist_ok=True)
+    except OSError:
+        d = Path(os.path.dirname(sys.executable))
+    return d
+
+
+BASE = Path(getattr(sys, "_MEIPASS", "")) if EMBALLE else Path(__file__).resolve().parent   # web/ et questions/
+DONNEES = dossier_donnees()                                                                  # fichiers écrits par le jeu
 WEB = BASE / "web"
 DOSSIER_QUESTIONS = BASE / "questions"
-FICHIER_DEJA = BASE / "deja_posees.json"
+FICHIER_DEJA = DONNEES / "deja_posees.json"
 # Un avatar = une couleur (même ordre que dans web/avatars.js).
 COULEURS = ["#ff3d8b", "#18c8b0", "#ffd23f", "#5b8cff", "#ff7a3d", "#a56bff"]
 # Réglages de la partie, modifiables sur l'écran d'accueil et gardés dans config.json.
@@ -123,7 +146,7 @@ COULEURS = ["#ff3d8b", "#18c8b0", "#ffd23f", "#5b8cff", "#ff7a3d", "#a56bff"]
 # explications : le présentateur lit la règle de chaque manche (à décocher quand tout le monde connaît le jeu).
 CONFIG_DEFAUT = {"manches": 6, "questions": 5, "explications": True}       # « Normale »
 MAXI_REGLAGE = 12
-FICHIER_CONFIG = BASE / "config.json"
+FICHIER_CONFIG = DONNEES / "config.json"
 N_MAX = int(os.environ.get("QUIZ_N_MAX", "0"))       # > 0 : limite le nombre de questions par manche (démo)
 
 
@@ -1572,6 +1595,9 @@ class Requete(BaseHTTPRequestHandler):
         self._json(dict({"ok": True}, **extra))
 
 
+OUVRIR_ECRAN = webbrowser.open    # lanceur.py (l'exécutable) le remplace : écran en plein écran, son sans clic
+
+
 def main():
     global JEU, ADRESSE
     print("=" * 56)
@@ -1585,10 +1611,10 @@ def main():
     serveur.daemon_threads = True
     print("  Écran télé  : http://localhost:%d/" % PORT)
     print("  Téléphones  : %s" % ADRESSE)
-    print("  (Ctrl+C pour arrêter)")
+    print("  (fermez cette fenêtre pour arrêter le jeu)" if EMBALLE else "  (Ctrl+C pour arrêter)")
     print("=" * 56)
     if "--sans-navigateur" not in sys.argv:
-        threading.Timer(0.6, lambda: webbrowser.open("http://localhost:%d/" % PORT)).start()
+        threading.Timer(0.6, lambda: OUVRIR_ECRAN("http://localhost:%d/" % PORT)).start()
     try:
         serveur.serve_forever()
     except KeyboardInterrupt:

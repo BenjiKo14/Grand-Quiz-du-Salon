@@ -1,0 +1,27 @@
+## Jouer au Grand Quiz du Salon
+
+Un seul fichier à télécharger, rien à installer, pas besoin d'internet pendant la partie.
+
+| Ordinateur | Fichier |
+|---|---|
+| **Windows** 10 ou 11 | `Grand-Quiz-du-Salon-Windows.exe` |
+| **Mac** à puce Apple (M1 et suivants) | `Grand-Quiz-du-Salon-Mac.zip` |
+| **Linux** | `Grand-Quiz-du-Salon-Linux.tar.gz` |
+
+### Lancer le jeu
+1. Branchez l'ordinateur sur la télé et mettez-le sur le **même wifi** que les téléphones.
+2. Double-cliquez sur le fichier. Une fenêtre noire s'ouvre (c'est le jeu : **la laisser ouverte**), puis l'écran télé
+   s'ouvre en plein écran.
+3. Les joueurs scannent le QR code affiché sur la télé avec leur téléphone.
+4. Pour arrêter : fermez la fenêtre noire. `F11` sort du plein écran.
+
+### La première fois
+- **Windows** affiche peut-être « Windows a protégé votre ordinateur » (le fichier n'est pas signé) : cliquez sur
+  **Informations complémentaires**, puis **Exécuter quand même**. Ensuite, si Windows demande d'autoriser l'accès au
+  réseau, cliquez sur **Autoriser** : sans cela, les téléphones ne peuvent pas se connecter.
+- **Mac** : ouvrez le .zip, puis faites un **clic droit** sur `Grand-Quiz-du-Salon` → **Ouvrir** → **Ouvrir**
+  (un double-clic simple est refusé la première fois, le fichier n'étant pas signé par Apple).
+- **Linux** : `tar xzf Grand-Quiz-du-Salon-Linux.tar.gz && ./Grand-Quiz-du-Salon`
+
+Le démarrage prend quelques secondes (le fichier se décompresse). L'écran télé s'ouvre dans Edge, Chrome, Chromium ou
+Brave s'il y en a un, sinon dans le navigateur par défaut (il faudra alors cliquer une fois sur l'écran pour avoir le son).

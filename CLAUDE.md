@@ -27,6 +27,16 @@ questions par manche), options `--sans-navigateur --sans-memoire`.
 - `server.py` : tout le moteur (classe Jeu, machine à états par phases, calcul des points, API JSON, sondage toutes les 400 ms).
   Phases : lobby → ouverture → [vote →] intro → [theme →] annonce → [ecrire → annonce →] question → reveal → … → vedette → scores
   → [intermede | holdup → holdup_cible → holdup_duel → holdup_verdict →] pause → … → prix → trophees → final. Toute nouvelle phase doit avoir sa vue dans ecran.html (`VUES`) ET dans telephone.html.
+- Exécutable (20 décembre 2026, demande du propriétaire : « envoyer un fichier à un ami qui lance le jeu simplement ») :
+  `lanceur.py` = point d'entrée (réutilise le jeu déjà lancé, sinon premier port libre 8000-8019, ouvre l'écran dans
+  Edge/Chrome/Chromium/Brave en `--app` plein écran avec `--autoplay-policy=no-user-gesture-required` et un profil séparé,
+  sinon navigateur par défaut). `outils/exe/fabriquer.py` (PyInstaller `--onefile --console`, ~33 Mo, icône `outils/exe/icone.*`).
+  Emballé (`server.EMBALLE`), web/ et questions/ sont lus dans `sys._MEIPASS` et config.json / deja_posees.json écrits dans
+  `DONNEES` = %APPDATA%\Super-Quiz (Windows), ~/Library/Application Support/Super-Quiz (Mac), ~/.local/share/Super-Quiz (Linux).
+  GitHub Actions (`.github/workflows/exe.yml`) fabrique Windows, Mac (puce Apple) et Linux à chaque étiquette `v*`, teste que
+  l'exe sert le jeu, et publie une Release (notes : `outils/exe/NOTES.md`). Exe non signé : avertissement SmartScreen / Gatekeeper.
+  L'écran télé tente un son muet au chargement : si le navigateur l'autorise, le son s'active sans clic.
+  Testé : fabrication et lancement sous Linux uniquement. Le .exe Windows n'a jamais été lancé sur un vrai PC.
 - `web/ecran.html` : écran télé (vues HTML + orchestration du plateau 3D, sous-titres, générique).
 - `web/plateau.js` : plateau 3D provisoire en three.js (décor, présentateur, candidats, public, caméras).
 - `web/telephone.html` : page des joueurs. `web/avatars.js` : les 6 avatars (2D). `web/repliques.js` : toutes les répliques.

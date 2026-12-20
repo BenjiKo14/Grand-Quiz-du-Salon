@@ -47,6 +47,20 @@ De gauche à droite : choisir son prénom et sa tête, voter pour la manche suiv
 
 ## Lancer une partie
 
+### Sans rien installer (le plus simple)
+
+Téléchargez le fichier de votre ordinateur dans les [**Releases**](https://github.com/BenjiKo14/Super-Quiz/releases/latest)
+et double-cliquez dessus : `Grand-Quiz-du-Salon-Windows.exe` (Windows), `-Mac.zip` (Mac à puce Apple) ou
+`-Linux.tar.gz`. Un seul fichier, qu'on peut envoyer tel quel à un ami : il contient le jeu, les voix et les questions.
+L'écran télé s'ouvre en plein écran avec le son ; la fenêtre noire qui l'accompagne doit rester ouverte pendant la partie.
+La première fois, Windows peut afficher « Windows a protégé votre ordinateur » (fichier non signé) :
+« Informations complémentaires » → « Exécuter quand même », puis autoriser l'accès au réseau pour les téléphones.
+
+Pour fabriquer l'exécutable soi-même : `pip install pyinstaller pillow` puis `python outils/exe/fabriquer.py`
+(résultat dans `dist/`). GitHub le fabrique pour les trois systèmes à chaque étiquette `v*` (`.github/workflows/exe.yml`).
+
+### Depuis le code
+
 Il faut **Python 3**. Rien d'autre : le serveur n'utilise que la bibliothèque standard.
 
 ```bash
@@ -137,12 +151,14 @@ Pour refaire des voix (`outils/essais_voix.py`), il faut une clé Gemini dans la
 | Fichier | Rôle |
 |---|---|
 | `server.py` | Tout le moteur : déroulé de la partie, calcul des points, petite API JSON. |
+| `lanceur.py` | Point d'entrée de l'exécutable : port libre, écran télé en plein écran avec le son. |
 | `web/ecran.html` | L'écran télé : vues, générique, sous-titres. |
 | `web/plateau.js` | Le plateau en 3D (three.js) : décor, présentateur, candidats, public, podium, caméras. |
 | `web/telephone.html` | La page des joueurs. |
 | `web/repliques.js` | Toutes les répliques du présentateur. |
 | `web/son.js`, `web/voix/`, `web/sons/` | Le moteur sonore, les voix et les musiques. |
 | `questions/` | Les banques de questions. |
+| `outils/exe/`, `.github/workflows/exe.yml` | Fabrication de l'exécutable (PyInstaller) et sa publication. |
 | `outils/` | Scripts de test et de fabrication : parties simulées, joueurs robots, génération des voix et des sons. |
 | `IDEES.md` | Un catalogue d'idées pour la suite : nouvelles manches, rebondissements, finales. |
 | `CLAUDE.md` | Les notes de conception et l'historique des décisions. |
