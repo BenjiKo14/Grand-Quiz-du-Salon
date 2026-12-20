@@ -90,6 +90,11 @@ def lancer():
 
 
 if __name__ == "__main__":
+    for flux in (sys.stdout, sys.stderr):      # un caractère que la console ne sait pas afficher ne doit rien arrêter
+        try:
+            flux.reconfigure(errors="replace")
+        except (AttributeError, ValueError):
+            pass
     try:
         lancer()
     except (Exception, SystemExit) as e:

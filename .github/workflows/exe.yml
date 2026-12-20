@@ -35,15 +35,10 @@ jobs:
       - name: Vérifier que l'exécutable démarre et sert le jeu
         shell: bash
         run: |
-          EXE=dist/Grand-Quiz-du-Salon; [ -f "$EXE.exe" ] && EXE="$EXE.exe"
+          if [ "$RUNNER_OS" = Windows ]; then EXE=dist/Grand-Quiz-du-Salon.exe; else EXE=dist/Grand-Quiz-du-Salon; fi
           BROWSER=true "$EXE" > sortie.txt 2>&1 &
-          for i in $(seq 1 60); do curl -s -o /dev/null http://127.0.0.1:8000/ && break; sleep 1; done
-          curl -sf http://127.0.0.1:8000/ | grep -q "Grand Quiz"
-          curl -sf -o /dev/null http://127.0.0.1:8000/web/voix/index.json
-          curl -sf http://127.0.0.1:8000/api/etat | grep -q lobby
-          echo "L'exécutable répond."
-          kill $! 2>/dev/null || true
-          if [ "$RUNNER_OS" = Windows ]; then taskkill //F //IM Grand-Quiz-du-Salon.exe || true; fi
+          python outils/exe/verifier.py http://127.0.0.1:8000 || { echo "--- sortie de l'exécutable :"; cat sortie.txt; exit 1; }
+          if [ "$RUNNER_OS" = Windows ]; then taskkill //F //IM Grand-Quiz-du-Salon.exe || true; else kill $! || true; fi
       - name: Emballer
         shell: bash
         run: |
