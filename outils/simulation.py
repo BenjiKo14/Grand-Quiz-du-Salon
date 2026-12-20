@@ -1,6 +1,6 @@
 """Joue des parties entières sans navigateur, avec une fausse horloge, pour vérifier l'enchaînement des étapes.
 
-Usage : python outils/simulation.py [nombre de parties par configuration]
+Usage : python outils/simulation.py [nombre de parties par configuration] [grand]   (grand : seulement 8, 12 et 20 joueurs)
 Contrôle : toutes les étapes s'enchaînent jusqu'à « final », chaque question est annoncée, « Qui dans le salon ? »
 n'est jamais proposé à deux joueurs, « Tous contre le roi » jamais à deux, jamais avant la manche 4 ni en finale, les points montent de manche en manche, la remise des prix a lieu.
 Plus ou moins : la bonne proposition suit l'ordre d'affichage tiré au sort, gains de 20 à 180 × mult (POINTS_RAPIDE) ou 0.
@@ -122,8 +122,10 @@ def partie(n_joueurs, manches, questions, banques, robots=()):
                 cibles = [d["cible"] for d in h["duels"]]
                 assert all(c in jeu.joueurs and c not in jeu._holdup_braqueurs() for c in cibles) and len(set(cibles)) == len(cibles)
                 assert len({d["q"]["empreinte"] for d in h["duels"]}) == len(cibles)       # une question par duel
-                q = e["holdup"]["question"]
-                assert q and len(q["options"]) == 4 and e["holdup"]["verdict"] is None
+                assert all(len(d["q"]["options"]) == 4 for d in h["duels"]) and e["holdup"]["verdict"] is None
+                # le téléphone 0 voit SA question s'il est dans un duel ; spectateur : seulement quand il n'y a qu'un duel
+                dans = jeu._duel_holdup(jeu.jetons[jetons[0]]) is not None
+                assert (e["holdup"]["question"] is not None) == (dans or len(h["duels"]) == 1)
             if jeu.phase == "holdup_verdict":
                 h = jeu.holdup
                 assert sum(j["points"] for j in jeu.joueurs.values()) == total_avant, "le butin doit seulement changer de poche"
@@ -251,7 +253,7 @@ def main():
     n = int(sys.argv[1]) if len(sys.argv) > 1 else 30
     with redirect_stdout(io.StringIO()):
         banques = server.charger_banques()
-    for nj in (2, 3, 4, 5, 6):
+    for nj in (() if "grand" in sys.argv else (2, 3, 4, 5, 6)):   # « grand » : seulement les parties à 8, 12 et 20
         for manches, questions, nom in ((4, 4, "Courte"), (6, 5, "Normale"), (8, 6, "Longue"), (12, 2, "12 manches")):
             r = [partie(nj, manches, questions, banques) for _ in range(n)]
             d = [x[0] for x in r]

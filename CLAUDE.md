@@ -129,7 +129,8 @@ Fait et testé en simulation (parties complètes sans erreur, jamais sur de vrai
 - « Tous contre le roi » (20 décembre 2026, règles du propriétaire ; clé "roi", banque qcm) : testé par simulation,
   `outils/test_roi.py` et un Chromium headless, PAS encore sur de vrais téléphones.
   - Le roi = la première place au début de la manche (à égalité : le premier de `classement()`), pour toute la manche.
-    Tous les autres forment une équipe. Jamais à 2 joueurs (`min_joueurs=3`), jamais avant la manche 4 (`min_manche=4`,
+    Tous les autres forment une équipe. DEPUIS palier-20 : de 6 joueurs, les k = n // 3 premières places forment le camp des
+    rois (voir « Jusqu'à 20 joueurs ») ; ce paragraphe décrit le cas à 1 roi (3 à 5 joueurs). Jamais à 2 joueurs (`min_joueurs=3`), jamais avant la manche 4 (`min_manche=4`,
     vérifié dans `_jouable(type, numero)` au vote comme pour une manche imposée), jamais en finale (c'est La Pesée).
   - Le roi choisit le thème parmi 6 (même phase `theme` que le QCM à la carte, `decideur` = le roi).
   - QCM de rapidité, une réponse par camp (`duel` dans server.py, `_repondre_roi`, `_bloque_roi`, `_moi_roi`) : dans
@@ -163,6 +164,8 @@ Fait et testé en simulation (parties complètes sans erreur, jamais sur de vrai
   - « Le Hold-up » (clé "holdup", pas une manche) : au plus une fois par partie, à 3 joueurs et 4 manches au moins. La manche après
     laquelle il tombe est tirée au lancement (`_tirer_holdup`, `holdup_apres`) : jamais après la première ni juste avant la finale. Il
     passe en tête de `_apres_scores` et remplace l'intermède. Annulé (pas reporté) si dernière et première place sont à égalité.
+    DEPUIS palier-20, de 6 joueurs : k = n // 3 braqueurs et autant de duels parallèles (voir « Jusqu'à 20 joueurs ») ;
+    la suite décrit le cas à un braqueur.
     Phases `holdup` → `holdup_cible` (la dernière place choisit, 20 s ; sinon la première place) → `holdup_duel` (une question qcm à
     4 propositions, seuls le braqueur et la cible répondent, 20 s) → `holdup_verdict` → `pause`. Réussi si le braqueur répond juste ET
     que la cible se trompe, se tait ou répond juste plus tard : il lui prend 20 % de ses points, arrondis à 10, au moins 100

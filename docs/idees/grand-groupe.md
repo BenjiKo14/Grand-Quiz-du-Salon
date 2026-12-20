@@ -158,8 +158,8 @@ réponses. Il suffirait d'un mode « sans télé » où le téléphone montre au
 - Concerne les manches à choix (QCM, Carte, Roi, Intrus…). Le Vrai/Faux et Lettre par lettre ont déjà leur rythme propre.
 
 ## Ordre de travail retenu
-1. Passer à 8 joueurs : sièges, couleurs, classement.
-2. Passer à 20 : tribune, classement résumé, Menteur à 5 mensonges, roi « podium contre tous », Qui à 4 noms, 3 braqueurs.
+1. ~~Passer à 8 joueurs~~ et 2. ~~passer à 20~~ : faits sur la branche palier-20, avec la règle du tiers
+   (camp des rois et braqueurs = n // 3) à la place du « podium contre tous » et des « 3 braqueurs » prévus ici.
 3. Ajouter les salles, le jeton d'animateur et les limites de salles.
 4. Mesurer le temps de réponse sur le téléphone.
 5. Mettre en ligne sur Railway et simuler 20 téléphones sur une vraie connexion.

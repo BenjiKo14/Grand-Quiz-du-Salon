@@ -256,7 +256,8 @@
   .points { display: flex; flex-wrap: wrap; gap: .7vh; justify-content: center; max-width: 80vw; margin-top: 1vh; }
   .points i { width: 2.4vh; height: 2.4vh; border-radius: 50%; opacity: .3; border: .3vh solid transparent; }
   .points i.ok { opacity: 1; border-color: #fff; }
-  .course.deux .puce, body.plateau .course.deux .puce { right: auto; width: calc(50% - 3vh); }
+  .course.deux .puce, body.plateau .course.deux .puce { right: auto; width: calc(50% - 3vh); font-size: 2.5vh; padding: .8vh 1.6vh; gap: 1vh; white-space: nowrap; overflow: hidden; }
+  .course.deux .puce .droite { padding-left: 1vh; }
   .course.deux .puce:nth-child(n) { transition: top .5s cubic-bezier(.3,1.3,.5,1), left .5s cubic-bezier(.3,1.3,.5,1), box-shadow .3s; }
   body.plateau .p-scores .podium.large, body.plateau .p-final .podium.large { width: 62vw; }
   body.plateau .podium.serre { gap: .4vh; padding: 1.2vh 2vh; }
@@ -560,7 +561,8 @@ function majMode() {
   // tant que le classement animé n'a pas fini de compter, les pupitres gardent les points d'avant la manche
   const avantCompte = etat.phase === 'vedette' || (etat.phase === 'scores' && !vueScores.fini);
   // les pupitres : la scène figée par le serveur (tout le monde jusqu'à 8, sinon les 6 premiers) ; les autres en tribune
-  const scene = etat.scene || etat.joueurs.map(j => j.id), ordre = scene.map(joueur).filter(Boolean).concat(etat.classement.filter(id => scene.indexOf(id) < 0).map(joueur));
+  // tribune rangée par ordre d'arrivée (fixe) : le plateau n'est refait que quand la scène change (entre deux manches)
+  const scene = etat.scene || etat.joueurs.map(j => j.id), ordre = scene.map(joueur).filter(Boolean).concat(etat.joueurs.filter(j => scene.indexOf(j.id) < 0));
   P.joueurs(ordre.map(j => ({ id: j.id, tribune: scene.indexOf(j.id) < 0, nom: j.nom + robo(j), avatar: j.avatar, couleur: j.couleur, ligne: etat.phase === 'lobby' || etat.phase === 'ouverture' || (revelesPrix() || [j.id]).indexOf(j.id) < 0 ? '' : nb(j.points - (avantCompte ? (etat.gains_manche || {})[j.id] || 0 : 0)) + ' pts' })));
   if (etat.phase === 'lobby') { P.plan('lobby'); etat.joueurs.forEach(j => une('salut' + j.id + '.' + j.avatar, () => P.salue(j.id, 2.5))); }
   if (etat.phase === 'scores' || etat.phase === 'pause') P.plan('scores');
