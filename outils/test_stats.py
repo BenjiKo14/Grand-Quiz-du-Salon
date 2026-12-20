@@ -248,7 +248,11 @@ def test_pannes(banques):
         stats.question(jeu, "x", 20, "qcm")
         stats.manche_fin(None)
         stats.vote(object())
+    stats.configurer(None)                             # coupées avec des événements encore en file : jetés, aucun fichier créé
+    stats.configurer(base("interne.sqlite"))
+    stats.attendre(10)
     stats.configurer(None)
+    assert not os.path.exists("None"), "fichier « None » créé"
     print("ok  base illisible, disque plein, erreur interne : le jeu continue")
 
 

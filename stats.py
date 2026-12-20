@@ -205,6 +205,8 @@ def _ecrivain():
             if isinstance(item, threading.Event):     # attendre() : tout ce qui précède est écrit
                 item.set()
                 continue
+            if not _etat["chemin"]:                    # statistiques coupées entre-temps : on jette ce qui restait
+                continue
             if conn is not None and ouverte != _etat["chemin"]:     # autre base choisie entre-temps (tests)
                 conn.close()
                 conn = None
