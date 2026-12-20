@@ -71,6 +71,10 @@
   .duel { display: flex; align-items: stretch; justify-content: center; gap: 2vw; margin-top: 2.5vh; width: 90vw; }
   .duel .camp { flex: 1; background: rgba(42,18,69,.9); border-radius: 2.5vh; padding: 1.4vh 2vh; border: .5vh solid #50298c; transition: opacity .4s, border-color .4s; }
   .duel .camp.roi { flex: 0 1 30vw; border-color: #ffd23f; }
+  .duel .camp.roi.nombreux .membres { gap: .4vh .8vh; }   /* 5 rois et plus (soirée) : tout tient au-dessus du sous-titre */
+  .duel .camp.roi.nombreux .puce { font-size: 1.9vh; padding: .2vh .9vh; }
+  .duel .camp.roi.nombreux .couronne { font-size: 2.4vh; }
+  .duel .camp.roi.nombreux .titre { margin-bottom: .5vh; }
   .duel .camp .titre { font-size: 2.6vh; font-weight: bold; color: #ffd23f; text-transform: uppercase; letter-spacing: .08em; margin-bottom: 1vh; }
   .duel .camp .membres { display: flex; flex-wrap: wrap; gap: 1vh; justify-content: center; }
   .duel .camp .etat { font-size: 2.6vh; font-weight: bold; margin-top: 1vh; color: #d9c8ff; }
@@ -922,7 +926,7 @@ function majDuel() {
   el.dataset.sig = sig;
   const membres = equipe.length > 8 ? '<div class="points">' + equipe.map(j => '<i class="ok" title="' + esc(j.nom) + '" style="background:' + j.couleur + '"></i>').join('') + '</div>'
     : equipe.map(j => puce(j, '', 'mini' + (d.camps.equipe.par === j.id ? ' ok' : ''))).join('');
-  el.innerHTML = '<div class="camp roi ' + er[0] + '"><div class="titre">👑 ' + (d.rois.length > 1 ? 'Les rois' : 'La couronne') + '</div><div class="membres">' + d.rois.map(joueur).filter(Boolean).map(r => puce(r, '', 'mini' + (d.camps.roi.par === r.id ? ' ok' : '')).replace('<i', '<span class="couronne">👑</span><i')).join('') + '</div><div class="etat">' + esc(er[1]) + '</div></div>' +
+  el.innerHTML = '<div class="camp roi ' + er[0] + (d.rois.length > 4 ? ' nombreux' : '') + '"><div class="titre">👑 ' + (d.rois.length > 1 ? 'Les rois' : 'La couronne') + '</div><div class="membres">' + d.rois.map(joueur).filter(Boolean).map(r => puce(r, '', 'mini' + (d.camps.roi.par === r.id ? ' ok' : '')).replace('<i', '<span class="couronne">👑</span><i')).join('') + '</div><div class="etat">' + esc(er[1]) + '</div></div>' +
     '<div class="contre">contre</div><div class="camp equipe ' + ee[0] + '"><div class="titre">🤝 L\'équipe' + (equipe.length > 8 ? ' (' + equipe.length + ')' : '') + '</div><div class="membres">' + membres + '</div><div class="etat">' + esc(ee[1]) + '</div></div>';
 }
 function majQuestionRoi() {
