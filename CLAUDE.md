@@ -45,7 +45,7 @@ questions par manche), options `--sans-navigateur --sans-memoire`.
   Nouvelle version : `git tag v1.1 && git push origin v1.1` (ne jamais modifier une version publiée).
 - `web/ecran.html` : écran télé (vues HTML + orchestration du plateau 3D, sous-titres, générique).
 - `web/plateau.js` : plateau 3D provisoire en three.js (décor, présentateur, candidats, public, caméras).
-- `web/telephone.html` : page des joueurs. `web/avatars.js` : les 6 avatars (2D, `avatarSVG(i, couleur)`) et les récompenses
+- `web/telephone.html` : page des joueurs. `web/avatars.js` : les 20 avatars (2D, `avatarSVG(i, couleur)`) et les récompenses
   de la remise des prix (`recompense(place, n)`). `web/repliques.js` : toutes les répliques.
 - `questions/*.json` : les banques ; tous les fichiers `type.json` et `type_xxx.json` sont fusionnés au chargement.
 - `web/son.js` : moteur sonore de l'écran télé (voix avec priorités, musique de fond par phase, réactions du public).
@@ -240,8 +240,8 @@ Fait par un agent, testé par simulation, tests unitaires et Chromium headless (
   au-delà, la « soirée » : `etat.scene` = les `SUR_SCENE` = 6 premiers aux pupitres (figés entre deux manches par
   `_maj_scene`), les autres en tribune (petits avatars simplifiés, `majTribune` dans plateau.js). Tous les seuils sont
   envoyés dans `etat.seuils` (pas de nombre en dur dans les pages).
-- Couleur et avatar découplés : 8 `COULEURS`, 6 avatars ; la paire est unique (`_avatar_libre`). Jusqu'à 6 joueurs, rien
-  ne change (avatar i = couleur i). Un avatar pris se choisit de nouveau quand tous le sont.
+- Couleur et avatar découplés : 8 `COULEURS`, 20 avatars (depuis podium-avatars, voir plus bas) : un avatar par joueur,
+  la couleur en plus (`_avatar_libre`).
 - Égalités de points : départagées au temps de réponse cumulé (`stats.t_cumul`, sans réponse = tout le chrono) dans
   `classement()`, donc partout (roi, braqueurs, vote, prix).
 - RÈGLE DU TIERS (décision du propriétaire) : `n_defis(n)` = max(1, n // 3). Tous contre le roi : les k premières places
@@ -262,6 +262,21 @@ Fait par un agent, testé par simulation, tests unitaires et Chromium headless (
   `holdup.bilanTiers`. Les voix `regle.roi`, `holdup.*` actuelles parlent d'UN roi / UN braqueur.
 - Tests : `test_roi.py` (camp des rois), `test_holdup.py` (duels parallèles), `test_robots.py` (chaque manche à 8, 12,
   20 joueurs), `simulation.py` (parties à 8, 12 et 20).
+
+## Podium et avatars (branche podium-avatars, 20 décembre 2026, retours du propriétaire après une vraie partie sur sa télé)
+Fait par un agent, testé par les tests unitaires et Chromium headless (planche des avatars, remise des prix à 6 et 12), PAS en vrai.
+- 20 avatars = `MAX_JOUEURS` (`N_AVATARS` dans server.py, `AVATARS` + `DECO_AVATARS` dans avatars.js, `ACCESSOIRES` dans plateau.js,
+  même ordre partout) : chaque joueur a le sien (un avatar pris est refusé, le suivant libre est donné par défaut), la couleur
+  vient en plus (`COULEURS[i % 8]` si libre, sinon la moins utilisée). Téléphone : grille de 4 × 5. Les accessoires 3D partagent
+  leurs géométries (`geoAcc`) ; la tribune a aussi l'accessoire (réduit, matériaux partagés). `SOMMET` = hauteur de la couronne
+  du vainqueur selon l'accessoire. Règle : rien ne descend devant les yeux (la casquette cachait les yeux, corrigée).
+- Remise des prix : `P.enAvant(ids)` (plateau.js) estompe à 0,3 les autres candidats et la tribune (et le présentateur s'il passe
+  entre la caméra et lui, sauf quand il apporte la coupe) dès que le nom est révélé, jusqu'à l'annonce suivante. Jamais pendant
+  l'annonce (ce serait vendre la mèche). `opacite()` garde le réglage d'origine de chaque matériau ; fondus en temps réel.
+  Un candidat seul révélé : `P.plan('marche:<id>')` cadre d'avance sa place (à droite de l'image, le carton à gauche).
+- La coupe : `prix.coupe` est demandée quand Jean-Mi a fini de parler, et `P.coupe` part quand la voix démarre (`Son.surDebut`
+  → `lancerCoupe`), décalée de `CALAGE_COUPE` (mots mesurés dans les MP3). Si ces voix sont refaites, revoir `CALAGE_COUPE`.
+  NB : la réplique citée par le propriétaire (« Ah, ça mérite une coupe, la voici ») n'existe pas mot pour mot : c'est `prix.coupe.1`.
 
 ## Son : comment ça marche
 - Le son est activé par défaut, mais les navigateurs ne le laissent démarrer qu'après un premier clic sur l'écran télé

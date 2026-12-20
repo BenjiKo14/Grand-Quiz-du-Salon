@@ -214,12 +214,12 @@ window.Plateau = (function () {
   const SIEGES = [[-0.2, 5.1], [1.4, 4.6], [3.0, 4.0], [4.6, 3.3], [6.2, 2.5], [7.7, 1.6], [9.1, 0.6], [10.4, -0.5]];
   let candidats = {}, signature = '', vedette = '';   // vedette : le candidat en gros plan (aura, voisins estompés)
   // ───────── la tribune (soirée, plus de 8 joueurs) ─────────
-  // Derrière les pupitres, sur deux gradins : de petits avatars simplifiés (corps + tête, géométries et matériaux partagés,
-  // sans ombre ni accessoire ni plaque) pour rester fluide sur un petit portable sans carte graphique.
+  // Derrière les pupitres, sur deux gradins : de petits avatars simplifiés (corps + tête + accessoire, géométries et matériaux
+  // partagés, sans ombre ni plaque) pour rester fluide sur un petit portable sans carte graphique.
   const TRIB = { de: [-1.0, 1.3], a: [9.9, -4.4], rangs: [{ y: 0.55, h: 0.55 }, { y: 1.25, h: 0.55 }], recul: [0, 1.15] };
   let tribune = {}, gradins = null, geoTrib = null;
   const matsTrib = {};
-  const matTrib = col => matsTrib[col] || (matsTrib[col] = toon(col));
+  const matTrib = (col, sorte) => matsTrib[col + (sorte || '')] || (matsTrib[col + (sorte || '')] = sorte === 'or' ? matCandidat(col, sorte) : toon(col));
   function construireGradins() {
     gradins = new THREE.Group(); scene.add(gradins);
     const dx = TRIB.a[0] - TRIB.de[0], dz = TRIB.a[1] - TRIB.de[1], L = Math.hypot(dx, dz) + 1.4, ang = Math.atan2(-dz, dx);
@@ -250,6 +250,9 @@ window.Plateau = (function () {
       const corps = new THREE.Mesh(geoTrib.corps, matTrib(j.couleur)); corps.position.y = 0.38; corps.scale.set(1, 1.35, 0.85); g.add(corps);
       const tete = new THREE.Mesh(geoTrib.tete, peau); tete.position.y = 0.98; g.add(tete);
       [-1, 1].forEach(s => { const o = new THREE.Mesh(geoTrib.yeux, oeil); o.position.set(s * 0.09, 1.0, 0.23); g.add(o); });
+      // l'accessoire de son avatar, à l'échelle de la petite tête (géométries et matériaux partagés, sans ombre)
+      const hd = new THREE.Group(); hd.position.y = 0.98; hd.scale.setScalar(0.25 / 0.36); g.add(hd);
+      accessoire(j.avatar, hd, matTrib); sansOmbre(hd);
       tribune[j.id] = { g, y: p[1], ph: k * 0.9, saute: 0 };
     });
   }
@@ -260,16 +263,120 @@ window.Plateau = (function () {
     g.fillStyle = d; g.fillRect(0, 0, w, w);
   });
   lueur.redraw();
-  function accessoire(i, hd) {
-    if (i === 0) [-1, 1].forEach(s => mesh(new THREE.SphereGeometry(0.17, 10, 8), toon('#6b3a1e'), s * 0.36, 0.22, -0.05, hd));
-    if (i === 1) { const cap = mesh(new THREE.SphereGeometry(0.37, 14, 8, 0, 7, 0, Math.PI / 2), toon('#16233f'), 0, 0.08, 0, hd); mesh(new THREE.BoxGeometry(0.4, 0.04, 0.3), toon('#16233f'), 0, 0.02, 0.42, cap); mesh(new THREE.BoxGeometry(0.34, 0.07, 0.06), toon('#3a2413'), 0, -0.01, 0.345, hd); }
-    if (i === 2) { mesh(new THREE.ConeGeometry(0.2, 0.5, 12), toon('#ff7a3d'), 0, 0.52, 0, hd); mesh(new THREE.SphereGeometry(0.07, 8, 8), toon('#fff'), 0, 0.8, 0, hd); }
-    if (i === 3) { mesh(new THREE.SphereGeometry(0.2, 12, 10), toon('#e8e8f0'), 0, 0.36, -0.08, hd); mesh(new THREE.SphereGeometry(0.37, 14, 10, 0, 7, 0, Math.PI / 2.1), toon('#e8e8f0'), 0, 0.03, -0.03, hd);
-      [-1, 1].forEach(s => { mesh(new THREE.TorusGeometry(0.08, 0.016, 6, 14), toon('#b3166b'), s * 0.13, 0.05, 0.345, hd).castShadow = false; }); }
-    if (i === 4) [-0.2, -0.07, 0.07, 0.2].forEach((z, k) => mesh(new THREE.ConeGeometry(0.08, 0.34 - Math.abs(k - 1.5) * 0.06, 8), toon('#e0202a'), 0, 0.42 - Math.abs(k - 1.5) * 0.04, z, hd));
-    if (i === 5) { mesh(new THREE.CylinderGeometry(0.26, 0.24, 0.16, 16, 1, true), new THREE.MeshStandardMaterial({ color: '#ffd23f', metalness: 0.7, roughness: 0.3, side: THREE.DoubleSide }), 0, 0.36, 0, hd);
-      for (let k = 0; k < 6; k++) mesh(new THREE.ConeGeometry(0.06, 0.16, 6), toon('#ffd23f'), Math.cos(k * 1.047) * 0.25, 0.5, Math.sin(k * 1.047) * 0.25, hd); }
+  // ───────── les 20 accessoires (même ordre que AVATARS dans avatars.js) ─────────
+  // Repères sur la tête (sphère de rayon 0,36 centrée sur hd) : yeux en (±0,13 ; 0,05 ; 0,33), bouche vers y = -0,08 à -0,18.
+  // Rien ne doit descendre devant les yeux (au-dessus de y ≈ 0,11 seulement), ni les cacher d'une caméra un peu haute
+  // (visières et bords relevés vers l'avant). Les géométries sont partagées par tous les candidats et la tribune ;
+  // les matériaux viennent de mat(couleur) : neufs pour un candidat (il peut s'estomper seul), partagés en tribune.
+  const GEO_ACC = {}, DEMI = Math.PI / 2, TOUR = Math.PI * 2;
+  const GEOS = {
+    pupitre: () => new THREE.BoxGeometry(1.35, 1.15, 0.8), bordPupitre: () => new THREE.BoxGeometry(1.45, 0.1, 0.9),
+    plaquePupitre: () => new THREE.PlaneGeometry(1.15, 0.86), buzzer: () => new THREE.SphereGeometry(0.2, 16, 10, 0, 7, 0, Math.PI / 2),
+    corps: () => new THREE.SphereGeometry(0.42, 18, 14), tete: () => new THREE.SphereGeometry(0.36, 18, 14),
+    oeil: () => new THREE.SphereGeometry(0.055, 8, 8), bras: () => new THREE.SphereGeometry(0.12, 10, 8),
+    sourire: () => new THREE.TorusGeometry(0.1, 0.022, 6, 12, Math.PI),
+    couette: () => new THREE.SphereGeometry(0.17, 10, 8),
+    dome: () => new THREE.SphereGeometry(0.375, 16, 8, 0, TOUR, 0, DEMI),
+    domeBas: () => new THREE.SphereGeometry(0.37, 14, 10, 0, TOUR, 0, Math.PI / 2.1),
+    visiere: () => new THREE.CylinderGeometry(0.24, 0.24, 0.03, 16, 1, false, -DEMI, Math.PI),
+    bouton: () => new THREE.SphereGeometry(0.05, 8, 6),
+    cone: () => new THREE.ConeGeometry(0.2, 0.5, 12),
+    pompon: () => new THREE.SphereGeometry(0.07, 8, 8),
+    chignon: () => new THREE.SphereGeometry(0.2, 12, 10),
+    anneau: () => new THREE.TorusGeometry(0.08, 0.016, 6, 14),
+    pique: () => new THREE.ConeGeometry(0.08, 1, 8),
+    bandeauOr: () => new THREE.CylinderGeometry(0.26, 0.24, 0.16, 16, 1, true),
+    pointeOr: () => new THREE.ConeGeometry(0.06, 0.16, 6),
+    bord: () => new THREE.CylinderGeometry(0.42, 0.42, 0.035, 20),
+    tuyau: () => new THREE.CylinderGeometry(0.25, 0.27, 0.5, 16),
+    ruban: () => new THREE.CylinderGeometry(0.278, 0.278, 0.09, 16),
+    bordPaille: () => new THREE.CylinderGeometry(0.56, 0.56, 0.03, 24),
+    calotte: () => new THREE.CylinderGeometry(0.27, 0.3, 0.24, 18),
+    rubanPaille: () => new THREE.CylinderGeometry(0.305, 0.305, 0.07, 18),
+    barbe: () => new THREE.SphereGeometry(0.3, 14, 10),
+    cadre: () => new THREE.TorusGeometry(0.1, 0.022, 6, 4),
+    pont: () => new THREE.BoxGeometry(0.07, 0.022, 0.022),
+    bande: () => new THREE.CylinderGeometry(0.39, 0.39, 0.09, 18),
+    gros: () => new THREE.SphereGeometry(0.1, 10, 8),
+    afro: () => new THREE.SphereGeometry(0.47, 16, 12),
+    meche: () => new THREE.SphereGeometry(0.1, 10, 6),
+    boucle: () => new THREE.SphereGeometry(0.035, 6, 4),
+    melon: () => new THREE.SphereGeometry(0.29, 14, 8, 0, TOUR, 0, DEMI),
+    bordMelon: () => new THREE.CylinderGeometry(0.38, 0.38, 0.03, 18),
+    arceau: () => new THREE.TorusGeometry(0.4, 0.035, 6, 20, Math.PI),
+    ecouteur: () => new THREE.CylinderGeometry(0.12, 0.12, 0.1, 14),
+    serreTete: () => new THREE.TorusGeometry(0.37, 0.03, 6, 20, Math.PI),
+    tige: () => new THREE.CylinderGeometry(0.018, 0.018, 0.38, 6),
+    boule: () => new THREE.SphereGeometry(0.08, 10, 8),
+    cote: () => new THREE.SphereGeometry(0.3, 12, 10),
+    oreille: () => new THREE.ConeGeometry(0.13, 0.3, 4),
+    oreilleIn: () => new THREE.ConeGeometry(0.075, 0.18, 4),
+    chouchou: () => new THREE.TorusGeometry(0.07, 0.03, 6, 12),
+    queue: () => new THREE.SphereGeometry(0.14, 12, 10),
+    beret: () => new THREE.SphereGeometry(0.36, 16, 10),
+    queueBeret: () => new THREE.CylinderGeometry(0.02, 0.02, 0.08, 6),
+    toque: () => new THREE.CylinderGeometry(0.29, 0.3, 0.2, 18),
+    bouffant: () => new THREE.SphereGeometry(0.21, 12, 10),
+  };
+  const geoAcc = k => GEO_ACC[k] || (GEO_ACC[k] = GEOS[k]());
+  // Hauteur de la couronne du vainqueur au-dessus du centre de la tête : au sommet de l'accessoire.
+  const SOMMET = [0.29, 0.35, 0.29, 0.35, 0.29, 0.6, 0.79, 0.47, 0.29, 0.36, 0.44, 0.72, 0.42, 0.42, 0.33, 0.42, 0.36, 0.4, 0.42, 0.86];
+  // Chaque accessoire reçoit a(géométrie, couleur, x, y, z, parent?, sorte?) qui pose une pièce et la rend.
+  const ACCESSOIRES = [
+    // 0 Les Couettes
+    a => [-1, 1].forEach(s => a('couette', '#6b3a1e', s * 0.36, 0.22, -0.05)),
+    // 1 La Casquette : calotte posée haut (son bord au-dessus des sourcils), visière courte relevée vers l'avant
+    a => { a('dome', '#16233f', 0, 0.14, 0).scale.y = 0.82; const v = a('visiere', '#16233f', 0, 0.155, 0.2); v.rotation.x = -0.28; v.scale.set(1, 1, 1.25); a('bouton', '#18c8b0', 0, 0.45, 0); },
+    // 2 Le Chapeau de fête
+    a => { a('cone', '#ff7a3d', 0, 0.52, 0); a('pompon', '#fff', 0, 0.8, 0); },
+    // 3 Le Chignon (et ses lunettes rondes)
+    a => { a('chignon', '#e8e8f0', 0, 0.36, -0.08); a('domeBas', '#e8e8f0', 0, 0.03, -0.03);
+      [-1, 1].forEach(s => { a('anneau', '#b3166b', s * 0.13, 0.05, 0.345).castShadow = false; }); },
+    // 4 La Crête
+    a => [-0.2, -0.07, 0.07, 0.2].forEach((z, k) => { a('pique', '#e0202a', 0, 0.42 - Math.abs(k - 1.5) * 0.04, z).scale.set(1, 0.34 - Math.abs(k - 1.5) * 0.06, 1); }),
+    // 5 La Couronne
+    a => { a('bandeauOr', '#ffd23f', 0, 0.36, 0, null, 'or'); for (let k = 0; k < 6; k++) a('pointeOr', '#ffd23f', Math.cos(k * 1.047) * 0.25, 0.5, Math.sin(k * 1.047) * 0.25); },
+    // 6 Le Haut-de-forme (un peu penché)
+    a => { const g = a.groupe(0, 0, 0, 0.12); a('bord', '#1c1033', 0, 0.27, 0, g); a('tuyau', '#1c1033', 0, 0.53, 0, g); a('ruban', '#e0202a', 0, 0.34, 0, g); },
+    // 7 Le Chapeau de paille (bord large, relevé vers l'avant)
+    a => { const g = a.groupe(0, 0.24, 0, 0, -0.12); a('bordPaille', '#e8c36a', 0, 0, 0, g).castShadow = false; a('calotte', '#e8c36a', 0, 0.1, 0, g); a('rubanPaille', '#ff3d8b', 0, 0.04, 0, g); },
+    // 8 La Barbe
+    a => { a('barbe', '#6b3a1e', 0, -0.27, 0.12).scale.set(1.15, 0.85, 0.72); [-1, 1].forEach(s => a('meche', '#6b3a1e', s * 0.3, -0.05, 0.08).scale.set(0.6, 1.4, 1)); },
+    // 9 Les Grosses Lunettes (verres vides : les yeux restent visibles) et une raie sur le côté
+    a => { a('dome', '#3a2413', 0.02, 0.12, -0.03).rotation.z = -0.12;
+      [-1, 1].forEach(s => { const c = a('cadre', '#16233f', s * 0.135, 0.055, 0.355); c.rotation.z = Math.PI / 4; c.scale.set(1.15, 1, 1); c.castShadow = false; }); a('pont', '#16233f', 0, 0.065, 0.37); },
+    // 10 Le Bonnet à pompon
+    a => { a('dome', '#5b8cff', 0, 0.15, 0).scale.set(1.03, 1.12, 1.03); a('bande', '#fff', 0, 0.17, 0); a('gros', '#fff', 0, 0.6, 0); },
+    // 11 L'Afro (assez reculé pour laisser le front et les yeux dégagés)
+    a => { a('afro', '#2b1608', 0, 0.27, -0.17); },
+    // 12 La Moustache (et un chapeau melon)
+    a => { [-1, 1].forEach(s => { const m = a('meche', '#1c1033', s * 0.085, -0.045, 0.335); m.scale.set(1.05, 0.38, 0.45); m.rotation.z = -s * 0.3; a('boucle', '#1c1033', s * 0.19, -0.005, 0.29); });
+      a('melon', '#3a2413', 0, 0.24, 0); a('bordMelon', '#3a2413', 0, 0.245, 0); },
+    // 13 Le Casque audio
+    a => { a('arceau', '#ff3d8b', 0, 0.02, 0); [-1, 1].forEach(s => { a('ecouteur', '#16233f', s * 0.37, 0.02, 0).rotation.z = DEMI; }); },
+    // 14 Les Antennes
+    a => { a('serreTete', '#ffd23f', 0, 0.06, -0.04);
+      [-1, 1].forEach(s => { a('tige', '#16233f', s * 0.16, 0.5, -0.02).rotation.z = -s * 0.3; a('boule', '#7bd94e', s * 0.215, 0.69, -0.02); }); },
+    // 15 La Frange (carré blond)
+    a => { a('dome', '#f2c94c', 0, 0.12, -0.01); [-1, 1].forEach(s => a('cote', '#f2c94c', s * 0.3, -0.06, -0.06).scale.set(0.45, 1, 0.85)); },
+    // 16 Les Oreilles de chat
+    a => { a('dome', '#ff7a3d', 0, 0.13, -0.01);
+      [-1, 1].forEach(s => { a('oreille', '#ff7a3d', s * 0.21, 0.43, 0).rotation.set(0, Math.PI / 4, -s * 0.35); a('oreilleIn', '#ffb3cf', s * 0.2, 0.41, 0.06).rotation.set(0, Math.PI / 4, -s * 0.35); }); },
+    // 17 La Queue de cheval (haute, sur le côté : visible de face)
+    a => { a('dome', '#c0392b', 0, 0.12, -0.01); a('chouchou', '#ffd23f', 0.25, 0.36, -0.04).rotation.set(0, 0, -0.75);
+      const q = a('queue', '#c0392b', 0.4, 0.5, -0.06); q.scale.set(1, 2.1, 1); q.rotation.z = -0.75; },
+    // 18 Le Béret
+    a => { const b = a('beret', '#e0202a', 0.06, 0.32, -0.02); b.scale.set(1.12, 0.32, 1.12); b.rotation.z = -0.22; a('queueBeret', '#e0202a', 0.03, 0.46, -0.01); },
+    // 19 La Toque
+    a => { a('toque', '#f5f5f5', 0, 0.36, 0); [[-0.13, 0.58, 0], [0.13, 0.58, 0], [0, 0.66, 0], [0, 0.6, -0.1]].forEach(p => a('bouffant', '#f5f5f5', p[0], p[1], p[2])); },
+  ];
+  // Pose l'accessoire i sur la tête hd. mat(couleur, sorte) rend le matériau (sorte « or » : métal doré).
+  function accessoire(i, hd, mat) {
+    const a = (k, col, x, y, z, parent, sorte) => mesh(geoAcc(k), mat(col, sorte), x, y, z, parent || hd);
+    a.groupe = (x, y, z, rz, rx) => { const g = new THREE.Group(); g.position.set(x, y, z); g.rotation.set(rx || 0, 0, rz || 0); hd.add(g); return g; };
+    (ACCESSOIRES[i] || ACCESSOIRES[0])(a);
   }
+  const matCandidat = (col, sorte) => sorte === 'or' ? new THREE.MeshStandardMaterial({ color: col, metalness: 0.7, roughness: 0.3, side: THREE.DoubleSide }) : toon(col);
   // liste : [{id, nom, avatar, couleur, ligne, tribune}] ; ceux qui ont « tribune » vont sur les gradins (dans l'ordre donné),
   // les autres aux pupitres (dans l'ordre donné). Tout est refait quand la composition ou l'ordre changent.
   P.joueurs = function (liste) {
@@ -286,26 +393,25 @@ window.Plateau = (function () {
         const s = SIEGES[Math.min(SIEGES.length - 1, k + dec)], col = j.couleur;
         const g = new THREE.Group(); g.position.set(s[0], 0, s[1]); scene.add(g); g.lookAt(2.5, 0, 16);
         const tex = canvasTex(256, 192, () => {});
-        const pod = mesh(new THREE.BoxGeometry(1.35, 1.15, 0.8), toon('#2a1245'), 0, 0.575, 0, g);
-        mesh(new THREE.BoxGeometry(1.45, 0.1, 0.9), toon(col), 0, 0.6, 0, pod);
-        mesh(new THREE.PlaneGeometry(1.15, 0.86), new THREE.MeshBasicMaterial({ map: tex }), 0, 0.02, 0.405, pod).castShadow = false;
-        mesh(new THREE.SphereGeometry(0.2, 16, 10, 0, 7, 0, Math.PI / 2), toon('#ff2d2d'), 0.42, 0.65, 0.1, pod);
+        const pod = mesh(geoAcc('pupitre'), toon('#2a1245'), 0, 0.575, 0, g);
+        mesh(geoAcc('bordPupitre'), toon(col), 0, 0.6, 0, pod);
+        mesh(geoAcc('plaquePupitre'), new THREE.MeshBasicMaterial({ map: tex }), 0, 0.02, 0.405, pod).castShadow = false;
+        mesh(geoAcc('buzzer'), toon('#ff2d2d'), 0.42, 0.65, 0.1, pod);
         const guy = new THREE.Group(); guy.position.set(0, 0, -0.75); g.add(guy);
-        mesh(new THREE.SphereGeometry(0.42, 18, 14), toon(col), 0, 0.95, 0, guy).scale.set(1, 1.5, 0.9);
-        const hd = mesh(new THREE.SphereGeometry(0.36, 18, 14), toon('#ffd9b8'), 0, 1.85, 0, guy);
+        mesh(geoAcc('corps'), toon(col), 0, 0.95, 0, guy).scale.set(1, 1.5, 0.9);
+        const hd = mesh(geoAcc('tete'), toon('#ffd9b8'), 0, 1.85, 0, guy);
         const bras = [-1, 1].map(sg => {
-          mesh(new THREE.SphereGeometry(0.055, 8, 8), toon('#16233f'), sg * 0.13, 0.05, 0.33, hd);
+          mesh(geoAcc('oeil'), toon('#16233f'), sg * 0.13, 0.05, 0.33, hd);
           const piv = new THREE.Group(); piv.position.set(sg * 0.42, 1.4, 0.05); guy.add(piv);
-          mesh(new THREE.SphereGeometry(0.12, 10, 8), toon(col), 0, -0.25, 0, piv).scale.set(1, 2.2, 1);
+          mesh(geoAcc('bras'), toon(col), 0, -0.25, 0, piv).scale.set(1, 2.2, 1);
           return piv;
         });
-        const sm = mesh(new THREE.TorusGeometry(0.1, 0.022, 6, 12, Math.PI), toon('#7a2b2b'), 0, -0.08, 0.335, hd); sm.rotation.z = Math.PI; sm.castShadow = false;
-        accessoire(j.avatar, hd);
-        // Pour le gros plan : les matériaux du candidat (qu'on estompe quand un autre est en vedette) et son aura.
-        const mats = []; g.traverse(o => { if (o.material) { mats.push(o.material); o.userData.ombre = o.castShadow; } });
+        const sm = mesh(geoAcc('sourire'), toon('#7a2b2b'), 0, -0.08, 0.335, hd); sm.rotation.z = Math.PI; sm.castShadow = false;
+        accessoire(j.avatar, hd, matCandidat);
+        // Pour le gros plan : ses ombres d'origine (il s'estompe quand un autre est en vedette, voir opacite) et son aura.
         const aura = new THREE.Sprite(new THREE.SpriteMaterial({ map: lueur, color: new THREE.Color(col).lerp(new THREE.Color('#ffffff'), 0.45), transparent: true, opacity: 0, depthWrite: false }));
         aura.position.set(0, 1.75, -1.5); g.add(aura);
-        candidats[j.id] = { g, guy, bras, tex, col, mats, aura, op: 1, saute: 0, salue: 0, ph: k * 1.3, texte: '', pod, hd, av: j.avatar, siege: s };
+        candidats[j.id] = { g, guy, bras, tex, col, aura, op: 1, saute: 0, salue: 0, ph: k * 1.3, texte: '', pod, hd, av: j.avatar, siege: s };
       });
       if (PD) placerPodium();   // les candidats viennent d'être refaits : on les remet sur le podium
     }
@@ -332,9 +438,11 @@ window.Plateau = (function () {
   //   P.podium(ids, true) même chose, mais tout le monde attend en rang devant le podium (ordre des pupitres : ne dit rien
   //                       du classement) jusqu'à P.monter(id) ; rappelé sans le second argument, il place tout le monde.
   //   P.monter(id, vite)  le candidat rejoint sa place en sautillant (vite : directement) ; P.arrive(id) : il y est.
-  //   P.plan('podium')    plan d'ensemble (calculé selon le nombre de candidats) ; P.plan('joueur:<id>') cadre le candidat là où il est.
+  //   P.plan('podium')    plan d'ensemble (calculé selon le nombre de candidats) ; P.plan('joueur:<id>') cadre le candidat là où il est,
+  //                       P.plan('marche:<id>') là où il va (on le voit arriver).
+  //   P.enAvant(ids)      les autres s'estompent pendant qu'il est mis en avant (voir plus bas) ; P.enAvant(null) : fini.
   //   P.medaille(id, r)   médaille autour du cou : 1 or, 2 argent, 3 bronze, 4 chocolat, 5 carton, 6 cuillère en bois.
-  //   P.coupe(id)         séquence de 5 s : le présentateur apporte la coupe, le candidat la brandit, une couronne se pose, confettis.
+  //   P.coupe(id, retard) séquence de 5 s (qui démarre dans « retard » secondes) : le présentateur apporte la coupe, le candidat la brandit, une couronne se pose, confettis.
   //   P.podium(null)      range tout (pupitres, places, médailles, coupe, couronne, présentateur).
   // Tant que le podium est installé, P.h.x, P.h.court, P.h.tourne et P.h.coiffe sont ignorés (P.h.parle et P.h.brasHaut restent lus).
   // Les animations suivent l'horloge réelle : elles durent le même temps sur une machine lente.
@@ -421,7 +529,7 @@ window.Plateau = (function () {
     recadrer();
   }
   // Les places ont changé : le plan en cours (podium ou gros plan) est visé de nouveau.
-  function recadrer() { const nom = cam.nom; cam.nom = ''; if (nom === 'podium' || nom.indexOf('joueur:') === 0) P.plan(nom, false, cam.v); }
+  function recadrer() { const nom = cam.nom; cam.nom = ''; if (nom === 'podium' || nom.indexOf('joueur:') === 0 || nom.indexOf('marche:') === 0) P.plan(nom, false, cam.v); }
 
   P.podium = function (ids, attente) {
     if (!P.ok) return;
@@ -436,7 +544,7 @@ window.Plateau = (function () {
         delete c.hPod; delete c.mv; c.guy.rotation.y = 0; c.pod.visible = true; c.jambes.visible = c.plaque.visible = false;
         c.g.position.set(c.siege[0], 0, c.siege[1]); c.g.lookAt(2.5, 0, 16);
       });
-      PD = null; recadrer();
+      PD = null; avant = null; recadrer();
     }
     if (!sig) return;
     if (!podG) construirePodium();
@@ -478,16 +586,17 @@ window.Plateau = (function () {
     PD.med[id] = { g, rang, t0: performance.now() / 1000 };
   };
 
-  P.coupe = function (id) {
+  P.coupe = function (id, retard) {   // retard (s) : la séquence démarre un peu plus tard (calée sur la voix)
     if (!P.ok || !PD || PD.coupe || !candidats[id]) return;
-    PD.coupe = { id, t0: performance.now() / 1000, dep: [host.position.x, host.position.z], lance: false };
+    PD.coupe = { id, t0: performance.now() / 1000 + (retard || 0), dep: [host.position.x, host.position.z], lance: false };
   };
 
   // Place du présentateur pendant le podium. Rend { marche, rot, porte (-1 ou 0..1 : il tend la coupe), haut }.
   function hotePodium(dt) {
     const q = PD.coupe, tc = q ? reel - q.t0 : -1, p = host.position, r = { marche: false, rot: 0.45, porte: -1, haut: false };
     const entre = (a, b, e) => { p.x = a[0] + (b[0] - a[0]) * e; p.z = a[1] + (b[1] - a[1]) * e; };
-    if (q && tc < 1.9) { entre(q.dep, POD_DON, ease(tc / 1.9)); r.marche = true; r.porte = 0; r.rot = Math.atan2(POD_DON[0] - q.dep[0], POD_DON[1] - q.dep[1]); }
+    if (q && tc < 0) entre(q.dep, POD_DON, 0);              // la séquence n'a pas encore commencé
+    else if (q && tc < 1.9) { entre(q.dep, POD_DON, ease(tc / 1.9)); r.marche = true; r.porte = 0; r.rot = Math.atan2(POD_DON[0] - q.dep[0], POD_DON[1] - q.dep[1]); }
     else if (q && tc < 3.1) { entre(q.dep, POD_DON, 1); r.porte = ease((tc - 1.9) / 0.5); r.rot = Math.atan2(POD.x - POD_DON[0], POD.z - POD_DON[1]); }
     else if (q && tc < 4.4) { entre(POD_DON, POD_HOTE, ease((tc - 3.1) / 1.3)); r.marche = true; r.haut = true; r.rot = 0.25; }
     else {
@@ -518,7 +627,7 @@ window.Plateau = (function () {
       const e = (reel - m.t0) / 0.7, f = ease(e), s = e < 1 ? 0.5 + 0.5 * f + Math.sin(Math.max(0, e) * Math.PI) * 0.3 : 1;
       m.g.position.y = (1 - f) * 0.95 + 1.3 * (1 - s); m.g.scale.setScalar(s);
     });
-    const q = PD.coupe, c = q && candidats[q.id]; if (!c) return;
+    const q = PD.coupe, c = q && candidats[q.id]; if (!c || reel < q.t0) return;
     const tc = reel - q.t0, a = ease((tc - 2.2) / 0.5), b = ease((tc - 3.0) / 0.5);
     // Le candidat tend le bras, reçoit la coupe, puis la brandit (ses bras : priorité sur le salut et les sauts).
     const th = 0.35 + a * 1.1 + b * 1.4 + (b >= 1 ? Math.sin(t * 5) * 0.07 : 0);
@@ -542,10 +651,51 @@ window.Plateau = (function () {
     }
     if (tc >= 3.5) {
       if (couronneG.parent !== c.hd) c.hd.add(couronneG);
-      const e = ease((tc - 3.5) / 0.6), haut = [0.29, 0.39, 0.29, 0.35, 0.29, 0.6][c.av] || 0.29;
+      const e = ease((tc - 3.5) / 0.6), haut = SOMMET[c.av] || 0.29;
       couronneG.position.set(0, haut + (1 - e) * 0.7, 0); couronneG.rotation.set(0, (1 - e) * 7, 0.12 * e);
       couronneG.scale.setScalar((c.av === 5 ? 0.85 : 1) * (0.3 + 0.7 * e + Math.sin(e * Math.PI) * 0.25));
     }
+  }
+
+  // ───────── mise en avant (remise des prix) ─────────
+  // P.enAvant(ids) : tant qu'un candidat (ou un groupe) est mis en avant sur le podium, les autres candidats et la tribune
+  // s'estompent à OP_FOND (fondu doux), ainsi que le présentateur s'il passe entre la caméra et lui (sauf quand il apporte
+  // la coupe). P.enAvant(null) : tout le monde redevient opaque. P.podium(null) l'annule aussi.
+  const OP_FOND = 0.3, fonduTrib = { op: 1, vu: 1 }, fonduHote = { op: 1 }, rayon = new THREE.Raycaster();
+  let avant = null, tRayon = 0, hoteDevant = false;
+  P.enAvant = ids => {
+    const sig = ids && ids.length ? ids.map(String).join('|') : '';
+    if (sig !== (avant ? avant.sig : '')) avant = sig ? { sig, ids: new Set(ids.map(String)) } : null;
+  };
+  const approche = (op, cible, k) => Math.abs(cible - op) <= 0.01 ? cible : op + (cible - op) * k;
+  // Opacité d'un groupe (matériaux propres au groupe, ou partagés par des objets qui s'estompent ensemble, comme la
+  // tribune). Chaque matériau garde son réglage d'origine pour y revenir ; les pièces ajoutées en route (médaille, coupe,
+  // jambes) sont prises au passage. depthWrite reste actif à mi-transparence (pas d'effet « rayons X » à l'intérieur
+  // d'un personnage) et se coupe pour le presque invisible du gros plan.
+  function opacite(g, op) {
+    g.traverse(o => {
+      if (!o.isMesh || !o.material) return;
+      (Array.isArray(o.material) ? o.material : [o.material]).forEach(m => {
+        const u = m.userData.orig || (m.userData.orig = { transparent: m.transparent, opacity: m.opacity, depthWrite: m.depthWrite });
+        const tr = op < 1 || u.transparent;
+        if (m.transparent !== tr) { m.transparent = tr; m.needsUpdate = true; }
+        m.opacity = u.opacity * op; m.depthWrite = op < 1 ? op > 0.2 : u.depthWrite;
+      });
+      if (o.userData.ombre === undefined) o.userData.ombre = o.castShadow;
+      o.castShadow = op > 0.5 && o.userData.ombre !== false;
+    });
+  }
+  // Le présentateur est-il entre la caméra et la tête ou le buste d'un candidat mis en avant ?
+  function hoteCache() {
+    for (const id of avant.ids) {
+      const c = candidats[id]; if (!c) continue;
+      for (const h of [1.85, 1.1]) {
+        const p = c.guy.localToWorld(vTmp.set(0, h, 0)), d = p.distanceTo(camera.position);
+        rayon.set(camera.position, p.sub(camera.position).normalize()); rayon.far = d;
+        if (rayon.intersectObject(host, true).length) return true;
+      }
+    }
+    return false;
   }
 
   // ───────── caméra ─────────
@@ -574,17 +724,24 @@ window.Plateau = (function () {
       const ps = Object.values(tribune).map(t => t.g.position), cx = ps.reduce((a, p) => a + p.x, 0) / ps.length, cz = ps.reduce((a, p) => a + p.z, 0) / ps.length;
       s = { pos: [cx - 0.3, 7.2, cz + 9.5], look: [cx, 1.0, cz - 0.4] };   // en hauteur : par-dessus les pupitres
     }
+    if (!s && nom.indexOf('marche:') === 0) {
+      // Remise des prix : cadré d'avance sur la place où il va (il entre dans le champ en sautillant), dans la moitié
+      // droite de l'image comme le gros plan (le carton de son nom occupe la gauche et ne le cache jamais).
+      const c = candidats[nom.slice(7)]; if (!PD || !c || !c.fin) return;
+      const f = c.fin, z = f.z + 0.75;
+      s = { pos: [f.x - 1.55, f.h + 2.5, z + 3.75], look: [f.x - 1.25, f.h + 1.62, z - 0.75] };
+    }
     if (!s && nom.indexOf('joueur:') === 0) {
       const c = candidats[nom.slice(7)]; if (!c) return;
       const p = c.g.position;
       // Sur le podium : cadré sur sa place (marche comprise), un peu plus large pour voir la médaille et la coupe.
-      if (PD && c.hPod !== undefined) s = { pos: [p.x - 1.25, c.hPod + 2.5, p.z + 3.75], look: [p.x - 0.95, c.hPod + 1.62, p.z - 0.75] }; else
+      if (PD && c.hPod !== undefined) s = { pos: [p.x - 1.55, c.hPod + 2.5, p.z + 3.75], look: [p.x - 1.25, c.hPod + 1.62, p.z - 0.75] }; else
       // Le candidat est cadré dans la moitié droite : son carton (nom, avatar) occupe la gauche de l'écran.
       // Caméra proche et un peu à gauche : le voisin de gauche (plus près de l'objectif) reste presque hors champ.
       s = { pos: [p.x - 1.3, 2.75, p.z + 3.3], look: [p.x - 1.0, 1.95, p.z - 0.5] };
     }
     if (!s) return;
-    vedette = nom.indexOf('joueur:') === 0 ? nom.slice(7) : '';
+    vedette = nom.indexOf('joueur:') === 0 || nom.indexOf('marche:') === 0 ? nom.slice(7) : '';
     cam.nom = nom; cam.v = vitesse || 2.6;
     cam.posG.fromArray(s.pos); cam.lookG.fromArray(s.look);
     if (instant) { cam.pos.copy(cam.posG); cam.look.copy(cam.lookG); }
@@ -601,7 +758,7 @@ window.Plateau = (function () {
 
   function image(ms) {
     requestAnimationFrame(image);
-    const dt = Math.min((ms - tPrec) / 1000 || 0, 0.05); tPrec = ms; reel = ms / 1000;
+    const dtr = Math.min((ms - tPrec) / 1000 || 0, 0.5), dt = Math.min(dtr, 0.05); tPrec = ms; reel = ms / 1000;
     if (!actif) return;
     temps += dt; const t = temps;
     if (P.surImage) P.surImage(t, dt);
@@ -615,16 +772,13 @@ window.Plateau = (function () {
       const m = clap ? 1.9 + Math.sin(t * 5 + p.ph) * 0.2 : 1.2, e = clap ? 0.12 + Math.abs(Math.sin(t * 22 + p.ph)) * 0.25 : 0.3;
       p.mains[0].position.set(-e, m, -0.3); p.mains[1].position.set(e, m, -0.3);
     });
+    const kf = 1 - Math.exp(-dtr * 6);                   // fondus : environ un demi-seconde, même sur une machine lente
     Object.keys(candidats).forEach(id => {
       const c = candidats[id];
       // Gros plan : le candidat en vedette garde son aura, les autres deviennent presque transparents.
-      const moi = vedette === id, cible = vedette && candidats[vedette] && !moi && !PD ? 0.07 : 1;   // sur le podium, personne ne s'efface
-      if (Math.abs(c.op - cible) > 0.004) {
-        c.op += (cible - c.op) * 0.14; if (Math.abs(c.op - cible) <= 0.004) c.op = cible;
-        const plein = c.op >= 1;
-        c.mats.forEach(m => { if (m.transparent === plein) { m.transparent = !plein; m.depthWrite = plein; m.needsUpdate = true; } m.opacity = c.op; });
-        c.g.traverse(o => { if (o.isMesh) o.castShadow = c.op > 0.5 && o.userData.ombre !== false; });
-      }
+      // Sur le podium : seul P.enAvant estompe (à moitié) ceux qui ne sont pas mis en avant.
+      const moi = vedette === id, cible = PD ? (avant && !avant.ids.has(id) ? OP_FOND : 1) : vedette && candidats[vedette] && !moi ? 0.07 : 1;
+      if (c.op !== cible || c.op < 1) { c.op = approche(c.op, cible, kf); opacite(c.g, c.op); }
       const am = c.aura.material; am.opacity += ((moi ? 0.95 : 0) - am.opacity) * 0.12; c.aura.visible = am.opacity > 0.01;
       const ta = 4.3 + Math.sin(t * 3) * 0.3; c.aura.scale.set(ta, ta, 1);
       let y = PD ? 0 : Math.abs(Math.sin(t * 2 + c.ph)) * 0.05;   // sur le podium, les pieds restent posés
@@ -634,6 +788,12 @@ window.Plateau = (function () {
       c.bras[0].rotation.z = -0.35; c.bras[1].rotation.z = salut ? 2.6 + Math.sin(t * 12) * 0.4 : c.saute > t ? 2.7 : 0.35;
       if (c.saute > t) c.bras[0].rotation.z = -2.7;
     });
+    fonduTrib.op = approche(fonduTrib.op, PD && avant ? OP_FOND : 1, kf);
+    if (fonduTrib.op < 1 || fonduTrib.vu < 1) Object.values(tribune).forEach(c => opacite(c.g, fonduTrib.op));
+    fonduTrib.vu = fonduTrib.op;
+    if (PD && avant && reel - tRayon > 0.25) { tRayon = reel; hoteDevant = hoteCache(); }
+    const q = PD && PD.coupe, cibleH = PD && avant && hoteDevant && !(q && reel - q.t0 < 5) ? OP_FOND : 1;
+    if (fonduHote.op !== cibleH || fonduHote.op < 1) { fonduHote.op = approche(fonduHote.op, cibleH, kf); opacite(host, fonduHote.op); }
     Object.values(tribune).forEach(c => { c.g.position.y = c.y + (c.saute > t ? Math.abs(Math.sin(t * 8 + c.ph)) * 0.4 : Math.abs(Math.sin(t * 2 + c.ph)) * 0.04); });
     animerPodium(t);
     confP.forEach((c, i) => {
