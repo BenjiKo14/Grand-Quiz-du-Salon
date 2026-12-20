@@ -270,8 +270,18 @@ Fait par un agent, testé par simulation, tests unitaires et Chromium headless (
   voix, effets, musiques et brouhaha. `Son.actif` n'est vrai que si le contexte tourne VRAIMENT (`state === 'running'`) ; il est
   repris (`resume`) à chaque geste (écouteurs dans son.js) et `Son.surEtat` prévient ecran.html quand cela change (bouton
   « Cliquez pour le son » affiché tant qu'il est bloqué, réplique redite avec la voix ensuite). Plus d'essai de blanc dans ecran.html.
-  - Préchargement : dès `Son.activer()` (au chargement de la télé si le son est voulu), les ~440 fichiers (≈ 25 Mo) sont téléchargés
-    en fond, 4 à la fois (`PARALLELE`), dans l'ordre de `rang()` (attente + brouhaha, lobby, générique, ouverture, effets, règles…).
+  - Préchargement CIBLÉ (validé par le propriétaire) : dès `Son.activer()`, tous les bruitages et musiques (~6 Mo, `Son.listeSons`,
+    attente + brouhaha, effets fréquents et générique d'abord), 4 à la fois (`PARALLELE`). Les voix : seulement la PROCHAINE
+    variante de chaque réplique utile bientôt, calculée par `prechargerVoix()` dans ecran.html à chaque écran (et quand le nombre
+    de joueurs, les réglages ou les candidats du vote changent) : accueil = lobby, ouverture, manche QCM (toujours la première),
+    réactions courantes ; vote = intro/regle/répliques des manches candidates ; manche = ses répliques (`voixManche`), les
+    réactions, la fin de manche, la remise des prix si c'est la dernière ; prix = places existantes seulement, trophées, final.
+    Filtres : regle.* si « Jean-Mi lit les règles », *Tiers à 6 joueurs et plus, duo à nombre pair ≥ 4, Hold-up à 3 joueurs et
+    4 manches. La variante est tirée D'AVANCE (`tirage`, `prochaines` ; `variante` et `meubler` prennent celle-là) et la suivante
+    part en préchargement dès qu'une variante est choisie (`utiliser`). Mesuré (partie courte en ligne, réseau lent) : 90 voix,
+    4,1 Mo de voix (10,3 Mo en tout avec les sons) au lieu de ~25 Mo, 32 répliques sur 33 déjà téléchargées au moment de les dire
+    (seule la toute première, lobby.vide, ne l'était pas). Toute nouvelle famille de répliques doit entrer dans `prechargerVoix`
+    (sinon elle est chargée à la demande : ça marche, un peu en retard).
     LISTE et ORDRE viennent d'une seule fonction remplaçable, `Son.listePrechargement` (par défaut `listeParDefaut` : tout) ;
     `Son.precharger(['v:<voix>', 's:<son>', …], devant)` ajoute des fichiers au fil de la partie (inconnus des index ignorés).
     Idée du propriétaire pour plus tard : ne précharger que la prochaine variante de chaque clé (variante()/usage d'ecran.html).

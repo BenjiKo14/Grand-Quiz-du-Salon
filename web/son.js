@@ -96,6 +96,8 @@ const Son = (() => {
   // Dès que le son est voulu et les index lus : la liste de départ. Remplaçable (Son.listePrechargement = () => [...]) avant
   // que le son soit activé ; renvoyer [] puis appeler Son.precharger(...) au fil de la partie marche aussi.
   api.listePrechargement = listeParDefaut;
+  // Les bruitages et musiques seulement (~6 Mo), dans le même ordre : pour qui précharge les voix lui-même (ecran.html).
+  api.listeSons = () => listeParDefaut().filter(k => k[0] === 's');
   function prechargement() {
     if (lance || !voulu || nIndex < 2) return;
     lance = true;
@@ -180,7 +182,7 @@ const Son = (() => {
   // o : { volume, boucle, depart (s), rattraper (ajoute le temps de chargement au départ), genre, avant () → false pour renoncer }.
   // → Promise d'une lecture { duree, position(), volume(v), arreter(fondu), surFin } une fois le son VRAIMENT parti, ou null.
   function lire(k, o) {
-    const e = { src: adresse(k), genre: o.genre }, demande = maintenant();
+    const e = { src: adresse(k), genre: o.genre, pret: !!octets[k] }, demande = maintenant();   // pret : déjà téléchargé
     if (api.trace) api.trace('cree', e);
     const p = ctx ? tampon(k).then(buf => lireTampon(buf, o, e, demande), x => { console.warn('Son : décodage impossible, repli', k, x && (x.name || x.message)); return lireElement(k, o, e, demande); })
       : lireElement(k, o, e, demande);
