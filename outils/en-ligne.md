@@ -35,11 +35,14 @@ Ensuite, à chaque mise à jour : `railway up --detach`. Journal : `railway logs
 - **Une seule réplique, jamais en veille** : les salles vivent en mémoire. Un redémarrage (déploiement compris) ferme toutes
   les salles en cours ; les télés et téléphones reviennent alors à l'accueil.
 - Limites (`server.py`, section « Le jeu en ligne ») : 20 salles en tout (`MAX_SALLES`), 6 créations par adresse IP en 10 min
-  (`CREATIONS_IP`, ne ferme jamais rien), salle supprimée après 2 h sans action (`T_INACTIF` ; le sondage des écrans ne compte
-  pas), noms de 14 lettres et petit filtre de grossièretés (`GROS_MOTS`, `RACINES_GROSSES`).
+  (`CREATIONS_IP`, ne ferme jamais rien), salle supprimée après 2 h sans action (`T_INACTIF` ; ni le sondage ni le flux des
+  écrans ne comptent), noms de 14 lettres et petit filtre de grossièretés (`GROS_MOTS`, `RACINES_GROSSES`).
 - Pilotage réservé au navigateur qui a créé la salle (jeton dans `localStorage`, envoyé dans l'en-tête `X-Quiz-Proprio`) :
   routes `ROUTES_PILOTAGE` (lancer, config, passer, finir_manche, lobby, retirer, robot, supprimer). Les téléphones n'ont
   que `rejoindre` et `repondre`. Créer une salle depuis le même navigateur ferme la précédente.
-- Charge : chaque télé sonde 2,5 fois par seconde, chaque téléphone 2 fois. Prévu pour quelques salles entre amis, pas plus.
+- Charge : télés et téléphones reçoivent l'état par un flux poussé (Server-Sent Events, `/api/s/CODE/flux`), une connexion
+  ouverte chacun, au plus 30 par salle et 400 en tout (`MAX_FLUX_JEU`, `MAX_FLUX`). Si le flux est refusé, coupé ou retenu par
+  un proxy, la page revient au sondage (télé 2,5 fois par seconde, téléphone 2 fois) et retente le flux plus tard.
+  Prévu pour quelques salles entre amis, pas plus.
 - Essai local du mode en ligne : `QUIZ_EN_LIGNE=1 PORT=8781 python3 server.py --sans-navigateur`, puis http://localhost:8781/.
-  Tests : `python3 outils/test_salles.py`.
+  Tests : `python3 outils/test_salles.py` et `python3 outils/test_flux.py`.
