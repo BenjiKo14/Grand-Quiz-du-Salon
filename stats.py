@@ -530,7 +530,7 @@ def abandon(jeu):
 
 
 # ───────────── Les résumés (outils/stats.py et page /stats) ─────────────
-TAUX = "(SUM(r.juste = 1) * 1.0 / NULLIF(SUM(r.resultat IN ('juste', 'faux', 'muet')), 0))"
+TAUX = "(TOTAL(r.juste = 1) / NULLIF(SUM(r.resultat IN ('juste', 'faux', 'muet')), 0))"
 
 
 def resumes(conn, min_poses=3, limite=20, facile=0.9, dur=0.25):
@@ -563,7 +563,7 @@ def resumes(conn, min_poses=3, limite=20, facile=0.9, dur=0.25):
     out.append(("ratees", "Questions les plus ratées", cols, fmt(q(base + " ORDER BY taux ASC, n DESC LIMIT ?", min_poses, limite))))
     out.append(("reussies", "Questions les plus réussies", cols, fmt(q(base + " ORDER BY taux DESC, n DESC LIMIT ?", min_poses, limite))))
     tout = q(base + " ORDER BY taux", min_poses)
-    a_revoir = [x for x in tout if x[6] is not None and (x[6] >= facile or x[6] <= dur)]
+    a_revoir = [x for x in tout if x[6] is not None and (x[6] >= facile or x[6] <= dur)][:limite * 2]
     out.append(("a_revoir", "Questions trop faciles (≥ %d %%) ou trop dures (≤ %d %%)" % (facile * 100, dur * 100),
                 ["Verdict"] + cols, [("trop facile" if x[6] >= facile else "trop dure",) + fmt([x])[0] for x in a_revoir]))
 
