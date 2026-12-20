@@ -36,7 +36,11 @@ questions par manche), options `--sans-navigateur --sans-memoire`.
   GitHub Actions (`.github/workflows/exe.yml`) fabrique Windows, Mac (puce Apple) et Linux à chaque étiquette `v*`, teste que
   l'exe sert le jeu, et publie une Release (notes : `outils/exe/NOTES.md`). Exe non signé : avertissement SmartScreen / Gatekeeper.
   L'écran télé tente un son muet au chargement : si le navigateur l'autorise, le son s'active sans clic.
-  Testé : fabrication et lancement sous Linux uniquement. Le .exe Windows n'a jamais été lancé sur un vrai PC.
+  Release v1.0 publiée le 20 décembre 2026 (https://github.com/BenjiKo14/Super-Quiz/releases/latest). Testé : les trois exe
+  démarrent et servent le jeu sur les machines de GitHub ; jamais essayé sur un vrai PC avec l'écran télé et des téléphones.
+  Piège corrigé : `BASE` doit être résolu (`.resolve()`), sinon `_fichier` renvoie 404 à tout quand le dossier temporaire
+  passe par un lien (Mac : /var → /private/var) ou un nom court (Windows : RUNNER~1).
+  Nouvelle version : `git tag v1.1 && git push origin v1.1` (ne jamais modifier une version publiée).
 - `web/ecran.html` : écran télé (vues HTML + orchestration du plateau 3D, sous-titres, générique).
 - `web/plateau.js` : plateau 3D provisoire en three.js (décor, présentateur, candidats, public, caméras).
 - `web/telephone.html` : page des joueurs. `web/avatars.js` : les 6 avatars (2D). `web/repliques.js` : toutes les répliques.
