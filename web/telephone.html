@@ -50,6 +50,17 @@
   .camp.roi { background: #ffd23f; color: #2a1245; }
   .camp.equipe { background: #18c8b0; color: #06302a; }
   .indice { background: #50298c; border-radius: 14px; padding: 10px 12px; font-size: 17px; color: #fff; font-weight: bold; }
+  /* Chronologie express : on touche les éléments dans l'ordre, ils se rangent avec leur numéro */
+  .rangee { display: flex; flex-direction: column; gap: 8px; }
+  .rangee .case { display: flex; align-items: center; gap: 12px; min-height: 54px; border-radius: 16px; padding: 8px 14px; text-align: left; font-size: 19px; font-weight: bold; background: var(--c, transparent); color: var(--t, #fff); }
+  .rangee .case.vide { border: 3px dashed #50298c; color: #8f78c0; font-weight: normal; }
+  .rangee .case b { flex: none; width: 34px; height: 34px; border-radius: 50%; background: rgba(0,0,0,.28); display: grid; place-items: center; font-size: 18px; color: #fff; }
+  .rangee .case .txt { flex: 1; }
+  .rangee .case small { display: block; font-size: 14px; font-weight: normal; opacity: .9; }
+  .rangee .case.juste { background: #0b4d43; color: #fff; } .rangee .case.faux { background: #5a0f1c; color: #fff; }
+  .rangee .case .marque { flex: none; font-size: 24px; }
+  .etiquette { font-size: 16px; color: #d9c8ff; text-align: left; margin: 2px 0 -4px; }
+  #okChrono { font-size: 26px; padding: 20px; background: #18c8b0; color: #06302a; box-shadow: 0 5px 0 #0b6b5d; }
 </style>
 </head>
 <body>
@@ -61,6 +72,7 @@
 const vue = document.getElementById('vue');
 let jeton = '', etat = null, decalage = 0, cle = '', modifier = false, nomSaisi = '', avatarVoulu = null;
 let nbChiffres = '', nbNeg = false, nbQ = '';   // pavé numérique : chiffres tapés, signe, question en cours
+let chronoSel = [], chronoQ = '', chronoEnvoi = false;   // Chronologie express : éléments touchés dans l'ordre, question en cours
 try { jeton = localStorage.getItem('quiz_jeton') || ''; } catch (e) {}
 const TUILES = [['#ff3d8b', '#fff'], ['#5b8cff', '#fff'], ['#ffd23f', '#1a0b2e'], ['#18c8b0', '#06302a'], ['#a56bff', '#fff'], ['#ff7a3d', '#fff']];
 
@@ -236,9 +248,44 @@ function vueQuestionRoi() {
   vue.innerHTML = tete + (moi.info ? '<div class="indice">' + esc(moi.info) + '</div>' : '') + '<p class="gros" style="font-size:20px">' + esc(etat.question.texte) + '</p>' + boutons(s.options, null, true) + '<p id="chrono"></p>';
   brancher(true);
 }
+// Chronologie express : on touche les éléments un par un dans l'ordre choisi ; chacun prend son numéro et se range.
+// « Recommencer » efface tout ; « Valider » (quand les 4 sont placés) envoie l'ordre, qui est alors figé.
+function caseChrono(num, o, i, extra, cls) {
+  if (!o) return '<div class="case vide"><b>' + num + '</b><div class="txt">…</div></div>';
+  const c = TUILES[i % TUILES.length];
+  return '<div class="case ' + (cls || '') + '" style="--c:' + c[0] + ';--t:' + c[1] + '"><b>' + num + '</b><div class="txt">' + esc(o.texte) + (extra || '') + '</div></div>';
+}
+function vueQuestionChrono() {
+  const s = etat.saisie, rep = etat.moi.reponse, k = etat.manche.numero + '.' + etat.manche.i_q;
+  const opt = id => s.options.find(o => o.id === id), rang = id => s.options.findIndex(o => o.id === id);
+  if (chronoQ !== k) { chronoQ = k; chronoSel = []; chronoEnvoi = false; }
+  if (rep !== null) {
+    vue.innerHTML = '<h1>C\'est noté !</h1><div class="rangee">' + rep.map((id, i) => caseChrono(i + 1, opt(id), rang(id))).join('') + '</div><p>Ordre validé. Regardez la télé.</p>'; return;
+  }
+  const reste = s.options.filter(o => !chronoSel.includes(o.id)), complet = chronoSel.length === s.options.length;
+  vue.innerHTML = '<p class="gros" style="font-size:20px">' + esc(etat.question.texte) + '</p>' +
+    '<div class="etiquette">Votre ordre</div><div class="rangee">' + s.options.map((_, i) => caseChrono(i + 1, opt(chronoSel[i]), rang(chronoSel[i]))).join('') + '</div>' +
+    (complet ? '' : '<div class="etiquette">Touchez le n° ' + (chronoSel.length + 1) + '</div><div class="choix">' + reste.map(o => { const c = TUILES[rang(o.id) % TUILES.length];
+      return '<button data-v="' + o.id + '" style="--c:' + c[0] + ';--t:' + c[1] + '"><div class="txt">' + esc(o.texte) + '</div></button>'; }).join('') + '</div>') +
+    '<div id="err"></div>' + (complet ? '<button id="okChrono">Valider ✓</button>' : '') + (chronoSel.length ? '<button class="second" id="effChrono">Recommencer</button>' : '') + '<p id="chrono"></p>';
+  vue.querySelectorAll('.choix button').forEach(b => b.onclick = () => { if (!chronoSel.includes(+b.dataset.v)) chronoSel.push(+b.dataset.v); vueQuestionChrono(); });
+  const eff = document.getElementById('effChrono'); if (eff) eff.onclick = () => { chronoSel = []; vueQuestionChrono(); };
+  const ok = document.getElementById('okChrono');
+  if (ok) ok.onclick = async () => { if (chronoEnvoi) return; chronoEnvoi = true; ok.disabled = true; await repondre(chronoSel.slice()); chronoEnvoi = false; if (ok.isConnected) ok.disabled = false; };
+}
+function vueRevealChrono() {
+  const res = etat.resultat, s = etat.saisie, g = etat.moi.gain, rep = etat.moi.reponse;
+  const opt = id => s.options.find(o => o.id === id), rang = id => s.options.findIndex(o => o.id === id);
+  const bien = rep ? rep.filter((id, i) => id === res.bonne[i]).length : 0;
+  const titre = !rep ? 'Pas de réponse' : bien === 4 ? 'Tout juste !' : bien ? bien + ' sur 4 à la bonne place' : 'Rien à la bonne place';
+  vue.innerHTML = '<div class="carte ' + (g > 0 ? 'bon' : '') + '"><div class="gros">' + titre + '</div><div class="enorme">' + (g > 0 ? '+' + g : '0') + '</div></div>' +
+    (rep ? '<div class="etiquette">Votre ordre</div><div class="rangee">' + rep.map((id, i) => caseChrono(i + 1, opt(id), rang(id), '', id === res.bonne[i] ? 'juste' : 'faux').replace('</div></div>', '</div><span class="marque">' + (id === res.bonne[i] ? '✓' : '✗') + '</span></div>')).join('') + '</div>' : '') +
+    '<div class="etiquette">Le bon ordre</div><div class="rangee">' + res.bonne.map((id, i) => caseChrono(i + 1, opt(id), rang(id), '<small>' + esc(res.detail[i]) + '</small>')).join('') + '</div>';
+}
 function vueQuestion() {
   const s = etat.saisie, u = s.unite, rep = etat.moi.reponse;
   if (etat.manche.type === 'roi' && etat.moi.camp) return vueQuestionRoi();
+  if (s.type === 'ordre') return vueQuestionChrono();
   if (s.type === 'choix') {
     if (rep !== null) { const o = s.options.find(x => x.id === rep);
       vue.innerHTML = '<h1>C\'est noté !</h1><div class="carte"><div class="gros">' + esc(o ? o.texte : '') + '</div></div><p>Regardez la télé.</p>'; return; }
@@ -279,6 +326,7 @@ function vueQuestion() {
 }
 function vueReveal(moi) {
   const res = etat.resultat, g = etat.moi.gain, type = etat.manche.type;
+  if (type === 'chrono') return vueRevealChrono();
   if (type === 'pesee' && maintenant() < res.t_verdict) { vue.innerHTML = '<h1>Suspense…</h1><p>Regardez la télé !</p>'; return; }
   let titre = g > 0 ? 'Bien joué !' : g < 0 ? 'Aïe…' : 'Raté !';
   if (type === 'qui') titre = g > 0 ? 'Avec la majorité !' : 'Pas comme les autres';

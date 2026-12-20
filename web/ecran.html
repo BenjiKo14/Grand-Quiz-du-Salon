@@ -177,6 +177,11 @@
   @keyframes pop { from { transform: scale(.3) rotate(-8deg); opacity: 0; } }
   #passer { position: fixed; top: 8vh; right: 2vw; z-index: 4; display: none; font: inherit; font-size: 2.2vh; font-weight: bold; border: 0; border-radius: 99vh; padding: 1vh 2.4vh; background: rgba(42,18,69,.85); color: #d9c8ff; cursor: pointer; }
   #son { position: fixed; top: .9vh; right: calc(.8vw + 6.4vh); z-index: 50; display: none; font: inherit; font-size: 2.2vh; font-weight: bold; border: 0; border-radius: 99vh; padding: 1vh 2.4vh; background: #ffd23f; color: #2a1245; cursor: pointer; }
+  /* Chronologie express : les 4 éléments mélangés, puis rangés dans le bon ordre avec leur date ou leur valeur */
+  .chrono { display: flex; flex-direction: column; gap: 1.4vh; width: 76vw; }
+  .chrono .tuile { min-height: 8vh; font-size: 3.4vh; }
+  .chrono .tuile .detail { margin-left: auto; flex: none; font-size: 3vh; color: inherit; background: rgba(0,0,0,.22); border-radius: 99vh; padding: .6vh 2vh; }
+  .chrono.revele .tuile { animation: pop .45s cubic-bezier(.3,1.6,.5,1) backwards; }
 </style>
 </head>
 <body>
@@ -572,6 +577,7 @@ function vueAnnonce() {
 // La consigne de la manche, rappelée en une ligne au-dessus de chaque question.
 const CONSIGNES = { qcm: 'Touchez la bonne réponse sur votre téléphone', carte: 'Touchez la bonne réponse sur votre téléphone', vf: 'Vrai ou faux ? Répondez sur votre téléphone',
   roi: 'Un camp, une réponse : le premier qui trouve gagne la question', intrus: 'Touchez l\'intrus sur votre téléphone', menteur: 'Touchez la réponse que vous croyez vraie', qui: 'Votez pour quelqu\'un du salon sur votre téléphone', pesee: 'Tapez votre estimation sur votre téléphone' };
+CONSIGNES.chrono = 'Remettez les éléments dans l\'ordre sur votre téléphone';
 // Égalité au vote : un surligneur saute d'une manche à égalité à l'autre, de plus en plus lentement,
 // et s'arrête sur celle que le serveur a tirée au sort.
 function majTirage() {
@@ -634,8 +640,32 @@ function vueEcrire() {
     '<div class="temps"><b id="barre"></b></div><div class="rang" id="rang"></div>';
   majQuestion();
 }
+// Chronologie express : les 4 éléments, mélangés (le même mélange que sur les téléphones), numérotés « ? ».
+// La télé montre qui a validé, jamais l'ordre choisi.
+function tuileChrono(o, i, gauche, droite) {
+  const c = TUILES[i % TUILES.length];
+  return '<div class="tuile" style="--c:' + c[0] + ';--t:' + c[1] + ';animation-delay:' + (gauche === '?' ? 0 : (+gauche - 1) * 0.5) + 's"><span class="lettre">' + gauche + '</span><span>' + esc(o.texte) + '</span>' + (droite ? '<span class="detail">' + esc(droite) + '</span>' : '') + '</div>';
+}
+function vueQuestionChrono() {
+  const s = etat.saisie;
+  vue.innerHTML = '<div class="consigne">' + esc(CONSIGNES.chrono) + '</div><div class="q moyen">' + esc(etat.question.texte) + '</div><div class="chrono">' + s.options.map((o, i) => tuileChrono(o, i, '?')).join('') + '</div>' +
+    '<div class="temps"><b id="barre"></b></div><div class="rang" id="rang"></div>';
+  majQuestion();
+}
+// Révélation : le bon ordre avec la date ou la valeur de chaque élément, puis, pour chacun, combien étaient à la bonne place.
+function vueRevealChrono() {
+  const res = etat.resultat, s = etat.saisie, g = res.gains, n = s.options.length;
+  const opt = id => s.options.find(o => o.id === id), rang = id => s.options.findIndex(o => o.id === id);
+  vue.innerHTML = '<div class="q moyen" style="margin-bottom:2vh">' + esc(etat.question.texte) + '</div><div class="chrono revele">' + res.bonne.map((id, i) => tuileChrono(opt(id), rang(id), i + 1, res.detail[i])).join('') + '</div>' +
+    '<div class="rang">' + etat.joueurs.map(j => puce(j, '<span class="petit" style="margin-left:1.5vh">' + (res.choix[j.id] ? res.bien[j.id] + '/' + n + (res.bien[j.id] === n ? ' 🎯' : '') : 'pas de réponse') + '</span>' + (signe(g[j.id]) || '<span class="petit" style="margin-left:1.5vh">0</span>'), 'mini')).join('') + '</div>';
+  const avec = etat.joueurs.filter(j => res.choix[j.id]), parfaits = avec.filter(j => res.bien[j.id] === n);
+  if (!parfaits.length) { Son.jouer('deception', 0.6); dire('reveal.chronoPersonne', graine()); }
+  else if (parfaits.length === etat.joueurs.length) { Son.jouer('bonne', 0.6); applaudir(4); dire('reveal.chronoTous', graine()); }
+  else { Son.jouer('bonne', 0.6); applaudir(2); dire('reveal.chronoCertains', graine()); }
+}
 function vueQuestion() {
   const s = etat.saisie, type = etat.manche.type;
+  if (type === 'chrono') return vueQuestionChrono();
   let corps = '';
   if (s.type === 'choix' && !s.joueurs) corps = tuiles(false);
   else if (s.type === 'nombre' && s.unite) corps = '<div class="petit" style="font-size:3.2vh">Réponse en ' + esc(s.unite) + '</div>';
@@ -694,6 +724,7 @@ function vueReveal() {
   if (type === 'pesee') return vuePesee();
   if (type === 'qui') return vueQui();
   if (type === 'roi') return vueRevealRoi();
+  if (type === 'chrono') return vueRevealChrono();
   const res = etat.resultat;
   vue.innerHTML = imageQ(true) + '<div class="q moyen">' + esc(etat.question.texte) + '</div>' + tuiles(true) + '<div class="info">' + esc(res.info || '') + '</div><div class="rang">' + rangGains() + '</div>';
   const g = res.gains, gagnants = etat.joueurs.filter(j => g[j.id] > 0).sort((a, b) => g[b.id] - g[a.id]);

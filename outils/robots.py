@@ -76,6 +76,8 @@ def main():
                     v = [10, 200, 3000, 50000, 7, 99999][i]
                 elif s["type"] == "texte":
                     v = MENSONGES[i][:s.get("max", 40)]
+                elif s["type"] == "ordre":            # Chronologie express : un ordre complet, au petit bonheur
+                    v = random.sample([o["id"] for o in s["options"]], len(s["options"]))
                 else:
                     v = random.choice(s["options"])["id"]
                 if m.get("type") == "roi" and e["phase"] == "question":

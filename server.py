@@ -50,6 +50,10 @@ MANCHES = {
     "roi": dict(nom="Tous contre le roi", n=6, t=20, t_reveal=10, banque="qcm", min_joueurs=3, min_manche=4, t_regle=18,
                 regle="La première place, seule contre tous les autres réunis en équipe. Une seule réponse par camp : "
                       "le premier qui trouve rafle la question."),
+    # Chronologie express : remettre 4 éléments dans l'ordre (banque questions/chrono.json). t_regle : voir « roi ».
+    "chrono": dict(nom="Chronologie express", n=4, t=30, t_reveal=12, t_regle=12,
+                   regle="Remettez quatre éléments dans l'ordre. Tout juste : gros points, et la rapidité paie. "
+                         "Sinon, des points pour chaque élément bien placé."),
     "pesee": dict(nom="La Pesée", n=4, t=30, t_reveal=16,
                   regle="Estimez un nombre. Le plus proche gagne gros, le plus loin perd des points."),
 }
@@ -57,6 +61,7 @@ MANCHES = {
 # "impose" = le présentateur choisit lui-même (tiré au sort au lancement, pour varier les parties).
 # Le nombre de manches et de questions se règle sur l'écran d'accueil (voir CONFIG_DEFAUT plus bas).
 VOTABLES = ["vf", "intrus", "menteur", "qui", "carte", "roi"]
+VOTABLES += ["chrono"]   # Chronologie express
 MULT_FINALE = 2          # la dernière manche compte double ; les autres montent régulièrement de ×1 à ×2
 P_IMPOSE = 0.35          # chance qu'une manche du milieu soit imposée par le présentateur plutôt que votée
 P_INTERMEDE = 0.6        # chance d'un intermède (blague, licorne…) après un classement
@@ -64,6 +69,8 @@ P_INTERMEDE = 0.6        # chance d'un intermède (blague, licorne…) après un
 T_VOTE = 25
 T_RESULTAT_VOTE = 6      # résultat du vote affiché avant la présentation de la manche
 T_THEME = 20             # le dernier choisit le thème du QCM à la carte (le roi, dans « Tous contre le roi »)
+CHRONO_PLACE = 25        # Chronologie express : par élément à sa place quand l'ordre n'est pas entièrement juste
+CHRONO_MIN, CHRONO_MAX = 100, 200   # Chronologie express : ordre entièrement juste, de la dernière seconde à tout de suite
 GAIN_ROI = 200           # Tous contre le roi : la question gagnée (avant le multiplicateur), pour le roi ou pour CHAQUE membre de l'équipe
 T_COMPLET = 2.5          # tout le monde a répondu : on laisse ce délai avant d'enchaîner
 MIN_PAR_THEME = 8        # un thème n'est proposé que s'il a au moins autant de questions
@@ -141,6 +148,12 @@ def _valide(type_, q):
         return isinstance(q.get("vrai"), bool)
     if type_ == "pesee":
         return isinstance(q.get("answer"), (int, float)) and not isinstance(q.get("answer"), bool)
+    if type_ == "chrono":
+        # 4 éléments distincts dans le bon ordre, et la date ou la valeur de chacun (même ordre)
+        o, d = q.get("ordre"), q.get("detail")
+        return (isinstance(o, list) and isinstance(d, list) and len(o) == len(d) == 4
+                and all(_texte(x, 80) for x in o) and all(_texte(x, 80) for x in d)
+                and len({normaliser(x) for x in o}) == 4)
     if type_ == "menteur":
         l = q.get("leurres")
         return _texte(q.get("vrai")) and isinstance(l, list) and len(l) >= 2 and all(_texte(x) for x in l)
@@ -187,8 +200,10 @@ def charger_banques():
 
 
 def identite(q):
-    """Ce qui distingue deux questions : l'énoncé, plus l'image quand il y en a une (les drapeaux ont tous le même énoncé)."""
-    return q["q"] + ("|" + str(q["image"]) if isinstance(q, dict) and q.get("image") else "")
+    """Ce qui distingue deux questions : l'énoncé, plus l'image quand il y en a une (les drapeaux ont tous le même énoncé),
+    plus les éléments à ranger pour la Chronologie express (« Du plus ancien au plus récent » revient souvent)."""
+    return (q["q"] + ("|" + str(q["image"]) if isinstance(q, dict) and q.get("image") else "")
+            + ("|" + "|".join(q["ordre"]) if isinstance(q, dict) and isinstance(q.get("ordre"), list) else ""))
 
 
 def empreinte(q):
@@ -701,6 +716,14 @@ class Jeu:
             self.saisie = {"type": "choix", "options": [{"id": 1, "texte": "Vrai"}, {"id": 0, "texte": "Faux"}]}
             q["bonne"] = 1 if brut["vrai"] else 0
             q["info"] = brut.get("info", "")
+        elif self.type == "chrono":
+            # Le même mélange pour tout le monde, jamais déjà dans le bon ordre. id = place dans le mélange.
+            ordre = list(range(4))
+            while ordre == sorted(ordre):
+                random.shuffle(ordre)
+            self.saisie = {"type": "ordre", "options": [{"id": k, "texte": brut["ordre"][i]} for k, i in enumerate(ordre)]}
+            q["bonne"] = [ordre.index(i) for i in range(4)]       # les id dans le bon ordre
+            q["detail"] = list(brut["detail"])
         elif self.type == "pesee":
             q["unite"] = brut.get("unit", "") or ""
             self.saisie = {"type": "nombre", "unite": q["unite"]}
@@ -785,6 +808,8 @@ class Jeu:
             return None
         if self.phase != "question":
             return "Trop tard !"
+        if self.type == "chrono":
+            return self._repondre_chrono(j, valeur)
         if self.saisie["type"] == "nombre":
             try:
                 v = float(str(valeur).replace(" ", "").replace("\u202f", "").replace(",", "."))
@@ -812,6 +837,20 @@ class Jeu:
                 return self._repondre_roi(j, v)
             j["reponse"] = v
         j["t_reponse"] = time.time()
+        return None
+
+    # ── Chronologie express ──
+    def _repondre_chrono(self, j, valeur):
+        """Un ordre complet (les 4 id, chacun une fois), envoyé d'un coup par « Valider », puis figé."""
+        if j["reponse"] is not None:
+            return "Réponse déjà validée."
+        try:
+            v = [int(x) for x in valeur]
+        except (TypeError, ValueError):
+            return "Ordre illisible."
+        if sorted(v) != [o["id"] for o in sorted(self.saisie["options"], key=lambda o: o["id"])]:
+            return "Placez les quatre éléments, chacun une fois."
+        j["reponse"], j["t_reponse"] = v, time.time()
         return None
 
     # ── Tous contre le roi ──
@@ -914,6 +953,18 @@ class Jeu:
                     gains[j["id"]] = int(round((50 + bonus * rapidite(j)) / 10.0)) * 10
             res = {"bonne": self.q["bonne"], "choix": {j["id"]: j["reponse"] for j in js}, "info": self.q.get("info", "")}
 
+        elif self.type == "chrono":
+            # Tout juste : de CHRONO_MIN (dernière seconde) à CHRONO_MAX (immédiat). Sinon CHRONO_PLACE par élément bien placé.
+            bien = {}
+            for j in js:
+                r = j["reponse"]
+                bien[j["id"]] = 0 if r is None else sum(a == b for a, b in zip(r, self.q["bonne"]))
+                if bien[j["id"]] == 4:
+                    gains[j["id"]] = int(round((CHRONO_MIN + (CHRONO_MAX - CHRONO_MIN) * rapidite(j)) / 10.0)) * 10
+                else:
+                    gains[j["id"]] = CHRONO_PLACE * bien[j["id"]]
+            res = {"bonne": self.q["bonne"], "detail": self.q["detail"], "choix": {j["id"]: j["reponse"] for j in js}, "bien": bien}
+
         elif self.type == "roi":
             d = self.duel
             membres = [j["id"] for j in js if j["id"] != self.roi]
@@ -985,6 +1036,8 @@ class Jeu:
                 s["t_n"] += 1
             if self.type in ("qcm", "intrus", "carte", "vf", "menteur", "roi"):
                 s["bonnes" if j["reponse"] == self.q["bonne"] else "fausses"] += 1
+            if self.type == "chrono":                  # bonne réponse = l'ordre entièrement juste
+                s["bonnes" if j["reponse"] == self.q["bonne"] else "fausses"] += 1
         if self.type == "pesee":
             for l in res["lignes"]:
                 if l["reponse"] is not None and (l["proche"] or l["perd"]):
@@ -997,8 +1050,9 @@ class Jeu:
                     if o["auteurs"]:
                         for v in o["votants"]:
                             self.joueurs[v]["stats"]["piege"] += 1
+        pas = 5 if self.type == "chrono" else 10       # Chronologie express : 25 points par élément restent 25 à ×1
         for j in js:
-            g = int(round(gains[j["id"]] * mult / 10.0)) * 10
+            g = int(round(gains[j["id"]] * mult / float(pas))) * pas
             avant = j["points"]
             j["points"] = max(0, avant + g)            # jamais en dessous de zéro
             j["gain"] = j["points"] - avant

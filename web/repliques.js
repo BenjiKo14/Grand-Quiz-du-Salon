@@ -57,6 +57,9 @@ const REPLIQUES = {
   'intro.roi': ['Tous contre le roi ! La première place défend sa couronne, seule contre tout le salon.',
     'La révolte gronde ! Voici Tous contre le roi : la couronne contre tout le salon.',
     'Tous contre le roi ! Aujourd\'hui, le trône vacille. Ou pas.'],
+  'intro.chrono': ['Chronologie express ! Remettez le passé dans l\'ordre, avant que le chrono ne le fasse pour vous.',
+    'Place à la Chronologie express ! Ce qui est arrivé avant, ce qui est arrivé après : à vous de démêler tout ça.',
+    'Chronologie express ! Quatre éléments, un seul bon ordre, et beaucoup de mauvaise foi.'],
   'intro.pesee': ['La finale ! La Pesée, à points doublés. Rien n\'est joué, tout peut basculer !', 'Mesdames et messieurs, la grande finale : la Pesée ! Les points comptent double.'],
 
   // ── pendant les questions ──
@@ -86,6 +89,18 @@ const REPLIQUES = {
   'reveal.tous': ['Tout le monde a bon ! Je vais devoir durcir le ton.', 'Carton plein ! C\'était trop facile, je note.'],
   'reveal.certains': ['Bien joué ! Les autres… on en reparle.', 'Voilà la bonne réponse. Certains la connaissaient, d\'autres ont prié.', 'Des points pour les uns, de la honte pour les autres. C\'est ça, la télé.'],
   'reveal.unSeul': ['Une seule bonne réponse dans tout le salon ! Respect.', 'Il n\'y en a qu\'un qui suit, et ce n\'est pas moi.'],
+  // Chronologie express : personne n'a l'ordre entièrement juste / tout le monde l'a / cas général.
+  'reveal.chronoPersonne': ['Personne n\'a tout remis dans l\'ordre ! L\'histoire vient de prendre un sacré coup de vieux.',
+    'Aucun sans-faute ! Les historiens du salon sont priés de réviser leurs fiches.',
+    'Pas un seul ordre parfait. Vous avez mélangé les siècles comme une salade composée.',
+    'Personne n\'a le bon ordre ! Heureusement, chaque élément à sa place rapporte un petit quelque chose.'],
+  'reveal.chronoTous': ['Tout le monde a le bon ordre ! Une machine à remonter le temps traîne dans ce salon.',
+    'Sans-faute général ! Je vais devoir trouver des dates plus vicieuses.',
+    'Carton plein ! Tout le salon a rangé le temps à la perfection. Je suis jaloux.'],
+  'reveal.chronoCertains': ['Voilà le bon ordre ! Certains avaient tout juste, d\'autres ont réinventé l\'histoire.',
+    'Le bon ordre est à l\'écran ! Bravo aux sans-faute. Les autres, c\'était presque. Ou pas du tout.',
+    'Et voici la vraie chronologie ! Des points pour les uns, une petite révision pour les autres.',
+    'Remettons les pendules à l\'heure ! Quelqu\'un connaissait son histoire sur le bout des doigts.'],
   'reveal.roi': ['La couronne tient bon ! La première place rafle la question.', 'Le trône ne vacille pas ! Les points sont pour la couronne.',
     'Vive la couronne ! Les révoltés repartent bredouilles.'],
   'reveal.equipe': ['La révolte l\'emporte ! Des points pour toute l\'équipe.', 'Le trône tremble ! Toute l\'équipe marque, même ceux qui n\'ont rien fait.',
@@ -141,6 +156,7 @@ const REPLIQUES = {
   'regle.qui': ['Je pose une question sur vous. Sur votre téléphone, votez pour la personne du salon qui correspond le mieux. Si vous votez comme la majorité, vous marquez des points.'],
   'regle.carte': ['La dernière place du classement choisit le thème sur son téléphone. Ensuite, c\'est comme le QCM : une seule bonne réponse, et la rapidité paie.'],
   'regle.roi': ['La première place devient la couronne et joue seule ; tous les autres font équipe. La couronne choisit le thème. Dans l\'équipe, la première réponse touchée engage tout le monde : concertez-vous ! Le premier camp qui trouve gagne la question. Un camp qui se trompe est hors jeu, l\'autre peut encore répondre.'],
+  'regle.chrono': ['Quatre éléments, mélangés. Sur votre téléphone, touchez-les dans le bon ordre, puis validez. Tout juste : gros points, surtout si vous êtes rapide. Sinon, des points pour chaque élément bien placé.'],
   'regle.pesee': ['Je vous demande un nombre. Tapez votre estimation sur le clavier de votre téléphone. La réponse la plus proche gagne gros. La plus éloignée perd des points.'],
   // ── annonces : le présentateur prévient avant chaque changement d'écran ──
   'annonce.question': ['Question suivante !',
