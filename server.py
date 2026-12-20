@@ -1996,7 +1996,10 @@ class Requete(BaseHTTPRequestHandler):
         self.send_header("Accept-Ranges", "bytes")
         self.send_header("Content-Type", TYPES_MIME.get(chemin.suffix, "application/octet-stream"))
         self.send_header("Content-Length", str(len(corps)))
-        self.send_header("Cache-Control", "no-store")
+        # En ligne, les voix (19 Mo) et three.js restent en cache une journée : sinon tout est retéléchargé en 4G à
+        # chaque partie. Le reste (pages, scripts du jeu) n'est jamais mis en cache, pour qu'une mise à jour serve tout de suite.
+        lourd = chemin.suffix in (".mp3", ".ogg", ".wav", ".png", ".jpg", ".webp") or chemin.name == "three.min.js"
+        self.send_header("Cache-Control", "public, max-age=86400" if EN_LIGNE and lourd else "no-store")
         self.end_headers()
         try:
             self.wfile.write(corps)
