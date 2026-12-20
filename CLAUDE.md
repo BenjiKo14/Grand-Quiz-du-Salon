@@ -38,6 +38,8 @@ questions par manche), options `--sans-navigateur --sans-memoire`.
   L'écran télé tente un son muet au chargement : si le navigateur l'autorise, le son s'active sans clic.
   Release v1.0 publiée le 20 décembre 2026 (https://github.com/BenjiKo14/Super-Quiz/releases/latest). Testé : les trois exe
   démarrent et servent le jeu sur les machines de GitHub ; jamais essayé sur un vrai PC avec l'écran télé et des téléphones.
+  Exe Linux de la Release essayé le 20 décembre 2026 sur le serveur du propriétaire : il ouvre bien Chromium en `--app` plein écran
+  avec le son sans clic ; partie complète (4 manches, Hold-up compris) avec 4 téléphones robots Playwright : 0 erreur, 55 voix jouées.
   Piège corrigé : `BASE` doit être résolu (`.resolve()`), sinon `_fichier` renvoie 404 à tout quand le dossier temporaire
   passe par un lien (Mac : /var → /private/var) ou un nom court (Windows : RUNNER~1).
   Nouvelle version : `git tag v1.1 && git push origin v1.1` (ne jamais modifier une version publiée).

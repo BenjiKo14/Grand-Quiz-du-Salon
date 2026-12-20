@@ -66,7 +66,8 @@ def ouvrir_ecran(url):
         profil = server.DONNEES / "navigateur"
         try:
             subprocess.Popen([chemin, "--app=" + url, "--start-fullscreen", "--user-data-dir=" + str(profil),
-                              "--autoplay-policy=no-user-gesture-required", "--no-first-run", "--no-default-browser-check"],
+                              "--autoplay-policy=no-user-gesture-required", "--no-first-run", "--no-default-browser-check",
+                              "--disable-features=Translate"],   # pas de « Traduire cette page ? » sur un navigateur en anglais
                              stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
             print("  Écran télé ouvert en plein écran (F11 pour en sortir).")
             return
