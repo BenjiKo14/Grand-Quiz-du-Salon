@@ -92,7 +92,7 @@ MANCHES = {
     "duo": dict(nom="En duo", n=6, t=20, t_reveal=12, banque="qcm", min_joueurs=4, pair=True, t_regle=15,
                 regle="La première place fait équipe avec la dernière, la deuxième avec l'avant-dernière… "
                       "Même bonne réponse que votre duo, sans vous concerter : des points pour les deux. Même erreur : un petit lot."),
-    "pesee": dict(nom="La Pesée", n=4, t=30, t_reveal=16,
+    "pesee": dict(nom="La Pesée", n=4, t=30, t_reveal=18.5,
                   regle="Estimez un nombre. Le plus proche gagne gros, le plus loin perd des points."),
 }
 # Déroulé d'une partie : "vote" = les joueurs choisissent parmi 3 manches tirées au sort ;
@@ -153,7 +153,7 @@ TROPHEES.append(("casse", "Prix du casse du siècle"))   # Le Hold-up : un braqu
 # réponses différentes, ou une seule réponse : 0. Une bonne réponse commune paie toujours au moins DUO_ACCORD_FAUX + 10.
 DUO_ACCORD_FAUX = 30
 T_VERITE = 3             # Pesée : la jauge part vers la bonne réponse
-T_VERDICT = 7            # Pesée : annonce du plus proche / du plus loin
+T_VERDICT = 9.5          # Pesée : annonce du plus proche / du plus loin (la jauge feinte entre les deux)
 _ACC = float(os.environ.get("QUIZ_ACCELERE", "1"))   # > 1 pour accélérer (tests)
 
 # ───────────── Joueurs robots ─────────────
