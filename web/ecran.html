@@ -1565,17 +1565,50 @@ function afficher() {
   ambiance();
 }
 let enPanne = false;
-async function sonder() {
-  try {
-    const r = await fetch(API + '/etat'); const e = await r.json();
-    if (e.ferme) { if (!fermeture) location.href = '/?fermee=' + SALLE; return; }    // salle fermée (par l'animateur ou après 2 h sans action)
-    etat = e;
-    decalage = etat.maintenant - Date.now() / 1000;
-  } catch (e) { parler(REPLIQUES.panne[0]); enPanne = true; return; }   // sous-titre direct : la voix aussi viendrait du serveur
+function recevoir(e) {
+  if (e.ferme) { fermerFlux(); if (!fermeture) location.href = '/?fermee=' + SALLE; return; }    // salle fermée (par l'animateur ou après 2 h sans action)
+  etat = e;
+  decalage = etat.maintenant - Date.now() / 1000;
   if (enPanne) { enPanne = false; demandees = {}; }
   try { afficher(); } catch (e) { console.error('Affichage :', e); }
 }
-setInterval(sonder, 400); sonder();
+// Flux poussé (server.py, /flux, Server-Sent Events) : l'état arrive dès qu'il change, le même objet que /etat.
+// Repli sur le sondage de /etat si le flux est refusé, coupé ou muet (rien depuis T_FLUX_MUET) ; nouvel essai ensuite.
+const T_FLUX_MUET = 5000;
+let flux = null, fluxRecu = 0, fluxDepuis = 0, fluxAttente = 2000, fluxEssai = null;
+const fluxFrais = () => !!flux && Date.now() - fluxRecu < T_FLUX_MUET;
+function ouvrirFlux() {
+  fluxEssai = null;
+  if (!window.EventSource || flux) return;
+  const f = flux = new EventSource(API + '/flux');
+  fluxDepuis = Date.now(); fluxRecu = 0;
+  f.onmessage = m => {
+    if (flux !== f) return;
+    let e; try { e = JSON.parse(m.data); } catch (x) { return; }
+    fluxRecu = Date.now(); fluxAttente = 2000;
+    recevoir(e);
+  };
+  f.onerror = () => { if (flux === f) couperFlux(); };
+}
+function fermerFlux() { if (flux) { flux.close(); flux = null; } fluxRecu = 0; }
+function couperFlux() {          // on sonde en attendant, et on retente le flux de plus en plus tard (jusqu'à 30 s)
+  fermerFlux();
+  if (!fluxEssai) { fluxEssai = setTimeout(ouvrirFlux, fluxAttente); fluxAttente = Math.min(fluxAttente * 2, 30000); }
+}
+async function sonder() {
+  if (fluxFrais()) return;                 // le flux apporte l'état ; après un envoi, il arrive en quelques dizaines de ms
+  let e;
+  try { const r = await fetch(API + '/etat'); e = await r.json(); }
+  catch (x) { if (!fluxFrais()) { parler(REPLIQUES.panne[0]); enPanne = true; } return; }   // sous-titre direct : la voix aussi viendrait du serveur
+  if (!fluxFrais()) recevoir(e);          // une réponse arrivée après une poussée plus récente est ignorée
+}
+setInterval(() => {
+  if (flux && Date.now() - Math.max(fluxRecu, fluxDepuis) > T_FLUX_MUET) couperFlux();    // flux muet (proxy, veille…)
+  if (!fluxFrais()) return sonder();
+  etat.maintenant = maintenant();          // même rythme d'affichage qu'avec le sondage, sur le dernier état reçu
+  try { afficher(); } catch (e) { console.error('Affichage :', e); }
+}, 400);
+ouvrirFlux(); sonder();
 // animations fluides entre deux sondages
 setInterval(() => {
   if (!etat) return;

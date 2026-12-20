@@ -24,7 +24,7 @@ Variables utiles pour les tests : QUIZ_PORT, QUIZ_ACCELERE (accélère les minut
 questions par manche), options `--sans-navigateur --sans-memoire --sans-stats`.
 
 ## Fichiers
-- `server.py` : tout le moteur (classe Jeu, machine à états par phases, calcul des points, API JSON, sondage toutes les 400 ms).
+- `server.py` : tout le moteur (classe Jeu, machine à états par phases, calcul des points, API JSON, état poussé par flux SSE, sondage en repli).
   Phases : lobby → ouverture → [vote →] intro → [theme →] annonce → [ecrire → annonce →] question → reveal → … → vedette → scores
   → [intermede | holdup → holdup_cible → holdup_duel → holdup_verdict →] pause → … → prix → trophees → final. Toute nouvelle phase doit avoir sa vue dans ecran.html (`VUES`) ET dans telephone.html.
 - Exécutable (20 décembre 2026, demande du propriétaire : « envoyer un fichier à un ami qui lance le jeu simplement ») :
@@ -57,12 +57,12 @@ questions par manche), options `--sans-navigateur --sans-memoire --sans-stats`.
   `QUIZ_EN_LIGNE=1` ou `--en-ligne` (`EN_LIGNE`) ; sinon tout est comme avant (JEU unique, `/`, `/jouer`, `/api/…`, mémoire sur
   disque, aucun jeton). En ligne : accueil `web/accueil.html` sur `/`, une `Salle` (un `Jeu(memoire=False)`, rien sur disque) par
   code de 4 caractères (`LETTRES_CODE`, sans 0/O/1/I), télé `/s/CODE`, téléphones `/r/CODE`, API `/api/s/CODE/<route>` ;
-  `ecran.html`/`telephone.html` déduisent `API` de l'adresse (seuls `envoyer` et `sonder` le préfixent). Le créateur reçoit un
+  `ecran.html`/`telephone.html` déduisent `API` de l'adresse (seuls `envoyer`, `sonder` et `ouvrirFlux` le préfixent). Le créateur reçoit un
   jeton (`localStorage` quiz_proprio + quiz_salle, en-tête `X-Quiz-Proprio`), seul à pouvoir utiliser `ROUTES_PILOTAGE`
   (lancer, config, passer, finir_manche, lobby, retirer, robot, supprimer) ; les téléphones n'ont que `ROUTES_JOUEURS`
   (rejoindre, repondre). Toute nouvelle route POST doit entrer dans l'une des deux listes, sinon 404. Créer une salle avec un
   ancien jeton ferme l'ancienne. `MAX_SALLES` 20, `CREATIONS_IP` 6 par IP en 10 min (premier X-Forwarded-For, ne ferme rien),
-  `T_INACTIF` 2 h sans POST (le sondage ne compte pas), noms filtrés (`nom_grossier`). Salle fermée : `/api/s/CODE/etat` rend
+  `T_INACTIF` 2 h sans POST (le sondage ne compte pas), noms filtrés (`nom_grossier`). Salle fermée : `/api/s/CODE/etat` (et le flux) rend
   `{"ferme": true}` et les pages vont à l'accueil. QR code : `QUIZ_URL_PUBLIQUE`, sinon `RAILWAY_PUBLIC_DOMAIN`, sinon Host.
   Déploiement préparé, PAS fait : `railway.json`, `Procfile`, `.railwayignore`, `outils/en-ligne.md`. lanceur.py force le local.
   Testé : `outils/test_salles.py` + deux salles en même temps dans Chromium headless (télé + 2-3 téléphones chacune), pas en vrai.
@@ -251,6 +251,44 @@ Fait et testé en simulation (parties complètes sans erreur, jamais sur de vrai
     comportement robot. En simulation : fort ≈ 7300 points en fin de partie, moyen ≈ 4300, nul ≈ 3000.
   - Badge « Points ×N » et « PAS DE VOTE » de l'intro : dessinés sur l'écran géant (`opts.badge` de `P.ecran`), plus en HTML flottant.
   - `outils/simulation.py 1` dure maintenant environ 20 min (parties avec robots en plus).
+
+## État poussé (branche etat-pousse, 20 décembre 2026)
+Avant : la télé sondait `/api/etat` toutes les 400 ms, les téléphones toutes les 500 ms, et le temps du jeu n'avançait qu'au fil
+de ces requêtes (`avancer()`). Maintenant, les deux modes (local, exe, en ligne) :
+- `GET /api/flux` (en ligne `/api/s/CODE/flux`, `ROUTES_LECTURE` = etat + flux ; jeton du téléphone en paramètre comme pour
+  `etat`) : Server-Sent Events, l'état complet (le MÊME objet que /etat, fabriqué par `Requete._etat`) dès qu'il change, plus un
+  battement « : ping » + état toutes les `T_BATTEMENT` = 2 s. En-têtes `Cache-Control: no-cache`, `X-Accel-Buffering: no`.
+- `Diffusion` par jeu (dans `DIFFUSIONS`) : tant qu'un flux est ouvert, un fil `_minuteur` appelle `avancer()` toutes les
+  `T_TIC_FLUX` = 50 ms et compare l'état public sérialisé sans `maintenant` (`signature`) ; changé → version + 1 et
+  `notify_all` sur une `Condition` construite sur `jeu.verrou`. `_action` (chaque POST) réveille aussi tout de suite
+  (`reveiller`). Chaque flux recalcule alors SON état et ne l'envoie que s'il diffère. Le minuteur s'arrête avec le dernier
+  flux. Jamais d'écriture sur la connexion en tenant le verrou du jeu.
+- Plafonds : `MAX_FLUX_JEU` = 30 par jeu, `MAX_FLUX` = 400 en tout ; au-delà 503 et la page sonde. Connexion fermée : vue à
+  chaque tour (`_raccroche`, ≤ 0,5 s) ; connexion morte : écriture bloquée 10 s ou, sous Linux, 20 s sans accusé (`TCP_USER_TIMEOUT`).
+- En ligne : le flux vérifie toutes les 0,5 s que sa salle existe encore (`SALLES.trouver(code) is salle`), sinon il envoie
+  `{"ferme": true}` et se termine ; il ne touche JAMAIS `Salle.vu` (un flux ouvert ne garde pas une salle inactive en vie,
+  `T_INACTIF` ne compte que les POST). « supprimer » réveille ses flux tout de suite. Salle inconnue : `{"ferme": true}` aussi.
+- Pages (`ecran.html`, `telephone.html`, autour de `sonder`) : `recevoir(e)` commun au flux et au sondage. `sonder()` ne fait
+  rien tant que le flux a livré un état depuis moins de `T_FLUX_MUET` = 5 s ; le minuteur de la page (400 / 500 ms) réaffiche
+  alors le dernier état (avec `etat.maintenant` remis à l'heure), comme avant. Flux refusé, coupé ou muet → sondage, nouvel essai
+  du flux après 2 s puis de plus en plus tard (30 s au plus). Le téléphone rouvre son flux quand son jeton change.
+- `duree_voix` est mise en cache (`lru_cache`) : elle parcourait web/voix/index.json à chaque appel et `etat()` prenait 7 ms
+  (0,14 ms maintenant). Si les voix sont refaites, il faut de toute façon relancer server.py.
+- Tests : `python3 outils/test_flux.py` (flux, < 150 ms après un POST ou une fin de phase, battement, plafonds, minuteur arrêté,
+  salle inconnue / expirée / fermée). Côté serveur : 1 à 4 ms après un POST, 30 à 40 ms après une fin de phase.
+  Mesuré dans Chromium headless (partie de 2 manches × 2 questions, machine chargée, rendu 3D logiciel) : requêtes /etat
+  pendant la partie, avant 474 par minute en local (télé + 3 téléphones) et 651 en ligne (2 salles, télé + 2 téléphones),
+  après 0 (une connexion de flux par page) ; délai médian fin de phase → état reçu par la télé, avant 340 à 505 ms, après
+  16 à 170 ms. Le 90ᵉ centile reste haut (avant 1,6 à 4 s, après 1 à 2 s) : décomposé à la réception, la part serveur
+  (`maintenant - debut`) ne dépasse jamais 6 ms, le reste (300 à 800 ms) tombe aux changements d'écran lourds (ouverture,
+  intro, intermède, pause, trophées) : la page est occupée (rendu 3D logiciel, machine chargée à plus de 20 sur 6 cœurs).
+  Coupure du flux en pleine partie (proxy) : la télé sonde puis reprend le flux 2 s après ; flux muet : la télé reste figée
+  jusqu'à 5 s, sonde, puis le flux revient. Parties allées au bout ; une partie en ligne a eu 2 erreurs console « voix
+  illisible … délai dépassé » (son.js, machine surchargée), pas les autres. `salles.js` (scénario « intrus ») échoue au
+  chargement de la télé de l'intrus, avec ou sans cette branche : pas lié au flux.
+- Fragile : en HTTP/1.1, un navigateur n'ouvre que 6 connexions par adresse et chaque flux en garde une (plusieurs onglets du
+  jeu dans un même navigateur, /demo, chargement des voix) ; derrière Railway, la mise en tampon et la durée maximale d'une
+  requête n'ont pas été essayées en vrai (le chien de garde de 5 s et la reconnexion couvrent ces cas, au prix du sondage).
 
 ## Jusqu'à 20 joueurs (branche palier-20, 20 décembre 2026 ; docs/idees/grand-groupe.md)
 Fait par un agent, testé par simulation, tests unitaires et Chromium headless (captures à 8, 12 et 20), PAS en vrai.
