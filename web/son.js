@@ -61,24 +61,45 @@ const Son = (() => {
   // Clé d'un fichier : 'v:<voix>' ou 's:<son>'.
   const adresse = k => (k[0] === 'v' ? '/web/voix/' : '/web/sons/') + k.slice(2) + '.mp3';
   const octets = {}, enVol = {}, essais = {};
-  let aCharger = [], nFond = 0, nUrgents = 0, total = 0, faits = 0, lance = false;
-  // Ordre : ce qui sert dès l'accueil et le générique, puis les petits effets, les règles et annonces, puis le reste.
-  function rang(k) {
-    if (k === 's:musique_attente' || k === 's:brouhaha') return 0;
-    if (/^s:(ding|applaudissements_court)/.test(k) || /^v:lobby\./.test(k)) return 1;
-    if (k === 's:musique_generique') return 2;
-    if (/^v:ouverture\./.test(k)) return 3;
-    if (k[0] === 's' && k.indexOf('s:musique_') !== 0) return 4;
-    if (/^s:musique_(entracte|reflexion)$/.test(k) || /^v:(intro|regle|vote|annonce|question|reveal|commentaire)\./.test(k)) return 5;
-    return 6;
+  let aCharger = [], nFond = 0, nUrgents = 0, lance = false;
+  const suivis = {};   // fichiers confiés au préchargement (pour la jauge)
+  // LA liste des fichiers à précharger, dans l'ordre : c'est la seule fonction à remplacer pour précharger autrement
+  // (par exemple seulement la prochaine variante de chaque réplique). Par défaut : tout, ce qui sert dès l'accueil et le
+  // générique d'abord, puis les petits effets, les règles et annonces, puis le reste.
+  function listeParDefaut() {
+    const rang = k => {
+      if (k === 's:musique_attente' || k === 's:brouhaha') return 0;
+      if (/^s:(ding|applaudissements_court)/.test(k) || /^v:lobby\./.test(k)) return 1;
+      if (k === 's:musique_generique') return 2;
+      if (/^v:ouverture\./.test(k)) return 3;
+      if (k[0] === 's' && k.indexOf('s:musique_') !== 0) return 4;
+      if (/^s:musique_(entracte|reflexion)$/.test(k) || /^v:(intro|regle|vote|annonce|question|reveal|commentaire)\./.test(k)) return 5;
+      return 6;
+    };
+    const cles = Object.keys(sons).map(n => 's:' + n).concat(Object.keys(voix).map(i => 'v:' + i));
+    return cles.map((k, i) => [rang(k), i, k]).sort((a, b) => a[0] - b[0] || a[1] - b[1]).map(x => x[2]);
   }
+  // Ajoute des fichiers au préchargement (clés 'v:<voix>' ou 's:<son>', dans l'ordre voulu) ; appelable plusieurs fois au fil
+  // de la partie. `devant` : ils passent avant ce qui attend déjà. Les fichiers déjà là ou déjà demandés sont ignorés.
+  // Ce qui n'est pas préchargé reste chargé à la demande, en priorité, au moment de le jouer.
+  api.precharger = function (liste, devant) {
+    const vus = {}, nouv = (liste || []).filter(k => {
+      if (vus[k] || !/^[vs]:/.test(k) || (nIndex >= 2 && (k[0] === 'v' ? voix : sons)[k.slice(2)] === undefined)) return false;   // inconnu des index
+      vus[k] = suivis[k] = 1;
+      if (octets[k] || enVol[k]) return false;
+      if (aCharger.indexOf(k) >= 0) { if (!devant) return false; aCharger.splice(aCharger.indexOf(k), 1); }
+      return true;
+    });
+    aCharger = devant ? nouv.concat(aCharger) : aCharger.concat(nouv);
+    majJauge(); pompe();
+  };
+  // Dès que le son est voulu et les index lus : la liste de départ. Remplaçable (Son.listePrechargement = () => [...]) avant
+  // que le son soit activé ; renvoyer [] puis appeler Son.precharger(...) au fil de la partie marche aussi.
+  api.listePrechargement = listeParDefaut;
   function prechargement() {
     if (lance || !voulu || nIndex < 2) return;
     lance = true;
-    const cles = Object.keys(sons).map(n => 's:' + n).concat(Object.keys(voix).map(i => 'v:' + i));
-    aCharger = cles.map((k, i) => [rang(k), i, k]).sort((a, b) => a[0] - b[0] || a[1] - b[1]).map(x => x[2]).filter(k => !octets[k]);
-    total = cles.length; faits = total - aCharger.length;
-    majJauge(); pompe();
+    api.precharger(api.listePrechargement());
   }
   function pompe() {
     // Un fichier demandé pour jouer tout de suite passe avant : pas de nouveau téléchargement de fond pendant ce temps.
@@ -101,11 +122,10 @@ const Son = (() => {
     if (urgent) nUrgents++; else nFond++;
     const fini = () => { delete enVol[k]; if (urgent) nUrgents--; else nFond--; majJauge(); pompe(); };
     const p = enVol[k] = fetch(adresse(k)).then(r => { if (!r.ok) throw new Error('HTTP ' + r.status); return r.arrayBuffer(); })
-      .then(b => { octets[k] = b; faits++; fini(); return b; }, e => {
+      .then(b => { octets[k] = b; fini(); return b; }, e => {
         fini();
         // En fond, un échec n'est pas grave : on réessaie plus tard, sans bruit (le fichier sera redemandé s'il faut le jouer).
-        if (!urgent && (essais[k] = (essais[k] || 0) + 1) >= 3) faits++;   // abandonné en fond : la jauge ne reste pas bloquée
-        else if (!urgent) setTimeout(() => { if (!octets[k] && aCharger.indexOf(k) < 0) { aCharger.push(k); pompe(); } }, 3000);
+        if (!urgent && (essais[k] = (essais[k] || 0) + 1) < 3) setTimeout(() => { if (!octets[k] && aCharger.indexOf(k) < 0) { aCharger.push(k); pompe(); } }, 3000);
         throw e;
       });
     return p;
@@ -114,7 +134,9 @@ const Son = (() => {
   // ───────── la jauge (télé, à l'accueil seulement) ─────────
   let jaugeVoulue = false, jaugeEl = null;
   function majJauge() {
-    const voir = jaugeVoulue && voulu && lance && total > 0 && faits < total;
+    let total = 0, faits = 0;
+    for (const k in suivis) { total++; if (octets[k] || essais[k] >= 3) faits++; }   // abandonné en fond : compté, la jauge ne reste pas bloquée
+    const voir = jaugeVoulue && voulu && total > 0 && faits < total;
     if (!jaugeEl) {
       if (!voir || !document.body) return;
       jaugeEl = document.createElement('div'); jaugeEl.id = 'jaugeSon';
@@ -138,8 +160,10 @@ const Son = (() => {
     const d = decodes[k];
     if (d) { d.vu = ++horloge; return Promise.resolve(d.buf); }
     if (enDecodage[k]) return enDecodage[k];
-    return (enDecodage[k] = telecharger(k, true).then(decoder).then(buf => {
+    let t0 = 0;
+    return (enDecodage[k] = telecharger(k, true).then(b => { t0 = maintenant(); return decoder(b); }).then(buf => {
       delete enDecodage[k];
+      if (api.trace) api.trace('decode', { src: adresse(k), ms: Math.round(maintenant() - t0) });
       const taille = buf.length * buf.numberOfChannels * 4;
       decodes[k] = { buf, taille, vu: ++horloge }; tailleDecodes += taille;
       while (tailleDecodes > BUDGET_DECODE) {   // on oublie les plus anciens (le son en cours reste joué : la source le garde)
