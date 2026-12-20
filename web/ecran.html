@@ -427,13 +427,27 @@ let demandees = {}, choisies = {}, usage = {};
 const cleEcran = () => cle;
 // 3 = à dire absolument, 1 = pour meubler (jamais si une autre réplique est en cours), 2 = le reste.
 const PRIORITES = [[/^(ouverture|reveal|menteur|qui|pesee|scores|final|intro|regle|annonce|vedette|impose|blague|intermede|prix|trophee|pause|vote\.debut|vote\.double|vote\.clos|vote\.egalite|theme\.choisi|panne)/, 3], [/^(commentaire|question\.(?!presse|complet))/, 1]];
-function variante(c, g) {
-  const k = c + '|' + g, n = (REPLIQUES[c] || [c]).length;
-  if (choisies[k] === undefined) {
-    const u = usage[c] = usage[c] || new Array(n).fill(0), min = Math.min(...u);
-    const libres = u.map((x, i) => x === min ? i : -1).filter(i => i >= 0);
-    choisies[k] = libres[Math.abs(g | 0) % libres.length]; u[choisies[k]]++;
+// La variante est choisie parmi les moins entendues. Le tirage est fait D'AVANCE (`prochaines`) : c'est la variante qui sera dite
+// que l'on précharge (préchargement ciblé, voir prechargerVoix plus bas).
+let prochaines = {};
+function tirage(c, k) {   // les k prochaines variantes de la réplique c (indices), tirées d'avance et gardées tant qu'elles restent valables
+  const n = (REPLIQUES[c] || [c]).length, u = (usage[c] || new Array(n).fill(0)).slice(), out = [];
+  for (const i of prochaines[c] || []) { if (u[i] !== Math.min(...u)) break; out.push(i); u[i]++; }
+  while (out.length < k) {
+    const min = Math.min(...u), libres = u.map((x, i) => x === min ? i : -1).filter(i => i >= 0), i = libres[Math.floor(Math.random() * libres.length)];
+    out.push(i); u[i]++;
   }
+  return (prochaines[c] = out);
+}
+function utiliser(c, i) {   // la variante i de c vient d'être choisie : la suivante part en préchargement
+  const n = (REPLIQUES[c] || [c]).length;
+  (usage[c] = usage[c] || new Array(n).fill(0))[i]++;
+  if ((prochaines[c] || [])[0] === i) prochaines[c].shift();
+  Son.precharger(tirage(c, 1).map(j => c + '.' + (j + 1)).filter(id => Son.duree(id) > 0).map(id => 'v:' + id), true);
+}
+function variante(c, g) {
+  const k = c + '|' + g;
+  if (choisies[k] === undefined) { choisies[k] = tirage(c, 1)[0]; utiliser(c, choisies[k]); }
   return choisies[k];
 }
 function dire(c, g, qui) {
@@ -460,9 +474,98 @@ function meubler(familles, reste) {
     ok = v.map((_, i) => i).filter(i => Son.aVoix(c + '.' + (i + 1)) && Son.duree(c + '.' + (i + 1)) + 1.2 <= reste);   // celles qui tiennent dans le temps restant
   }
   if (!ok.length) return;
-  const min = Math.min(...ok.map(i => u[i])), libres = ok.filter(i => u[i] === min), g = 1000 + nMeuble++;
-  choisies[c + '|' + g] = libres[Math.floor(Math.random() * libres.length)]; u[choisies[c + '|' + g]]++;
+  const min = Math.min(...ok.map(i => u[i])), libres = ok.filter(i => u[i] === min), g = 1000 + nMeuble++, p = tirage(c, 1)[0];
+  choisies[c + '|' + g] = libres.indexOf(p) >= 0 ? p : libres[Math.floor(Math.random() * libres.length)];   // de préférence celle préchargée
+  utiliser(c, choisies[c + '|' + g]);
   dire(c, g);
+}
+
+// ───────── préchargement ciblé des voix ─────────
+// Au lieu de télécharger les 416 voix (~20 Mo), on ne précharge que la PROCHAINE variante des répliques qui peuvent servir
+// bientôt, d'après la phase, la manche, le nombre de joueurs et les réglages ; la liste est recalculée à chaque écran.
+// Une réplique oubliée ici n'est pas perdue : son.js la charge à la demande, en priorité (juste un peu plus tard).
+const VOIX_COURANTES = ['annonce.question', 'annonce.premiere', 'annonce.derniere', 'question.complet', 'question.presse', 'commentaire', 'commentaire.choix',
+  'commentaire.attente', 'reveal.personne', 'reveal.tous', 'reveal.certains', 'reveal.unSeul'];
+const VOIX_FIN_MANCHE = ['vedette', 'scores.milieu', 'scores.avantFinale', 'scores.fin', 'pause', 'blague', 'intermede.licorne', 'intermede.chaton',
+  'intermede.premier', 'vote.debut', 'vote.clos', 'vote.egalite', 'vote.double', 'impose'];
+// Les répliques propres à une manche : intro.X, regle.X, question.X, X.…, et les reveal.Xtruc (« reveal.chronoTous »…).
+function voixManche(t) {
+  const d = [];
+  Object.keys(REPLIQUES).forEach(c => {
+    const s = c.split('.');
+    if (s.some((x, i) => x === t || (i > 0 && x.indexOf(t) === 0 && /[A-Z]/.test(x[t.length] || '')))) d.push(c);
+  });
+  if (t === 'roi') d.push('reveal.equipe', 'theme.roi', 'theme.choisi');
+  if (t === 'carte') d.push('theme.attente', 'theme.choisi');
+  if (t === 'menteur') d.push('annonce.ecrire', 'annonce.voter', 'annonce.ecrireCourt', 'annonce.voterCourt', 'question.ecrire');
+  return d;
+}
+let sigPrecharge = '';
+function prechargerVoix() {
+  if (!etat || !Son.duree('lobby.vide.1')) return;   // index des voix pas encore lu
+  const p = etat.phase, n = nJ(), m = etat.manche, expl = !etat.config || etat.config.explications !== false;
+  const v = etat.vote, cands = v && v.candidats ? v.candidats.map(x => x.id) : [];
+  const sig = [cle, n, expl, cands.join(',')].join('|');
+  if (sig === sigPrecharge) return;
+  sigPrecharge = sig;
+  const f = ['panne'], fin = m && m.numero >= m.total, avantFinale = m && m.numero === m.total - 1;   // panne : dite quand le serveur ne répond plus
+  const ouverture = () => {
+    f.push('ouverture.voixoff', 'ouverture.nom', 'ouverture.merci', 'ouverture.bienvenue', 'ouverture.candidats');
+    f.push(['ouverture.presentation', Math.max(1, Math.min(n, seuil('presentes')))]);
+    if (n > seuil('salon')) f.push('ouverture.tribune');
+    if (!avec3D) f.push('ouverture.sans3d');
+    f.push('ouverture.programme', 'ouverture.prets');
+  };
+  const manche = t => { f.push('intro.' + t); if (expl) f.push('regle.' + t); voixManche(t).forEach(c => f.push(c)); };
+  const prix = () => {
+    f.push('prix.debut');
+    for (let k = Math.min(n, 3); k >= 1; k--) f.push('prix.annonce.' + k, 'prix.' + k);
+    if (n === 4) f.push('prix.annonce.4', 'prix.4');
+    if (n >= 5) f.push('prix.annonce.pied', 'prix.pied.' + Math.min(3, n - 3));
+    f.push('prix.coupe', 'prix.classement', 'trophees.debut');
+    Object.keys(REPLIQUES).filter(c => c.indexOf('trophee.') === 0).forEach(c => f.push(c));
+    f.push('final');
+  };
+  const holdup = () => { if (n >= 3 && etat.config && etat.config.manches >= 4) Object.keys(REPLIQUES).filter(c => c.indexOf('holdup.') === 0).forEach(c => f.push(c)); };
+  if (p === 'lobby' || p === 'ouverture') {
+    if (p === 'lobby') f.push('lobby.vide', 'lobby.arrivee');
+    ouverture(); manche('qcm'); VOIX_COURANTES.forEach(c => f.push(c));   // la première manche est toujours un QCM
+    f.push('vote.debut', 'scores.milieu', 'vedette', 'pause');
+  } else if (p === 'vote') {
+    f.push('vote.debut', 'vote.double', 'vote.clos', 'vote.egalite', 'impose', 'commentaire.attente');
+    cands.forEach(t => { f.push('intro.' + t); if (expl) f.push('regle.' + t); });
+    cands.forEach(t => voixManche(t).forEach(c => f.push(c)));
+  } else if (['prix', 'trophees', 'final'].indexOf(p) >= 0) prix();
+  else if (m && ['intro', 'theme', 'annonce', 'ecrire', 'question', 'reveal'].indexOf(p) >= 0) {
+    if (p === 'intro') f.push('vote.clos', 'vote.egalite', 'impose');
+    manche(m.type); VOIX_COURANTES.forEach(c => f.push(c));
+    VOIX_FIN_MANCHE.forEach(c => f.push(c)); if (fin) prix(); else holdup();
+  } else {   // vedette, scores, pause, intermède, Hold-up
+    VOIX_FIN_MANCHE.forEach(c => f.push(c)); holdup();
+    if (fin) prix();
+    if (avantFinale) manche('pesee');   // la finale est toujours La Pesée
+    else if (!fin) Object.keys(REPLIQUES).filter(c => /^intro\.[a-z]+$/.test(c)).forEach(c => f.push(c));   // manche imposée : connue seulement à son intro
+  }
+  const tiers = n >= 6, duo = n >= 4 && n % 2 === 0, vus = {}, ids = [];
+  f.forEach(x => {
+    const c = Array.isArray(x) ? x[0] : x, k = Array.isArray(x) ? x[1] : /^(commentaire|annonce\.question|question\.(complet|presse)|lobby\.arrivee)$/.test(c) ? 2 : 1;
+    if (vus[c] || !REPLIQUES[c]) return;
+    vus[c] = 1;
+    if (/Tiers$/.test(c) && !tiers) return;   // plusieurs rois, duels parallèles : seulement à 6 joueurs et plus
+    if (/(^|\.)duo/.test(c) && !duo) return;    // En duo : nombre pair, 4 au moins
+    tirage(c, k).forEach(i => { const id = c + '.' + (i + 1); if (Son.duree(id) > 0) ids.push('v:' + id); });
+  });
+  Son.precharger(ids, true);
+  // Décodés d'avance : ce qui va presque sûrement suivre sur cet écran (le décodage prend du temps sur une petite machine).
+  const id = c => REPLIQUES[c] ? 'v:' + c + '.' + (tirage(c, 1)[0] + 1) : '';
+  let prep = [];
+  if (p === 'lobby') prep = ['s:musique_generique'].concat(['ouverture.voixoff', 'ouverture.nom', 'ouverture.merci', 'ouverture.bienvenue', 'ouverture.candidats'].map(id));
+  else if (p === 'ouverture') prep = tirage('ouverture.presentation', Math.max(1, Math.min(n, seuil('presentes')))).map(i => 'v:ouverture.presentation.' + (i + 1))
+    .concat(['ouverture.programme', 'ouverture.prets', 'intro.qcm'].concat(expl ? ['regle.qcm'] : []).map(id));
+  else if (p === 'intro' && m) prep = (expl ? ['regle.' + m.type] : []).concat(['annonce.premiere']).map(id);
+  else if (p === 'prix') prep = ids.filter(k => /^v:prix\./.test(k));
+  else if (p === 'trophees') prep = ((etat.trophees || {}).liste || []).map(x => id('trophee.' + x.cle)).concat([id('final')]);
+  Son.preparer(prep.filter(k => k && (k[0] === 's' || Son.duree(k.slice(2)) > 0)));
 }
 
 // ───────── le plateau 3D, le son et le générique ─────────
@@ -481,7 +584,7 @@ function reglerSon(oui) {
   sonVoulu = oui;
   try { localStorage.setItem('quiz.son', oui ? '1' : '0'); } catch (e) {}
   if (oui && !Son.actif) { Son.activer(); demandees = {}; }   // la réplique affichée est redite, cette fois avec la voix
-  if (!oui && Son.actif) Son.desactiver();
+  if (!oui) Son.desactiver();   // même si le navigateur n'a pas encore laissé partir le son : il ne doit plus partir
   majMenu();
   if (etat) afficher();
 }
@@ -497,12 +600,13 @@ function majMenu() {
 const premierGeste = () => { if (sonVoulu && !Son.actif) reglerSon(true); };
 document.addEventListener('pointerdown', premierGeste, true);
 document.addEventListener('keydown', premierGeste, true);
-// Si le navigateur autorise déjà le son sans clic (lancé par l'exécutable, ou site déjà fréquenté), on l'active tout de suite :
-// un blanc de 10 ms qui se lit sans erreur suffit à le savoir.
-if (sonVoulu) {
-  const essai = new Audio('data:audio/wav;base64,UklGRnQAAABXQVZFZm10IBAAAAABAAEAQB8AAEAfAAABAAgAZGF0YVAAAACAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgA==');
-  essai.play().then(() => { if (sonVoulu && !Son.actif) reglerSon(true); }).catch(() => {});
-}
+// Son.actif n'est vrai que lorsque le navigateur laisse vraiment sortir le son : quand cela change (premier clic, son autorisé
+// d'emblée par l'exécutable ou après un clic sur l'accueil du site), la réplique affichée est redite, cette fois avec la voix.
+Son.surEtat = () => { demandees = {}; majMenu(); if (etat) afficher(); };
+// Le son est voulu : le préchargement des voix commence tout de suite, et le son part sans clic si le navigateur l'autorise.
+// Préchargement : les bruitages et musiques en entier, les voix au fil de la partie (prechargerVoix, la prochaine variante seulement).
+Son.listePrechargement = Son.listeSons;
+if (sonVoulu) Son.activer();
 document.getElementById('roue').onclick = () => { document.getElementById('menu').classList.toggle('ouvert'); majMenu(); };
 document.getElementById('mFermer').onclick = () => document.getElementById('menu').classList.remove('ouvert');
 document.getElementById('mSon').onclick = () => reglerSon(!sonVoulu);
@@ -531,6 +635,7 @@ let generiqueFini = false;
 function ambiance() {
   const p = etat.phase, type = etat.manche ? etat.manche.type : '';
   Son.brouhaha(p === 'lobby');
+  Son.jauge(p === 'lobby');   // « Chargement du son… x % », discret, seulement à l'accueil
   if (p === 'ouverture') {
     // la fanfare du générique (9 s dans le fichier) doit tomber sur l'annonce du nom (T1 = 8,2 s)
     if (!generiqueFini) Son.musique('generique', { boucle: false, depart: 1 + Math.max(0, tempsJeu()), surFin: () => { generiqueFini = true; } });
@@ -1588,10 +1693,11 @@ function afficher() {
   const k = [etat.phase, m ? m.numero + '.' + m.i_q : '', etat.adresse, etat.vote ? etat.vote.numero : ''].join('/');
   const v = VUES[etat.phase];
   majBandeau();
-  if (k !== cle) { if (etat.phase !== cle.split('/')[0]) { faits = {}; if (etat.phase === 'lobby') { choisies = {}; usage = {}; demandees = {}; } } cle = k; vue.className = 'p-' + (etat.phase === 'pause' ? 'scores' : etat.phase); v[0](); } else if (v[1]) v[1]();
+  if (k !== cle) { if (etat.phase !== cle.split('/')[0]) { faits = {}; if (etat.phase === 'lobby') { choisies = {}; usage = {}; demandees = {}; prochaines = {}; } } cle = k; vue.className = 'p-' + (etat.phase === 'pause' ? 'scores' : etat.phase); v[0](); } else if (v[1]) v[1]();
   majLecture();
   majMode();
   ambiance();
+  prechargerVoix();
 }
 let enPanne = false;
 function recevoir(e) {

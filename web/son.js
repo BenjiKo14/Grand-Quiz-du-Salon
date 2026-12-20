@@ -1,68 +1,351 @@
 // Le son du show : la voix du présentateur, la musique de fond et les réactions du public.
-// Tout est lu depuis des fichiers locaux (web/voix/, web/sons/) : rien ne dépend d'internet.
-// Tant que personne n'a cliqué sur « Activer le son », rien ne joue et les sous-titres
+// Tout est lu depuis des fichiers du serveur du jeu (web/voix/, web/sons/) : rien ne dépend d'internet.
+// Tant que le navigateur n'a pas autorisé le son (premier clic), rien ne joue et les sous-titres
 // s'affichent tout de suite, comme avant.
+//
+// Moteur (décembre 2026, pour le jeu en ligne et les navigateurs de télé) :
+// - dès que le son est voulu (activer), TOUS les fichiers sont téléchargés en tâche de fond, 4 à la fois, ceux du début
+//   de partie d'abord (jauge « Chargement du son… » sur la télé à l'accueil). Un fichier demandé avant d'être arrivé
+//   est téléchargé tout de suite, en priorité : le jeu n'attend jamais le préchargement ;
+// - un seul AudioContext (Web Audio) pour tout : voix, effets, musiques. Les fichiers restent compressés en mémoire
+//   (ArrayBuffer, ~25 Mo) et ne sont décodés qu'au moment de jouer ; les derniers décodés sont gardés (cache LRU borné) ;
+// - le contexte n'est repris (resume) que sur un geste : `actif` est vrai seulement quand il tourne vraiment, et
+//   `surEtat` prévient l'écran quand cela change ;
+// - sans Web Audio : repli sur des éléments <audio>, nourris par les fichiers déjà téléchargés.
 'use strict';
 const Son = (() => {
   const VOL = { musique: 0.42, sousLaVoix: 0.12, brouhaha: 0.45 };
-  let actif = false, voix = {}, sons = {};
-  const charger = (url, fn) => fetch(url).then(r => { if (!r.ok) throw new Error('HTTP ' + r.status); return r.json(); }).then(fn)
+  const PARALLELE = 4;                 // téléchargements de fond simultanés
+  const BUDGET_DECODE = 64e6;          // octets de son décodé gardés en cache (PCM float32 ; le générique seul en fait ~29)
+  const T_CHARGEMENT = 12000;          // une voix pas arrivée au bout de 12 s : sous-titre seul
+  const RETARD_EFFET = 2500;           // un bruitage qui arrive avec plus de 2,5 s de retard ne sert plus à rien
+  const BLANC = 'data:audio/wav;base64,UklGRnQAAABXQVZFZm10IBAAAAABAAEAQB8AAEAfAAABAAgAZGF0YVAAAACAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgA==';
+  const api = { surDebut: () => {}, surFin: () => {}, surEtat: () => {}, trace: null };
+  const maintenant = () => performance.now();
+  const borne = v => Math.max(0, Math.min(1, v));
+  let voulu = false, voix = {}, sons = {}, nIndex = 0;
+  const charger = (url, fn) => fetch(url).then(r => { if (!r.ok) throw new Error('HTTP ' + r.status); return r.json(); })
+    .then(d => { fn(d); nIndex++; prechargement(); })
     .catch(e => console.error('Son : ' + url + ' illisible, le jeu restera muet (' + e.message + ')'));
   // index.json : { identifiant: durée en secondes } (une simple liste d'identifiants est aussi acceptée)
   charger('/web/voix/index.json', d => { voix = Array.isArray(d) ? Object.fromEntries(d.map(i => [i, 4])) : d || {}; });
   charger('/web/sons/index.json', d => { sons = d || {}; });
 
+  // ───────── le contexte audio ─────────
+  const AC = window.AudioContext || window.webkitAudioContext;
+  let ctx = null, sortie = null, debloque = false, etaitActif = false;
+  function contexte() {
+    if (ctx || !AC) return ctx;
+    try { ctx = new AC(); sortie = ctx.createGain(); sortie.connect(ctx.destination); ctx.onstatechange = changement; }
+    catch (e) { ctx = null; console.warn('Son : Web Audio indisponible, repli sur les éléments audio', e && e.message); }
+    return ctx;
+  }
+  const enMarche = () => ctx ? ctx.state === 'running' : debloque;
+  function changement() {
+    const a = api.actif;
+    majJauge();
+    if (a === etaitActif) return;
+    etaitActif = a;
+    try { api.surEtat(a); } catch (e) { console.error(e); }
+  }
+  // Les navigateurs ne laissent démarrer le son qu'après un geste : on (re)prend le contexte à chaque geste, tant qu'il ne tourne pas.
+  function reveiller() {
+    if (!voulu) return;
+    const c = contexte();
+    if (c) { if (c.state !== 'running' && c.resume) { try { c.resume().then(changement, () => {}); } catch (e) {} } return; }
+    if (!debloque) { try { new Audio(BLANC).play().then(() => { debloque = true; changement(); }, () => {}); } catch (e) {} }
+  }
+  ['pointerdown', 'pointerup', 'touchend', 'keydown', 'click'].forEach(t => document.addEventListener(t, reveiller, true));
+
+  // ───────── le préchargement ─────────
+  // Clé d'un fichier : 'v:<voix>' ou 's:<son>'.
+  const adresse = k => (k[0] === 'v' ? '/web/voix/' : '/web/sons/') + k.slice(2) + '.mp3';
+  const octets = {}, enVol = {}, essais = {};
+  let aCharger = [], nFond = 0, nUrgents = 0, lance = false;
+  const suivis = {};   // fichiers confiés au préchargement (pour la jauge)
+  // LA liste des fichiers à précharger, dans l'ordre : c'est la seule fonction à remplacer pour précharger autrement
+  // (par exemple seulement la prochaine variante de chaque réplique). Par défaut : tout, ce qui sert dès l'accueil et le
+  // générique d'abord, puis les petits effets, les règles et annonces, puis le reste.
+  function listeParDefaut() {
+    const rang = k => {
+      if (k === 's:musique_attente' || k === 's:brouhaha') return 0;
+      if (/^s:(ding|applaudissements_court)/.test(k) || /^v:lobby\./.test(k)) return 1;
+      if (k === 's:musique_generique') return 2;
+      if (/^v:ouverture\./.test(k)) return 3;
+      if (k[0] === 's' && k.indexOf('s:musique_') !== 0) return 4;
+      if (/^s:musique_(entracte|reflexion)$/.test(k) || /^v:(intro|regle|vote|annonce|question|reveal|commentaire)\./.test(k)) return 5;
+      return 6;
+    };
+    const cles = Object.keys(sons).map(n => 's:' + n).concat(Object.keys(voix).map(i => 'v:' + i));
+    return cles.map((k, i) => [rang(k), i, k]).sort((a, b) => a[0] - b[0] || a[1] - b[1]).map(x => x[2]);
+  }
+  // Ajoute des fichiers au préchargement (clés 'v:<voix>' ou 's:<son>', dans l'ordre voulu) ; appelable plusieurs fois au fil
+  // de la partie. `devant` : ils passent avant ce qui attend déjà. Les fichiers déjà là ou déjà demandés sont ignorés.
+  // Ce qui n'est pas préchargé reste chargé à la demande, en priorité, au moment de le jouer.
+  api.precharger = function (liste, devant) {
+    const vus = {}, nouv = (liste || []).filter(k => {
+      if (vus[k] || !/^[vs]:/.test(k) || (nIndex >= 2 && (k[0] === 'v' ? voix : sons)[k.slice(2)] === undefined)) return false;   // inconnu des index
+      vus[k] = suivis[k] = 1;
+      if (octets[k] || enVol[k]) return false;
+      if (aCharger.indexOf(k) >= 0) { if (!devant) return false; aCharger.splice(aCharger.indexOf(k), 1); }
+      return true;
+    });
+    aCharger = devant ? nouv.concat(aCharger) : aCharger.concat(nouv);
+    majJauge(); pompe();
+  };
+  // Dès que le son est voulu et les index lus : la liste de départ. Remplaçable (Son.listePrechargement = () => [...]) avant
+  // que le son soit activé ; renvoyer [] puis appeler Son.precharger(...) au fil de la partie marche aussi.
+  api.listePrechargement = listeParDefaut;
+  // Les bruitages et musiques seulement (~6 Mo), dans le même ordre : pour qui précharge les voix lui-même (ecran.html).
+  api.listeSons = () => listeParDefaut().filter(k => k[0] === 's');
+  function prechargement() {
+    if (lance || !voulu || nIndex < 2) return;
+    lance = true;
+    api.precharger(api.listePrechargement());
+  }
+  function pompe() {
+    // Un fichier demandé pour jouer tout de suite passe avant : pas de nouveau téléchargement de fond pendant ce temps.
+    while (voulu && nUrgents === 0 && nFond < PARALLELE && aCharger.length) telecharger(aCharger.shift(), false).catch(() => {});
+  }
+  // Une voix d'une famille (« prix », « trophee »…) est demandée avant d'être arrivée : les autres variantes de la même
+  // famille passent en tête du préchargement, elles vont sûrement suivre.
+  function promouvoir(k) {
+    if (k[0] !== 'v') return;
+    const fam = k.split('.')[0] + '.', devant = aCharger.filter(c => c.indexOf(fam) === 0);
+    if (devant.length) aCharger = devant.concat(aCharger.filter(c => c.indexOf(fam) !== 0));
+  }
+  // → Promise<ArrayBuffer>. `urgent` : il faut le jouer maintenant.
+  function telecharger(k, urgent) {
+    if (octets[k]) return Promise.resolve(octets[k]);
+    if (urgent) promouvoir(k);
+    if (enVol[k]) return enVol[k];
+    const i = aCharger.indexOf(k);
+    if (i >= 0) aCharger.splice(i, 1);
+    if (urgent) nUrgents++; else nFond++;
+    const fini = () => { delete enVol[k]; if (urgent) nUrgents--; else nFond--; majJauge(); pompe(); };
+    const p = enVol[k] = fetch(adresse(k)).then(r => { if (!r.ok) throw new Error('HTTP ' + r.status); return r.arrayBuffer(); })
+      .then(b => { octets[k] = b; fini(); return b; }, e => {
+        fini();
+        // En fond, un échec n'est pas grave : on réessaie plus tard, sans bruit (le fichier sera redemandé s'il faut le jouer).
+        if (!urgent && (essais[k] = (essais[k] || 0) + 1) < 3) setTimeout(() => { if (!octets[k] && aCharger.indexOf(k) < 0) { aCharger.push(k); pompe(); } }, 3000);
+        throw e;
+      });
+    return p;
+  }
+
+  // ───────── la jauge (télé, à l'accueil seulement) ─────────
+  let jaugeVoulue = false, jaugeEl = null;
+  function majJauge() {
+    let total = 0, faits = 0;
+    for (const k in suivis) { total++; if (octets[k] || essais[k] >= 3) faits++; }   // abandonné en fond : compté, la jauge ne reste pas bloquée
+    const voir = jaugeVoulue && voulu && total > 0 && faits < total;
+    if (!jaugeEl) {
+      if (!voir || !document.body) return;
+      jaugeEl = document.createElement('div'); jaugeEl.id = 'jaugeSon';
+      jaugeEl.style.cssText = 'position:fixed;left:1.2vh;bottom:1.2vh;z-index:40;pointer-events:none;font-size:1.7vh;color:#fff;opacity:.75;' +
+        'padding:.5vh 1.2vh;border-radius:99vh;background:rgba(0,0,0,.35);font-family:inherit';
+      document.body.appendChild(jaugeEl);
+    }
+    jaugeEl.style.display = voir ? '' : 'none';
+    if (voir) jaugeEl.textContent = 'Chargement du son… ' + Math.floor(100 * faits / total) + ' %';
+  }
+  api.jauge = oui => { jaugeVoulue = !!oui; majJauge(); };
+
+  // ───────── décodage (Web Audio), cache LRU des sons décodés ─────────
+  const decodes = {}, enDecodage = {}, EPINGLES = { 's:tic': 1, 's:ding': 1, 's:bonne': 1 };
+  let tailleDecodes = 0, horloge = 0;
+  // La forme à rappels marche aussi sur les vieux navigateurs ; decodeAudioData détache son tampon : on lui donne une copie.
+  const decoder = b => new Promise((ok, ko) => {
+    try { const p = ctx.decodeAudioData(b.slice(0), ok, ko); if (p && p.catch) p.catch(ko); } catch (e) { ko(e); }
+  });
+  function tampon(k) {   // → Promise<AudioBuffer>
+    const d = decodes[k];
+    if (d) { d.vu = ++horloge; return Promise.resolve(d.buf); }
+    if (enDecodage[k]) return enDecodage[k];
+    let t0 = 0;
+    return (enDecodage[k] = telecharger(k, true).then(b => { t0 = maintenant(); return decoder(b); }).then(buf => {
+      delete enDecodage[k];
+      if (api.trace) api.trace('decode', { src: adresse(k), ms: Math.round(maintenant() - t0) });
+      const taille = buf.length * buf.numberOfChannels * 4;
+      decodes[k] = { buf, taille, vu: ++horloge }; tailleDecodes += taille;
+      while (tailleDecodes > BUDGET_DECODE) {   // on oublie les plus anciens (le son en cours reste joué : la source le garde)
+        let vieux = null;
+        for (const c in decodes) if (c !== k && !EPINGLES[c] && (!vieux || decodes[c].vu < decodes[vieux].vu)) vieux = c;
+        if (!vieux) break;
+        tailleDecodes -= decodes[vieux].taille; delete decodes[vieux];
+      }
+      return buf;
+    }, e => { delete enDecodage[k]; throw e; }));
+  }
+
+  // Décode d'avance quelques fichiers presque sûrs de servir bientôt (le générique à l'accueil, la suite d'une séquence) :
+  // le décodage, et non plus le réseau, est ce qui retarde le départ d'un son déjà téléchargé. Deux à la fois au plus.
+  let aPreparer = [], nPrep = 0;
+  api.preparer = function (cles) {
+    if (!ctx) return;
+    (cles || []).forEach(k => { if (/^[vs]:/.test(k) && !decodes[k] && aPreparer.indexOf(k) < 0) aPreparer.push(k); });
+    aPreparer = aPreparer.slice(-12);   // seulement les plus récentes demandes
+    preparerSuite();
+  };
+  function preparerSuite() {
+    while (nPrep < 2 && aPreparer.length) {
+      const k = aPreparer.shift();
+      if (decodes[k] || (nIndex >= 2 && (k[0] === 'v' ? voix : sons)[k.slice(2)] === undefined)) continue;
+      nPrep++;
+      const fin = () => { nPrep--; preparerSuite(); };
+      tampon(k).then(fin, fin);
+    }
+  }
+
+  // ───────── lecture d'un fichier ─────────
+  // o : { volume, boucle, depart (s), rattraper (ajoute le temps de chargement au départ), genre, avant () → false pour renoncer }.
+  // → Promise d'une lecture { duree, position(), volume(v), arreter(fondu), surFin } une fois le son VRAIMENT parti, ou null.
+  function lire(k, o) {
+    const e = { src: adresse(k), genre: o.genre, pret: !!octets[k] }, demande = maintenant();   // pret : déjà téléchargé
+    if (api.trace) api.trace('cree', e);
+    const p = ctx ? tampon(k).then(buf => lireTampon(buf, o, e, demande), x => { console.warn('Son : décodage impossible, repli', k, x && (x.name || x.message)); return lireElement(k, o, e, demande); })
+      : lireElement(k, o, e, demande);
+    return p.then(h => h, x => { e.erreur = 1; throw x; });
+  }
+  function depart(o, demande, duree) {
+    if (!(o.depart > 0)) return 0;
+    return Math.max(0, Math.min(o.depart + (o.rattraper ? (maintenant() - demande) / 1000 : 0), duree - 1));
+  }
+  function partie(e, h, o) { e.debut = Date.now(); e.duree = h.duree; if (api.trace) api.trace('debut', e); }
+  function lireTampon(buf, o, e, demande) {
+    if (o.avant && !o.avant()) return null;
+    // Contexte arrêté (navigateur qui bloque, onglet mis en veille) : rien ne sortirait et la fin n'arriverait jamais.
+    if (ctx.state !== 'running') { const x = new Error('contexte audio arrêté'); x.name = 'Suspendu'; throw x; }
+    const g = ctx.createGain(), s = ctx.createBufferSource();
+    g.gain.value = borne(o.volume); g.connect(sortie);
+    s.buffer = buf; s.loop = !!o.boucle; s.connect(g);
+    const off = depart(o, demande, buf.duration), t0 = ctx.currentTime - off;
+    let fini = false;
+    const h = {
+      duree: buf.duration, surFin: null,
+      position: () => { const t = ctx.currentTime - t0; return s.loop ? t % buf.duration : Math.min(t, buf.duration); },
+      volume: v => { if (!fini) g.gain.value = borne(v); },
+      arreter: fondu => {
+        if (fini) return; fini = true;
+        const pos = h.position(); if (pos < buf.duration - 0.2 || s.loop) { e.coupe = Date.now(); e.pos = pos; }
+        if (s.loop) e.boucles = Math.floor((ctx.currentTime - t0) / buf.duration);
+        try { const t = ctx.currentTime; if (fondu > 0) { g.gain.setValueAtTime(g.gain.value, t); g.gain.linearRampToValueAtTime(0, t + fondu); } s.stop(t + (fondu || 0)); } catch (x) {}
+        setTimeout(() => { try { g.disconnect(); } catch (x) {} }, (fondu || 0) * 1000 + 200);
+      },
+    };
+    s.onended = () => { if (fini) return; fini = true; e.fin = Date.now(); try { g.disconnect(); } catch (x) {} if (h.surFin) h.surFin(); };
+    s.start(0, off);
+    partie(e, h, o);
+    return h;
+  }
+  // Repli sans Web Audio : un élément <audio>, sur le fichier déjà téléchargé s'il est là (aucune attente réseau).
+  const blobs = {};
+  function lireElement(k, o, e, demande) {
+    return new Promise((ok, ko) => {
+      let src = adresse(k);
+      if (octets[k] && window.URL && URL.createObjectURL) { try { src = blobs[k] = blobs[k] || URL.createObjectURL(new Blob([octets[k]], { type: 'audio/mpeg' })); } catch (x) {} }
+      if (o.avant && !o.avant()) { ok(null); return; }
+      const a = new Audio(src);
+      a.loop = !!o.boucle; a.volume = borne(o.volume);
+      if (o.depart > 0) a.addEventListener('loadedmetadata', () => { try { a.currentTime = depart(o, demande, a.duration); } catch (x) {} }, { once: true });
+      let parti = false, fini = false;
+      const h = {
+        duree: 0, surFin: null, position: () => a.currentTime, volume: v => { a.volume = borne(v); },
+        arreter: () => { if (fini) return; fini = true; if (!a.ended) { e.coupe = Date.now(); e.pos = a.currentTime; } a.pause(); },
+      };
+      a.onplaying = () => {
+        if (parti) return; parti = true;
+        if (o.avant && !o.avant()) { fini = true; a.pause(); ok(null); return; }
+        h.duree = a.duration || 0; partie(e, h, o); ok(h);
+      };
+      a.onended = () => { if (fini) return; fini = true; e.fin = Date.now(); if (h.surFin) h.surFin(); };
+      a.onerror = () => { if (!parti) ko(new Error('fichier')); else if (!fini) { fini = true; if (h.surFin) h.surFin(); } };
+      try { const p = a.play(); if (p && p.catch) p.catch(x => { if (!parti) ko(x); }); } catch (x) { ko(x); }
+    });
+  }
+
   // ───────── la voix ─────────
   // Une seule réplique à la fois. Priorités : 3 = à dire absolument (annonces, résultats),
   // 2 = utile (relances), 1 = commentaire pour meubler (jamais s'il faut couper ou attendre).
-  let enCours = null, attente = null, finVoix = 0;
-  const api = { surDebut: () => {}, surFin: () => {} };
+  // Les répliques qui attendent forment une file (priorité, puis ordre d'arrivée) : une réplique en attente n'est
+  // abandonnée que si l'écran a changé (`valide`), jamais parce qu'une autre a mis du temps à se charger.
+  let enCours = null, attente = [], finVoix = 0, numero = 0;
+  const reste = () => enCours.h ? Math.max(0, enCours.h.duree - enCours.h.position()) : (voix[enCours.req.id] || 4);
+  const valide = r => !r.valide || r.valide();
   function lancer(req) {
-    const a = new Audio('/web/voix/' + req.id + '.mp3');
-    let entendue = false;
-    const fin = echec => {
-      if (!enCours || enCours.a !== a) return;
-      clearTimeout(enCours.garde);
-      enCours = null; finVoix = performance.now();
-      // Une voix illisible ne doit pas faire disparaître la réplique : on retombe sur le sous-titre seul.
-      if (entendue) api.surFin(req); else { console.error('Son : voix illisible', req.id, echec || ''); api.surDebut(req); }
-      if (attente) { const r = attente; attente = null; if (!r.valide || r.valide()) lancer(r); }
-    };
-    // Garde-fou : si la lecture cale sans jamais finir, on libère la parole au lieu de bloquer toute la partie.
-    const garde = setTimeout(() => { if (enCours && enCours.a === a) { a.onended = a.onerror = a.onplaying = null; a.pause(); fin('délai dépassé'); } }, ((voix[req.id] || 4) + 4) * 1000);
-    enCours = { req, a, garde };
-    a.onended = () => fin(); a.onerror = () => fin('fichier');
-    a.onplaying = () => { if (!entendue) { entendue = true; api.surDebut(req); } };
-    a.play().catch(e => fin(e && e.name));
+    const moi = { req, h: null, entendue: false };
+    enCours = moi;
+    // Garde-fou : un fichier qui n'arrive pas ne doit pas bloquer la parole ; on retombe sur le sous-titre seul.
+    moi.garde = setTimeout(() => terminer(moi, 'lent'), T_CHARGEMENT);
+    lire('v:' + req.id, { volume: 1, genre: 'voix', avant: () => enCours === moi && voulu && valide(req) }).then(h => {
+      if (enCours !== moi) { if (h) h.arreter(0.05); return; }   // coupée, ou repassée dans la file, pendant le chargement
+      if (!h) { terminer(moi, null, true); return; }             // l'écran a changé pendant le chargement : on passe à la suite
+      moi.h = h; moi.entendue = true; clearTimeout(moi.garde);
+      // Garde-fou : si la lecture cale sans jamais finir, on libère la parole au lieu de bloquer toute la partie.
+      moi.garde = setTimeout(() => { if (enCours === moi) { h.arreter(0.05); terminer(moi); } }, ((h.duree || voix[req.id] || 4) + 4) * 1000);
+      h.surFin = () => terminer(moi);
+      api.surDebut(req);   // le sous-titre apparaît au vrai début du son
+    }, x => terminer(moi, (x && (x.name || x.message)) || 'fichier'));
+  }
+  function terminer(moi, echec, muet) {
+    if (enCours !== moi) return;
+    clearTimeout(moi.garde);
+    enCours = null; finVoix = maintenant();
+    if (moi.entendue) api.surFin(moi.req);
+    else if (!muet && valide(moi.req)) {
+      // Une voix illisible ou trop lente ne doit pas faire disparaître la réplique : on retombe sur le sous-titre seul.
+      if (echec === 'lent' || echec === 'Suspendu') console.warn('Son : voix trop lente à charger', moi.req.id); else console.error('Son : voix illisible', moi.req.id, echec || '');
+      api.surDebut(moi.req);
+    }
+    suivante();
+  }
+  function suivante() {
+    while (!enCours && attente.length) { const r = attente.shift(); if (valide(r)) lancer(r); }
   }
   function couper() {
-    if (!enCours) return;
-    const a = enCours.a; clearTimeout(enCours.garde); enCours = null; a.onended = a.onerror = a.onplaying = null;
-    let v = 1; const t = setInterval(() => { v -= 0.25; if (v <= 0) { clearInterval(t); a.pause(); } else a.volume = v; }, 30);
+    const m = enCours;
+    if (!m) return;
+    clearTimeout(m.garde); enCours = null;
+    if (m.h) m.h.arreter(0.12);
+  }
+  function enfiler(req) {
+    const i = attente.findIndex(r => r.cle && r.cle === req.cle);
+    if (i >= 0) attente[i] = req;   // même famille de réplique : la plus récente remplace l'ancienne, à sa place
+    else {
+      attente.push(req); attente.sort((a, b) => b.prio - a.prio || a.n - b.n);
+      if (attente.length > 4 && attente.pop() === req) return false;
+    }
+    if (ctx) tampon('v:' + req.id).catch(() => {});   // téléchargée et décodée pendant qu'elle attend
+    return true;
   }
   // Demande de dire une réplique. Renvoie false si elle ne sera pas dite à voix haute.
   api.dire = function (req) {
-    if (!actif || !voix[req.id]) { api.surDebut(req); return false; }
+    if (!api.actif || !voix[req.id]) { api.surDebut(req); return false; }
+    if (api.trace && !req.n) api.trace('demande', { src: adresse('v:' + req.id), pret: !!octets['v:' + req.id], decode: !!decodes['v:' + req.id] });
+    if (!req.n) req.n = ++numero;
     if (enCours && enCours.req.id === req.id) return true;
+    if (attente.some(r => r.id === req.id)) return true;
     if (!enCours) { lancer(req); return true; }
     if (req.prio <= 1) return false;
-    const reste = (enCours.a.duration || voix[enCours.req.id] || 4) - enCours.a.currentTime;
-    // Seule une annonce importante coupe la parole, et pas à moins de deux secondes de la fin ;
-    // sinon la réplique attend son tour (et saute si l'écran a changé entre-temps).
-    if (req.prio >= 3 && req.prio > enCours.req.prio && reste > 1.8) { attente = null; couper(); lancer(req); }
-    else if (!attente || req.prio >= attente.prio) attente = req;   // une annonce en attente n'est pas chassée par une relance
-    else return false;
-    return true;
+    // Seule une annonce importante coupe la parole, et pas à moins de deux secondes de la fin. Une réplique encore en
+    // chargement (pas entendue) n'est pas perdue : elle repasse dans la file, juste derrière l'annonce.
+    if (req.prio >= 3 && req.prio > enCours.req.prio) {
+      if (!enCours.entendue) { const r = enCours.req; couper(); if (r.prio >= 2) enfiler(r); lancer(req); return true; }
+      if (reste() > 1.8) { couper(); lancer(req); return true; }
+    }
+    // Un commentaire pour meubler (prio 1) s'efface devant une réplique utile : sinon celle-ci attendrait et l'écran aurait changé.
+    if (req.prio >= 2 && enCours.req.prio <= 1 && (!enCours.entendue || reste() > 1.2)) { couper(); lancer(req); return true; }
+    return enfiler(req);
   };
-  api.parle = () => !!enCours || !!attente;
-  api.silence = () => enCours || attente ? 0 : (performance.now() - finVoix) / 1000;   // secondes sans voix
+  api.parle = () => !!enCours || attente.length > 0;
+  api.silence = () => enCours || attente.length ? 0 : (maintenant() - finVoix) / 1000;   // secondes sans voix
   api.duree = id => voix[id] || 0;
-  api.aVoix = id => actif && !!voix[id];
+  api.aVoix = id => api.actif && !!voix[id];
 
   // ───────── les sons ponctuels (public, petits effets) ─────────
   const dernier = {}, muets = {};
   api.jouer = function (nom, volume) {
-    if (!actif) return;
+    if (!api.actif) return;
     let n = nom;
     if (!sons[n]) {   // famille à variantes : applaudissements_court_1, _2… (jamais deux fois de suite la même)
       const v = Object.keys(sons).filter(k => k.indexOf(nom + '_') === 0 && /^\d+$/.test(k.slice(nom.length + 1)));
@@ -70,8 +353,9 @@ const Son = (() => {
       const choix = v.filter(k => k !== dernier[nom]); n = (choix.length ? choix : v)[Math.floor(Math.random() * (choix.length || v.length))];
       dernier[nom] = n;
     }
-    const a = new Audio('/web/sons/' + n + '.mp3'); a.volume = Math.min(1, volume == null ? 0.8 : volume);
-    a.play().catch(e => { if (!muets[n]) { muets[n] = 1; console.error('Son : effet illisible', n, e && e.name); } });
+    const t = maintenant();
+    lire('s:' + n, { volume: Math.min(1, volume == null ? 0.8 : volume), genre: 'effet', avant: () => api.actif && maintenant() - t < RETARD_EFFET })
+      .catch(e => { if (e && e.name !== 'Suspendu' && !muets[n]) { muets[n] = 1; console.error('Son : effet illisible', n, (e && e.name) || ''); } });
   };
 
   // ───────── la musique de fond ─────────
@@ -79,41 +363,60 @@ const Son = (() => {
   let piste = null, nomPiste = '', anciennes = [], fond = null;
   api.musique = function (nom, opts) {
     opts = opts || {};
-    if (!actif || nom === nomPiste) return;
+    if (!api.actif || nom === nomPiste) return;
     if (nom && !sons['musique_' + nom]) return;   // index pas encore chargé (ou piste inconnue) : on réessaiera
     nomPiste = nom;
     if (piste) { anciennes.push(piste); piste = null; }
     if (!nom) return;
-    const a = new Audio('/web/sons/musique_' + nom + '.mp3');
-    a.loop = opts.boucle !== false; a.volume = 0;
-    if (opts.depart > 0) a.addEventListener('loadedmetadata', () => { try { a.currentTime = Math.min(opts.depart, Math.max(0, a.duration - 1)); } catch (e) {} }, { once: true });
-    if (!a.loop) a.onended = () => { if (piste && piste.a === a) { piste = null; if (opts.surFin) opts.surFin(); } };
-    piste = { a, niveau: opts.volume || 1, v: 0 };
-    const rate = e => { if (!piste || piste.a !== a) return; console.error('Son : musique illisible', nom, (e && e.name) || ''); piste = null; if (!a.loop && opts.surFin) opts.surFin(); };
-    a.onerror = rate; a.play().catch(rate);
+    const p = piste = { niveau: opts.volume || 1, v: 0, h: null }, boucle = opts.boucle !== false;
+    // `depart` + temps de chargement : la fanfare du générique reste calée sur l'image même si le fichier arrive en retard.
+    lire('s:musique_' + nom, { volume: 0, boucle, depart: opts.depart, rattraper: true, genre: 'musique', avant: () => piste === p }).then(h => {
+      if (!h) return;
+      if (piste !== p) { h.arreter(0); return; }
+      p.h = h;
+      if (!boucle) h.surFin = () => { if (piste === p) { piste = null; if (opts.surFin) opts.surFin(); } };
+    }, e => {
+      if (piste !== p) return;
+      if (e && e.name === 'Suspendu') { piste = null; nomPiste = ''; return; }   // redemandée quand le son reviendra
+      console.error('Son : musique illisible', nom, (e && e.name) || ''); piste = null;
+      if (!boucle && opts.surFin) opts.surFin();
+    });
   };
   api.brouhaha = function (oui) {
-    if (!actif || !sons.brouhaha || oui === !!fond) return;
-    if (oui) { const a = new Audio('/web/sons/brouhaha.mp3'); a.loop = true; a.volume = 0; fond = { a, v: 0 }; a.play().catch(e => console.error('Son : brouhaha illisible', e && e.name)); }
-    else { anciennes.push(fond); fond = null; }
+    if (!api.actif || !sons.brouhaha || oui === !!fond) return;
+    if (!oui) { anciennes.push(fond); fond = null; return; }
+    const f = fond = { v: 0, h: null };
+    lire('s:brouhaha', { volume: 0, boucle: true, genre: 'musique', avant: () => fond === f }).then(h => {
+      if (!h) return;
+      if (fond !== f) { h.arreter(0); return; }
+      f.h = h;
+    }, e => { if (fond === f) fond = null; if (!e || e.name !== 'Suspendu') console.error('Son : brouhaha illisible', e && e.name); });
   };
   setInterval(() => {
     const pas = 0.06;
-    if (piste) {
-      const cible = (enCours ? VOL.sousLaVoix : VOL.musique) * piste.niveau;
-      piste.v += Math.max(-pas, Math.min(pas * 0.5, cible - piste.v)); piste.a.volume = Math.max(0, Math.min(1, piste.v));
+    if (piste && piste.h) {
+      const cible = (enCours && enCours.entendue ? VOL.sousLaVoix : VOL.musique) * piste.niveau;
+      piste.v += Math.max(-pas, Math.min(pas * 0.5, cible - piste.v)); piste.h.volume(piste.v);
     }
-    if (fond) { fond.v += Math.max(-pas, Math.min(pas * 0.3, VOL.brouhaha - fond.v)); fond.a.volume = Math.max(0, Math.min(1, fond.v)); }
-    anciennes = anciennes.filter(p => { p.v -= pas * 0.7; if (p.v <= 0) { p.a.pause(); return false; } p.a.volume = p.v; return true; });
+    if (fond && fond.h) { fond.v += Math.max(-pas, Math.min(pas * 0.3, VOL.brouhaha - fond.v)); fond.h.volume(fond.v); }
+    anciennes = anciennes.filter(p => {
+      if (!p.h) return false;   // jamais partie : elle ne partira pas (avant() le refusera)
+      p.v -= pas * 0.7;
+      if (p.v <= 0) { p.h.arreter(0); return false; }
+      p.h.volume(p.v); return true;
+    });
   }, 50);
 
-  api.activer = () => { actif = true; };
+  // Le son est voulu : le contexte est créé (ou repris si l'on est dans un geste) et le préchargement commence.
+  api.activer = () => { voulu = true; contexte(); reveiller(); prechargement(); pompe(); changement(); };
   // Coupe tout : la voix en cours, la musique et le brouhaha s'éteignent en fondu ; les sous-titres continuent seuls.
   api.desactiver = () => {
-    actif = false; attente = null; couper();
+    voulu = false; attente = []; couper();
     if (piste) { anciennes.push(piste); piste = null; } nomPiste = '';
     if (fond) { anciennes.push(fond); fond = null; }
+    changement();
   };
-  Object.defineProperty(api, 'actif', { get: () => actif });
+  // Vrai seulement quand le son est voulu ET que le navigateur le laisse vraiment sortir.
+  Object.defineProperty(api, 'actif', { get: () => voulu && enMarche() });
   return api;
 })();

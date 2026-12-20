@@ -48,7 +48,7 @@ questions par manche), options `--sans-navigateur --sans-memoire --sans-stats`.
 - `web/telephone.html` : page des joueurs. `web/avatars.js` : les 20 avatars (2D, `avatarSVG(i, couleur)`) et les récompenses
   de la remise des prix (`recompense(place, n)`). `web/repliques.js` : toutes les répliques.
 - `questions/*.json` : les banques ; tous les fichiers `type.json` et `type_xxx.json` sont fusionnés au chargement.
-- `web/son.js` : moteur sonore de l'écran télé (voix avec priorités, musique de fond par phase, réactions du public).
+- `web/son.js` : moteur sonore de l'écran télé (Web Audio, préchargement, voix avec priorités, musique de fond par phase, public).
 - `web/voix/` : les répliques en MP3 (`<cle>.<n>.mp3`), `index.json` = {identifiant: durée}, `textes.json` = texte dit par chaque clip.
   `web/sons/` : musiques, public et petits effets, avec `index.json` des durées. Ces deux dossiers doivent être sur le PC de la soirée.
 - `outils/` : scripts de test et de fabrication (voir « Son » ci-dessous). Les tests utilisent playwright-core et un Chromium ;
@@ -367,9 +367,48 @@ Fait par un agent, testé par les tests unitaires et Chromium headless (planche 
 ## Son : comment ça marche
 - Le son est activé par défaut, mais les navigateurs ne le laissent démarrer qu'après un premier clic sur l'écran télé
   (n'importe où). Bouton ⚙ en haut à droite : couper / remettre le son (choix gardé dans le navigateur) et revenir à l'accueil.
+- Moteur (branche `son-en-ligne`, 20 décembre 2026, pour le jeu en ligne et les télés) : un seul AudioContext (Web Audio) pour
+  voix, effets, musiques et brouhaha. `Son.actif` n'est vrai que si le contexte tourne VRAIMENT (`state === 'running'`) ; il est
+  repris (`resume`) à chaque geste (écouteurs dans son.js) et `Son.surEtat` prévient ecran.html quand cela change (bouton
+  « Cliquez pour le son » affiché tant qu'il est bloqué, réplique redite avec la voix ensuite). Plus d'essai de blanc dans ecran.html.
+  - Préchargement CIBLÉ (validé par le propriétaire) : dès `Son.activer()`, tous les bruitages et musiques (~6 Mo, `Son.listeSons`,
+    attente + brouhaha, effets fréquents et générique d'abord), 4 à la fois (`PARALLELE`). Les voix : seulement la PROCHAINE
+    variante de chaque réplique utile bientôt, calculée par `prechargerVoix()` dans ecran.html à chaque écran (et quand le nombre
+    de joueurs, les réglages ou les candidats du vote changent) : accueil = lobby, ouverture, manche QCM (toujours la première),
+    réactions courantes ; vote = intro/regle/répliques des manches candidates ; manche = ses répliques (`voixManche`), les
+    réactions, la fin de manche, la remise des prix si c'est la dernière ; prix = places existantes seulement, trophées, final.
+    Filtres : regle.* si « Jean-Mi lit les règles », *Tiers à 6 joueurs et plus, duo à nombre pair ≥ 4, Hold-up à 3 joueurs et
+    4 manches. La variante est tirée D'AVANCE (`tirage`, `prochaines` ; `variante` et `meubler` prennent celle-là) et la suivante
+    part en préchargement dès qu'une variante est choisie (`utiliser`). Aussi : `panne` toujours, la Pesée avant la finale, les
+    intro.* en fin de manche (manche imposée). Toute nouvelle famille de répliques doit entrer dans `prechargerVoix` (sinon elle
+    est chargée à la demande : ça marche, un peu en retard).
+    `Son.preparer([...])` DÉCODE d'avance (2 à la fois) ce qui va presque sûrement suivre : générique et début de l'ouverture à
+    l'accueil, présentations/programme/intro QCM pendant l'ouverture, règle après l'intro, étapes de la remise des prix, prix
+    spéciaux. Sur une machine chargée, c'est le décodage (pas le réseau) qui retardait le départ d'une voix déjà téléchargée.
+    Mesures (Chromium headless, CDP 300 ms + 5 Mbit/s, machine très chargée, voir le rapport de la branche) : partie courte
+    2 joueurs 1 manche : 90 voix, 4,2 Mo de voix (10,4 Mo avec les sons) au lieu de ~25 Mo, 30 à 32 répliques sur 32-33 déjà
+    téléchargées au moment de les dire, 0 perdue, départ médian 1 ms (avant : 2 à 6 s, 1 à 6 perdues sur ~30). 6 joueurs
+    4 manches (vote, Hold-up, intermède, finale) : 8,7 Mo de voix, 81/86 déjà téléchargées.
+    Mécanique (son.js) : liste de départ `Son.listePrechargement` (ecran.html la règle sur `Son.listeSons` ; par défaut tout) ;
+    `Son.precharger(['v:<voix>', 's:<son>', …], devant)` ajoute des fichiers au fil de la partie (inconnus des index ignorés).
+    Un fichier demandé avant d'être arrivé part tout de suite (les téléchargements de fond attendent) et les autres variantes de
+    sa famille (`prix.`, `trophee.`…) passent en tête du préchargement (`promouvoir`). Jauge `#jaugeSon`
+    « Chargement du son… x % » en bas à gauche, à l'accueil seulement (`Son.jauge`, appelé par `ambiance()`).
+  - Les fichiers restent compressés (ArrayBuffer) ; décodage juste avant de jouer, cache LRU de 64 Mo de son décodé
+    (`BUDGET_DECODE`), tic/ding/bonne épinglés. Ne PAS tout décoder d'avance (2 300 s de voix en PCM : trop pour une télé).
+  - Sans Web Audio (ou décodage impossible) : repli sur `<audio>` nourri par les fichiers déjà téléchargés (URL blob).
+  - Testé seulement dans Chromium récent (headless, avec et sans --autoplay-policy, Web Audio retiré pour le repli) : JAMAIS sur
+    un vrai navigateur de télé (Samsung/LG), ni sur l'i5. Piège de test : `page.evaluate` de Playwright compte comme un geste et
+    débloque le son ; lire l'état par la console. Le clic « Créer une salle » de l'accueil en ligne débloque bien la télé.
+  - `Son.trace(evenement, entree)` : crochet de test facultatif (`cree`, `debut`, `decode`, `demande`), utilisé par partie_son.js et enregistrer_ouverture.js.
 - `dire('cle', graine)` (ecran.html) choisit la variante la moins entendue et la confie à `Son.dire` (son.js). Priorités
   (table `PRIORITES`) : 3 = annonce, peut couper une réplique moins importante ; 2 = attend son tour ; 1 = commentaire, jamais en attente.
-  Le sous-titre s'affiche quand la voix démarre. Une réplique qui attend est abandonnée si l'écran a changé.
+  Le sous-titre s'affiche quand la voix démarre VRAIMENT (après chargement). Les répliques qui attendent forment une file (priorité puis
+  arrivée, 4 au plus, une seule par famille `cle`) ; elles ne sont abandonnées que si l'écran a changé (`valide`). Une réplique encore
+  en chargement qu'une annonce dépasse repasse dans la file au lieu d'être perdue. Une réplique prio 2 ou 3 coupe un commentaire
+  de remplissage (prio 1) au lieu de l'attendre. Voix pas arrivée en 12 s : sous-titre seul. La variante n'est plus départagée par
+  la graine mais tirée au hasard d'avance (pour pouvoir la précharger) ; choisies[c|g] garde le même choix pour un même écran.
+  Un bruitage qui partirait avec plus de 2,5 s de retard est sauté.
 - `meubler()` : pendant les questions, votes et choix de thème, après 2,5 s de silence, Jean-Mi dit un commentaire tout fait
   (familles `commentaire`, `commentaire.choix`, `commentaire.attente`) s'il reste le temps de le finir. On ne lit PAS les questions.
 - `ambiance()` choisit la musique selon la phase (attente, generique, reflexion, tension pour La Pesée, entracte, victoire) ;
