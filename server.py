@@ -28,7 +28,20 @@ from urllib.parse import parse_qs, urlparse
 
 # ───────────── Réglages (modifiables) ─────────────
 PORT = int(os.environ.get("QUIZ_PORT", "8000"))
-MAX_JOUEURS = 6          # un avatar par joueur
+MAX_JOUEURS = 20         # robots compris
+MAX_ROBOTS = 4
+# Deux paliers (docs/idees/grand-groupe.md) : de 2 à PALIER_SALON joueurs, le jeu « salon » (tout le monde sur scène) ;
+# au-delà, la « soirée » : chacun pour soi, les SUR_SCENE premiers du classement aux pupitres, les autres en tribune.
+PALIER_SALON = 8
+SUR_SCENE = 6
+SEUIL_REVELATION = 8     # au-delà : la révélation résume (joueurs par réponse, les 3 plus rapides) au lieu de « qui a dit quoi »
+SEUIL_MENTEUR = 6        # Le Menteur, au-delà : MENSONGES_MAX mensonges tirés au sort (plus la vérité)
+MENSONGES_MAX = 5
+SEUIL_QUI = 4            # Qui dans le salon ? : plus de SEUIL_QUI autres joueurs -> SEUIL_QUI noms tirés au sort par question
+TIERS = 3                # Tous contre le roi et Le Hold-up : max(1, n // TIERS) défis en parallèle (voir n_defis)
+SEUIL_COLONNES = 12      # classement télé : une colonne jusqu'à PALIER_SALON, deux jusqu'ici, puis un résumé
+TROPHEES_MAX_GRAND = 6   # soirée : seulement les prix spéciaux mérités, au plus autant (sinon 8 s par joueur)
+T_LISTE_PRIX = 0.6       # remise des prix : chaque nom de la liste rapide (places 4 et suivantes) au-delà du 3e
 
 # Les types de manche. t = secondes pour répondre.
 # NOUVELLE MANCHE : les robots (ROBOTS, Jeu._plan_robot) savent jouer toute saisie de type "choix", "ordre", "nombre" ;
@@ -58,7 +71,10 @@ MANCHES = {
     # min_manche : jamais proposée avant la manche 4 ; t_regle : durée de la règle tant que sa voix n'est pas enregistrée.
     "roi": dict(nom="Tous contre le roi", n=6, t=20, t_reveal=10, banque="qcm", min_joueurs=3, min_manche=4, t_regle=18,
                 regle="La première place, seule contre tous les autres réunis en équipe. Une seule réponse par camp : "
-                      "le premier qui trouve rafle la question."),
+                      "le premier qui trouve rafle la question.",
+                # à 6 joueurs et plus : un tiers des joueurs (les premières places) dans le camp des rois (n_defis)
+                regle_grand="Les premières places forment le camp des rois, contre tous les autres réunis en équipe. Une seule "
+                            "réponse par camp : le premier qui trouve rafle la question."),
     # Plus ou moins : deux propositions face à face, laquelle l'emporte ? Cousine du Vrai ou Faux : deux boutons, très rapide.
     "plusmoins": dict(nom="Plus ou moins", n=6, t=8, t_reveal=8, t_regle=7,
                       regle="Deux propositions face à face : touchez celle qui l'emporte. Huit secondes, pas une de plus."),
@@ -181,7 +197,10 @@ WEB = BASE / "web"
 DOSSIER_QUESTIONS = BASE / "questions"
 FICHIER_DEJA = DONNEES / "deja_posees.json"
 # Un avatar = une couleur (même ordre que dans web/avatars.js).
-COULEURS = ["#ff3d8b", "#18c8b0", "#ffd23f", "#5b8cff", "#ff7a3d", "#a56bff"]
+# Un joueur = un avatar (accessoire, N_AVATARS) + une couleur ; la paire est unique. Jusqu'à 6 joueurs, l'avatar i a sa
+# couleur COULEURS[i] comme avant ; ensuite les couleurs 7 et 8, puis les couleurs se répètent avec un autre avatar.
+COULEURS = ["#ff3d8b", "#18c8b0", "#ffd23f", "#5b8cff", "#ff7a3d", "#a56bff", "#7bd94e", "#f2efe6"]
+N_AVATARS = 6
 # Réglages de la partie, modifiables sur l'écran d'accueil et gardés dans config.json.
 # manches : de 1 à 12 (QCM d'ouverture, manches votées ou imposées, finale). questions : de 1 à 12, le même nombre
 # pour toutes les manches, exactement celui qui est affiché (rien d'autre ne le modifie).
@@ -215,10 +234,23 @@ def base_lettre(c):
     return "".join(x for x in unicodedata.normalize("NFD", c) if not unicodedata.combining(x)).upper()
 
 
+def n_defis(n):
+    """La règle du tiers (décision du propriétaire, 20 décembre 2026) : à n joueurs, Tous contre le roi se joue en
+    max(1, n // 3) groupes (un roi + une équipe chacun) et Le Hold-up en autant de duels, tous en parallèle, chacun avec
+    sa propre question sur les téléphones. 3 à 5 joueurs : 1 ; 6 à 8 : 2 ; 9 à 11 : 3 ; 20 : 6."""
+    return max(1, n // TIERS)
+
+
+def presentes(n):
+    """Générique : nombre de présentations de 6 s. Salon : chaque candidat. Soirée : les SUR_SCENE candidats aux
+    pupitres un par un, puis un seul plan pour toute la tribune (sinon 2 min 40 de présentations à 20)."""
+    return n if n <= PALIER_SALON else SUR_SCENE + 1
+
+
 def duree_ouverture(n):
-    """Durée du générique, calée sur les voix : entrée du présentateur (30,6 s), 6 s par candidat,
+    """Durée du générique, calée sur les voix : entrée du présentateur (30,6 s), 6 s par présentation (presentes),
     puis le programme et le lancement (voir majOuverture dans web/ecran.html)."""
-    return 30.6 + 6.0 * n + 9.9
+    return 30.6 + 6.0 * presentes(n) + 9.9
 
 
 # ───────────── Banques de questions ─────────────
@@ -398,6 +430,13 @@ def ip_locale():
 
 
 # ───────────── Le jeu ─────────────
+def stats_neuves():
+    """Statistiques d'un joueur (prix spéciaux). t_cumul : temps de réponse cumulé (une question sans réponse compte
+    son chrono entier) ; il départage les égalités de points dans classement()."""
+    return {"bonnes": 0, "fausses": 0, "t_total": 0.0, "t_n": 0, "proche": 0, "loin": 0, "pieges": 0, "piege": 0,
+            "muet": 0, "manche": 0, "t_cumul": 0.0}
+
+
 class Jeu:
     def __init__(self, banques, memoire=True):
         self.verrou = threading.Lock()
@@ -438,7 +477,7 @@ class Jeu:
         self.theme = None              # thème choisi pour le QCM à la carte
         self.themes = None
         self.decideur = None           # celui qui choisit le thème
-        self.roi = None                # Tous contre le roi : la première place au début de la manche
+        self.rois = []                 # Tous contre le roi : les n_defis(n) premières places au début de la manche (une seule de 3 à 5)
         self.duel = None               # Tous contre le roi : état de la question en cours, camp par camp
         self.holdup = None             # Le Hold-up en cours (braqueur, cible, question, réponses, verdict)
         self.holdup_apres = None       # Le Hold-up : indice de la manche après laquelle il tombe (tiré au lancement), ou None
@@ -454,8 +493,10 @@ class Jeu:
         self.resultat = None
         self.vote = None
         self.points_debut_manche = {}
+        self.scene = []                # ids aux pupitres (soirée : les SUR_SCENE premiers, figés entre deux manches)
+        self.vus_manche = set()        # Menteur et Qui dans le salon : qui a déjà été tiré au sort dans la manche
         for j in self.joueurs.values():
-            j.update(points=0, reponse=None, t_reponse=None, mensonge=None, gain=0, stats={"bonnes": 0, "fausses": 0, "t_total": 0.0, "t_n": 0, "proche": 0, "loin": 0, "pieges": 0, "piege": 0, "muet": 0, "manche": 0})
+            j.update(points=0, reponse=None, t_reponse=None, mensonge=None, gain=0, stats=stats_neuves())
 
     # ── réglages de la partie ──
     def _plan(self, tirage=False):
@@ -491,17 +532,18 @@ class Jeu:
         """Remise des prix à suspense, du dernier au premier. Tout le monde attend devant le podium ; les places à partir
         de la 4e sont annoncées ensemble (« au pied du podium »), puis la 3e, la 2e et la 1re, une par une.
         Chaque étape : l'annonce de Jean-Mi, un roulement de tambour, puis le nom (révélé) et la réplique de la médaille.
-        Pour finir, le classement complet avec les points. Rend (étapes, heure du classement, heure de fin)."""
+        Pour finir, le classement complet avec les points. Rend (étapes, heure du classement, heure de fin).
+        Au-delà de 6 joueurs, les places 4 et suivantes défilent en liste rapide (T_LISTE_PRIX par nom au-delà du 3e)."""
         n, t, etapes = len(ordre), duree_voix("prix.debut", 6) + 1.0, []
         groupes = ([ordre[:n - 3]] if n > 3 else []) + [[i] for i in ordre[max(0, n - 3):]]
         for ids in groupes:
             rangs = [n - ordre.index(i) for i in ids]
             pied = len(ids) > 1
             annonce = "prix.annonce.pied" if pied else "prix.annonce.%d" % rangs[0]
-            medaille = "prix.pied.%d" % len(ids) if pied else "prix.%d" % rangs[0]
+            medaille = "prix.pied.%d" % min(3, len(ids)) if pied else "prix.%d" % rangs[0]   # voix pour 2 et 3 seulement
             roulement = t + duree_voix(annonce, 3) + 0.3
             revele = roulement + T_ROULEMENT
-            fin = revele + duree_voix(medaille, 5) + 2.0
+            fin = revele + duree_voix(medaille, 5) + 2.0 + max(0, len(ids) - 3) * T_LISTE_PRIX   # la liste rapide défile
             if rangs[0] == 1:
                 fin += duree_voix("prix.coupe", 6) + 5     # après la médaille d'or, Jean-Mi apporte la coupe
             etapes.append({"ids": ids, "rangs": rangs, "debut": round(t, 2), "roulement": round(roulement, 2), "revele": round(revele, 2)})
@@ -556,7 +598,7 @@ class Jeu:
         votables = sorted(self._secondes_manche(t) for t in VOTABLES if self._jouable(t)) or [self._secondes_manche("qcm")]
         nv = self.config["manches"] - 2
         nj = max(2, len(self.joueurs))
-        fixe = duree_ouverture(nj) + self._secondes_manche("qcm") + self._secondes_manche("pesee") - T_SCORES + self._t_prix(nj)[-1] + 8 + 8 * nj
+        fixe = duree_ouverture(nj) + self._secondes_manche("qcm") + self._secondes_manche("pesee") - T_SCORES + self._t_prix(nj)[-1] + 8 + 8 * (nj if nj <= PALIER_SALON else TROPHEES_MAX_GRAND)
         fixe += nv * (T_VOTE + T_RESULTAT_VOTE)         # le vote, puis son résultat avant la présentation
         fixe += (nv + 1) * (P_INTERMEDE * 12 + 8)       # les intermèdes, en moyenne, et la pause « Continuer »
         fixe += T_HOLDUP_ESTIME if self.config["manches"] >= 4 and nj >= 3 else 0   # Le Hold-up
@@ -566,14 +608,28 @@ class Jeu:
 
     # ── joueurs ──
     def _avatar_libre(self, voulu, jid=None):
-        pris = {j["avatar"] for j in self.joueurs.values() if j["id"] != jid}
+        """(avatar, couleur, accepté). Un avatar déjà pris est refusé tant qu'il en reste de libres ; ensuite les avatars se
+        répètent, avec une autre couleur : jamais deux joueurs avec le même avatar ET la même couleur."""
+        autres = [j for j in self.joueurs.values() if j["id"] != jid]
+        pris = {j["avatar"] for j in autres}
         try:
             voulu = int(voulu)
         except (TypeError, ValueError):
             voulu = None
-        if voulu in range(len(COULEURS)) and voulu not in pris:
-            return voulu, True
-        return next((a for a in range(len(COULEURS)) if a not in pris), 0), voulu is None
+        tous_pris = len(pris) >= N_AVATARS
+        ok = voulu in range(N_AVATARS) and (voulu not in pris or tous_pris)
+        if ok:
+            a = voulu
+        elif not tous_pris:
+            a = next(x for x in range(N_AVATARS) if x not in pris)
+        else:                                          # le moins utilisé
+            a = min(range(N_AVATARS), key=lambda x: (sum(j["avatar"] == x for j in autres), x))
+        paires = {(j["avatar"], j["couleur"]) for j in autres}
+        usage = lambda c: sum(j["couleur"] == c for j in autres)
+        libres = [c for c in COULEURS if (a, c) not in paires]
+        # la couleur de l'avatar si personne ne l'a, sinon la moins utilisée (à égalité : dans l'ordre de COULEURS)
+        couleur = COULEURS[a] if COULEURS[a] in libres and not usage(COULEURS[a]) else min(libres, key=lambda c: (usage(c), COULEURS.index(c)))
+        return a, couleur, ok or voulu is None
 
     def rejoindre(self, nom, jeton, avatar=None):
         if jeton in self.jetons:                       # retour d'un joueur connu
@@ -583,10 +639,10 @@ class Jeu:
             if avatar is not None and avatar != j["avatar"]:
                 if self.phase != "lobby":
                     return None, "On ne change pas de tête en pleine émission !"
-                a, ok = self._avatar_libre(avatar, j["id"])
+                a, c, ok = self._avatar_libre(avatar, j["id"])
                 if not ok:
                     return None, "Cet avatar est déjà pris."
-                j["avatar"], j["couleur"] = a, COULEURS[a]
+                j["avatar"], j["couleur"] = a, c
             return jeton, None
         if not str(nom).strip():
             return None, "Donnez un prénom."
@@ -601,10 +657,10 @@ class Jeu:
         """robot : None pour un humain, sinon le niveau du robot (« nul », « moyen », « fort »)."""
         jid = self.prochain_id
         self.prochain_id += 1
-        a, _ = self._avatar_libre(avatar)
-        self.joueurs[jid] = {"id": jid, "nom": self._nom_unique(nom, jid), "couleur": COULEURS[a], "avatar": a, "points": 0,
+        a, c, _ = self._avatar_libre(avatar)
+        self.joueurs[jid] = {"id": jid, "nom": self._nom_unique(nom, jid), "couleur": c, "avatar": a, "points": 0,
                              "reponse": None, "t_reponse": None, "mensonge": None, "gain": 0, "robot": robot,
-                             "stats": {"bonnes": 0, "fausses": 0, "t_total": 0.0, "t_n": 0, "proche": 0, "loin": 0, "pieges": 0, "piege": 0, "muet": 0, "manche": 0}}
+                             "stats": stats_neuves()}
         return jid
 
     def ajouter_robot(self, niveau):
@@ -615,6 +671,8 @@ class Jeu:
             return None, "Niveau de robot inconnu."
         if len(self.joueurs) >= MAX_JOUEURS:
             return None, "La partie est complète (%d joueurs)." % MAX_JOUEURS
+        if sum(1 for j in self.joueurs.values() if j["robot"]) >= MAX_ROBOTS:
+            return None, "Pas plus de %d robots." % MAX_ROBOTS
         pris = {j["nom"].lower() for j in self.joueurs.values()}
         libres = [n for n in NOMS_ROBOTS if n.lower() not in pris]
         return self._nouveau_joueur(random.choice(libres or NOMS_ROBOTS), robot=niveau), None
@@ -656,7 +714,23 @@ class Jeu:
         self.jetons = {t: i for t, i in self.jetons.items() if i != jid}
 
     def classement(self):
-        return [j["id"] for j in sorted(self.joueurs.values(), key=lambda j: (-j["points"], j["id"]))]
+        """Du premier au dernier. À égalité de points : le plus rapide sur l'ensemble de la partie (temps cumulé)."""
+        return [j["id"] for j in sorted(self.joueurs.values(),
+                                         key=lambda j: (-j["points"], round(j["stats"].get("t_cumul", 0.0), 3), j["id"]))]
+
+    def grand(self):
+        """La soirée (plus de PALIER_SALON joueurs) : chacun pour soi, scène + tribune, affichages résumés."""
+        return len(self.joueurs) > PALIER_SALON
+
+    def _maj_scene(self, par_id=False):
+        """Qui est aux pupitres. Salon : tout le monde, dans l'ordre d'arrivée. Soirée : les SUR_SCENE premiers du
+        classement, figés jusqu'à la mise à jour suivante (début de partie, fin de manche, remise des prix).
+        par_id : dans l'ordre d'arrivée et non du classement (la file d'attente du podium ne doit rien révéler)."""
+        if not self.grand():
+            self.scene = sorted(self.joueurs)
+            return
+        haut = self.classement()[:SUR_SCENE]
+        self.scene = sorted(haut) if par_id else haut
 
     # ── déroulé ──
     def _phase(self, nom, duree):
@@ -674,6 +748,7 @@ class Jeu:
         self.plan = self._plan(tirage=True)
         self.holdup_apres = self._tirer_holdup()
         self.n_ouverture = len(self.joueurs)
+        self._maj_scene()
         self._phase("ouverture", duree_ouverture(self.n_ouverture))
         return None
 
@@ -713,9 +788,11 @@ class Jeu:
         if self.finale():
             return self._remise_des_prix()
         self._phase("scores", T_SCORES)
+        self._maj_scene()                              # soirée : les SUR_SCENE premiers montent sur scène
 
     def _remise_des_prix(self):
         ordre = list(reversed(self.classement()))      # du dernier au premier
+        self._maj_scene(par_id=True)                   # soirée : les 6 premiers sur scène, dans un ordre qui ne révèle rien
         etapes, classement, fin = self._etapes_prix(ordre)
         revele = {i: x["revele"] for x in etapes for i in x["ids"]}
         # debuts[i] : secondes (temps de jeu) avant que ordre[i] soit révélé (les téléphones attendent jusque-là)
@@ -758,10 +835,14 @@ class Jeu:
             j = random.choice(gagnants)
             libres.remove(j)
             liste.append({"id": j["id"], "cle": cle, "titre": titres[cle], "detail": detail(j)})
-        lots = [c for c, _ in CONSOLATIONS]
-        random.shuffle(lots)
-        for j, cle in zip(libres, lots + lots):
-            liste.append({"id": j["id"], "cle": cle, "titre": titres[cle], "detail": ""})
+        if self.grand():
+            # Soirée : seulement les prix mérités, et pas trop (8 s chacun) ; pas de lots de consolation.
+            liste = liste[:TROPHEES_MAX_GRAND]
+        else:
+            lots = [c for c, _ in CONSOLATIONS]
+            random.shuffle(lots)
+            for j, cle in zip(libres, lots + lots):
+                liste.append({"id": j["id"], "cle": cle, "titre": titres[cle], "detail": ""})
         random.shuffle(liste)
         t = [duree_voix("trophees.debut", 6) + 1.5]
         for x in liste:
@@ -821,7 +902,7 @@ class Jeu:
         # la voix du dernier compte double, mais seulement à partir de 3 joueurs (à deux, cela déciderait de tout)
         self.vote = {"candidats": candidats, "voix": {}, "choisi": None, "comptes": None, "double": len(self.joueurs) >= 3}
         # la règle de chaque manche est aussi affichée sur le téléphone, sous son nom
-        self.saisie = {"type": "choix", "options": [{"id": t, "texte": MANCHES[t]["nom"], "sous": MANCHES[t]["regle"]}
+        self.saisie = {"type": "choix", "options": [{"id": t, "texte": MANCHES[t]["nom"], "sous": self._regle(t)}
                                                     for t in candidats]}
         for j in self.joueurs.values():
             j.update(reponse=None, t_reponse=None)
@@ -852,8 +933,10 @@ class Jeu:
         self.theme = self.themes = None
         self.themes_vus = set()
         self.duel = None
-        # Tous contre le roi : la première place au début de la manche (à égalité, le premier du classement) le reste jusqu'au bout.
-        self.roi = self.classement()[0] if type_ == "roi" and self.joueurs else None
+        # Tous contre le roi : les k = n_defis(n) premières places au début de la manche (à égalité : classement()) forment
+        # le camp des rois jusqu'au bout de la manche ; tous les autres font équipe.
+        self.rois = self.classement()[:n_defis(len(self.joueurs))] if type_ == "roi" else []
+        self.vus_manche = set()
         self.points_debut_manche = {j["id"]: j["points"] for j in self.joueurs.values()}
         # Après un vote, l'écran montre d'abord le résultat (et le tirage au sort s'il y a égalité).
         vote = self.vote if self.vote and self.vote.get("choisi") == type_ else None
@@ -901,7 +984,7 @@ class Jeu:
         if len(groupes) < 2:
             return self._annoncer()
         self.themes = random.sample(sorted(groupes), min(6, len(groupes)))
-        self.decideur = self.roi if self.type == "roi" else self.classement()[-1]
+        self.decideur = self.rois[0] if self.type == "roi" and self.rois else self.classement()[-1]
         self.saisie = {"type": "choix", "pour": self.decideur,
                        "options": [{"id": k, "texte": t} for k, t in enumerate(self.themes)]}
         for j in self.joueurs.values():
@@ -981,9 +1064,18 @@ class Jeu:
             q["unite"] = brut.get("unit", "") or ""
             self.saisie = {"type": "nombre", "unite": q["unite"]}
         elif self.type == "qui":
+            # Plus de SEUIL_QUI autres joueurs : SEUIL_QUI noms tirés au sort, en priorité ceux pas encore sortis dans la manche.
+            ids = list(self.joueurs)
+            if len(ids) - 1 > SEUIL_QUI:
+                neufs = [i for i in ids if i not in self.vus_manche]
+                random.shuffle(neufs)
+                pris = neufs[:SEUIL_QUI]
+                pris += random.sample([i for i in ids if i not in pris], SEUIL_QUI - len(pris))
+                self.vus_manche |= set(pris)
+                ids = sorted(pris)
             self.saisie = {"type": "choix", "joueurs": True,
-                           "options": [{"id": j["id"], "texte": j["nom"], "couleur": j["couleur"]}
-                                       for j in self.joueurs.values()]}
+                           "options": [{"id": i, "texte": self.joueurs[i]["nom"], "couleur": self.joueurs[i]["couleur"],
+                                        "avatar": self.joueurs[i]["avatar"]} for i in ids]}
         elif self.type == "menteur":
             # Pour que les mensonges ressemblent à la vraie réponse : même longueur, et une indication de forme.
             modeles = [brut["vrai"]] + list(brut["leurres"])
@@ -1009,6 +1101,16 @@ class Jeu:
                 meme["auteurs"].append(j["id"])
             else:
                 opts.append({"texte": j["mensonge"], "auteurs": [j["id"]], "vrai": False})
+        if len(self.joueurs) > SEUIL_MENTEUR and len(opts) - 1 > MENSONGES_MAX:
+            # Grand groupe : MENSONGES_MAX mensonges tirés au sort, d'abord ceux dont aucun auteur n'a encore été tiré dans la
+            # manche (chacun a sa chance à tour de rôle). Un mensonge non tiré ne rapporte rien (personne ne peut tomber dedans).
+            mensonges = opts[1:]
+            random.shuffle(mensonges)
+            mensonges.sort(key=lambda o: any(a in self.vus_manche for a in o["auteurs"]))
+            garde = mensonges[:MENSONGES_MAX]
+            self.q["ecartes"] = [a for o in mensonges[MENSONGES_MAX:] for a in o["auteurs"]]
+            self.vus_manche |= {a for o in garde for a in o["auteurs"]}
+            opts = opts[:1] + garde
         for leurre in brut["leurres"]:
             if len(opts) >= 4:
                 break
@@ -1115,8 +1217,16 @@ class Jeu:
         return None
 
     # ── Tous contre le roi ──
+    # Règle du tiers : les k = n_defis(n) premières places forment le camp des rois (1 de 3 à 5 joueurs, 2 de 6 à 8, 6 à 20),
+    # contre tous les autres réunis en équipe. Toujours deux camps et une seule question ; dans chaque camp, la première
+    # réponse touchée engage tout le camp. Le thème est choisi par la première place (rois[0]).
     def camp(self, jid):
-        return "roi" if jid == self.roi else "equipe"
+        return "roi" if jid in self.rois else "equipe"
+
+    def _regle(self, type_):
+        """La règle affichée d'une manche (Tous contre le roi change quand il y a plusieurs rois)."""
+        m = MANCHES[type_]
+        return m.get("regle_grand", m["regle"]) if type_ == "roi" and n_defis(len(self.joueurs)) > 1 else m["regle"]
 
     def _bloque_roi(self, jid):
         """Pourquoi ce joueur ne peut plus répondre à la question en cours (None s'il le peut encore)."""
@@ -1126,9 +1236,12 @@ class Jeu:
         moi, autre = self.camp(jid), "equipe" if self.camp(jid) == "roi" else "roi"
         c = d["camps"][moi]
         if c["par"] is not None:
-            return "Réponse déjà validée." if c["par"] == jid else "Un coéquipier a déjà répondu pour l'équipe."
+            return "Réponse déjà validée." if c["par"] == jid else ("Un autre roi a déjà répondu pour la couronne." if moi == "roi"
+                                                                     else "Un coéquipier a déjà répondu pour l'équipe.")
         if d["gagnant"] == autre:
-            return "Trop tard : le roi a été plus rapide !" if autre == "roi" else "Trop tard : l'équipe a été plus rapide !"
+            if autre == "roi":
+                return "Trop tard : les rois ont été plus rapides !" if len(self.rois) > 1 else "Trop tard : le roi a été plus rapide !"
+            return "Trop tard : l'équipe a été plus rapide !"
         return "Trop tard !" if d["gagnant"] else None
 
     def _repondre_roi(self, j, v):
@@ -1261,6 +1374,24 @@ class Jeu:
             self._phase("final", 0)
 
     # ── calcul des points ──
+    def _temps_reponse(self, j, duree):
+        """Secondes de jeu mises par j pour répondre à la question qui se termine ; sans réponse : tout le chrono.
+        Tous contre le roi : un membre dont le camp a répondu compte le temps de ce camp."""
+        t = j["t_reponse"]
+        if t is None and self.type == "roi" and self.duel:
+            t = self.duel["camps"][self.camp(j["id"])]["t"]
+        if t is None:
+            return float(duree)
+        return max(0.0, min(float(duree), (t - self.debut) * _ACC))
+
+    def _rapides(self, js):
+        """Grand groupe : les 3 plus rapides parmi ceux qui ont marqué en répondant juste (la télé les montre à la place
+        de « qui a répondu quoi »). [{id, t (secondes), gain}]."""
+        bons = [j for j in js if j["gain"] > 0 and j["t_reponse"] is not None
+                and (self.type != "menteur" or j["reponse"] == self.q.get("bonne"))]
+        bons.sort(key=lambda j: j["t_reponse"])
+        return [{"id": j["id"], "t": round((j["t_reponse"] - self.debut) * _ACC, 1), "gain": j["gain"]} for j in bons[:3]]
+
     def _reveler(self):
         m, mult, js = MANCHES[self.type], self.mult(), list(self.joueurs.values())
         gains = {j["id"]: 0 for j in js}
@@ -1292,13 +1423,11 @@ class Jeu:
 
         elif self.type == "roi":
             d = self.duel
-            membres = [j["id"] for j in js if j["id"] != self.roi]
-            if d["gagnant"] == "roi":
-                gains[self.roi] = GAIN_ROI
-            elif d["gagnant"] == "equipe":
-                for jid in membres:                    # pas de partage : chaque membre reçoit tout, même sans avoir touché son téléphone
-                    gains[jid] = GAIN_ROI
-            res = {"bonne": self.q["bonne"], "gagnant": d["gagnant"], "roi": self.roi,
+            if d["gagnant"]:                           # pas de partage : chaque membre du camp reçoit tout, même sans avoir touché son téléphone
+                for j in js:
+                    if self.camp(j["id"]) == d["gagnant"]:
+                        gains[j["id"]] = GAIN_ROI
+            res = {"bonne": self.q["bonne"], "gagnant": d["gagnant"], "rois": list(self.rois),
                    "camps": {k: {"choix": c["choix"], "par": c["par"], "juste": c["juste"]} for k, c in d["camps"].items()},
                    # seules les deux réponses qui comptent (le roi, et le membre qui a répondu pour l'équipe)
                    "choix": {c["par"]: c["choix"] for c in d["camps"].values() if c["par"] is not None}}
@@ -1344,7 +1473,7 @@ class Jeu:
             res = {"bonne": self.q["bonne"], "options": opts}
 
         elif self.type == "qui":
-            comptes = {j["id"]: 0 for j in js}
+            comptes = {o["id"]: 0 for o in self.saisie["options"]}     # les noms proposés (tous, ou SEUIL_QUI tirés au sort)
             for j in js:
                 if j["reponse"] in comptes:
                     comptes[j["reponse"]] += 1
@@ -1355,6 +1484,9 @@ class Jeu:
                     gains[j["id"]] = 100
             res = {"comptes": comptes, "elus": elus, "choix": {j["id"]: j["reponse"] for j in js}}
 
+        for j in js:                                   # temps cumulé (départage les égalités) : sans réponse, tout le chrono
+            t = self._temps_reponse(j, m["t"])
+            j["stats"]["t_cumul"] = j["stats"].get("t_cumul", 0.0) + t
         for j in js:                                   # de quoi décerner les prix spéciaux de fin de partie
             s = j["stats"]
             if self.type == "roi" and j["reponse"] is None:
@@ -1395,6 +1527,7 @@ class Jeu:
             j["points"] = max(0, avant + g)            # jamais en dessous de zéro
             j["gain"] = j["points"] - avant
         res["gains"] = {j["id"]: j["gain"] for j in js}
+        res["rapides"] = self._rapides(js)
         self.resultat = res
         self._phase("reveal", m["t_reveal"])
 
@@ -1410,15 +1543,25 @@ class Jeu:
             "manche": None, "question": None, "saisie": None, "resultat": None, "vote": None, "moi": None,
             "manches_prevues": len(self.plan),
         }
+        # Grand groupe : les seuils (pour que les écrans n'aient aucun nombre en dur) et qui est aux pupitres.
+        e["seuils"] = {"max_robots": MAX_ROBOTS, "salon": PALIER_SALON, "sur_scene": SUR_SCENE, "revelation": SEUIL_REVELATION,
+                       "colonnes": SEUIL_COLONNES, "menteur": SEUIL_MENTEUR, "defis": n_defis(len(self.joueurs)),
+                       "presentes": presentes(self.n_ouverture or len(self.joueurs))}
+        if self.phase == "lobby":
+            self._maj_scene()
+        e["scene"] = [i for i in self.scene if i in self.joueurs]
+        if self.phase in ("scores", "pause") and len(self.joueurs) > SEUIL_COLONNES:
+            e["remontee"] = self._remontee()
         if self.type and self.phase != "lobby":
             m = MANCHES[self.type]
             e["manche"] = {"numero": self.i_manche + 1, "total": len(self.plan), "type": self.type, "nom": m["nom"],
                            "regle": m["regle"], "mult": self.mult(), "i_q": self.i_q + 1, "n_q": self.n_questions(),
                            "finale": self.finale(), "theme": self.theme, "impose": self.impose,
-                           "explications": self.config.get("explications", True), "roi": self.roi}
+                           "explications": self.config.get("explications", True), "rois": list(self.rois)}
+            e["manche"]["regle"] = self._regle(self.type)
         if self.phase == "vote" or (self.phase == "intro" and self.vote and self.vote.get("choisi") == self.type):
             v = self.vote
-            e["vote"] = {"candidats": [{"id": t, "nom": MANCHES[t]["nom"], "regle": MANCHES[t]["regle"]}
+            e["vote"] = {"candidats": [{"id": t, "nom": MANCHES[t]["nom"], "regle": self._regle(t)}
                                        for t in v["candidats"]],
                          "comptes": v["comptes"], "choisi": v["choisi"], "dernier": v.get("dernier"),
                          "egalite": v.get("egalite"), "t_intro": v.get("t_intro"), "double": v.get("double", False),
@@ -1448,7 +1591,7 @@ class Jeu:
             # Ce que tout le salon peut voir : qui a répondu, et qui est hors jeu (un camp qui s'est trompé doit le savoir,
             # puisque l'autre continue). Les choix eux-mêmes ne sont montrés qu'à la révélation.
             d = self.duel
-            e["duel"] = {"roi": self.roi, "gagnant": d["gagnant"],
+            e["duel"] = {"rois": list(self.rois), "gagnant": d["gagnant"],
                          "camps": {k: {"repondu": c["par"] is not None, "par": c["par"], "hors_jeu": c["juste"] is False}
                                    for k, c in d["camps"].items()}}
         if self.type == "tiroir" and self.q and "t0" in self.q and self.phase in ("question", "reveal"):
@@ -1460,13 +1603,28 @@ class Jeu:
                         "gain": j["gain"] if self.phase == "reveal" else 0, "interdit": None}
             if self.type == "menteur" and self.phase == "question":
                 e["moi"]["interdit"] = next((o["id"] for o in self.q["options"] if jid in o["auteurs"]), None)
-            if self.type == "roi" and self.roi is not None and self.phase != "lobby":
+                # grand groupe : son propre mensonge est caché sur son téléphone (pas seulement grisé)
+                e["moi"]["cacher"] = len(self.joueurs) > SEUIL_MENTEUR
+            e["moi"]["rang"] = self.classement().index(jid) + 1
+            if self.type == "roi" and self.rois and self.phase != "lobby":
                 e["moi"].update(self._moi_roi(jid))
             if "tiroir" in e and jid in self.q["reponses"]:   # sa propre tentative : à quel indice (pas si c'est juste)
                 e["moi"]["indice"] = self.q["reponses"][jid]["indice"]
         if self.holdup and self.phase in PHASES_HOLDUP:
             e["holdup"] = self._etat_holdup(jid)
         return e
+
+    def _remontee(self):
+        """Classement résumé (au-delà de SEUIL_COLONNES joueurs) : la plus belle remontée de la manche, hors top 5 et
+        dernier (déjà affichés). {id, places} ou None."""
+        avant = sorted(self.joueurs, key=lambda i: (-self.points_debut_manche.get(i, 0), i))
+        apres = self.classement()
+        sauts = [(avant.index(i) - apres.index(i), i) for i in apres[5:-1]]
+        sauts = [x for x in sauts if x[0] > 0]
+        if not sauts:
+            return None
+        places, jid = max(sauts, key=lambda x: (x[0], -apres.index(x[1])))
+        return {"id": jid, "places": places}
 
     def _moi_roi(self, jid):
         """Tous contre le roi, pour un téléphone : son camp, s'il peut encore répondre, et pourquoi non."""
@@ -1481,14 +1639,14 @@ class Jeu:
         if bloque is None:
             r["peut"] = True
             if a["juste"] is False:                    # l'autre camp s'est trompé : on peut prendre son temps
-                r["info"] = ("Le roi s'est trompé ! À l'équipe de jouer, sans se presser." if autre == "roi"
+                r["info"] = (("Les rois se sont trompés !" if len(self.rois) > 1 else "Le roi s'est trompé !") + " À l'équipe de jouer, sans se presser." if autre == "roi"
                              else "L'équipe s'est trompée ! À vous de jouer, sans vous presser.")
         elif c["juste"] is False:                      # son camp a répondu faux : hors jeu, et il doit le savoir
             r["pourquoi"] = ("Mauvaise réponse : vous êtes hors jeu pour cette question." if c["par"] == jid
-                             else "Un coéquipier a répondu pour l'équipe, et c'est raté : hors jeu pour cette question.")
+                             else "Un coéquipier a répondu pour %s, et c'est raté : hors jeu pour cette question." % ("la couronne" if camp == "roi" else "l'équipe"))
             r["info"] = "L'autre camp peut encore répondre."
         elif c["par"] is not None and c["par"] != jid:
-            r["pourquoi"] = "Un coéquipier a répondu pour l'équipe."
+            r["pourquoi"] = "Un coéquipier a répondu pour %s." % ("la couronne" if camp == "roi" else "l'équipe")
         elif c["par"] == jid:
             r["pourquoi"] = "Réponse validée."
         else:
@@ -1519,21 +1677,47 @@ class Jeu:
         return len(c) >= 3 and self.joueurs[c[-1]]["points"] < self.joueurs[c[0]]["points"]
 
     def _holdup_annonce(self):
+        """La bande, règle du tiers : les k = n_defis(n) dernières places braquent chacune quelqu'un (la dernière place seule
+        de 3 à 5 joueurs). Cibles distinctes, jamais un braqueur : chaque joueur est dans un seul duel. Chaque duel a SA
+        question, sur les téléphones de ses deux joueurs, tous les duels en même temps. Les champs braqueur, cible, auto,
+        q, succes et butin du Hold-up restent ceux de la dernière place (duels[0])."""
         self.holdup_fait = True
         self.intermede = None
-        self.holdup = {"braqueur": self.classement()[-1], "cible": None, "auto": False, "q": None, "reponses": {},
-                       "succes": None, "butin": 0, "t_verdict": None}
+        c = self.classement()
+        duels = [{"braqueur": b, "cible": None, "auto": False, "q": None, "succes": None, "butin": 0}
+                 for b in reversed(c[-n_defis(len(c)):])]
+        self.holdup = {"braqueur": duels[0]["braqueur"], "cible": None, "auto": False, "q": None, "reponses": {},
+                       "succes": None, "butin": 0, "t_verdict": None, "duels": duels}
         self._phase("holdup", duree_voix("holdup.annonce", 11) + 2.5)
 
-    def _holdup_vise(self, jid, auto=False):
-        """La cible est choisie (auto : personne n'a choisi à temps, c'est la première place) ; on l'annonce avant le duel."""
-        self.holdup.update(cible=jid, auto=auto)
-        self.fin = time.time() + T_HOLDUP_CHOISI / _ACC
+    def _holdup_braqueurs(self):
+        return [d["braqueur"] for d in self.holdup["duels"]]
 
-    def _holdup_question(self):
-        """Une question de QCM sans image, à 4 propositions, pas déjà posée ; elle est marquée comme posée."""
+    def _holdup_cibles(self):
+        return [d["cible"] for d in self.holdup["duels"] if d["cible"] is not None]
+
+    def _holdup_joueurs(self):
+        """Ceux qui répondent : les braqueurs et leurs cibles."""
+        return set(self._holdup_braqueurs()) | set(self._holdup_cibles())
+
+    def _duel_holdup(self, jid):
+        """Le duel de ce joueur (braqueur ou cible), ou None."""
+        return next((d for d in self.holdup["duels"] if jid in (d["braqueur"], d["cible"])), None)
+
+    def _holdup_vise(self, jid, auto=False, braqueur=None):
+        """Une cible est choisie (auto : pas de choix à temps, c'est la meilleure place encore libre). Quand chaque braqueur a
+        sa cible, on les annonce avant les duels."""
+        h = self.holdup
+        d = next(x for x in h["duels"] if x["braqueur"] == (h["braqueur"] if braqueur is None else braqueur))
+        d.update(cible=jid, auto=auto)
+        h["cible"], h["auto"] = h["duels"][0]["cible"], h["duels"][0]["auto"]
+        if all(x["cible"] is not None for x in h["duels"]):
+            self.fin = time.time() + T_HOLDUP_CHOISI / _ACC
+
+    def _holdup_question(self, deja=()):
+        """Une question de QCM sans image, à 4 propositions, pas déjà posée (ni dans un autre duel) ; marquée comme posée."""
         banque = self._questions_holdup()
-        vues = set(self.deja.get("qcm", []))
+        vues = set(self.deja.get("qcm", [])) | set(deja)
         brut = random.choice([q for q in banque if empreinte(q) not in vues] or banque)
         self.deja.setdefault("qcm", []).append(empreinte(brut))
         if self.memoire:
@@ -1544,36 +1728,41 @@ class Jeu:
         textes = [brut["bonne"]] + list(brut["fausses"])
         ordre = list(range(len(textes)))
         random.shuffle(ordre)
-        return {"texte": brut["q"], "options": [{"id": k, "texte": textes[i]} for k, i in enumerate(ordre)], "bonne": ordre.index(0)}
+        return {"texte": brut["q"], "options": [{"id": k, "texte": textes[i]} for k, i in enumerate(ordre)], "bonne": ordre.index(0),
+                "empreinte": empreinte(brut)}
 
     def _holdup_verdict(self):
-        """Réussi si le braqueur répond juste ET la cible répond faux, ne répond pas, ou répond juste mais après lui.
-        Raté : rien ne bouge. La question du duel ne compte pas dans les statistiques des prix spéciaux."""
+        """Pour chaque duel : réussi si le braqueur répond juste ET la cible répond faux, ne répond pas, ou répond juste mais
+        après lui. Raté : rien ne bouge. Les questions des duels ne comptent pas dans les statistiques des prix spéciaux."""
         h = self.holdup
-        b, c, bonne = h["braqueur"], h["cible"], h["q"]["bonne"]
-        rb, rc = h["reponses"].get(b), h["reponses"].get(c)
-        juste = lambda r: r is not None and r["choix"] == bonne
-        h["succes"] = juste(rb) and (not juste(rc) or rc["t"] > rb["t"])
-        if h["succes"]:
-            pts = self.joueurs[c]["points"]
-            h["butin"] = min(pts, max(MIN_HOLDUP, int(round(pts * PART_HOLDUP / 10.0)) * 10))
-            for jid, d in ((c, -h["butin"]), (b, h["butin"])):
-                self.joueurs[jid]["points"] += d
-                # les gains « de la manche » affichés à la pause restent ceux de la manche
-                self.points_debut_manche[jid] = self.points_debut_manche.get(jid, 0) + d
-            s = self.joueurs[b]["stats"]
-            s["braquage"] = max(s.get("braquage", 0), h["butin"])
-        self._phase("holdup_verdict", T_HOLDUP_SUSPENSE + duree_voix("holdup.reussi" if h["succes"] else "holdup.rate", 7) + 3)
+        for duo in h["duels"]:                         # chaque joueur est dans un seul duel : les transferts sont indépendants
+            b, c, bonne = duo["braqueur"], duo["cible"], duo["q"]["bonne"]
+            rb, rc = h["reponses"].get(b), h["reponses"].get(c)
+            juste = lambda r: r is not None and r["choix"] == bonne
+            duo["succes"], duo["butin"] = juste(rb) and (not juste(rc) or rc["t"] > rb["t"]), 0
+            if duo["succes"]:
+                pts = self.joueurs[c]["points"]
+                duo["butin"] = min(pts, max(MIN_HOLDUP, int(round(pts * PART_HOLDUP / 10.0)) * 10))
+                for jid, d in ((c, -duo["butin"]), (b, duo["butin"])):
+                    self.joueurs[jid]["points"] += d
+                    # les gains « de la manche » affichés à la pause restent ceux de la manche
+                    self.points_debut_manche[jid] = self.points_debut_manche.get(jid, 0) + d
+                s = self.joueurs[b]["stats"]
+                s["braquage"] = max(s.get("braquage", 0), duo["butin"])
+        h["succes"], h["butin"] = h["duels"][0]["succes"], h["duels"][0]["butin"]
+        reussi = any(d["succes"] for d in h["duels"])
+        self._phase("holdup_verdict", T_HOLDUP_SUSPENSE + duree_voix("holdup.reussi" if reussi else "holdup.rate", 7) + 3)
         h["t_verdict"] = self.debut + T_HOLDUP_SUSPENSE / _ACC
 
     def _avancer_holdup(self, t):
         h = self.holdup
-        if self.phase == "holdup_duel" and h["braqueur"] in h["reponses"] and h["cible"] in h["reponses"]:
-            self.fin = min(self.fin, t + T_COMPLET / _ACC)   # les deux ont répondu : on abrège
+        duel = self._holdup_joueurs()
+        if self.phase == "holdup_duel" and all(i in h["reponses"] for i in duel):
+            self.fin = min(self.fin, t + T_COMPLET / _ACC)   # tout le monde a répondu : on abrège
         elif self.phase == "holdup_duel":
-            # Un humain contre un robot : l'humain a joué, le robot se dépêche (ça ne change rien au verdict, l'humain
-            # ayant répondu avant). Deux robots : ils gardent leur rythme, c'est le spectacle.
-            humains = [i for i in (h["braqueur"], h["cible"]) if not self.joueurs[i]["robot"]]
+            # Les humains des duels ont joué : les robots se dépêchent (ça ne change rien au verdict, l'humain ayant
+            # répondu avant). Que des robots : ils gardent leur rythme, c'est le spectacle.
+            humains = [i for i in duel if not self.joueurs[i]["robot"]]
             if humains and all(i in h["reponses"] for i in humains):
                 self._robots_presser(t)
         if t < self.fin:
@@ -1581,10 +1770,15 @@ class Jeu:
         if self.phase == "holdup":
             self._phase("holdup_cible", T_HOLDUP_CIBLE)
         elif self.phase == "holdup_cible":
-            if h["cible"] is None:                     # pas de choix à temps : la première place
-                self._holdup_vise(self.classement()[0], auto=True)
+            sans = [d for d in h["duels"] if d["cible"] is None]
+            if sans:                                   # pas de choix à temps : la meilleure place encore libre
+                for d in sans:
+                    libre = next(i for i in self.classement() if i not in self._holdup_joueurs())
+                    self._holdup_vise(libre, auto=True, braqueur=d["braqueur"])
             else:
-                h["q"] = self._holdup_question()
+                for d in h["duels"]:                   # une question par duel, toutes différentes
+                    d["q"] = self._holdup_question([x["q"]["empreinte"] for x in h["duels"] if x["q"]])
+                h["q"] = h["duels"][0]["q"]
                 self._phase("holdup_duel", T_HOLDUP_DUEL)
         elif self.phase == "holdup_duel":
             self._holdup_verdict()
@@ -1598,39 +1792,51 @@ class Jeu:
         except (TypeError, ValueError):
             return "Choix inconnu."
         if self.phase == "holdup_cible":
-            if j["id"] != h["braqueur"]:
+            duo = next((d for d in h["duels"] if d["braqueur"] == j["id"]), None)
+            if not duo:
                 return "Ce n'est pas à vous de choisir."
-            if h["cible"] is not None:
+            if duo["cible"] is not None:
                 return "La cible est déjà choisie."
-            if v == j["id"] or v not in self.joueurs:
+            if v not in self.joueurs or v in self._holdup_braqueurs():
                 return "Choix inconnu."
-            self._holdup_vise(v)
+            if v in self._holdup_cibles():
+                return "Cette cible est déjà visée : choisissez quelqu'un d'autre."
+            self._holdup_vise(v, braqueur=j["id"])
             return None
         if self.phase == "holdup_duel":
-            if j["id"] not in (h["braqueur"], h["cible"]):
+            duo = self._duel_holdup(j["id"])
+            if not duo:
                 return "Ce n'est pas à vous de jouer : regardez le duel !"
             if j["id"] in h["reponses"]:
                 return "Réponse déjà validée."
-            if v not in [o["id"] for o in h["q"]["options"]]:
+            if v not in [o["id"] for o in duo["q"]["options"]]:
                 return "Choix inconnu."
             h["reponses"][j["id"]] = {"choix": v, "t": time.time()}
             return None
         return "Trop tard !"
 
     def _etat_holdup(self, jid):
-        """Ce que voient la télé et les téléphones. Les réponses du duel ne sont montrées qu'au verdict."""
+        """Ce que voient la télé et les téléphones. Un seul duel (3 à 5 joueurs) : la télé montre la question et, au verdict,
+        les réponses. Plusieurs duels : la télé ne montre que les paires puis les résultats ; chaque duelliste voit SA
+        question sur son téléphone ; les autres attendent. Les réponses ne sont montrées qu'au verdict."""
         h = self.holdup
-        b, c = h["braqueur"], h["cible"]
+        b, c, seul = h["braqueur"], h["cible"], len(h["duels"]) == 1
+        # pendant le choix : seulement les cibles encore libres ; ensuite : tous sauf les braqueurs
+        pris = self._holdup_joueurs() if self.phase == "holdup_cible" else set(self._holdup_braqueurs())
         r = {"braqueur": b, "cible": c, "auto": h["auto"], "part": int(round(PART_HOLDUP * 100)), "mini": MIN_HOLDUP,
              "options": [{"id": j["id"], "texte": j["nom"], "couleur": j["couleur"], "avatar": j["avatar"], "points": j["points"]}
-                         for j in self.joueurs.values() if j["id"] != b],
+                         for j in self.joueurs.values() if j["id"] not in pris],
              "question": None, "repondu_braqueur": b in h["reponses"], "repondu_cible": c in h["reponses"],
              "moi_reponse": None, "verdict": None}
-        if h["q"] and self.phase in ("holdup_duel", "holdup_verdict"):
-            r["question"] = {"texte": h["q"]["texte"], "options": h["q"]["options"]}
+        mien = self._duel_holdup(jid) if jid is not None else None
+        q = (mien or (h["duels"][0] if seul else {})).get("q")
+        if q and self.phase in ("holdup_duel", "holdup_verdict"):
+            r["question"] = {"texte": q["texte"], "options": q["options"]}
             if jid in h["reponses"]:
                 r["moi_reponse"] = h["reponses"][jid]["choix"]
-        if self.phase == "holdup_verdict":
+            if self.phase == "holdup_verdict" and mien:
+                r["question"]["bonne"] = q["bonne"]
+        if self.phase == "holdup_verdict" and seul:
             rb, rc = h["reponses"].get(b), h["reponses"].get(c)
             premier = None
             if rb and rc:
@@ -1638,6 +1844,16 @@ class Jeu:
             r["verdict"] = {"bonne": h["q"]["bonne"], "choix_braqueur": rb["choix"] if rb else None,
                             "choix_cible": rc["choix"] if rc else None, "premier": premier,
                             "succes": h["succes"], "butin": h["butin"], "t_verdict": h["t_verdict"]}
+        elif self.phase == "holdup_verdict":
+            r["verdict"] = {"t_verdict": h["t_verdict"], "succes": h["succes"], "butin": h["butin"]}
+        verdict = self.phase == "holdup_verdict"
+        r["duels"] = []                                # tous les duels : les paires, qui a répondu, puis les résultats
+        for d in h["duels"]:
+            x = {"braqueur": d["braqueur"], "cible": d["cible"], "auto": d["auto"],
+                 "repondu_braqueur": d["braqueur"] in h["reponses"], "repondu_cible": d["cible"] in h["reponses"]}
+            if verdict:
+                x.update(succes=d["succes"], butin=d["butin"])
+            r["duels"].append(x)
         return r
 
     # ── Les robots ──
@@ -1702,13 +1918,15 @@ class Jeu:
             return rapide, lambda presse: random.choice(self.vote["candidats"])
         if ph == "theme":
             return (rapide, lambda presse: random.randrange(len(self.themes))) if moi == self.decideur and self.themes else None
-        if ph == "holdup_cible":                       # robot braqueur : il choisit sa cible (voir vise_premier)
-            return (rapide, lambda presse: self._cible_robot(r, moi)) if moi == self.holdup["braqueur"] else None
-        if ph == "holdup_duel":
-            h = self.holdup
-            if moi not in (h["braqueur"], h["cible"]) or not h["q"]:
+        if ph == "holdup_cible":                       # robot braqueur : il choisit sa cible (voir vise_premier), parmi les libres
+            if moi not in self._holdup_braqueurs():
                 return None
-            return self._delai_robot(r, T_HOLDUP_DUEL), lambda presse: self._choix_robot(r, h["q"]["options"], h["q"]["bonne"])
+            return rapide, lambda presse: self._cible_robot(r, moi, self._holdup_joueurs())   # vu au moment de choisir
+        if ph == "holdup_duel":
+            d = self._duel_holdup(moi)                 # sa question à lui (chaque duel a la sienne)
+            if not d or not d["q"]:
+                return None
+            return self._delai_robot(r, T_HOLDUP_DUEL), lambda presse: self._choix_robot(r, d["q"]["options"], d["q"]["bonne"])
         if ph == "ecrire" and self.type == "menteur":
             return self._delai_robot(r, MANCHES["menteur"]["t_ecrire"]), lambda presse: self._mensonge_robot()
         if ph != "question" or not s or not self.q:
@@ -1717,10 +1935,11 @@ class Jeu:
         delai = self._delai_robot(r, duree)
 
         # ── cas particuliers ──
-        if self.type == "roi" and moi != self.roi:
-            # Dans l'équipe, un robot laisse les humains décider (et gagne avec eux). Équipe sans humain : un seul robot joue pour elle.
-            equipe = [x for x in self.joueurs.values() if x["id"] != self.roi]
-            if any(not x["robot"] for x in equipe) or moi != min(x["id"] for x in equipe):
+        if self.type == "roi":
+            # Dans son camp, un robot laisse les humains décider (et gagne avec eux). Camp sans humain : un seul robot joue
+            # pour lui (le roi seul, s'il est robot, joue donc toujours).
+            camp = [x for x in self.joueurs.values() if self.camp(x["id"]) == self.camp(moi)]
+            if any(not x["robot"] for x in camp) or moi != min(x["id"] for x in camp):
                 return None
         if self.type == "tiroir":
             return self._plan_tiroir(r, duree)
@@ -1757,9 +1976,10 @@ class Jeu:
             return delai, ordre
         return None                                    # saisie inconnue des robots : voir outils/test_robots.py
 
-    def _cible_robot(self, r, moi):
-        """Un défi lancé par un robot : la première place (chance r["vise_premier"]), sinon un autre joueur au hasard."""
-        autres = [i for i in self.classement() if i != moi]
+    def _cible_robot(self, r, moi, exclus=()):
+        """Un défi lancé par un robot : la première place (chance r["vise_premier"]), sinon un autre joueur au hasard
+        (jamais lui-même ni un joueur d'« exclus », par exemple les autres braqueurs)."""
+        autres = [i for i in self.classement() if i != moi and i not in exclus]
         if not autres:
             return None
         return autres[0] if random.random() < r.get("vise_premier", 0) else random.choice(autres)

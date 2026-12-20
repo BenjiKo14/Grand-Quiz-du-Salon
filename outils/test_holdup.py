@@ -6,7 +6,7 @@ il remplace l'intermède ; pas de braquage si la dernière et la première place
 (à égalité : le dernier de classement()) ; cible au choix, ou la première place sans choix ; seuls le braqueur et la cible
 répondent ; réussi / raté selon les réponses et leur ordre ; calcul du butin (20 %, dizaine, au moins 100, plafonné) ;
 la question est sans image, à 4 propositions, marquée comme posée, hors statistiques ; une seule fois par partie ;
-le prix spécial du casse.
+le prix spécial du casse ; la règle du tiers (duels parallèles, cibles distinctes, une question par duel).
 """
 import io
 import os
@@ -188,6 +188,45 @@ def main():
     prix = {x["id"]: x["cle"] for x in jeu.trophees["liste"]}
     assert prix[ids[3]] == "casse", prix
     print("9. prix du casse du siècle : ok")
+
+    # 10. Règle du tiers : k = max(1, n // 3) braqueurs (les k dernières places), cibles distinctes (jamais un braqueur),
+    # un duel par braqueur avec SA question, tous en parallèle ; verdict et butin duel par duel.
+    for n, k in ((3, 1), (5, 1), (6, 2), (8, 2), (9, 3), (20, 6)):
+        jeu, jt, ids = preparer(banques, points=[100 * (n - i) for i in range(n)])
+        avancer_jusqua(jeu, "holdup")
+        assert [d["braqueur"] for d in jeu.holdup["duels"]] == ids[::-1][:k], (n, jeu.holdup["duels"])
+    jeu, jt, ids = preparer(banques, points=[900, 800, 700, 600, 500, 400, 300, 200, 100])
+    avancer_jusqua(jeu, "holdup_cible")
+    b0, b1, b2 = ids[8], ids[7], ids[6]
+    assert [d["braqueur"] for d in jeu.holdup["duels"]] == [b0, b1, b2]
+    assert jeu.repondre(jt[8], ids[7]) == "Choix inconnu."                    # pas un autre braqueur
+    assert jeu.repondre(jt[8], ids[0]) is None
+    assert jeu.repondre(jt[7], ids[0]) == "Cette cible est déjà visée : choisissez quelqu'un d'autre."
+    assert jeu.repondre(jt[7], ids[1]) is None
+    assert ids[0] not in [o["id"] for o in jeu.etat(jt[6], "x")["holdup"]["options"]]   # le téléphone ne propose que les libres
+    avancer_jusqua(jeu, "holdup_duel")                                       # b2 n'a pas choisi : la meilleure place libre
+    h = jeu.holdup
+    assert [d["cible"] for d in h["duels"]] == [ids[0], ids[1], ids[2]] and h["duels"][2]["auto"] and not h["duels"][0]["auto"]
+    assert len({d["q"]["empreinte"] for d in h["duels"]}) == 3, "une question différente par duel"
+    assert jeu.etat(None, "x")["holdup"]["question"] is None                  # la télé ne montre pas les questions
+    assert jeu.etat(jt[4], "x")["holdup"]["question"] is None                 # ni le téléphone d'un spectateur
+    for t, jid in ((jt[8], b0), (jt[0], ids[0])):
+        assert jeu.etat(t, "x")["holdup"]["question"]["texte"] == jeu._duel_holdup(jid)["q"]["texte"]
+    assert jeu.repondre(jt[4], 0) == "Ce n'est pas à vous de jouer : regardez le duel !"
+    q0, q1 = h["duels"][0]["q"], h["duels"][1]["q"]
+    faux = lambda q: next(o["id"] for o in q["options"] if o["id"] != q["bonne"])
+    assert jeu.repondre(jt[8], q0["bonne"]) is None                          # duel 1 : braqueur juste, cible fausse
+    assert jeu.repondre(jt[0], faux(q0)) is None
+    assert jeu.repondre(jt[1], q1["bonne"]) is None                          # duel 2 : la cible juste la première
+    horloge[0] += 1
+    assert jeu.repondre(jt[7], q1["bonne"]) is None
+    assert jeu.repondre(jt[2], h["duels"][2]["q"]["bonne"]) is None          # duel 3 : le braqueur ne répond pas
+    avancer_jusqua(jeu, "holdup_verdict")
+    assert [d["succes"] for d in h["duels"]] == [True, False, False] and h["duels"][0]["butin"] == 180
+    assert [jeu.joueurs[i]["points"] for i in ids] == [720, 800, 700, 600, 500, 400, 300, 200, 280]
+    e = jeu.etat(None, "x")["holdup"]
+    assert [d["succes"] for d in e["duels"]] == [True, False, False] and e["duels"][0]["butin"] == 180
+    print("10. duels parallèles (règle du tiers) : braqueurs, cibles distinctes, une question par duel, butins : ok")
     print("Le Hold-up : toutes les règles sont respectées.")
 
 

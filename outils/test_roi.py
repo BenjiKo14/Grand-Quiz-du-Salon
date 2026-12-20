@@ -3,7 +3,8 @@
 Usage : python outils/test_roi.py
 Cas : roi juste en premier ; équipe juste en premier (chaque membre reçoit tout) ; premier camp faux puis l'autre juste ;
 les deux faux ; personne ne répond ; un coéquipier qui veut répondre après un autre est refusé. Plus : jamais avant
-la manche 4, jamais à deux joueurs, jamais en finale.
+la manche 4, jamais à deux joueurs, jamais en finale. Règle du tiers : les max(1, n // 3) premières places forment le camp
+des rois (self.rois est une liste), robots rois, égalités départagées au temps de réponse cumulé.
 """
 import io
 import os
@@ -43,7 +44,7 @@ def preparer(banques, n=4, points=(500, 300, 200, 100)):
 def question(jeu, jetons, ids):
     """Choix du thème par le roi, puis la première question."""
     avancer_jusqua(jeu, "theme")
-    assert jeu.decideur == jeu.roi == ids[0], "c'est le roi (la première place) qui choisit le thème"
+    assert jeu.decideur == jeu.rois[0] == ids[0] and jeu.rois == ids[:len(jeu.rois)], "c'est le roi (la première place) qui choisit le thème"
     assert jeu.repondre(jetons[1], 0) == "Ce n'est pas à vous de choisir."
     assert jeu.repondre(jetons[0], 0) is None
     avancer_jusqua(jeu, "question")
@@ -146,6 +147,77 @@ def main():
     assert not jeu2._jouable("roi", 6)
     assert jeu._plan()[-1] == "pesee" and "roi" not in jeu._plan()
     print("7. manche 4 au plus tôt, 3 joueurs au moins : ok")
+
+    # 8. Règle du tiers : les k = max(1, n // 3) premières places forment le camp des rois (self.rois est une liste),
+    # contre tous les autres ; toujours deux camps et une seule question. La première place choisit le thème ; dans
+    # chaque camp la première réponse engage tout le camp ; chaque membre du camp gagnant reçoit tout.
+    for n, k in ((3, 1), (5, 1), (6, 2), (8, 2), (9, 3), (12, 4), (20, 6)):
+        jeu, jt, ids = preparer(banques, n=n, points=[100 * (n - i) for i in range(n)])
+        assert server.n_defis(n) == k and jeu.rois == ids[:k], (n, jeu.rois)
+    n = 9
+    pts = [100 * (n - k) for k in range(n)]
+    jeu, jt, ids = preparer(banques, n=n, points=pts)
+    assert jeu.rois == ids[:3] and [jeu.camp(i) for i in ids[:4]] == ["roi", "roi", "roi", "equipe"], jeu.rois
+    bonne, fausse = question(jeu, jt, ids)
+    assert jeu.decideur == ids[0]
+    e = jeu.etat(jt[1], "x")
+    assert e["moi"]["camp"] == "roi" and e["manche"]["rois"] == ids[:3] and e["duel"]["rois"] == ids[:3]
+    assert "camp des rois" in e["manche"]["regle"]
+    assert jeu.etat(jt[5], "x")["moi"]["camp"] == "equipe"
+    assert jeu.repondre(jt[2], bonne) is None                    # la 3e place répond pour toute la couronne
+    assert jeu.repondre(jt[1], bonne) == "Un autre roi a déjà répondu pour la couronne."
+    assert jeu.repondre(jt[7], bonne) == "Trop tard : les rois ont été plus rapides !"
+    assert "couronne" in jeu.etat(jt[0], "x")["moi"]["pourquoi"]
+    g, res = gains(jeu, ids)
+    assert g == [G(jeu)] * 3 + [0] * (n - 3) and res["gagnant"] == "roi" and res["rois"] == ids[:3], (g, res)
+    assert jeu.joueurs[ids[0]]["stats"]["muet"] == 0             # son camp a répondu : pas « distrait »
+    print("8a. les rois justes en premier : les 3 marquent : ok")
+
+    jeu, jt, ids = preparer(banques, n=n, points=pts)
+    bonne, fausse = question(jeu, jt, ids)
+    assert jeu.repondre(jt[0], fausse) is None                   # les rois se trompent : hors jeu, l'équipe a tout son temps
+    e = jeu.etat(jt[8], "x")
+    assert e["moi"]["peut"] and e["moi"]["info"].startswith("Les rois se sont trompés"), e["moi"]
+    assert "hors jeu" in jeu.etat(jt[1], "x")["moi"]["pourquoi"]
+    assert jeu.repondre(jt[8], bonne) is None
+    g, res = gains(jeu, ids)
+    assert g == [0] * 3 + [G(jeu)] * (n - 3) and res["gagnant"] == "equipe", g
+    print("8b. les rois faux puis l'équipe juste : les %d membres marquent : ok" % (n - 3))
+
+    # 9. Robots rois (9 joueurs, 3 rois) : un robot se tait si un humain est dans son camp ; rois 100 % robots : un seul joue.
+    for robots_en_tete in (1, 3):
+        jeu = server.Jeu(banques, memoire=False)
+        jeu.config = {"manches": 6, "questions": 3, "explications": True}
+        rob = [jeu.api_robot({"action": "ajouter", "niveau": "fort"})[1]["id"] for _ in range(3)]
+        hum = [jeu.jetons[jeu.rejoindre("H%d" % i, "")[0]] for i in range(n - 3)]
+        assert jeu.lancer() is None
+        tete = rob[:robots_en_tete] + hum[:3 - robots_en_tete]
+        for k, jid in enumerate(tete + [i for i in rob + hum if i not in tete]):
+            jeu.joueurs[jid]["points"] = 5000 - 100 * k
+        vus, vrai = set(), jeu._repondre
+
+        def espion(j, v, vrai=vrai, vus=vus):
+            err = vrai(j, v)
+            if j["robot"] and err is None and jeu.phase == "question":
+                vus.add(j["id"])
+            return err
+        jeu._repondre = espion
+        jeu.i_manche = 3
+        jeu._intro("roi")
+        assert jeu.rois == tete
+        avancer_jusqua(jeu, "scores", maxi=900)
+        attendu = {min(rob)} if robots_en_tete == 3 else set()   # l'équipe (que des humains muets) ne joue jamais de robot
+        assert vus == attendu, (robots_en_tete, vus, rob)
+    print("9. robots rois : muets avec un humain dans le camp, un seul sinon : ok")
+
+    # 10. Égalité de points : le plus rapide sur la partie (temps de réponse cumulé) passe devant, donc devient roi.
+    jeu, jt, ids = preparer(banques, n=4, points=(500, 500, 200, 100))
+    jeu.joueurs[ids[0]]["stats"]["t_cumul"] = 40.0
+    jeu.joueurs[ids[1]]["stats"]["t_cumul"] = 25.0
+    assert jeu.classement()[:2] == [ids[1], ids[0]]
+    jeu._intro("roi")
+    assert jeu.rois == [ids[1]]
+    print("10. égalité départagée au temps cumulé : ok")
     print("Tous contre le roi : toutes les règles sont respectées.")
 
 
