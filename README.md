@@ -114,6 +114,12 @@ de 1 à 12 manches et de 1 à 12 questions par manche. La durée estimée s'affi
 | **En duo** | La première place fait équipe avec la dernière, la deuxième avec l'avant-dernière… Chacun répond seul sur son téléphone : même bonne réponse, les deux marquent (au rythme du plus lent) ; même erreur, un petit lot de consolation ; sinon, rien. Avec un nombre pair de joueurs, quatre au moins. |
 | **La Pesée** | Estimer un nombre. Le plus proche gagne gros, le plus loin perd des points. |
 
+**Le temps de lire** : dans les manches où il y a une question et des propositions (QCM, à la carte, Tous contre le roi,
+En duo, Le Menteur au moment de chercher la vraie, Qui dans le salon ?, Chronologie express, duel du Hold-up), la question
+s'affiche d'abord seule, 2 à 3,5 secondes selon sa longueur, sur la télé comme sur les téléphones (« Lisez bien… »).
+Les propositions arrivent ensuite, et c'est seulement là que le chrono et les points de rapidité démarrent :
+lire la question ne coûte aucun point.
+
 Pas assez de monde ? Sur l'écran d'accueil, **ajoutez des robots** (nul, moyen ou fort, quatre au plus) : ils jouent toutes les manches, mentent au Menteur et peuvent même vous braquer au Hold-up.
 
 ## Les questions
@@ -175,6 +181,7 @@ Quelques commandes utiles pour qui veut bricoler :
 
 ```bash
 python outils/simulation.py        # joue des parties entières sans navigateur et donne les durées
+python outils/test_lecture.py      # un des tests directs (outils/test_*.py) : ici, le temps de lecture des questions
 python outils/robots.py 4 --lancer # quatre joueurs robots, pour regarder seul l'écran télé
 ```
 

@@ -11,6 +11,8 @@ Le Hold-up : au plus une fois par partie, à 3 joueurs et 4 manches au moins, ja
 la finale, braqueur = dernière place, points conservés (le butin passe de la cible au braqueur), puis la pause.
 Grand groupe : 8, 12 et 20 joueurs (4 robots + faux joueurs) : scène, Qui à 4 noms, Menteur à 5 mensonges, rois et braqueurs selon la règle du tiers (n // 3),
 duels parallèles, prix spéciaux limités, les 3 plus rapides.
+Temps de lecture : T_LECTURE (2 à 3,5 s) pour les manches de server.LECTURE, aucun ailleurs ; personne ne répond avant
+l'apparition des propositions (t_choix).
 Joueurs robots (2 humains + 1 robot de chaque niveau, puis 1 humain + 4 robots) : le jeu ne les attend jamais (question
 abrégée dès que les humains ont répondu, pause, vote, thème, cible du Hold-up), chaque robot répond dans chaque type de
 manche, et sur l'ensemble les robots forts marquent nettement plus que les nuls.

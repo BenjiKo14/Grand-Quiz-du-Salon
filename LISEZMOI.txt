@@ -82,6 +82,9 @@ Les points
   La Pesee              estimer un nombre : 150 points au plus proche (300 si c'est pile),
                         50 points en moins pour le plus loin. Ne pas repondre = etre le plus loin.
   Le score ne descend jamais en dessous de zero.
+  Temps de lecture : quand une question a des propositions (QCM, a la carte, roi, duo, Menteur,
+  Qui dans le salon ?, Chronologie, duel du Hold-up), elle s'affiche d'abord seule 2 a 3,5 secondes ;
+  le chrono et la rapidite ne partent qu'a l'apparition des propositions.
 
 Le Hold-up
   Une fois par partie au plus, a partir de 3 joueurs et de 4 manches : apres un classement,

@@ -66,9 +66,27 @@ questions par manche), options `--sans-navigateur --sans-memoire`.
   `{"ferme": true}` et les pages vont à l'accueil. QR code : `QUIZ_URL_PUBLIQUE`, sinon `RAILWAY_PUBLIC_DOMAIN`, sinon Host.
   Déploiement préparé, PAS fait : `railway.json`, `Procfile`, `.railwayignore`, `outils/en-ligne.md`. lanceur.py force le local.
   Testé : `outils/test_salles.py` + deux salles en même temps dans Chromium headless (télé + 2-3 téléphones chacune), pas en vrai.
-- Temps de réponse (les deux modes) : le téléphone envoie `ecoule` (secondes depuis l'affichage de la question, `tAffiche`) ;
+- Temps de réponse (les deux modes) : le téléphone envoie `ecoule` (secondes depuis l'apparition des propositions, `tAffiche`, voir « Temps de lecture ») ;
   `_repondre` le borne : jamais après l'arrivée, jamais avant `T_REPONSE_MIN` (0,3 s), au plus `RATTRAPAGE_MAX` (1,5 s) de
   rendu. Choix, nombre et Chronologie seulement ; roi, tiroir et Hold-up gardent l'heure d'arrivée (l'ordre y décide du jeu).
+- Temps de lecture (20 décembre 2026, branche `lecture-question`, demande du propriétaire : « on perdrait des points en
+  lisant ») : la question s'affiche SEULE pendant `t_lecture(texte)` = 2 s jusqu'à 30 caractères, +1 s par 40 caractères,
+  au plus 3,5 s (`T_LECTURE_MIN/MAX`, `LECTURE_BASE`, `LECTURE_VITESSE` ; QCM : 2,6 s en moyenne), puis les propositions
+  apparaissent à `Jeu.t_choix` (envoyé dans l'état, phases question et holdup_duel ; ailleurs `t_choix` = `debut`).
+  `_phase(nom, duree, lecture)` : la phase dure lecture + duree (le temps pour répondre ne diminue pas). TOUT ce qui
+  mesure la rapidité part de `t_choix`, pas de `debut` : `_reveler` (POINTS_RAPIDE, CHRONO_MIN/MAX), `_duo_reveler`
+  (le plus lent), `_temps_reponse` (t_cumul), `_rapides`, `t_total`, le bornage `ecoule`, et les robots (`_planifier_robots`).
+  Réponse pendant la lecture : refusée (`MSG_LECTURE`), humains comme robots. Manches : `LECTURE` = qcm, carte, roi, duo,
+  menteur (phase de choix seulement : la question a déjà été lue pendant `ecrire`, on la relit avant les mensonges), qui,
+  chrono ; + le duel du Hold-up (lecture = la plus longue des questions des duels). Exclues : lettres (son dévoilement), vf
+  et plusmoins (rythme rapide), intrus (pas de question), pesee, tiroir. `minutes_estimees` ajoute la lecture moyenne de
+  la banque (`_lecture_moyenne`, en cache). Télé : classe `lecture` sur #vue (`majLecture`, boucle de 100 ms et
+  `afficher`) qui masque tuiles, chrono et « qui a répondu », question en grand + « Lisez bien… », puis `choix-arrivent`
+  (tuiles une à une, petit « tic ») ; pas de `meubler` pendant la lecture. Téléphone : `vueLecture` (« Lisez bien… », bandeau
+  du camp / du duo / du Hold-up gardé), clé d'affichage avec `enLecture()`, `afficher` rappelé toutes les 250 ms tant que
+  `t_choix` existe ; `tAffiche` (donc `ecoule`) part de l'apparition des boutons. Test : `outils/test_lecture.py` ; les autres
+  tests sautent la lecture (`avancer_jusqua` va jusqu'à `t_choix`). Essayé dans Chromium headless (QCM, télé + 3 téléphones,
+  captures), PAS en vrai ; vues roi / duo / Hold-up en lecture vérifiées par les tests serveur seulement.
 - Aucune bonne réponse dans /api/etat avant la révélation (vérifié pour toutes les manches et le Hold-up, `test_salles.py`).
   Seules fuites voulues : le camp hors jeu de Tous contre le roi.
 - `IDEES.md` : catalogue d'idées (22 manches, 16 rebondissements, 4 finales) ; réalisés : Tous contre le roi, Plus ou moins, Chronologie express, Le Tiroir à indices, Le Hold-up. En duo (hors catalogue).
