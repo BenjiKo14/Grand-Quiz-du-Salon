@@ -124,7 +124,7 @@ la télé, l'actualité 2025-2026 et un thème Bible d'un niveau relevé : l'id�
 
 ## Le son et les voix
 
-- **269 répliques enregistrées** pour Jean-Mi et la voix off, des musiques par moment du jeu (attente, générique, réflexion, tension, entracte, victoire), un public qui applaudit, rit ou se désole.
+- **369 répliques enregistrées** pour Jean-Mi et la voix off, des musiques par moment du jeu (attente, générique, réflexion, tension, entracte, victoire), un public qui applaudit, rit ou se désole.
 - Les répliques ne contiennent **jamais de prénom** et ne supposent jamais le genre d'un joueur : elles sont enregistrées une fois pour toutes, et fonctionnent quel que soit le prénom choisi. Les prénoms s'affichent à l'écran.
 - Tout ce que dit Jean-Mi est aussi sous-titré.
 - Les voix ont été générées avec la synthèse vocale Gemini et les musiques avec Lyria (Google) ; les applaudissements sont synthétisés. Les fichiers audio sont fournis dans le dépôt : **aucune clé n'est nécessaire pour jouer**.

@@ -117,14 +117,10 @@ Fait et testé en simulation (parties complètes sans erreur, jamais sur de vrai
     membre dont un coéquipier a répondu n'est pas compté « sans réponse ».
   - Télé : les deux camps face à face pendant la question (`majDuel`), verdict à la révélation (`vueRevealRoi`).
     Téléphone : bandeau du camp, boutons grisés avec la raison (`vueQuestionRoi`, champs `moi.camp/peut/pourquoi/info`).
-  - Répliques SANS AUDIO (sous-titres seuls pour l'instant) à enregistrer avec `python outils/essais_voix.py --jeu` :
-    `intro.roi`, `regle.roi`, `theme.roi`, `question.roi`, `roi.horsJeuCouronne`, `roi.horsJeuEquipe`, `reveal.roi`,
-    `reveal.equipe`, `reveal.roiPersonne`. Sans fichier, `dire` affiche le sous-titre et la durée de la présentation vient
-    des valeurs par défaut (`t_regle=18` s pour la règle, longue). `question.roi` ne sert qu'à meubler : muette tant
-    qu'elle n'a pas de voix (comme tous les commentaires). Après l'enregistrement, relancer server.py.
+  - Voix enregistrées le 20 décembre 2026 (avec les autres nouveautés, voir « Voix du 20 décembre » ci-dessous).
 - Trois manches et un rebondissement ajoutés le 20 décembre 2026 par quatre agents en parallèle, puis fusionnés. Chacun a son test
   direct (`python outils/test_plusmoins.py`, `test_chrono.py`, `test_tiroir.py`, `test_holdup.py`, comme `test_roi.py`) et ses contrôles
-  dans simulation.py. Testés par simulation et dans un Chromium headless, PAS sur de vrais téléphones. Aucune réplique n'a de voix.
+  dans simulation.py. Testés par simulation et dans un Chromium headless, PAS sur de vrais téléphones. Voix enregistrées le 20 décembre 2026.
   - « Plus ou moins » (clé "plusmoins", `{"q", "a", "b", "bonne": "a"|"b", "info", "theme"}`) : cousine du Vrai ou Faux, votable dès
     2 joueurs, la plus courte des manches (t=8 s). L'ordre d'affichage de a et b est tiré au sort dans `_question` (`q["bonne"]` suit).
     Points et révélation : la branche du Vrai ou Faux de `_reveler` (50 à 150 × `mult()`). Télé : `faceAFace`, `vueRevealPlusMoins` ;
@@ -149,18 +145,13 @@ Fait et testé en simulation (parties complètes sans erreur, jamais sur de vrai
     (`PART_HOLDUP`, `MIN_HOLDUP`). Raté : rien. Le butin est reporté dans `points_debut_manche`. Aucune statistique sauf
     `stats["braquage"]` → prix spécial `casse`. Durée estimée : +60 s (`T_HOLDUP_ESTIME`).
   - Fusion : les quatre branches ajoutaient aux mêmes endroits (MANCHES, VOTABLES, identite, CONSIGNES, vueQuestion). Relu à la main.
-- VOIX À ENREGISTRER PLUS TARD (décision du propriétaire, 20 décembre 2026 : « on les créera une autre fois ») :
-  - `ouverture.bienvenue.2` à `.11` : 10 nouvelles accroches d'ouverture, tirées une par partie (`dire('ouverture.bienvenue',
-    etat.debut | 0)`). Sans fichier, sous-titre seul. Elles doivent durer 7 s au plus (générique minuté sur la première, 6,9 s) :
-    à vérifier après `python outils/essais_voix.py --jeu ouverture.bienvenue`.
-  - « Tous contre le roi » : les clés listées ci-dessus.
-  - Plus ou moins : `intro.plusmoins`, `regle.plusmoins`.
-  - Chronologie express : `intro.chrono`, `regle.chrono`, `reveal.chronoPersonne`, `reveal.chronoTous`, `reveal.chronoCertains`.
-  - Tiroir à indices : `intro.tiroir`, `regle.tiroir`, `question.tiroir`, `tiroir.dernierIndice`, `reveal.tiroirPersonne`,
-    `reveal.tiroirTous`, `reveal.tiroirPremier`, `reveal.tiroirCertains`.
-  - Hold-up : `holdup.annonce`, `holdup.attente`, `holdup.cible`, `holdup.duel`, `holdup.reussi`, `holdup.rate`, `trophee.casse`.
-  - Tant qu'une réplique n'a pas de fichier, seul son sous-titre s'affiche, et il peut être recouvert par le sous-titre d'une voix
-    existante encore en cours. Les durées de présentation viennent alors des `t_regle` de MANCHES.
+- Voix du 20 décembre 2026 : les 100 répliques des nouveautés (ouverture.bienvenue.2 à .11, roi, plusmoins, chrono, tiroir,
+  hold-up, trophee.casse) enregistrées avec `essais_voix.py --jeu` (Achird) : 369 répliques, toutes avec voix.
+  - Accroches `ouverture.bienvenue` : fenêtre de 7,4 s dans le générique (T3 → T4). Le propriétaire accepte qu'elles débordent un
+    peu, tant qu'elles restent sous 10 s : 8 (7,97 s) et 11 (7,22 s) dépassent, les autres font 6,3 à 7,0 s. Plusieurs tirages
+    ont été faits pour raccourcir les plus longues.
+  - Les règles parlées sont longues (`regle.roi` 20,5 s, `regle.chrono` 13,6 s) : la durée de `intro` les suit (`duree_voix`).
+  - Pas encore écoutées par le propriétaire.
 - Son (19 décembre 2026) : 153 répliques dites, 6 musiques, public, effets. Voir ci-dessous.
 
 ## Son : comment ça marche
@@ -199,7 +190,7 @@ Fait et testé en simulation (parties complètes sans erreur, jamais sur de vrai
 
 ## Plus tard
 - PAS de Blender : le propriétaire garde le plateau et les animations three.js actuels.
-- Enregistrer les voix manquantes (liste dans « État »), puis vérifier les durées et relancer server.py.
+- Écouter les voix du 20 décembre en partie réelle.
 - Relecture humaine des banques, surtout plusmoins (relue presque entièrement de mémoire).
 - Réaliser d'autres idées de IDEES.md (le propriétaire a écarté « Le Sondage du salon » le 20 décembre 2026) ; reste les équipes.
 - Essayer sur de vrais téléphones et sur l'i5 sans carte graphique (charge du plateau 3D + son).
