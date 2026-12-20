@@ -110,7 +110,9 @@ def partie(n_joueurs, manches, questions, banques, robots=()):
                     c = jeu.classement()
                     assert n_joueurs % 2 == 0 and jeu.duos == [[c[k], c[-1 - k]] for k in range(n_joueurs // 2)], jeu.duos
             if jeu.phase == "vote":
-                assert all("sous" in o for o in e["saisie"]["options"]) and e["vote"]["double"] == (n_joueurs >= 3)
+                assert all("sous" in o for o in e["saisie"]["options"]) and (not e["vote"]["double"] or n_joueurs >= 3)
+                # la voix du dernier ne compte double qu'à un seul vote par partie
+                assert not e["vote"]["double"] or jeu.i_manche == jeu.vote_double
                 assert all(n_joueurs >= server.MANCHES[t].get("min_joueurs", 2) for t in jeu.vote["candidats"])
                 assert all(jeu.i_manche + 1 >= server.MANCHES[t].get("min_manche", 1) for t in jeu.vote["candidats"])
                 assert n_joueurs % 2 == 0 or not any(server.MANCHES[t].get("pair") for t in jeu.vote["candidats"])

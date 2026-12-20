@@ -527,6 +527,7 @@ class Jeu:
         self.saisie = None             # ce que les téléphones doivent saisir
         self.resultat = None
         self.vote = None
+        self.vote_double = None         # index (dans plan) du seul vote où la voix du dernier compte double
         self.points_debut_manche = {}
         self.scene = []                # ids aux pupitres (soirée : les SUR_SCENE premiers, figés entre deux manches)
         self.vus_manche = set()        # Menteur et Qui dans le salon : qui a déjà été tiré au sort dans la manche
@@ -797,6 +798,9 @@ class Jeu:
         self._remise_a_zero()
         self.plan = self._plan(tirage=True)
         self.holdup_apres = self._tirer_holdup()
+        # Une seule fois par partie (au hasard parmi les votes), la voix de la dernière place compte double
+        votes = [i for i, c in enumerate(self.plan) if c == "vote"]
+        self.vote_double = random.choice(votes) if votes else None
         self.n_ouverture = len(self.joueurs)
         self._maj_scene()
         self._phase("ouverture", duree_ouverture(self.n_ouverture))
@@ -953,8 +957,10 @@ class Jeu:
         if case == "impose":                           # le présentateur décide, sans vote
             return self._intro(random.choice(dispo), impose=True)
         candidats = random.sample(dispo, min(3, len(dispo)))
-        # la voix du dernier compte double, mais seulement à partir de 3 joueurs (à deux, cela déciderait de tout)
-        self.vote = {"candidats": candidats, "voix": {}, "choisi": None, "comptes": None, "double": len(self.joueurs) >= 3}
+        # la voix du dernier compte double à un seul vote de la partie (tiré au lancement), et seulement à partir de
+        # 3 joueurs (à deux, cela déciderait de tout)
+        double = len(self.joueurs) >= 3 and self.i_manche == self.vote_double
+        self.vote = {"candidats": candidats, "voix": {}, "choisi": None, "comptes": None, "double": double}
         # la règle de chaque manche est aussi affichée sur le téléphone, sous son nom
         self.saisie = {"type": "choix", "options": [{"id": t, "texte": MANCHES[t]["nom"], "sous": self._regle(t)}
                                                     for t in candidats]}
