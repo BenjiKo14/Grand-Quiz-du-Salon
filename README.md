@@ -158,10 +158,12 @@ Pour refaire des voix (`outils/essais_voix.py`), il faut une clé Gemini dans la
 | `web/ecran.html` | L'écran télé : vues, générique, sous-titres. |
 | `web/plateau.js` | Le plateau en 3D (three.js) : décor, présentateur, candidats, public, podium, caméras. |
 | `web/telephone.html` | La page des joueurs. |
+| `web/accueil.html` | L'accueil du jeu en ligne : créer une salle, ou la rejoindre avec son code. |
 | `web/repliques.js` | Toutes les répliques du présentateur. |
 | `web/son.js`, `web/voix/`, `web/sons/` | Le moteur sonore, les voix et les musiques. |
 | `questions/` | Les banques de questions. |
 | `outils/exe/`, `.github/workflows/exe.yml` | Fabrication de l'exécutable (PyInstaller) et sa publication. |
+| `railway.json`, `Procfile`, `.railwayignore`, `outils/en-ligne.md` | La version en ligne (salles) et son déploiement sur Railway. |
 | `outils/` | Scripts de test et de fabrication : parties simulées, joueurs robots, génération des voix et des sons. |
 | `IDEES.md` | Un catalogue d'idées pour la suite : nouvelles manches, rebondissements, finales. |
 | `CLAUDE.md` | Les notes de conception et l'historique des décisions. |
@@ -174,6 +176,13 @@ python outils/robots.py 4 --lancer # quatre joueurs robots, pour regarder seul l
 ```
 
 Les variables `QUIZ_PORT`, `QUIZ_ACCELERE` (accélère les minuteries) et `QUIZ_N_MAX` (limite les questions par manche) servent aux tests.
+
+### Version en ligne (en préparation)
+
+Le même serveur sait aussi accueillir plusieurs salons à la fois sur internet : `QUIZ_EN_LIGNE=1 python3 server.py`.
+On clique sur « Créer une salle » depuis l'ordinateur de la télé, qui affiche un QR code et un code de 4 lettres ;
+les joueurs rejoignent en wifi ou en 4G. Seul le navigateur qui a créé la salle peut la piloter ou la fermer.
+Détails et déploiement : [`outils/en-ligne.md`](outils/en-ligne.md). L'exécutable, lui, joue toujours en local.
 
 ## État du projet
 

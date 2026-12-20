@@ -52,6 +52,24 @@ questions par manche), options `--sans-navigateur --sans-memoire`.
   `web/sons/` : musiques, public et petits effets, avec `index.json` des durées. Ces deux dossiers doivent être sur le PC de la soirée.
 - `outils/` : scripts de test et de fabrication (voir « Son » ci-dessous). Les tests utilisent playwright-core et un Chromium ;
   ports et chemin du navigateur se règlent par variables d'environnement (QUIZ_PORT, CHROMIUM).
+- Jeu en ligne (20 décembre 2026, branche `salles-en-ligne`, docs/idees/grand-groupe.md partie 2) : même server.py, activé par
+  `QUIZ_EN_LIGNE=1` ou `--en-ligne` (`EN_LIGNE`) ; sinon tout est comme avant (JEU unique, `/`, `/jouer`, `/api/…`, mémoire sur
+  disque, aucun jeton). En ligne : accueil `web/accueil.html` sur `/`, une `Salle` (un `Jeu(memoire=False)`, rien sur disque) par
+  code de 4 caractères (`LETTRES_CODE`, sans 0/O/1/I), télé `/s/CODE`, téléphones `/r/CODE`, API `/api/s/CODE/<route>` ;
+  `ecran.html`/`telephone.html` déduisent `API` de l'adresse (seuls `envoyer` et `sonder` le préfixent). Le créateur reçoit un
+  jeton (`localStorage` quiz_proprio + quiz_salle, en-tête `X-Quiz-Proprio`), seul à pouvoir utiliser `ROUTES_PILOTAGE`
+  (lancer, config, passer, finir_manche, lobby, retirer, robot, supprimer) ; les téléphones n'ont que `ROUTES_JOUEURS`
+  (rejoindre, repondre). Toute nouvelle route POST doit entrer dans l'une des deux listes, sinon 404. Créer une salle avec un
+  ancien jeton ferme l'ancienne. `MAX_SALLES` 20, `CREATIONS_IP` 6 par IP en 10 min (premier X-Forwarded-For, ne ferme rien),
+  `T_INACTIF` 2 h sans POST (le sondage ne compte pas), noms filtrés (`nom_grossier`). Salle fermée : `/api/s/CODE/etat` rend
+  `{"ferme": true}` et les pages vont à l'accueil. QR code : `QUIZ_URL_PUBLIQUE`, sinon `RAILWAY_PUBLIC_DOMAIN`, sinon Host.
+  Déploiement préparé, PAS fait : `railway.json`, `Procfile`, `.railwayignore`, `outils/en-ligne.md`. lanceur.py force le local.
+  Testé : `outils/test_salles.py` + deux salles en même temps dans Chromium headless (télé + 2-3 téléphones chacune), pas en vrai.
+- Temps de réponse (les deux modes) : le téléphone envoie `ecoule` (secondes depuis l'affichage de la question, `tAffiche`) ;
+  `_repondre` le borne : jamais après l'arrivée, jamais avant `T_REPONSE_MIN` (0,3 s), au plus `RATTRAPAGE_MAX` (1,5 s) de
+  rendu. Choix, nombre et Chronologie seulement ; roi, tiroir et Hold-up gardent l'heure d'arrivée (l'ordre y décide du jeu).
+- Aucune bonne réponse dans /api/etat avant la révélation (vérifié pour toutes les manches et le Hold-up, `test_salles.py`).
+  Seules fuites voulues : le camp hors jeu de Tous contre le roi.
 - `IDEES.md` : catalogue d'idées (22 manches, 16 rebondissements, 4 finales) ; réalisés : Tous contre le roi, Plus ou moins, Chronologie express, Le Tiroir à indices, Le Hold-up.
 
 ## État

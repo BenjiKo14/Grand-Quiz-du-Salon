@@ -82,7 +82,11 @@ const vue = document.getElementById('vue');
 let jeton = '', etat = null, decalage = 0, cle = '', modifier = false, nomSaisi = '', avatarVoulu = null;
 let nbChiffres = '', nbNeg = false, nbQ = '';   // pavé numérique : chiffres tapés, signe, question en cours
 let chronoSel = [], chronoQ = '', chronoEnvoi = false;   // Chronologie express : éléments touchés dans l'ordre, question en cours
-try { jeton = localStorage.getItem('quiz_jeton') || ''; } catch (e) {}
+// Jeu en ligne (server.py, EN_LIGNE) : le téléphone est sur /r/CODE et parle à /api/s/CODE/… ; un jeton de joueur par salle.
+const SALLE = (location.pathname.match(/^\/r\/([A-Z0-9]{4})$/) || [])[1] || '';
+const API = SALLE ? '/api/s/' + SALLE : '/api', CLE_JETON = SALLE ? 'quiz_jeton.' + SALLE : 'quiz_jeton';
+let qAffichee = '', tAffiche = null;   // équité 4G : question affichée et instant de l'affichage (performance.now)
+try { jeton = localStorage.getItem(CLE_JETON) || ''; } catch (e) {}
 const TUILES = [['#ff3d8b', '#fff'], ['#5b8cff', '#fff'], ['#ffd23f', '#1a0b2e'], ['#18c8b0', '#06302a'], ['#a56bff', '#fff'], ['#ff7a3d', '#fff']];
 
 const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
@@ -96,13 +100,15 @@ const nomJ = j => esc(j.nom) + robo(j);
 
 async function envoyer(chemin, corps) {
   try {
-    const r = await fetch(chemin, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(corps || {}) });
+    const r = await fetch(API + chemin.replace(/^\/api/, ''), { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(corps || {}) });
     return await r.json();
   } catch (e) { return { erreur: 'Connexion perdue. Vérifiez le wifi.' }; }
 }
 function erreur(m) { const e = document.getElementById('err'); if (e) e.textContent = m || ''; }
 async function repondre(valeur) {
-  const d = await envoyer('/api/repondre', { jeton, valeur });
+  // ecoule : secondes depuis l'affichage effectif de la question sur CE téléphone (le serveur le borne, voir _repondre)
+  const ecoule = etat && etat.phase === 'question' && tAffiche !== null ? (performance.now() - tAffiche) / 1000 : null;
+  const d = await envoyer('/api/repondre', { jeton, valeur, ecoule });
   if (d.erreur) return erreur(d.erreur);
   modifier = false; sonder();
 }
@@ -147,7 +153,7 @@ function vueRejoindre() {
     ev.preventDefault();
     const d = await envoyer('/api/rejoindre', { nom: champ.value, jeton, avatar: avatarVoulu });
     if (d.erreur) return erreur(d.erreur);
-    jeton = d.jeton; try { localStorage.setItem('quiz_jeton', jeton); } catch (e) {}
+    jeton = d.jeton; try { localStorage.setItem(CLE_JETON, jeton); } catch (e) {}
     sonder();
   };
 }
@@ -418,8 +424,8 @@ function vueScores(moi) {
 function vueFinal(moi) {
   const gagne = etat.classement[0] === moi.id, g = joueur(etat.classement[0]);
   vue.innerHTML = '<h1>' + (gagne ? 'Victoire ! 🏆' : 'Partie terminée') + '</h1><p>' + (gagne ? 'Vous remportez le Grand Quiz du Salon.' : nomJ(g) + ' l\'emporte.') + '</p>' + cartePrix(etat.classement.indexOf(moi.id) + 1) + carteTrophee(monTrophee(moi)) +
-    '<p>' + nb(moi.points) + ' points</p><button id="re">Rejouer</button>';
-  document.getElementById('re').onclick = async () => { await envoyer('/api/lobby'); sonder(); };
+    '<p>' + nb(moi.points) + ' points</p>' + (SALLE ? '<p>Pour rejouer, c\'est sur la télé.</p>' : '<button id="re">Rejouer</button>');
+  if (!SALLE) document.getElementById('re').onclick = async () => { await envoyer('/api/lobby'); sonder(); };
 }
 
 // ───────── Le Hold-up : la dernière place braque quelqu'un (au plus une fois par partie) ─────────
@@ -487,10 +493,14 @@ function afficher() {
     vedette: vueVedette, intermede: vueIntermede, pause: vuePause, trophees: vueTrophees, scores: vueScores, prix: vuePrix, final: vueFinal };
   Object.assign(vues, { holdup: vueHoldup, holdup_cible: vueHoldupCible, holdup_duel: vueHoldupDuel, holdup_verdict: vueHoldupVerdict });
   (vues[etat.phase] || (() => { vue.innerHTML = '<h1>Regardez la télé</h1>'; }))(moi);
+  const q = etat.phase === 'question' && m ? m.numero + '.' + m.i_q : '';
+  if (q !== qAffichee) { qAffichee = q; tAffiche = q ? performance.now() : null; }   // une seule fois par question
 }
 async function sonder() {
   try {
-    const r = await fetch('/api/etat?jeton=' + encodeURIComponent(jeton)); etat = await r.json();
+    const r = await fetch(API + '/etat?jeton=' + encodeURIComponent(jeton)); const e = await r.json();
+    if (e.ferme) { location.href = '/?fermee=' + SALLE; return; }    // salle fermée par l'animateur (ou 2 h sans action)
+    etat = e;
     decalage = etat.maintenant - Date.now() / 1000;
     afficher();
   } catch (e) {}

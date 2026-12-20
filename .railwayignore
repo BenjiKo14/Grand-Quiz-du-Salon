@@ -1,0 +1,19 @@
+# Jamais envoyé sur Railway (railway up). La clé Gemini et les fichiers locaux du jeu restent sur l'ordinateur.
+# Copie identique dans .dockerignore (au cas où un Dockerfile serait ajouté un jour).
+.env
+.env.*
+*.key
+cle*.txt
+secrets*
+config.json
+deja_posees.json
+essais-voix/
+build/
+dist/
+*.spec
+__pycache__/
+*.pyc
+node_modules/
+.claude/
+.git/
+docs/captures/

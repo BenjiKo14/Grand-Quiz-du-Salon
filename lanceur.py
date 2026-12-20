@@ -84,6 +84,7 @@ def lancer():
             return
         if port_libre(port):
             server.PORT = port
+            server.EN_LIGNE = False            # l'exécutable joue toujours en local (une salle, wifi de la maison)
             server.OUVRIR_ECRAN = ouvrir_ecran
             server.main()
             return

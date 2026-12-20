@@ -1,0 +1,2 @@
+# Aucune dépendance : le jeu n'utilise que la bibliothèque standard de Python.
+# Ce fichier sert seulement à faire reconnaître un projet Python par Railway (Railpack ou Nixpacks).
