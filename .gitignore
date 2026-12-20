@@ -1,6 +1,9 @@
 # Fichiers locaux du jeu
 config.json
 deja_posees.json
+# Statistiques des parties (stats.py) : la base et ses fichiers WAL
+*.sqlite
+*.sqlite-*
 __pycache__/
 *.pyc
 

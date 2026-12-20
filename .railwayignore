@@ -7,6 +7,8 @@ cle*.txt
 secrets*
 config.json
 deja_posees.json
+*.sqlite
+*.sqlite-*
 essais-voix/
 build/
 dist/
