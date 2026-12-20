@@ -50,6 +50,11 @@ MANCHES = {
     "roi": dict(nom="Tous contre le roi", n=6, t=20, t_reveal=10, banque="qcm", min_joueurs=3, min_manche=4, t_regle=18,
                 regle="La première place, seule contre tous les autres réunis en équipe. Une seule réponse par camp : "
                       "le premier qui trouve rafle la question."),
+    # Le Tiroir à indices : 4 indices qui sortent un par un (T_INDICE), une seule tentative tapée au téléphone.
+    # t = 3 × 9 s entre les indices + 10 s après le dernier : la plus longue des manches par question.
+    "tiroir": dict(nom="Le Tiroir à indices", n=4, t=37, t_reveal=15, t_regle=13,
+                   regle="Quatre indices sortent un par un. Une seule tentative chacun : "
+                         "plus tôt vous trouvez, plus ça rapporte."),
     "pesee": dict(nom="La Pesée", n=4, t=30, t_reveal=16,
                   regle="Estimez un nombre. Le plus proche gagne gros, le plus loin perd des points."),
 }
@@ -57,6 +62,7 @@ MANCHES = {
 # "impose" = le présentateur choisit lui-même (tiré au sort au lancement, pour varier les parties).
 # Le nombre de manches et de questions se règle sur l'écran d'accueil (voir CONFIG_DEFAUT plus bas).
 VOTABLES = ["vf", "intrus", "menteur", "qui", "carte", "roi"]
+VOTABLES.append("tiroir")          # Le Tiroir à indices : dès 2 joueurs, jamais en finale
 MULT_FINALE = 2          # la dernière manche compte double ; les autres montent régulièrement de ×1 à ×2
 P_IMPOSE = 0.35          # chance qu'une manche du milieu soit imposée par le présentateur plutôt que votée
 P_INTERMEDE = 0.6        # chance d'un intermède (blague, licorne…) après un classement
@@ -77,6 +83,8 @@ TROPHEES = [("eclair", "Prix de l'éclair"), ("tortue", "Prix de la tortue"), ("
             ("sprint", "Prix de la plus belle manche")]
 CONSOLATIONS = [("humeur", "Prix de la bonne humeur"), ("fairplay", "Prix du fair-play"), ("sourire", "Prix du plus beau sourire"),
                 ("mystere", "Prix mystère")]
+T_INDICE = 9             # Tiroir à indices : un nouvel indice toutes les 9 s (le premier dès le début de la question)
+POINTS_TIROIR = [250, 200, 150, 100]   # Tiroir : points (avant le multiplicateur) selon le nombre d'indices affichés à la validation
 T_VERITE = 3             # Pesée : la jauge part vers la bonne réponse
 T_VERDICT = 7            # Pesée : annonce du plus proche / du plus loin
 _ACC = float(os.environ.get("QUIZ_ACCELERE", "1"))   # > 1 pour accélérer (tests)
@@ -125,6 +133,8 @@ def _texte(x, maxi=200):
 def _valide(type_, q):
     if type_ == "qui":
         return _texte(q) or (isinstance(q, dict) and _texte(q.get("q")))
+    if type_ == "tiroir":
+        return _valide_tiroir(q)
     if not isinstance(q, dict) or not _texte(q.get("q"), 300):
         return False
     if type_ in ("qcm", "intrus"):
@@ -144,6 +154,62 @@ def _valide(type_, q):
     if type_ == "menteur":
         l = q.get("leurres")
         return _texte(q.get("vrai")) and isinstance(l, list) and len(l) >= 2 and all(_texte(x) for x in l)
+    return False
+
+
+# ── Le Tiroir à indices : format des entrées et comparaison tolérante des réponses tapées ──
+def _valide_tiroir(q):
+    """{"categorie", "reponse", "accepte": [autres formes], "indices": [4, du plus obscur au plus évident], "theme", "info"}."""
+    if not isinstance(q, dict) or not _texte(q.get("categorie"), 120) or not _texte(q.get("reponse"), 60):
+        return False
+    acc, ind = q.get("accepte", []), q.get("indices")
+    if not isinstance(acc, list) or not all(_texte(x, 60) for x in acc):
+        return False
+    if not isinstance(ind, list) or len(ind) != len(POINTS_TIROIR) or not all(_texte(x, 300) for x in ind):
+        return False
+    if any(k in q and not _texte(q[k], 300) for k in ("theme", "info")):
+        return False
+    return bool(forme_tiroir(q["reponse"]))
+
+
+ARTICLES_TIROIR = {"le", "la", "les", "un", "une", "des", "du", "de"}
+
+
+def forme_tiroir(s):
+    """Forme comparable d'une réponse : sans majuscules, accents, ponctuation ni tirets, espaces réduits,
+    sans article au début (« le », « l' », « des »… ; « saint » et « sainte » sont gardés)."""
+    s = unicodedata.normalize("NFD", str(s).lower().replace("œ", "oe").replace("æ", "ae"))
+    s = "".join(c for c in s if not unicodedata.combining(c)).replace("’", "'").replace("ʼ", "'")
+    s = re.sub(r"^\s*[ld]'\s*", "", s)                 # l'Everest, d'Artagnan
+    mots = re.sub(r"[^a-z0-9]+", " ", s).split()
+    if len(mots) > 1 and mots[0] in ARTICLES_TIROIR:
+        mots = mots[1:]
+    return " ".join(mots)
+
+
+def levenshtein(a, b):
+    prec = list(range(len(b) + 1))
+    for i, ca in enumerate(a, 1):
+        cour = [i]
+        for j, cb in enumerate(b, 1):
+            cour.append(min(prec[j] + 1, cour[j - 1] + 1, prec[j - 1] + (ca != cb)))
+        prec = cour
+    return prec[-1]
+
+
+def tiroir_juste(tape, q):
+    """La réponse tapée correspond-elle à la réponse ou à l'une des formes acceptées ? Fautes de frappe tolérées :
+    1 lettre d'écart à partir de 5 lettres, 2 à partir de 9 (comptées sur la forme attendue, espaces ignorés)."""
+    t = forme_tiroir(tape).replace(" ", "")
+    if not t:
+        return False
+    for forme in [q["reponse"]] + list(q.get("accepte") or []):
+        f = forme_tiroir(forme).replace(" ", "")
+        if not f:
+            continue
+        tolere = 2 if len(f) >= 9 else 1 if len(f) >= 5 else 0
+        if abs(len(t) - len(f)) <= tolere and levenshtein(t, f) <= tolere:
+            return True
     return False
 
 
@@ -188,6 +254,8 @@ def charger_banques():
 
 def identite(q):
     """Ce qui distingue deux questions : l'énoncé, plus l'image quand il y en a une (les drapeaux ont tous le même énoncé)."""
+    if isinstance(q, dict) and "q" not in q and "indices" in q:   # Tiroir à indices : la catégorie se répète, pas la réponse
+        return q["categorie"] + "|" + q["reponse"]
     return q["q"] + ("|" + str(q["image"]) if isinstance(q, dict) and q.get("image") else "")
 
 
@@ -685,6 +753,8 @@ class Jeu:
         self.resultat = None
         for j in self.joueurs.values():
             j.update(reponse=None, t_reponse=None, mensonge=None, gain=0)
+        if self.type == "tiroir":
+            return self._question_tiroir(brut)
         q = {"texte": brut["q"], "unite": "", "brut": brut, "image": brut.get("image") if isinstance(brut, dict) else None}
         m = MANCHES[self.type]
         if self.type in ("qcm", "intrus", "carte", "roi"):
@@ -785,6 +855,8 @@ class Jeu:
             return None
         if self.phase != "question":
             return "Trop tard !"
+        if self.type == "tiroir":
+            return self._repondre_tiroir(j, valeur)
         if self.saisie["type"] == "nombre":
             try:
                 v = float(str(valeur).replace(" ", "").replace("\u202f", "").replace(",", "."))
@@ -843,6 +915,48 @@ class Jeu:
         if d["gagnant"] or all(x["par"] is not None for x in d["camps"].values()):
             self.fin = min(self.fin, t + T_COMPLET / _ACC)    # la question est jouée : on abrège
         return None
+
+    # ── Le Tiroir à indices ──
+    def _question_tiroir(self, brut):
+        """La catégorie et le premier indice tout de suite, puis un indice de plus toutes les T_INDICE secondes."""
+        self.q = {"texte": "On cherche : " + brut["categorie"], "unite": "", "brut": brut, "image": None,
+                  "t0": time.time(), "reponses": {}}      # reponses : id -> {texte, indice, juste}
+        self.saisie = {"type": "texte", "tiroir": True, "max": 40}
+        self._phase("question", MANCHES["tiroir"]["t"])
+
+    def n_indices(self):
+        """Nombre d'indices affichés en ce moment (tous pendant la révélation)."""
+        if not self.q or "t0" not in self.q:
+            return 0
+        if self.phase != "question":
+            return len(POINTS_TIROIR)
+        return max(1, min(len(POINTS_TIROIR), 1 + int((time.time() - self.q["t0"]) * _ACC / T_INDICE)))
+
+    def points_tiroir(self, n):
+        """Ce que rapporte une bonne réponse validée quand n indices sont affichés (multiplicateur compris)."""
+        return int(round(POINTS_TIROIR[max(1, min(n, len(POINTS_TIROIR))) - 1] * self.mult() / 10.0)) * 10
+
+    def _repondre_tiroir(self, j, valeur):
+        """Une seule tentative, figée dès qu'elle est validée. On ne dit pas si c'est juste avant la révélation."""
+        if j["id"] in self.q["reponses"]:
+            return "Réponse déjà validée."
+        texte = " ".join(str(valeur).split()).strip()
+        if not texte:
+            return "Écrivez quelque chose !"
+        if len(texte) > self.saisie.get("max", 40):
+            return "Trop long ! Juste le nom, pas une phrase."
+        n = self.n_indices()
+        self.q["reponses"][j["id"]] = {"texte": texte, "indice": n, "juste": tiroir_juste(texte, self.q["brut"])}
+        j["reponse"], j["t_reponse"] = texte, time.time()
+        return None
+
+    def _etat_tiroir(self):
+        """Ce que voient la télé et les téléphones : la catégorie, les indices déjà sortis, le barème du moment."""
+        n, brut = self.n_indices(), self.q["brut"]
+        suivant = self.q["t0"] + n * T_INDICE / _ACC if self.phase == "question" and n < len(POINTS_TIROIR) else None
+        return {"categorie": brut["categorie"], "indices": brut["indices"][:n], "n": n, "total": len(POINTS_TIROIR),
+                "points": self.points_tiroir(n), "t_suivant": suivant,
+                "bareme": [self.points_tiroir(k + 1) for k in range(len(POINTS_TIROIR))]}
 
     def avancer(self):
         """Fait progresser la partie selon l'heure ; appelé à chaque requête."""
@@ -927,6 +1041,15 @@ class Jeu:
                    # seules les deux réponses qui comptent (le roi, et le membre qui a répondu pour l'équipe)
                    "choix": {c["par"]: c["choix"] for c in d["camps"].values() if c["par"] is not None}}
 
+        elif self.type == "tiroir":
+            # Juste : 250, 200, 150 ou 100 selon le nombre d'indices affichés à la validation. Faux ou rien : 0.
+            reps, brut = self.q["reponses"], self.q["brut"]
+            for jid, r in reps.items():
+                if r["juste"] and jid in gains:
+                    gains[jid] = POINTS_TIROIR[r["indice"] - 1]
+            res = {"reponse": brut["reponse"], "info": brut.get("info", ""), "categorie": brut["categorie"],
+                   "lignes": [dict(id=j["id"], **(reps.get(j["id"]) or {"texte": None, "indice": None, "juste": False})) for j in js]}
+
         elif self.type == "pesee":
             verite = self.q["brut"]["answer"]
             lignes = [{"id": j["id"], "reponse": j["reponse"],
@@ -985,6 +1108,10 @@ class Jeu:
                 s["t_n"] += 1
             if self.type in ("qcm", "intrus", "carte", "vf", "menteur", "roi"):
                 s["bonnes" if j["reponse"] == self.q["bonne"] else "fausses"] += 1
+        if self.type == "tiroir":
+            for jid, r in self.q["reponses"].items():
+                if jid in self.joueurs:
+                    self.joueurs[jid]["stats"]["bonnes" if r["juste"] else "fausses"] += 1
         if self.type == "pesee":
             for l in res["lignes"]:
                 if l["reponse"] is not None and (l["proche"] or l["perd"]):
@@ -1059,6 +1186,8 @@ class Jeu:
             e["duel"] = {"roi": self.roi, "gagnant": d["gagnant"],
                          "camps": {k: {"repondu": c["par"] is not None, "par": c["par"], "hors_jeu": c["juste"] is False}
                                    for k, c in d["camps"].items()}}
+        if self.type == "tiroir" and self.q and "t0" in self.q and self.phase in ("question", "reveal"):
+            e["tiroir"] = self._etat_tiroir()            # jamais la réponse, ni qui a juste, avant la révélation
         jid = self.jetons.get(jeton)
         if jid in self.joueurs:
             j = self.joueurs[jid]
@@ -1068,6 +1197,8 @@ class Jeu:
                 e["moi"]["interdit"] = next((o["id"] for o in self.q["options"] if jid in o["auteurs"]), None)
             if self.type == "roi" and self.roi is not None and self.phase != "lobby":
                 e["moi"].update(self._moi_roi(jid))
+            if "tiroir" in e and jid in self.q["reponses"]:   # sa propre tentative : à quel indice (pas si c'est juste)
+                e["moi"]["indice"] = self.q["reponses"][jid]["indice"]
         return e
 
     def _moi_roi(self, jid):

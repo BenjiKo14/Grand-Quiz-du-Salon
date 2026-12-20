@@ -251,6 +251,7 @@ STYLES_JEU = [
     ('menteur.personne', 'Delighted by the disaster, gloating, savouring every word'),
     ('qui.personne', 'Mock disappointment, teasing'),
     ('pesee.personne', 'Theatrically appalled, long-suffering, dry and disappointed'),
+    ('tiroir', 'Game show host building suspense: the last clue has just come out of the drawer, teasing, a little urgent'),
     ('roi.horsJeu', 'Dramatic sports commentator: one side just blundered, the other side gets all the time it needs, teasing'),
     ('reveal.tous', 'Overjoyed, almost shouting, then mock outrage'),
     ('reveal.unSeul', 'Impressed, admiring, slightly incredulous'),

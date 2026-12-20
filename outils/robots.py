@@ -15,6 +15,8 @@ import urllib.request
 U = "http://localhost:%s" % os.environ.get("QUIZ_PORT", "8000")
 PRENOMS = ["Camille", "Lulu", "Tonton Marc", "Zoé", "Mamie Jo", "Sacha"]
 MENSONGES = ["Un fromage", "Le maire", "Des chaussettes", "Un perroquet", "Le facteur", "Une valise"]
+# Le Tiroir à indices : les robots ne connaissent pas la réponse, ils tentent leur chance (et tombent juste de temps en temps).
+DEVINETTES = ["Moïse", "Paris", "Napoléon", "Le chat", "Mars", "Mozart"]
 
 
 def appel(chemin, corps=None):
@@ -69,11 +71,15 @@ def main():
                 k = (i, ecran)
                 if k not in prevu:   # chacun répond à son rythme ; le dernier robot laisse parfois filer une question
                     prevu[k] = now + (1e9 if i == n - 1 and random.random() < 0.25 else 2 + random.random() * 9 + i)
+                    if m.get("type") == "tiroir" and e["phase"] == "question" and prevu[k] < 1e8:
+                        prevu[k] = now + 3 + random.random() * 30          # Tiroir : certains attendent plusieurs indices
                 if now < prevu[k]:
                     continue
                 prevu[k] = now + 1e9
                 if s["type"] == "nombre":
                     v = [10, 200, 3000, 50000, 7, 99999][i]
+                elif s.get("tiroir"):
+                    v = random.choice(DEVINETTES)
                 elif s["type"] == "texte":
                     v = MENSONGES[i][:s.get("max", 40)]
                 else:
