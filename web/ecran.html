@@ -232,6 +232,9 @@
   body.plateau .p-final .puce .droite { padding-left: 1vh; }
   body.plateau .p-final .puce .plus, body.plateau .p-final .puce .moins { display: none; }
   body.plateau .p-final .bouton { font-size: 2.6vh; margin-top: 1.5vh; }
+  .boutons-fin { display: flex; gap: 2.4vh; justify-content: center; flex-wrap: wrap; }
+  .boutons-fin #quitter { background: #50298c; box-shadow: 0 .6vh 0 #2a1245; }
+  body.plateau .p-final .boutons-fin { justify-content: flex-start; gap: 1.6vh; }
   .reglages { margin-top: 2vh; text-align: left; font-size: 2.3vh; }
   .reglages button { font: inherit; font-weight: bold; border: 0; border-radius: 99vh; background: #50298c; color: #fff; cursor: pointer; padding: .6vh 1.6vh; }
   .reglages .presets { display: flex; gap: 1vh; margin-bottom: 1.2vh; }
@@ -1480,7 +1483,7 @@ function lancerCoupe(v) {
   P.coupe(j1.id, retard);   // horloge du plateau : pas de setTimeout, qui partirait en retard sur une machine lente
   setTimeout(() => { if (etat.phase === 'prix' && vuePrix.cle !== 'classement') { P.plan('joueur:' + j1.id, false, 4); montrerCarton(j1, place(1), PRIX(1)); } }, (retard + 3.5) * 1000);
 }
-function vuePrix() { vuePrix.cle = null; vuePrix.coupe = 0; vuePrix.cadre = null; majPrix(); }
+function vuePrix() { vuePrix.cle = null; vuePrix.coupe = 0; vuePrix.cadre = null; Q.fete(null); majPrix(); }
 function majPrix() {
   const x = etat.prix; if (!x || !x.etapes || etat.phase !== 'prix') return;
   const t = tempsJeu(), g = etat.debut | 0, podium = !!P.podium && avec3D, et = x.etapes, der = et[et.length - 1];
@@ -1493,10 +1496,12 @@ function majPrix() {
   const k = et.filter(e => t >= e.debut).length - 1, e = et[k], fini = t >= x.classement && (!coupeEnCours || t >= (etat.fin - etat.debut) * (etat.acc || 1) - 4);
   if (podium) {
     P.podium(x.ordre.slice().reverse(), true);
-    et.forEach(e => { if (t >= e.revele) e.ids.forEach(id => { P.monter(id, t > e.revele + 4); if (P.arrive(id)) P.medaille(id, recompense(rangPrix(id), nJ())); }); });
+    // Chacun salue, content, au moment où sa médaille lui est remise (P.medaille rend true cette fois-là seulement).
+    et.forEach(e => { if (t >= e.revele) e.ids.forEach(id => { P.monter(id, t > e.revele + 4); if (P.arrive(id) && P.medaille(id, recompense(rangPrix(id), nJ())) && t < e.revele + 8) P.salue(id, 3); }); });
     // Mis en avant dès que son nom est révélé (jamais pendant l'annonce : ce serait vendre la mèche) jusqu'à l'annonce
-    // suivante : sa marche, sa médaille, et pour le premier la coupe. Les autres s'estompent pour ne jamais le cacher.
-    P.enAvant(!fini && e && t >= e.revele ? e.ids : null);
+    // suivante : sa marche et sa médaille. Les autres disparaissent pour ne jamais le cacher. Pendant la coupe, tout le
+    // monde est là (demande du propriétaire : les cacher n'avait pas de sens).
+    P.enAvant(!fini && !vuePrix.coupe && e && t >= e.revele ? e.ids : null);
   }
   // Le gagnant : après sa médaille d'or, Jean-Mi lui apporte la coupe (plan d'ensemble pendant qu'il marche).
   const tCoupe = der.revele + (Son.duree('prix.1.' + (variante('prix.1', g) + 1)) || 4) + 0.6;
@@ -1574,8 +1579,15 @@ function majTrophees() {
 function vueFinal() {
   const g = joueur(etat.classement[0]);
   vue.innerHTML = '<div class="petit" style="font-size:3.4vh">Et la victoire revient à…</div><div class="gagnant" style="color:' + g.couleur + '">' + nomJ(g) + ' 🏆</div><div class="podium' + largeClassement() + '">' + lignesClassement() + ((etat.trophees || {}).liste || []).map(y => '<div class="petit" style="text-align:left;font-size:2.2vh">🏅 ' + esc(nom(y.id)) + ' — ' + esc(y.titre) + '</div>').join('') +
-    '</div><button class="bouton" id="re">Rejouer</button>';
-  document.getElementById('re').onclick = () => envoyer('/api/lobby');
+    '</div><div class="boutons-fin"><button class="bouton" id="re">Rejouer</button><button class="bouton" id="quitter">Quitter</button></div>';
+  // Rejouer : une nouvelle partie tout de suite, mêmes joueurs, mêmes réglages (le serveur relance depuis « final »).
+  // Quitter : retour à l'écran d'accueil du jeu (le salon, où l'on peut changer les réglages).
+  const re = document.getElementById('re'), quitter = document.getElementById('quitter');
+  // Boutons grisés le temps de la requête (pas de double partie) ; refusée (un joueur parti…) : on peut réessayer.
+  const clic = chemin => () => { re.disabled = quitter.disabled = true; envoyer(chemin).then(() => { re.disabled = quitter.disabled = false; }); };
+  re.onclick = clic('/api/lancer'); quitter.onclick = clic('/api/lobby');
+  // Tout le monde salue sur le podium : le gagnant les deux bras en l'air, les autres d'un bras (arrêté par P.podium(null)).
+  Q.fete(g.id);
   dire('final', etat.debut | 0);
 }
 
