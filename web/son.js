@@ -419,6 +419,8 @@ const Son = (() => {
   // Vrai seulement quand le son est voulu ET que le navigateur le laisse vraiment sortir.
   // Pause du jeu : tout le son se tait (voix et musique continuent en silence, le jeu ne les attend pas).
   api.sourdine = oui => { if (sortie && ctx) sortie.gain.setTargetAtTime(oui ? 0 : 1, ctx.currentTime, 0.08); };
+  // Pause du jeu : Jean-Mi se tait TOUT DE SUITE (réplique en cours coupée, file vidée) et tout le son baisse à zéro.
+  api.figer = oui => { api.sourdine(oui); if (oui) { attente = []; couper(); } };
   Object.defineProperty(api, 'actif', { get: () => voulu && enMarche() });
   return api;
 })();

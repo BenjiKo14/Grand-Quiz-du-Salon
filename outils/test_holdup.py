@@ -118,7 +118,7 @@ def main():
 
     # 3. La question : sans image, 4 propositions, marquée comme posée (banque qcm).
     q = jeu.holdup["q"]
-    brut = next(x for x in banques["qcm"] if x["q"] == q["texte"] and not x.get("image"))
+    brut = next(x for x in banques["qcm"] if server.dans_la_bible(x["q"], x) == q["texte"] and not x.get("image"))
     assert len(q["options"]) == 4 and server.empreinte(brut) in jeu.deja["qcm"]
     print("3. question sans image, 4 propositions, marquée posée : ok")
 

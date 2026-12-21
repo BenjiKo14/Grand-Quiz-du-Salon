@@ -84,7 +84,7 @@ def main():
     print("1. lecture de %.1f à %.1f s selon la longueur : ok" % (server.T_LECTURE_MIN, server.T_LECTURE_MAX))
 
     # 2. Chaque manche concernée : question seule, refus pendant la lecture, chrono complet ensuite
-    assert set(server.LECTURE) == {"qcm", "carte", "roi", "duo", "menteur", "qui", "chrono"}
+    assert set(server.LECTURE) == {"qcm", "carte", "roi", "duo", "qui", "chrono"}   # Menteur : plus de lecture (21 déc.)
     for type_ in server.LECTURE:
         jeu, jt, ids = preparer(banques, type_, numero=5 if type_ == "roi" else 2)
         lecture = server.t_lecture(jeu.q["texte"])

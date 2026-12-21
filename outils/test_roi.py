@@ -164,7 +164,7 @@ def main():
     assert jeu.decideur == ids[0]
     e = jeu.etat(jt[1], "x")
     assert e["moi"]["camp"] == "roi" and e["manche"]["rois"] == ids[:3] and e["duel"]["rois"] == ids[:3]
-    assert "camp des rois" in e["manche"]["regle"]
+    assert "premières places" in e["manche"]["regle"]
     assert jeu.etat(jt[5], "x")["moi"]["camp"] == "equipe"
     assert jeu.repondre(jt[2], bonne) is None                    # la 3e place répond pour toute la couronne
     assert jeu.repondre(jt[1], bonne) == "Un autre roi a déjà répondu pour la couronne."

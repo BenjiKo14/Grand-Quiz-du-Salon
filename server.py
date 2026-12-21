@@ -60,8 +60,8 @@ MANCHES = {
     "intrus": dict(nom="L'Intrus", n=4, t=20, t_reveal=10,
                    regle="Quatre propositions, pas de question : trois ont un point commun, à vous de trouver l'intrus."),
     "menteur": dict(nom="Le Menteur", n=3, t=25, t_ecrire=45, t_reveal=12,
-                    regle="Inventez une fausse réponse crédible. Des points si vous trouvez la vraie, "
-                          "et pour chaque joueur piégé par votre mensonge."),
+                    regle="Inventez une fausse réponse, puis retrouvez la vraie. Des points pour la vérité "
+                          "et pour chaque personne piégée."),
     # min_humains : on vote pour une vraie personne du salon ; les robots ne comptent pas (2 humains + des robots : non).
     "qui": dict(nom="Qui dans le salon ?", n=4, t=15, t_reveal=8.5, min_joueurs=3, min_humains=3,
                 regle="Votez pour un joueur. Ceux qui votent comme la majorité marquent des points."),
@@ -75,11 +75,9 @@ MANCHES = {
     # Tous contre le roi : la première place contre tous les autres réunis en une équipe (QCM, une réponse par camp).
     # min_manche : jamais proposée avant la manche 4 ; t_regle : durée de la règle tant que sa voix n'est pas enregistrée.
     "roi": dict(nom="Tous contre le roi", n=6, t=20, t_reveal=8.5, banque="qcm", min_joueurs=3, min_manche=4, t_regle=18,
-                regle="La première place, seule contre tous les autres réunis en équipe. Une seule réponse par camp : "
-                      "le premier qui trouve rafle la question.",
+                regle="La première place contre tout le salon. Une réponse par camp : le premier camp qui trouve gagne.",
                 # à 6 joueurs et plus : un tiers des joueurs (les premières places) dans le camp des rois (n_defis)
-                regle_grand="Les premières places forment le camp des rois, contre tous les autres réunis en équipe. Une seule "
-                            "réponse par camp : le premier qui trouve rafle la question."),
+                regle_grand="Les premières places contre tout le salon. Une réponse par camp : le premier camp qui trouve gagne."),
     # Plus ou moins : deux propositions face à face, laquelle l'emporte ? Cousine du Vrai ou Faux : deux boutons, très rapide.
     "plusmoins": dict(nom="Plus ou moins", n=6, t=8, t_reveal=7.5, t_regle=7,
                       regle="Deux propositions face à face : touchez celle qui l'emporte. Huit secondes, pas une de plus."),
@@ -134,9 +132,9 @@ LECTURE_BASE, LECTURE_VITESSE = 30, 40      # QCM : médiane 53 caractères -> 2
 MSG_LECTURE = "Patience : lisez la question, les propositions arrivent !"
 # Manches concernées : un texte de question ET une liste de propositions à lire. Le Hold-up (questions de duel) aussi,
 # à part (_avancer_holdup). PAS concernées : lettres (son propre dévoilement), vf et plusmoins (rythme rapide, deux
-# boutons), intrus (pas de question), pesee (saisie numérique), tiroir (indices). Le Menteur : seulement la phase de
-# choix (la question a déjà été lue pendant « ecrire », mais les mensonges sont nouveaux : on relit la question avant).
-LECTURE = ("qcm", "carte", "roi", "duo", "menteur", "qui", "chrono")
+# boutons), intrus (pas de question), pesee (saisie numérique), tiroir (indices), menteur (21 décembre 2026 : la question
+# est connue puisqu'on vient d'écrire son mensonge, les propositions arrivent tout de suite).
+LECTURE = ("qcm", "carte", "roi", "duo", "qui", "chrono")
 CHRONO_MIN, CHRONO_MAX = 80, 250   # Chronologie express : ordre entièrement juste, de la dernière seconde à tout de suite
 GAIN_ROI = 200           # Tous contre le roi : la question gagnée (avant le multiplicateur), pour le roi ou pour CHAQUE membre de l'équipe
 # Le Hold-up (rebondissement entre deux manches, au plus une fois par partie) : la dernière place braque un autre joueur
@@ -151,6 +149,13 @@ T_HOLDUP_ESTIME = 60     # durée ajoutée à l'estimation quand le Hold-up peut
 PHASES_HOLDUP = ("holdup", "holdup_cible", "holdup_duel", "holdup_verdict")
 T_REPONSE_MIN = 0.3      # réponse mesurée par le téléphone : personne ne lit et ne touche en moins de 0,3 s
 RATTRAPAGE_MAX = 1.5     # … et on ne lui rend jamais plus de 1,5 s par rapport à l'arrivée (réseau 4G + sondage de 500 ms)
+# Rythmé par Jean-Mi (21 décembre 2026, « dès qu'il a fini sa phrase, bim, on switche ») : la télé prévient quand la
+# réplique d'un écran est finie (/api/voix_finie) et on enchaîne aussitôt (T_REVEAL_APRES), avec un minimum d'affichage par
+# phase (MINI_VOIX ; révélation : T_REVEAL_MIN, plus là où il y a beaucoup à lire). Sans son : les durées prévues.
+T_REVEAL_MIN = 4.0
+MINI_VOIX = {"vedette": 2.5, "intermede": 2.0, "intro": 1.5, "scores": 4.5}   # scores : le décompte animé dure 4,1 s
+T_REVEAL_MIN_LIRE = {"menteur": 6.0, "chrono": 6.0, "tiroir": 6.5, "duo": 5.0, "intrus": 5.0}
+T_REVEAL_APRES = 0.5     # après la fin de la voix
 T_COMPLET = 1.8          # tout le monde a répondu : on laisse ce délai avant d'enchaîner (2,5 avant le 21 décembre)
 MIN_PAR_THEME = 8        # un thème n'est proposé que s'il a au moins autant de questions
 T_TIRAGE = 6             # égalité au vote : tirage au sort animé entre les manches à égalité
@@ -299,6 +304,28 @@ def presentes(n):
     """Générique : nombre de présentations de 6 s. Salon : chaque candidat. Soirée : les SUR_SCENE candidats aux
     pupitres un par un, puis un seul plan pour toute la tribune (sinon 2 min 40 de présentations à 20)."""
     return n if n <= PALIER_SALON else SUR_SCENE + 1
+
+
+def plan_presentations(n):
+    """Générique, rythmé par Jean-Mi : pour chaque présentation, la variante de « ouverture.presentation » tirée par le
+    serveur (jamais deux fois la même tant qu'il en reste) et l'heure de début, calée sur la durée de CETTE voix (avant :
+    6 s fixes, d'où des blancs). Rend {"variantes": [...], "debuts": [...], "fin": ...} en secondes depuis le début du
+    générique (la tribune, en soirée, garde 6 s : sous-titre seul)."""
+    t, variantes, debuts, sac = 30.6, [], [], []
+    p = presentes(n)
+    for i in range(p):
+        debuts.append(round(t, 2))
+        if n > PALIER_SALON and i == p - 1:            # la tribune
+            variantes.append(None)
+            t += 6.0
+            continue
+        if not sac:
+            sac = [int(k.rsplit(".", 1)[1]) - 1 for k in VOIX if k.rsplit(".", 1)[0] == "ouverture.presentation"] or [0]
+            random.shuffle(sac)
+        v = sac.pop()
+        variantes.append(v)
+        t += max(4.0, (VOIX.get("ouverture.presentation.%d" % (v + 1)) or 5.4) + 0.7)
+    return {"variantes": variantes, "debuts": debuts, "fin": round(t, 2)}
 
 
 def duree_ouverture(n):
@@ -558,6 +585,7 @@ class Jeu:
     def _remise_a_zero(self):
         self.pause(False)
         self.n_ouverture = 0
+        self.ouverture = None          # générique : présentations calées sur les voix (plan_presentations)
         # lobby | ouverture | vote | intro | theme | annonce | ecrire | question | reveal | vedette | scores | intermede | prix | final
         self.phase = "lobby"
         self.annonce = None            # ce que le présentateur annonce avant de donner la main aux téléphones
@@ -871,7 +899,8 @@ class Jeu:
         self.vote_double = random.choice(votes) if votes else None
         self.n_ouverture = len(self.joueurs)
         self._maj_scene()
-        self._phase("ouverture", duree_ouverture(self.n_ouverture))
+        self.ouverture = plan_presentations(self.n_ouverture)
+        self._phase("ouverture", self.ouverture["fin"] + 9.9)   # 9,9 : le programme et le lancement (voir duree_ouverture)
         stats.partie_debut(self, EN_LIGNE, _ACC)
         return None
 
@@ -881,6 +910,24 @@ class Jeu:
             self.fin = self.horloge()
         elif self.phase == "pause":                    # bouton « Continuer » de la télé : on n'attend plus les téléphones
             self._manche_suivante()
+
+    def voix_finie(self, phase, debut):
+        """La télé : Jean-Mi a fini la réplique de l'écran « phase » commencé à « debut » ; on passe à la suite sans attendre."""
+        try:
+            debut = float(debut)
+        except (TypeError, ValueError):
+            return
+        if phase != self.phase or self.t_pause is not None or abs(debut - self.debut) > 1e-3:
+            return
+        if phase == "reveal":
+            if self.type == "pesee":                   # la Pesée a sa propre mise en scène (jauge, verdict)
+                return
+            mini = T_REVEAL_MIN_LIRE.get(self.type, T_REVEAL_MIN)
+        elif phase in MINI_VOIX:
+            mini = MINI_VOIX[phase]
+        else:
+            return
+        self.fin = min(self.fin, max(self.horloge() + T_REVEAL_APRES / _ACC, self.debut + mini / _ACC))
 
     def finir_manche(self):
         """Menu de l'écran télé : arrête la manche en cours (la question affichée ne compte pas) et montre le classement."""
@@ -1050,6 +1097,7 @@ class Jeu:
         v["egalite"] = ex_aequo if len(ex_aequo) > 1 else None   # l'écran télé anime alors un tirage au sort
         v["choisi"] = random.choice(ex_aequo)
         v["dernier"] = dernier
+        v["double_pour"] = v["voix"].get(dernier) if v.get("double") else None   # la télé l'écrit (sinon « 5 voix à 4 »)
         stats.vote(self)
         self._intro(v["choisi"])
 
@@ -1705,6 +1753,8 @@ class Jeu:
             "manches_prevues": len(self.plan),
         }
         # Grand groupe : les seuils (pour que les écrans n'aient aucun nombre en dur) et qui est aux pupitres.
+        if self.phase == "ouverture" and self.ouverture:
+            e["ouverture"] = self.ouverture
         e["seuils"] = {"max_robots": MAX_ROBOTS, "salon": PALIER_SALON, "sur_scene": SUR_SCENE, "revelation": SEUIL_REVELATION,
                        "colonnes": SEUIL_COLONNES, "menteur": SEUIL_MENTEUR, "defis": n_defis(len(self.joueurs)),
                        "presentes": presentes(self.n_ouverture or len(self.joueurs))}
@@ -2242,9 +2292,19 @@ class Jeu:
         ok = lambda m: _texte(m, maxi) and normaliser(m) and normaliser(m) not in deja
         propres = [m for m in (brut.get("mensonges_robot") if isinstance(brut.get("mensonges_robot"), list) else [])
                    if ok(m) and normaliser(m) not in leurres]
-        if propres:
-            return random.choice(propres)
-        return next((m for m in reversed(brut["leurres"]) if ok(m)), None)
+        m = random.choice(propres) if propres else next((m for m in reversed(brut["leurres"]) if ok(m)), None)
+        return m and self._a_la_main(m, ok)
+
+    @staticmethod
+    def _a_la_main(m, ok):
+        """Un mensonge de robot écrit comme par un humain au téléphone (21 décembre 2026 : pas trop « harmonisé ») :
+        parfois sans l'article du début, parfois sans majuscule. Jamais au point de redevenir la vérité (ok)."""
+        v = m
+        if random.random() < 0.45:
+            v = re.sub(r"^(?:(?:Le|La|Les|Un|Une|Des|Du)\s+|L['’]\s*)", "", v, count=1) or v
+        if random.random() < 0.35 and v[:1].isupper() and v[1:2].islower():
+            v = v[0].lower() + v[1:]
+        return v if ok(v) else m
 
 
 JEU = None              # mode local : la partie unique
@@ -2268,10 +2328,10 @@ NOM_ILLISIBLE = 40
 EN_TETE_PROPRIO = "X-Quiz-Proprio"   # le jeton secret de l'animateur (créateur de la salle), jamais dans l'URL
 # Routes POST de l'API d'une salle (/api/s/CODE/<route>). Toute autre est inconnue (404).
 ROUTES_JOUEURS = ("rejoindre", "repondre")                 # ouvertes à tous les téléphones
-ROUTES_PILOTAGE = ("lancer", "config", "passer", "finir_manche", "pause", "lobby", "retirer", "robot", "supprimer")
+ROUTES_PILOTAGE = ("lancer", "config", "passer", "finir_manche", "pause", "voix_finie", "lobby", "retirer", "robot", "supprimer")
 ROUTES_LECTURE = ("etat", "flux")                          # routes GET : l'état (sondage) ou le flux poussé (SSE)
 # ↑ en ligne : jeton de l'animateur obligatoire. lancer, config (réglages), passer (générique, intro, pause), finir_manche,
-#   pause (mettre en pause / reprendre), lobby (retour à l'accueil / rejouer), retirer (un joueur), robot (ajouter / retirer), supprimer (fermer la salle).
+#   pause (mettre en pause / reprendre), voix_finie (la télé : Jean-Mi a fini la réplique de l'écran), lobby (retour à l'accueil / rejouer), retirer (un joueur), robot (ajouter / retirer), supprimer (fermer la salle).
 #   En local, aucun jeton (comme avant) et « supprimer » n'existe pas.
 BANQUES = None
 # Petit filtre de grossièretés pour les noms affichés sur la télé : mots entiers (après accents, casse et chiffres-lettres
@@ -2708,6 +2768,8 @@ class Requete(BaseHTTPRequestHandler):
                 jeu.finir_manche()
             elif action == "pause":
                 err = jeu.pause(bool(d.get("pause")))
+            elif action == "voix_finie":
+                jeu.voix_finie(d.get("phase"), d.get("debut"))
             elif action == "lobby":
                 jeu.retour_lobby()
             elif action == "retirer":

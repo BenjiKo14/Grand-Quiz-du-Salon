@@ -114,6 +114,18 @@ questions par manche), options `--sans-navigateur --sans-memoire --sans-stats`.
   - Tiroir : plus aucun barème de points affiché (télé et téléphone), seulement « Indice suivant dans X s ».
   - Pesée : aiguille sans tremblement, en douceur (`feintePesee`) : balancier (dépasse, revient, se pose), direct, ou
     une fois sur quatre le bluff (file vers la réponse la plus éloignée, s'y arrête, puis revient).
+  - Rythmé par Jean-Mi (« dès qu'il a fini sa phrase, on switche ») : la télé envoie `/api/voix_finie {phase, debut}` quand
+    LA réplique de l'écran est finie (`voixFinie` dans ecran.html : réaction à la révélation sauf Pesée, vedette, intermède,
+    classement, dernière réplique de la présentation de manche) ; `Jeu.voix_finie` abrège à +0,5 s, avec un minimum
+    d'affichage (`T_REVEAL_MIN`, `T_REVEAL_MIN_LIRE`, `MINI_VOIX`). Sans son, les durées prévues restent.
+    Générique : `plan_presentations` tire la variante de chaque présentation et cale son début sur la durée de CETTE voix
+    (`etat.ouverture`, lu par `majOuverture`). Le public applaudit quand une réplique le demande (`DEMANDE_APPLAUDIR`).
+  - Pause : `Son.figer` coupe la réplique en cours et vide la file ; `dire()` ne fait rien en pause.
+  - Vote : `vote.double_pour` (la manche qui a reçu la voix double) ; la télé écrit « (dont une double) » (5 voix à 4 joueurs).
+  - Chronologie au téléphone : mise en page fixe (éléments placés gardés invisibles, Recommencer et Valider toujours là).
+  - Menteur simplifié : plus de « Réponse attendue » (le champ `forme` des questions ne sert plus à l'écran), pas de temps
+    de lecture avant les propositions (retiré de `LECTURE`), mensonges des robots « écrits à la main » (`_a_la_main` :
+    parfois sans article, parfois sans majuscule). Règles parlées (`regle.*`, `annonce.ecrire/voter`) raccourcies.
   - 85 répliques de plus (réactions aux révélations, « tout le monde a répondu », Menteur, commentaires, annonces),
     voix générées avec `essais_voix.py --jeu` : 501 répliques, toutes avec voix.
 - `IDEES.md` : catalogue d'idées (22 manches, 16 rebondissements, 4 finales) ; réalisés : Tous contre le roi, Plus ou moins, Chronologie express, Le Tiroir à indices, Le Hold-up. En duo (hors catalogue).
@@ -155,7 +167,7 @@ Fait et testé en simulation (parties complètes sans erreur, jamais sur de vrai
   - Manches du milieu : votées ou imposées par Jean-Mi (`P_IMPOSE`, tiré au lancement). Points : ×1 à la première manche, montée
     régulière jusqu'à ×2 en finale (`mult()`). « Qui dans le salon ? » n'est pas proposé à 2 joueurs (`min_joueurs`).
   - Téléphone : règle affichée sous chaque manche au vote, pavé numérique à l'écran pour La Pesée (plus de champ de saisie),
-    Le Menteur affiche « Réponse attendue : … » (champ `forme` de questions/menteur.json) et limite la longueur du mensonge.
+    Le Menteur limite la longueur du mensonge (« Réponse attendue » retirée le 21 décembre 2026).
   - Retours du propriétaire après sa première vraie partie (19 décembre 2026, sur vrai téléphone : ça marche) :
     - « Tu guides trop » : plus de consigne redite pendant la première question, annonces raccourcies. Ne JAMAIS dire « regardez
       la télé pour lire la question » : la question est aussi sur le téléphone.

@@ -67,6 +67,11 @@
   .rangee .case .marque { flex: none; font-size: 24px; }
   .etiquette { font-size: 16px; color: #d9c8ff; text-align: left; margin: 2px 0 -4px; }
   #okChrono { font-size: 26px; padding: 20px; background: #18c8b0; color: #06302a; box-shadow: 0 5px 0 #0b6b5d; }
+  /* rien ne bouge pendant qu'on joue : les éléments déjà placés gardent leur place (invisibles), les deux boutons sont toujours là */
+  .choix button.pris { visibility: hidden; }
+  .actionsChrono { display: flex; gap: 10px; align-items: stretch; }
+  .actionsChrono button { margin: 0; } .actionsChrono #effChrono { flex: 1; font-size: 17px; } .actionsChrono #okChrono { flex: 2; }
+  .actionsChrono button:disabled { opacity: .35; }
   /* Le Hold-up : gros boutons avec avatar pour choisir sa cible */
   .choix button span.hu-av { width: 64px; height: 72px; border-radius: 14px; background: rgba(255,255,255,.55); }
   .choix button span.hu-av svg { width: 100%; height: 100%; display: block; }
@@ -81,7 +86,7 @@
   .choix.arrive button:nth-child(4) { animation-delay: .24s; } .choix.arrive button:nth-child(5) { animation-delay: .32s; }
   @keyframes arrive { from { transform: translateY(24px) scale(.85); opacity: 0; } }
   #enPause { position: fixed; inset: 0; z-index: 50; display: none; flex-direction: column; align-items: center; justify-content: center; gap: 10px;
-    background: rgba(10,2,22,.9); text-align: center; padding: 16px; }
+    background: #12062a; text-align: center; padding: 16px; }
   #enPause.ouvert { display: flex; }
   #enPause b { font-size: 44px; color: #ffd23f; }
 </style>
@@ -309,9 +314,9 @@ function vueEcrire() {
     return;
   }
   const max = etat.saisie.max || 40;
-  vue.innerHTML = '<p class="gros" style="font-size:21px">' + esc(etat.question.texte) + '</p>' + (etat.saisie.forme ? '<div class="attendu">Réponse attendue : <b>' + esc(etat.saisie.forme) + '</b></div>' : '') +
+  vue.innerHTML = '<p class="gros" style="font-size:21px">' + esc(etat.question.texte) + '</p>' +
     '<form id="f"><input id="val" maxlength="' + max + '" autocomplete="off" placeholder="Votre mensonge"><div class="compteur" id="reste">' + max + '</div>' +
-    '<div class="unite">Écrivez un mensonge de la même forme que la vraie réponse</div><div id="err"></div><button>Valider</button></form><p id="chrono"></p>';
+    '<div class="unite">Inventez une fausse réponse qui a l\'air vraie</div><div id="err"></div><button>Valider</button></form><p id="chrono"></p>';
   const champ = document.getElementById('val'), reste = document.getElementById('reste'); champ.focus();
   champ.oninput = () => { reste.textContent = max - champ.value.length; };
   document.getElementById('f').onsubmit = ev => { ev.preventDefault(); if (!champ.value.trim()) return erreur('Écrivez quelque chose !'); repondre(champ.value); };
@@ -362,16 +367,17 @@ function vueQuestionChrono() {
   if (rep !== null) {
     vue.innerHTML = '<h1>C\'est noté !</h1><div class="rangee">' + rep.map((id, i) => caseChrono(i + 1, opt(id), rang(id))).join('') + '</div><p>Ordre validé. Regardez la télé.</p>'; return;
   }
-  const reste = s.options.filter(o => !chronoSel.includes(o.id)), complet = chronoSel.length === s.options.length;
+  const complet = chronoSel.length === s.options.length;
   vue.innerHTML = '<p class="gros" style="font-size:20px">' + esc(etat.question.texte) + '</p>' +
     '<div class="etiquette">Votre ordre</div><div class="rangee">' + s.options.map((_, i) => caseChrono(i + 1, opt(chronoSel[i]), rang(chronoSel[i]))).join('') + '</div>' +
-    (complet ? '' : '<div class="etiquette">Touchez le n° ' + (chronoSel.length + 1) + '</div><div class="choix">' + reste.map(o => { const c = TUILES[rang(o.id) % TUILES.length];
-      return '<button data-v="' + o.id + '" style="--c:' + c[0] + ';--t:' + c[1] + '"><div class="txt">' + esc(o.texte) + '</div></button>'; }).join('') + '</div>') +
-    '<div id="err"></div>' + (complet ? '<button id="okChrono">Valider ✓</button>' : '') + (chronoSel.length ? '<button class="second" id="effChrono">Recommencer</button>' : '') + '<p id="chrono"></p>';
-  vue.querySelectorAll('.choix button').forEach(b => b.onclick = () => { if (!chronoSel.includes(+b.dataset.v)) chronoSel.push(+b.dataset.v); vueQuestionChrono(); });
+    '<div class="etiquette">' + (complet ? 'Ordre complet : validez !' : 'Touchez le n° ' + (chronoSel.length + 1)) + '</div><div class="choix">' + s.options.map(o => { const c = TUILES[rang(o.id) % TUILES.length];
+      return '<button data-v="' + o.id + '"' + (chronoSel.includes(o.id) ? ' class="pris" disabled' : '') + ' style="--c:' + c[0] + ';--t:' + c[1] + '"><div class="txt">' + esc(o.texte) + '</div></button>'; }).join('') + '</div>' +
+    '<div id="err"></div><div class="actionsChrono"><button class="second" id="effChrono"' + (chronoSel.length ? '' : ' disabled') + '>Recommencer</button>' +
+    '<button id="okChrono"' + (complet ? '' : ' disabled') + '>Valider ✓</button></div><p id="chrono"></p>';
+  vue.querySelectorAll('.choix button:not(.pris)').forEach(b => b.onclick = () => { if (!chronoSel.includes(+b.dataset.v)) chronoSel.push(+b.dataset.v); vueQuestionChrono(); });
   const eff = document.getElementById('effChrono'); if (eff) eff.onclick = () => { chronoSel = []; vueQuestionChrono(); };
   const ok = document.getElementById('okChrono');
-  if (ok) ok.onclick = async () => { if (chronoEnvoi) return; chronoEnvoi = true; ok.disabled = true; await repondre(chronoSel.slice()); chronoEnvoi = false; if (ok.isConnected) ok.disabled = false; };
+  if (ok) ok.onclick = async () => { if (chronoEnvoi || !complet) return; chronoEnvoi = true; ok.disabled = true; await repondre(chronoSel.slice()); chronoEnvoi = false; if (ok.isConnected) ok.disabled = false; };
 }
 function vueRevealChrono() {
   const res = etat.resultat, s = etat.saisie, g = etat.moi.gain, rep = etat.moi.reponse;

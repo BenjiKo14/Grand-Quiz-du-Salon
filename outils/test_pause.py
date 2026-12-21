@@ -61,6 +61,21 @@ def main():
     avancer_jusqua(jeu, "reveal")
     print("2. reprise au même endroit : ok")
 
+    # 2 bis. Révélation : la télé signale la fin de la réaction de Jean-Mi -> on enchaîne, mais jamais avant le minimum.
+    fin_prevue, debut = jeu.fin, jeu.debut
+    jeu.voix_finie("reveal", debut + 1)                        # une autre révélation : ignoré
+    assert jeu.fin == fin_prevue
+    horloge[0] = debut + jeu.decale + 1.0             # (horloge du jeu = heure - temps passé en pause)
+    jeu.voix_finie("reveal", debut)
+    assert abs(jeu.fin - (debut + server.T_REVEAL_MIN)) < 1e-6 and jeu.fin < fin_prevue
+    horloge[0] = debut + jeu.decale + server.T_REVEAL_MIN + 2
+    jeu.fin = fin_prevue
+    jeu.voix_finie("reveal", debut)
+    assert abs(jeu.fin - (jeu.horloge() + server.T_REVEAL_APRES)) < 1e-6
+    jeu.voix_finie("vedette", debut)                  # pas l'écran en cours : ignoré
+    assert abs(jeu.fin - (jeu.horloge() + server.T_REVEAL_APRES)) < 1e-6
+    print("2 bis. fin de la réaction de Jean-Mi : on enchaîne (minimum respecté) : ok")
+
     # 3. Retour à l'accueil pendant une pause : la pause s'arrête.
     assert jeu.pause(True) is None
     jeu.retour_lobby()

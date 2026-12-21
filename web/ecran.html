@@ -461,6 +461,7 @@ function variante(c, g) {
   return choisies[k];
 }
 function dire(c, g, qui) {
+  if (etat && etat.en_pause) return;       // en pause, Jean-Mi ne dit plus rien (ni réplique, ni sous-titre)
   const variantes = REPLIQUES[c] || [c], i = variante(c, g), id = c + '.' + (i + 1), ici = cleEcran();
   if (demandees[ici + '>' + id]) return;   // une réplique n'est demandée qu'une fois par écran
   demandees[ici + '>' + id] = 1;
@@ -472,7 +473,26 @@ function dire(c, g, qui) {
 Son.surDebut = r => { parler(r.texte, r.qui); if (r.cle === 'prix.coupe') lancerCoupe(+r.id.split('.').pop() - 1); };
 // Le public rit après les répliques qui s'y prêtent.
 const FAIT_RIRE = /^(ouverture\.(merci|bienvenue|presentation|programme)|lobby\.arrivee|commentaire|blague|intermede|impose|prix\.[2-6]|trophee|reveal\.(personne|certains)|menteur|qui\.|theme\.choisi|vote\.clos|final|pesee\.(verdict|reponses))/;
-Son.surFin = r => { const meuble = r.cle.indexOf('commentaire') === 0; if (FAIT_RIRE.test(r.cle) && Math.random() < (meuble ? 0.45 : 0.85)) Son.jouer('rires', r.cle.indexOf('ouverture') === 0 ? 0.75 : meuble ? 0.4 : 0.55); };
+// Rythmé par Jean-Mi : dès qu'il a fini LA réplique d'un écran (réaction à la réponse, meilleur score, chaton ou licorne,
+// règle de la manche, classement), on passe à l'écran suivant (le serveur garde un minimum d'affichage, voir MINI_VOIX).
+// Les rires et applaudissements du public peuvent continuer pendant l'écran suivant.
+const VOIX_REVEAL = /^(reveal|menteur\.|qui\.|intrus\.)/;
+function voixFinie(r) {
+  if (!etat || etat.en_pause) return;
+  const p = etat.phase, m = etat.manche;
+  const ok = p === 'reveal' ? m && m.type !== 'pesee' && VOIX_REVEAL.test(r.cle)
+    : p === 'vedette' ? r.cle === 'vedette'
+    : p === 'intermede' ? /^(blague|intermede\.)/.test(r.cle)
+    : p === 'scores' ? /^scores\./.test(r.cle)
+    : p === 'intro' ? !votePasFini() && (sequenceIntro().slice(-1)[0] || [])[0] === r.cle
+    : false;
+  if (!ok || voixFinie.d === p + etat.debut) return;
+  voixFinie.d = p + etat.debut;
+  envoyer('/api/voix_finie', { phase: p, debut: etat.debut });
+}
+// Le public applaudit quand Jean-Mi le demande (« applaudissez », « bravo »…), pas avant.
+const DEMANDE_APPLAUDIR = /applaudi|tonnerre|bravo|chapeau|ovation/i;
+Son.surFin = r => { voixFinie(r); if (DEMANDE_APPLAUDIR.test(r.texte || '')) applaudir(5); const meuble = r.cle.indexOf('commentaire') === 0; if (FAIT_RIRE.test(r.cle) && Math.random() < (meuble ? 0.45 : 0.85)) Son.jouer('rires', r.cle.indexOf('ouverture') === 0 ? 0.75 : meuble ? 0.4 : 0.55); };
 // Pour ne pas laisser de blanc pendant que les joueurs réfléchissent : un commentaire tout fait,
 // seulement après quelques secondes de silence et s'il reste le temps de le dire.
 let nMeuble = 0;
@@ -629,7 +649,7 @@ document.getElementById('reprendre').onclick = () => envoyer('/api/pause', { pau
 function majPauseJeu() {
   const p = !!(etat && etat.en_pause);
   document.getElementById('enPause').classList.toggle('ouvert', p);
-  if (p !== majPauseJeu.p) { majPauseJeu.p = p; Son.sourdine(p); }
+  if (p !== majPauseJeu.p) { majPauseJeu.p = p; Son.figer(p); if (p) parler(''); }
 }
 // Une fenêtre au milieu de l'écran pour confirmer une action qu'on ne peut pas défaire.
 function confirmer(titre, texte, oui, action) {
@@ -689,9 +709,14 @@ function majOuverture() {
   const t = tempsJeu(), h = Q.h, n = seuil('presentes'), scene = (etat.scene || []).map(joueur).filter(Boolean);
   const js = n > scene.length ? scene.concat([{ id: 'tribune' }]) : scene;
   // Minutage calé sur la durée des voix (web/voix/) ; garder duree_ouverture() de server.py en accord.
-  const T1 = 8.2, T2 = 12.7, T3 = 18.3, T4 = 25.7, tE = 30.6, PAR = 6, tF = tE + PAR * n, T_PROG = 5.4;
+  // Les présentations suivent le plan du serveur (etat.ouverture : variante et début de chacune, calés sur la durée de la
+  // voix) ; sans plan (ancien serveur), 6 s chacune.
+  const o = etat.ouverture, T1 = 8.2, T2 = 12.7, T3 = 18.3, T4 = 25.7, tE = 30.6, PAR = 6, tF = o ? o.fin : tE + PAR * n, T_PROG = 5.4;
+  const iPres = () => o ? Math.max(0, o.debuts.filter(d => t >= d).length - 1) : Math.min(n - 1, Math.floor((t - tE) / PAR));
+  if (o && majOuverture.charge !== etat.debut) { majOuverture.charge = etat.debut; Son.precharger(o.variantes.filter(v => v !== null).map(v => 'v:ouverture.presentation.' + (v + 1)), true); }
+  if (o) o.variantes.forEach((v, i) => { const k = 'ouverture.presentation|' + (i + (etat.debut | 0)); if (v !== null && choisies[k] !== v) { choisies[k] = v; utiliser('ouverture.presentation', v); } });
   const tribuneVue = document.getElementById('tribuneNoms');
-  if (tribuneVue) tribuneVue.style.display = t >= tE && t < tF && js[Math.min(n - 1, Math.floor((t - tE) / PAR))].id === 'tribune' ? 'flex' : 'none';
+  if (tribuneVue) tribuneVue.style.display = t >= tE && t < tF && (js[iPres()] || {}).id === 'tribune' ? 'flex' : 'none';
   h.court = false; h.brasHaut = false; h.coiffe = 0; h.parle = false; h.tourne = 0;
   let c = null;
   if (t < T1) {
@@ -713,7 +738,7 @@ function majOuverture() {
     une('b', () => { applaudir(2.5); Q.sauteTous && Q.sauteTous(1.6); });
     dire('ouverture.candidats');
   } else if (t < tF) {
-    const i = Math.min(n - 1, Math.floor((t - tE) / PAR)); c = js[i]; h.parle = true; h.tourne = 0.8;
+    const i = iPres(); c = js[i]; h.parle = true; h.tourne = 0.8;
     if (c && c.id === 'tribune') {   // toute la tribune d'un coup (sous-titre seul : réplique à enregistrer)
       Q.plan('tribune', false, 3); une('trib', () => { Q.sauteTous(2.5); applaudir(3); }); dire('ouverture.tribune', etat.debut | 0); c = null;
     } else if (c) { Q.plan('joueur:' + c.id, false, 4); une('j' + i, () => { Q.salue(c.id, 3); applaudir(1.8); }); dire('ouverture.presentation', i + (etat.debut | 0)); }
@@ -852,7 +877,7 @@ function cartesVote(fini) {
   const v = etat.vote;
   const tirage = fini && v.egalite;   // égalité : l'élu n'est montré qu'à la fin du tirage (majTirage)
   return '<div class="cartes' + (tirage ? ' tirage' : fini ? ' fini' : '') + '">' + v.candidats.map(c => '<div data-t="' + c.id + '" class="carte' + (fini && !tirage && v.choisi === c.id ? ' choisie' : '') + '"><h2>' + esc(c.nom) +
-    '</h2><p>' + esc(c.regle) + '</p><div class="voix">' + (fini && v.comptes ? v.comptes[c.id] + ' voix' : '') + '</div></div>').join('') + '</div>';
+    '</h2><p>' + esc(c.regle) + '</p><div class="voix">' + (fini && v.comptes ? v.comptes[c.id] + ' voix' + (v.double_pour === c.id ? ' (dont une double)' : '') : '') + '</div></div>').join('') + '</div>';
 }
 function vueVote() {
   vue.innerHTML = '<h1>Quelle manche maintenant ?</h1><div class="petit">Votez sur votre téléphone.' + (etat.vote.double ? ' La voix du dernier compte double.' : '') + '</div>' + cartesVote(false) +
@@ -1405,7 +1430,7 @@ function vueVedette() {
   const v = etat.vedette, j = joueur(v.id), autres = (v.ex_aequo || []).length;
   vue.innerHTML = '';   // le carton du meilleur score suffit, avec ou sans 3D
   montrerCarton(j, 'Meilleur score de la manche' + (autres ? ' (à égalité)' : ''), '+' + nb(v.gain) + ' points');
-  applaudir(5);
+  if (!Son.actif) applaudir(5);   // avec le son : quand Jean-Mi dit « applaudissez » (Son.surFin)
   dire('vedette', etat.manche.numero + (etat.debut | 0));
 }
 function vueIntermede() {
