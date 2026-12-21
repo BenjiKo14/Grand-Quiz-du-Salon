@@ -90,6 +90,12 @@ questions par manche), options `--sans-navigateur --sans-memoire --sans-stats`.
   captures), PAS en vrai ; vues roi / duo / Hold-up en lecture vérifiées par les tests serveur seulement.
 - Aucune bonne réponse dans /api/etat avant la révélation (vérifié pour toutes les manches et le Hold-up, `test_salles.py`).
   Seules fuites voulues : le camp hors jeu de Tous contre le roi.
+- « Dans la Bible, … » (21 décembre 2026, demande du propriétaire : « Jusqu'à quel âge a vécu Moïse ? » ne se comprend pas
+  hors contexte) : `charger_banques` marque `_bible` les questions des fichiers `*_bible.json` ou de thème « Bible » ;
+  `dans_la_bible(texte, brut, theme)` ajoute le préfixe à l'affichage (`_question`, duels du Hold-up), sauf si le thème choisi
+  (QCM à la carte, roi) est la Bible ou si l'énoncé le dit déjà (`DEJA_BIBLIQUE` : biblique, Testament, évangile, Genèse,
+  Apocalypse). Minuscule seulement devant un mot de `MOTS_COURANTS` (pas devant « Moïse »). Banques et statistiques gardent
+  l'énoncé d'origine ; Tiroir et Intrus non touchés. Test : `outils/test_bible.py`.
 - `IDEES.md` : catalogue d'idées (22 manches, 16 rebondissements, 4 finales) ; réalisés : Tous contre le roi, Plus ou moins, Chronologie express, Le Tiroir à indices, Le Hold-up. En duo (hors catalogue).
 
 ## État

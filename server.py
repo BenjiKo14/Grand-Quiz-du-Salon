@@ -417,6 +417,8 @@ def charger_banques():
             if len(bons) < len(brut):
                 print("  ! %s : %d question(s) mal formée(s) ignorée(s)." % (chemin.name, len(brut) - len(bons)))
             for q in bons:
+                if isinstance(q, dict) and (chemin.stem.endswith("_bible") or str(q.get("theme", "")).lower() == "bible"):
+                    q["_bible"] = True                  # question sur la Bible (voir dans_la_bible)
                 cle = identite(q)                       # même énoncé mais image différente = autre question
                 if cle not in vus:
                     vus.add(cle)
@@ -432,6 +434,27 @@ def charger_banques():
     if not banques:
         raise SystemExit("Aucune banque de questions utilisable dans le dossier « questions ».")
     return banques
+
+
+# « Dans la Bible, … » devant une question biblique, pour qu'elle se comprenne hors contexte (demande du propriétaire :
+# « Jusqu'à quel âge a vécu Moïse ? » ne dit pas de quoi on parle). Pas quand le thème choisi est la Bible, ni quand
+# l'énoncé le dit déjà. La première lettre passe en minuscule seulement devant un mot courant (pas devant « Moïse »).
+DEJA_BIBLIQUE = re.compile(r"bibl|testament|[ée]vangile|gen[èe]se|apocalypse", re.I)
+MOTS_COURANTS = set("""quel quelle quels quelles qui que quoi qu combien comment où pourquoi quand lequel laquelle lesquels
+    lesquelles selon dans de du des d le la les l un une à au aux en par pour sur avec sans chez après avant pendant depuis
+    est ce cet cette ces son sa ses leur leurs il elle ils elles on y a ont était fut furent jusqu lors parmi sous
+    entre vers contre comme si ne n s c tout toute tous toutes près environ loin devant derrière durant autour""".split())
+
+
+def dans_la_bible(texte, brut, theme=None):
+    if not (isinstance(brut, dict) and brut.get("_bible")) or not texte:
+        return texte
+    if str(theme or "").lower() == "bible" or DEJA_BIBLIQUE.search(texte):
+        return texte
+    premier = re.split(r"[\s'’\-]", texte, maxsplit=1)[0].lower()
+    if premier in MOTS_COURANTS:
+        texte = texte[0].lower() + texte[1:]
+    return "Dans la Bible, " + texte
 
 
 def identite(q):
@@ -1094,7 +1117,7 @@ class Jeu:
             j.update(reponse=None, t_reponse=None, mensonge=None, gain=0)
         if self.type == "tiroir":
             return self._question_tiroir(brut)
-        q = {"texte": brut.get("q", TEXTE_INTRUS) if self.type == "intrus" else brut["q"], "unite": "", "brut": brut, "image": brut.get("image") if isinstance(brut, dict) else None}
+        q = {"texte": brut.get("q", TEXTE_INTRUS) if self.type == "intrus" else dans_la_bible(brut["q"], brut, self.theme), "unite": "", "brut": brut, "image": brut.get("image") if isinstance(brut, dict) else None}
         m = MANCHES[self.type]
         if self.type in ("qcm", "intrus", "carte", "roi", "lettres", "duo"):
             textes = [brut["bonne"]] + list(brut["fausses"])
@@ -1884,7 +1907,7 @@ class Jeu:
         textes = [brut["bonne"]] + list(brut["fausses"])
         ordre = list(range(len(textes)))
         random.shuffle(ordre)
-        return {"texte": brut["q"], "options": [{"id": k, "texte": textes[i]} for k, i in enumerate(ordre)], "bonne": ordre.index(0),
+        return {"texte": dans_la_bible(brut["q"], brut), "options": [{"id": k, "texte": textes[i]} for k, i in enumerate(ordre)], "bonne": ordre.index(0),
                 "empreinte": empreinte(brut)}
 
     def _holdup_verdict(self):
