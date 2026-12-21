@@ -2,8 +2,8 @@
 
 Base SQLite (module sqlite3 de la bibliothèque standard, rien à installer). Chemin :
 - variable d'environnement QUIZ_STATS (en ligne : un volume Railway monté, ex. /data/stats.sqlite) ;
-- sinon, en local, `stats.sqlite` dans le dossier de données du jeu (server.DONNEES) ; en ligne sans QUIZ_STATS : rien ;
-- `--sans-stats` : rien du tout.
+- sans QUIZ_STATS : rien (en local et dans l'exécutable, aucune statistique n'est enregistrée) ;
+- `--sans-stats` : rien du tout, même avec QUIZ_STATS.
 
 Règles :
 - JAMAIS ralentir ni faire planter le jeu. server.py appelle quelques fonctions courtes (partie_debut, manche_debut, vote,
@@ -170,14 +170,14 @@ def configurer(chemin):
 
 
 def chemin_par_defaut(donnees, en_ligne, argv=None):
-    """Où écrire : QUIZ_STATS, sinon (local seulement) donnees/stats.sqlite ; None avec --sans-stats."""
+    """Où écrire : QUIZ_STATS seulement (le site en ligne) ; None sinon ou avec --sans-stats. Rien en local."""
     argv = sys.argv if argv is None else argv
     if "--sans-stats" in argv:
         return None
     env = os.environ.get("QUIZ_STATS", "").strip()
     if env:
         return env
-    return None if en_ligne else os.path.join(str(donnees), NOM_FICHIER)
+    return None
 
 
 def actif():

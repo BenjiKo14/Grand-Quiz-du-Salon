@@ -315,7 +315,7 @@ def test_page(chemin_partie):
 def test_chemins():
     assert stats.chemin_par_defaut("/d", False, ["server.py", "--sans-stats"]) is None
     os.environ.pop("QUIZ_STATS", None)
-    assert stats.chemin_par_defaut("/d", False, ["server.py"]) == os.path.join("/d", "stats.sqlite")
+    assert stats.chemin_par_defaut("/d", False, ["server.py"]) is None         # en local : jamais de base
     assert stats.chemin_par_defaut("/d", True, ["server.py"]) is None          # en ligne sans volume : rien
     os.environ["QUIZ_STATS"] = "/data/stats.sqlite"
     try:

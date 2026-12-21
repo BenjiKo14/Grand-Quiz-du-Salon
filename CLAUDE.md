@@ -322,8 +322,8 @@ Fait par un agent, testé par simulation, tests unitaires et Chromium headless (
 ## Statistiques anonymes (branche `statistiques`, 20 décembre 2026)
 Demande du propriétaire : enregistrer des statistiques des parties pour améliorer ensuite les questions et les manches.
 Fait par un agent ; testé par `outils/test_stats.py` et `simulation.py` avec la base active, PAS en vrai ni sur Railway.
-- `stats.py` (racine) : SQLite (stdlib). Base = `QUIZ_STATS`, sinon en local `DONNEES/stats.sqlite` (à côté de server.py, ou
-  dossier utilisateur pour l'exe) ; en ligne SANS `QUIZ_STATS` : rien (disque Railway éphémère) ; `--sans-stats` : rien.
+- `stats.py` (racine) : SQLite (stdlib). Base = `QUIZ_STATS` SEULEMENT (le site en ligne : volume Railway
+  /data/stats.sqlite) ; sans elle, rien, ni en local ni dans l'exe (choix de Benjamin) ; `--sans-stats` : rien.
   Hors de `main()` (tests, simulation.py), seule `QUIZ_STATS` active les statistiques : les tests n'écrivent rien par défaut.
 - Jamais bloquant : les fonctions appelées par le jeu photographient des valeurs simples et les posent dans une file
   (`FILE_MAX` 5000, au-delà : perdu et compté) ; un fil `stats` écrit. Toute erreur est avalée (`_protege`), comptée et

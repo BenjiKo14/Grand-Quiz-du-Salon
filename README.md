@@ -190,18 +190,17 @@ Les variables `QUIZ_PORT`, `QUIZ_ACCELERE` (accélère les minuteries) et `QUIZ_
 
 ### Statistiques des parties
 
-Pour améliorer les questions et les manches, le jeu note des **statistiques anonymes** dans un petit fichier SQLite
-(`stats.sqlite`, à côté de `server.py` ; dans le dossier de l'utilisateur pour l'exécutable) : questions réussies ou ratées,
-pièges choisis, temps de réponse, votes, durée des parties. **Aucun prénom, aucune adresse, aucun texte écrit par les
-joueurs.** Rien ne part sur internet. Pour ne rien enregistrer : `python server.py --sans-stats`.
+Sur le **site en ligne** seulement, pour améliorer les questions et les manches, le serveur note des **statistiques
+anonymes** dans une base SQLite (variable `QUIZ_STATS`, sur le disque Railway) : questions réussies ou ratées, pièges
+choisis, temps de réponse, votes, durée des parties. **Aucun prénom, aucune adresse, aucun texte écrit par les joueurs.**
+En local (`python server.py` ou l'exécutable), **rien n'est enregistré**.
+
+Avec `QUIZ_STATS_CLE`, la page `/stats` du site montre les résumés à qui connaît la clé. Sur une copie de la base :
 
 ```bash
-python outils/stats.py          # questions les plus ratées, trop faciles, pièges, manches les plus votées…
-python outils/stats.py --csv resumes/   # la même chose en fichiers CSV
+python outils/stats.py --base stats.sqlite          # questions les plus ratées, trop faciles, pièges, manches votées…
+python outils/stats.py --base stats.sqlite --csv resumes/   # la même chose en fichiers CSV
 ```
-
-La variable `QUIZ_STATS` change l'emplacement du fichier. Avec `QUIZ_STATS_CLE`, la page `/stats` du serveur montre les
-mêmes résumés à qui connaît la clé.
 
 ### Version en ligne (en préparation)
 
