@@ -37,6 +37,7 @@ window.Plateau = (function () {
     const key = new THREE.DirectionalLight('#fff4dd', 0.5);
     key.position.set(6, 16, 12); key.castShadow = true; key.shadow.mapSize.set(1024, 1024);
     Object.assign(key.shadow.camera, { left: -14, right: 14, top: 14, bottom: -14, near: 1, far: 45 });
+    key.shadow.normalBias = 0.03;   // évite les rayures d'ombre qui scintillent sur les surfaces planes (« shadow acne »)
     scene.add(key);
     const a = new THREE.PointLight('#ff3d8b', 0.45, 30); a.position.set(-9, 6, 3); scene.add(a);
     const b = new THREE.PointLight('#18c8b0', 0.45, 30); b.position.set(9, 6, 3); scene.add(b);
@@ -459,7 +460,8 @@ window.Plateau = (function () {
   function construirePodium() {
     podG = new THREE.Group(); podG.position.set(POD.x, 0, POD.z); scene.add(podG);
     POD.H.forEach((h, r) => {
-      mesh(new THREE.BoxGeometry(POD.L, h, POD.PROF), toon(POD.COUL[r]), POD.DX[r], h / 2, 0, podG);
+      // Le bloc s'arrête sous le dessus blanc : deux faces à la même hauteur clignotent (« z-fighting »).
+      mesh(new THREE.BoxGeometry(POD.L, h - 0.04, POD.PROF), toon(POD.COUL[r]), POD.DX[r], (h - 0.04) / 2, 0, podG);
       mesh(new THREE.BoxGeometry(POD.L + 0.1, 0.08, POD.PROF + 0.1), toon('#fff'), POD.DX[r], h - 0.04, 0, podG).castShadow = false;
       const tex = canvasTex(128, 128, (g, w) => {
         g.clearRect(0, 0, w, w); g.textAlign = 'center'; g.textBaseline = 'middle'; g.font = '112px ' + DISPLAY;
