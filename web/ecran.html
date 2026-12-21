@@ -244,6 +244,22 @@
   .reglages .ligne b { flex: none; width: 7vh; white-space: nowrap; text-align: center; color: #fff; }   /* largeur fixe : « énormément » ne décale plus les boutons */
   .reglages .ligne button { flex: none; }
   .reglages button:disabled { background: #2a1245; color: #6b5a8f; cursor: default; }
+  /* fenêtre « Thèmes » de l'accueil : une case par famille de thèmes, lisible de loin */
+  #themes { position: fixed; inset: 0; z-index: 60; display: none; align-items: center; justify-content: center; background: rgba(10,2,22,.82); }
+  #themes.ouvert { display: flex; }
+  #themes > div { background: #1d0838; border: .5vh solid #ffd23f; border-radius: 3vh; padding: 3vh 4vh; max-width: 86vw; max-height: 88vh; overflow-y: auto; box-sizing: border-box; }
+  #themes h2 { font-size: 3.6vh; margin: 0 0 .6vh; color: #ffd23f; text-align: center; }
+  #themes .petit { text-align: center; margin-bottom: 1.6vh; }
+  #themes .cases { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 1vh 1.6vh; }
+  #themes label { display: flex; align-items: center; gap: 1.2vh; font-size: 2.5vh; padding: .9vh 1.4vh; border-radius: 1.6vh; background: #2a1245; cursor: pointer; }
+  #themes label.off { opacity: .45; text-decoration: line-through; }
+  #themes label input { width: 3vh; height: 3vh; flex: none; accent-color: #ff3d8b; }
+  #themes label small { margin-left: auto; color: #b9a6e0; font-size: 1.9vh; }
+  #themes .avert { color: #ffb3d0; font-size: 2.1vh; text-align: center; margin-top: 1.4vh; min-height: 2.4vh; }
+  #themes .boutons { text-align: center; margin-top: 1.6vh; }
+  #themes .boutons button { font: inherit; font-size: 2.6vh; font-weight: bold; border: 0; border-radius: 99vh; padding: 1.2vh 3vh; margin: 0 1vh; background: #50298c; color: #fff; cursor: pointer; }
+  #themes .boutons button.oui { background: #ff3d8b; }
+  @media (max-aspect-ratio: 4/5) { #themes .cases { grid-template-columns: 1fr; } #themes > div { padding: 2.5vh 3vw; max-width: 94vw; } }
   .liste.grille2 { display: grid; grid-template-columns: 1fr 1fr; }
   .liste.grille3 { grid-template-columns: 1fr 1fr 1fr; }
   .liste.grille2 .puce { font-size: 2.2vh; padding: .4vh 1.2vh; gap: .8vh; }
@@ -365,6 +381,9 @@
   <button id="mSalle" style="display:none">✖ Fermer la salle</button>
 </div>
 <div id="enPause"><div><h2>⏸ Pause</h2><p>Le jeu est arrêté. Il reprend exactement où il en était.</p><button id="reprendre">▶ Reprendre</button></div></div>
+<div id="themes"><div><h2>Thèmes des questions</h2><div class="petit">Un thème décoché ne sera jamais posé, dans aucune manche.</div>
+  <div class="cases" id="thCases"></div><div class="avert" id="thAvert"></div>
+  <div class="boutons"><button id="thTous">Tout cocher</button><button class="oui" id="thFermer">C'est bon</button></div></div></div>
 <div id="confirmer"><div><h2 id="cTitre"></h2><p id="cTexte"></p><button id="cNon">Annuler</button><button class="oui" id="cOui"></button></div></div>
 <div id="erreur"></div>
 <script src="/web/qrcode.js"></script>
@@ -841,16 +860,18 @@ function vueLobby() {
     '<div class="ligne"><span>Manches</span><button data-dm="-1">−</button><b id="cfgM"></b><button data-dm="1">+</button></div>' +
     '<div class="ligne"><span>Questions par manche</span><button data-dq="-1">−</button><b id="cfgR"></b><button data-dq="1">+</button></div>' +
     '<div class="ligne robots"><span>Robots</span><button data-robot="nul">+ Nul</button><button data-robot="moyen">+ Moyen</button><button data-robot="fort">+ Fort</button></div>' +
+    '<div class="ligne"><span>Thèmes</span><button id="cfgTh"></button></div>' +
     '<label class="ligne" style="cursor:pointer"><span>Jean-Mi lit les règles de chaque manche</span><input type="checkbox" id="cfgE" style="width:3vh;height:3vh"></label>' +
     '<div class="petit" id="cfgT"></div></div></div>' +
     '<div class="colonne-joueurs"><div class="liste" id="liste"></div><button class="bouton" id="go">Lancer la partie</button></div></div>';
   document.getElementById('go').onclick = () => envoyer('/api/lancer');
   vue.querySelectorAll('.reglages button[data-robot]').forEach(b => b.onclick = () => envoyer('/api/robot', { action: 'ajouter', niveau: b.dataset.robot }));
-  vue.querySelectorAll('.reglages button:not([data-robot])').forEach(b => b.onclick = () => {
+  vue.querySelectorAll('.reglages button:not([data-robot]):not(#cfgTh)').forEach(b => b.onclick = () => {
     const c = etat.config, d = b.dataset;
     envoyer('/api/config', d.m ? { manches: +d.m, questions: +d.q } : { manches: c.manches + (+d.dm || 0), questions: c.questions + (+d.dq || 0) });
   });
   document.getElementById('cfgE').onchange = e => envoyer('/api/config', { explications: e.target.checked });
+  document.getElementById('cfgTh').onclick = () => { document.getElementById('themes').classList.add('ouvert'); majThemes(); };
   majLobby();
 }
 function majLobby() {
@@ -871,10 +892,38 @@ function majLobby() {
   document.getElementById('cfgE').checked = c.explications !== false;
   document.getElementById('cfgT').textContent = 'Durée : ' + (c.minutes_min < c.minutes ? c.minutes_min + ' à ' : '') + c.minutes + ' minutes, selon les manches votées';
   vue.querySelectorAll('.presets button').forEach(b => b.classList.toggle('actif', +b.dataset.m === c.manches && +b.dataset.q === c.questions));
+  const th = etat.themes, off = c.themes_off || [];
+  document.getElementById('cfgTh').textContent = !th || !off.length ? 'Tous les thèmes ✎' : (th.familles.length - off.length) + ' thèmes sur ' + th.familles.length + ' ✎';
+  majThemes();
   const go = document.getElementById('go'); go.disabled = etat.joueurs.length < 2;
   go.textContent = etat.joueurs.length < 2 ? 'Il faut au moins 2 joueurs' : 'Lancer la partie (' + etat.joueurs.length + ' joueurs)';
   dire(etat.joueurs.length ? 'lobby.arrivee' : 'lobby.vide', etat.joueurs.length);
 }
+
+// Fenêtre « Thèmes » (accueil) : une case par famille, toutes cochées par défaut. Chaque clic part tout de suite au serveur
+// (/api/config {themes_off}, le jeton de l'animateur en ligne) ; les cases suivent ensuite l'état reçu.
+function majThemes() {
+  const f = document.getElementById('themes'), th = etat && etat.themes;
+  if (!th || etat.phase !== 'lobby') { f.classList.remove('ouvert'); return; }
+  if (!f.classList.contains('ouvert')) return;
+  const off = (etat.config && etat.config.themes_off) || [], cases = document.getElementById('thCases');
+  const sig = th.familles.map(x => x.nom + x.n).join('|');
+  if (cases.dataset.sig !== sig) {
+    cases.dataset.sig = sig;
+    cases.innerHTML = th.familles.map(x => '<label><input type="checkbox" data-nom="' + esc(x.nom) + '"><span>' + esc(x.nom) + '</span><small>' + x.n + '</small></label>').join('');
+    cases.querySelectorAll('input').forEach(i => i.onchange = () => {
+      const o = [...cases.querySelectorAll('input')].filter(x => !x.checked).map(x => x.dataset.nom);
+      i.parentNode.classList.toggle('off', !i.checked);
+      envoyer('/api/config', { themes_off: o });
+    });
+  }
+  cases.querySelectorAll('input').forEach(i => { i.checked = !off.includes(i.dataset.nom); i.parentNode.classList.toggle('off', !i.checked); });
+  document.getElementById('thAvert').textContent =
+    (th.retirees.length ? 'Pas assez de questions, manche retirée : ' + th.retirees.join(', ') + '. ' : '') +
+    (th.ignorees.length ? 'Trop peu de questions, tous les thèmes restent pour : ' + th.ignorees.join(', ') + '.' : '');
+}
+document.getElementById('thTous').onclick = () => envoyer('/api/config', { themes_off: [] });
+document.getElementById('thFermer').onclick = () => document.getElementById('themes').classList.remove('ouvert');
 
 // ───────── vote et présentation des manches ─────────
 function cartesVote(fini) {
