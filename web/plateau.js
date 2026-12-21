@@ -460,9 +460,7 @@ window.Plateau = (function () {
   function construirePodium() {
     podG = new THREE.Group(); podG.position.set(POD.x, 0, POD.z); scene.add(podG);
     POD.H.forEach((h, r) => {
-      // Le bloc s'arrête sous le dessus blanc : deux faces à la même hauteur clignotent (« z-fighting »).
-      mesh(new THREE.BoxGeometry(POD.L, h - 0.04, POD.PROF), toon(POD.COUL[r]), POD.DX[r], (h - 0.04) / 2, 0, podG);
-      mesh(new THREE.BoxGeometry(POD.L + 0.1, 0.08, POD.PROF + 0.1), toon('#fff'), POD.DX[r], h - 0.04, 0, podG).castShadow = false;
+      mesh(new THREE.BoxGeometry(POD.L, h, POD.PROF), toon(POD.COUL[r]), POD.DX[r], h / 2, 0, podG);   // un cube uni, rien dessus
       const tex = canvasTex(128, 128, (g, w) => {
         g.clearRect(0, 0, w, w); g.textAlign = 'center'; g.textBaseline = 'middle'; g.font = '112px ' + DISPLAY;
         g.lineJoin = 'round'; g.lineWidth = 14; g.strokeStyle = '#2a1245'; g.strokeText(r + 1, w / 2, w / 2 + 6); g.fillStyle = '#fff'; g.fillText(r + 1, w / 2, w / 2 + 6);
