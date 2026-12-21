@@ -243,7 +243,8 @@ N_AVATARS = 20
 # manches : de 1 à 12 (QCM d'ouverture, manches votées ou imposées, finale). questions : de 1 à 12, le même nombre
 # pour toutes les manches, exactement celui qui est affiché (rien d'autre ne le modifie).
 # explications : le présentateur lit la règle de chaque manche (à décocher quand tout le monde connaît le jeu).
-CONFIG_DEFAUT = {"manches": 6, "questions": 5, "explications": True}       # « Normale »
+# themes_off : familles de thèmes décochées (NOMS_FAMILLES), voir FAMILLES ; vide = tous les thèmes.
+CONFIG_DEFAUT = {"manches": 6, "questions": 5, "explications": True, "themes_off": []}       # « Normale »
 MAXI_REGLAGE = 12
 FICHIER_CONFIG = DONNEES / "config.json"
 N_MAX = int(os.environ.get("QUIZ_N_MAX", "0"))       # > 0 : limite le nombre de questions par manche (démo)
@@ -499,6 +500,72 @@ def dans_la_bible(texte, brut, theme=None):
     return "Dans la Bible, " + texte
 
 
+# ── Thèmes (21 décembre 2026, demande du propriétaire : « un bouton pour choisir les thèmes » sur l'accueil) ──
+# Les banques ont des thèmes bruts hétérogènes (casse, accents, « Physique et maths », « cinéma »…). On les regroupe en
+# FAMILLES montrées sur l'accueil, toutes cochées par défaut. Une famille décochée (config.json : `themes_off`) : aucune de
+# ses questions n'est posée, dans aucune manche, et ses thèmes ne sont jamais proposés (QCM à la carte, Tous contre le roi).
+# Correspondance insensible à la casse, aux accents et aux espaces (forme_theme). La Bible se reconnaît comme dans
+# charger_banques (`_bible` : fichiers *_bible.json ou thème « Bible »). Sans thème (vf, pesee, menteur) ou thème inconnu :
+# FAMILLE_DEFAUT. Nouveau thème brut dans une banque : l'ajouter ici (outils/test_themes.py vérifie qu'aucun n'est oublié).
+FAMILLES = [
+    ("Bible", ("bible",)),
+    ("Histoire", ("histoire",)),
+    ("Géographie", ("géographie",)),
+    ("Drapeaux", ("drapeaux",)),
+    ("Sciences", ("sciences", "physique et maths", "corps humain")),
+    ("Nature et animaux", ("animaux", "nature", "nature et plantes")),
+    ("Cinéma et séries", ("cinéma", "séries", "disney, pixar et films d'animation")),
+    ("Télé, BD et culture pop", ("télé et pub", "télévision / culture populaire", "bd, mangas et dessins animés")),
+    ("Musique", ("musique", "chanson française")),
+    ("Sport", ("sport",)),
+    ("Jeux vidéo et jeux de société", ("jeux vidéo", "jeux de société et loisirs", "jeux et loisirs")),
+    ("Célébrités", ("people et célébrités", "célébrités")),
+    ("Cuisine", ("cuisine", "gastronomie", "cuisine et gastronomie")),
+    ("Langue, littérature et arts", ("langue française", "littérature", "proverbes et expressions", "art et peinture")),
+    ("Inventions et technologie", ("inventions", "internet et technologie")),
+    ("Vie quotidienne et insolite", ("vie quotidienne", "insolite", "marques et objets du quotidien", "métiers")),
+    ("Actualité", ("actualité",)),
+]
+FAMILLE_DEFAUT = "Culture générale"
+NOMS_FAMILLES = [nom for nom, _ in FAMILLES] + [FAMILLE_DEFAUT]
+SANS_THEMES = ("qui",)        # « Qui dans le salon ? » parle des joueurs, pas d'un thème : jamais filtrée
+OBLIGATOIRES = ("qcm", "pesee")   # première manche et finale : jamais retirées (voir Jeu.banques)
+
+
+def forme_theme(t):
+    """« Géographie », « geographie », « GÉOGRAPHIE  » -> « geographie »."""
+    t = unicodedata.normalize("NFD", str(t or "").lower())
+    return " ".join("".join(c for c in t if not unicodedata.combining(c)).split())
+
+
+_FAMILLE_DE = {forme_theme(brut): nom for nom, bruts in FAMILLES for brut in bruts}
+
+
+def famille(q):
+    """La famille de thèmes d'une question de banque (pour le filtre de l'accueil)."""
+    if not isinstance(q, dict):
+        return FAMILLE_DEFAUT
+    if q.get("_bible"):
+        return "Bible"
+    return _FAMILLE_DE.get(forme_theme(q.get("theme")), FAMILLE_DEFAUT)
+
+
+def banques_distinctes(banques):
+    """{banque: questions} sans les manches qui empruntent la banque d'une autre (carte, roi… = qcm)."""
+    return {t: qs for t, qs in banques.items() if "banque" not in MANCHES.get(t, {})}
+
+
+def compter_familles(banques):
+    """[{nom, n}] : questions de chaque famille, toutes banques réunies (sauf « Qui dans le salon ? »), dans l'ordre
+    de NOMS_FAMILLES. Aucune réponse là-dedans : c'est envoyé dans /api/etat à l'accueil."""
+    n = dict.fromkeys(NOMS_FAMILLES, 0)
+    for t, qs in banques_distinctes(banques).items():
+        if t not in SANS_THEMES:
+            for q in qs:
+                n[famille(q)] += 1
+    return [{"nom": nom, "n": n[nom]} for nom in NOMS_FAMILLES]
+
+
 def identite(q):
     """Ce qui distingue deux questions : l'énoncé, plus l'image quand il y en a une (les drapeaux ont tous le même énoncé),
     plus ce qui change quand l'énoncé revient souvent (les deux propositions de Plus ou moins, les éléments de la Chronologie)."""
@@ -544,7 +611,7 @@ def stats_neuves():
 class Jeu:
     def __init__(self, banques, memoire=True):
         self.verrou = threading.Lock()
-        self.banques = banques
+        self.banques_toutes = banques  # toutes les questions ; self.banques = celles des thèmes cochés (propriété plus bas)
         self.memoire = memoire
         self.deja = {}                 # type -> empreintes des questions déjà posées (gardé d'une partie à l'autre)
         if memoire:
@@ -698,8 +765,15 @@ class Jeu:
                 q = int(d.get("questions", self.config["questions"]))
         except (TypeError, ValueError):
             return "Réglage illisible."
+        off = d.get("themes_off", self.config.get("themes_off", []))
+        if not isinstance(off, (list, tuple)):
+            return "Réglage illisible."
+        off = [nom for nom in NOMS_FAMILLES if nom in {str(x) for x in off}]    # noms inconnus ignorés, ordre fixe
+        if len(off) == len(NOMS_FAMILLES):
+            return "Gardez au moins un thème."
         self.config = {"manches": max(1, min(MAXI_REGLAGE, m)), "questions": max(1, min(MAXI_REGLAGE, q)),
-                       "explications": bool(d.get("explications", self.config.get("explications", True)))}
+                       "explications": bool(d.get("explications", self.config.get("explications", True))),
+                       "themes_off": off}
         self.plan = self._plan()
         if sauver and self.memoire:
             try:
@@ -710,6 +784,46 @@ class Jeu:
 
     def phase_courante(self):
         return getattr(self, "phase", "lobby")
+
+    @property
+    def banques(self):
+        """Les banques sans les questions des familles décochées (config « themes_off »), recalculées seulement quand le
+        réglage change. Pour ne jamais casser une partie : une banque qui garde moins de MANCHES[type]["n"] questions
+        (le seuil de charger_banques) est retirée, sa manche n'est donc plus jouable (_jouable, vote, manche imposée) ;
+        sauf le QCM Éclair et La Pesée (OBLIGATOIRES : première manche et finale), qui gardent alors toute leur banque
+        (le filtre est ignoré pour elles seules). Les manches qui empruntent la banque du QCM (carte, roi, lettres, duo)
+        suivent le QCM filtré, et disparaissent si le QCM a dû ignorer le filtre (le choix de thème montrerait sinon des
+        thèmes décochés)."""
+        off = frozenset(getattr(self, "config", {}).get("themes_off") or ())
+        cache = self.__dict__.get("_banques_filtrees")
+        if cache and cache[0] == off:
+            return cache[1]
+        res, ignore = self.banques_toutes, set()
+        if off:
+            res = {}
+            for t, qs in banques_distinctes(self.banques_toutes).items():
+                gardees = qs if t in SANS_THEMES else [q for q in qs if famille(q) not in off]
+                if len(gardees) >= MANCHES[t]["n"]:
+                    res[t] = gardees
+                elif t in OBLIGATOIRES:
+                    res[t] = qs
+                    ignore.add(t)
+            for t, m in MANCHES.items():
+                if m.get("banque") in res and m["banque"] not in ignore and t in self.banques_toutes:
+                    res[t] = res[m["banque"]]
+        self._banques_filtrees = (off, res)
+        self._filtre_ignore = ignore
+        return res
+
+    def bilan_themes(self):
+        """Pour la fenêtre « Thèmes » de l'accueil : les familles (avec leur nombre de questions), les manches retirées
+        faute de questions, et les manches obligatoires qui ont dû ignorer le filtre."""
+        banques = self.banques
+        if "_familles" not in self.__dict__:
+            self._familles = compter_familles(self.banques_toutes)
+        retirees = [MANCHES[t]["nom"] for t in MANCHES if t in self.banques_toutes and t not in banques]
+        return {"familles": self._familles, "retirees": retirees,
+                "ignorees": [MANCHES[t]["nom"] for t in OBLIGATOIRES if t in self._filtre_ignore]}
 
     def _n(self, type_):
         n = self.config["questions"]
@@ -731,10 +845,11 @@ class Jeu:
         """Temps de lecture moyen (T_LECTURE) des questions d'une banque, calculé une fois (minutes_estimees est appelé à
         chaque sondage)."""
         cache = self.__dict__.setdefault("_lectures", {})
-        if banque not in cache:
+        cle = (banque, tuple(self.config.get("themes_off") or ()))    # le filtre des thèmes change les questions
+        if cle not in cache:
             qs = [q for q in self.banques.get(banque, []) if isinstance(q, dict)]
-            cache[banque] = sum(t_lecture(q.get("q", "")) for q in qs) / len(qs) if qs else T_LECTURE_MIN
-        return cache[banque]
+            cache[cle] = sum(t_lecture(q.get("q", "")) for q in qs) / len(qs) if qs else T_LECTURE_MIN
+        return cache[cle]
 
     def minutes_estimees(self):
         """(mini, maxi) en minutes, chronos complets : selon que le salon vote pour les manches courtes ou longues."""
@@ -1755,6 +1870,8 @@ class Jeu:
         # Grand groupe : les seuils (pour que les écrans n'aient aucun nombre en dur) et qui est aux pupitres.
         if self.phase == "ouverture" and self.ouverture:
             e["ouverture"] = self.ouverture
+        if self.phase == "lobby":                      # fenêtre « Thèmes » de l'accueil (aucune réponse là-dedans)
+            e["themes"] = self.bilan_themes()
         e["seuils"] = {"max_robots": MAX_ROBOTS, "salon": PALIER_SALON, "sur_scene": SUR_SCENE, "revelation": SEUIL_REVELATION,
                        "colonnes": SEUIL_COLONNES, "menteur": SEUIL_MENTEUR, "defis": n_defis(len(self.joueurs)),
                        "presentes": presentes(self.n_ouverture or len(self.joueurs))}

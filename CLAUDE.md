@@ -96,6 +96,17 @@ questions par manche), options `--sans-navigateur --sans-memoire --sans-stats`.
   (QCM à la carte, roi) est la Bible ou si l'énoncé le dit déjà (`DEJA_BIBLIQUE` : biblique, Testament, évangile, Genèse,
   Apocalypse). Minuscule seulement devant un mot de `MOTS_COURANTS` (pas devant « Moïse »). Banques et statistiques gardent
   l'énoncé d'origine ; Tiroir et Intrus non touchés. Test : `outils/test_bible.py`.
+- Thèmes au choix (21 décembre 2026, branche `themes`, demande du propriétaire) : bouton « Thèmes » dans les réglages de
+  l'accueil (ecran.html, fenêtre `#themes`, `majThemes`) : une case par FAMILLE (`FAMILLES` dans server.py, 17 + « Culture
+  générale » pour les questions sans thème : vf, pesee, menteur), toutes cochées par défaut, nombre de questions affiché,
+  « Tout cocher ». Thèmes bruts rangés par `famille(q)` (casse, accents et espaces ignorés ; Bible = `_bible`) ; tout
+  nouveau thème brut doit entrer dans `FAMILLES` (sinon Culture générale ; `outils/test_themes.py` échoue). Décochées :
+  config.json `themes_off` (validé dans `regler`, au moins une famille gardée ; en ligne par la route `config`, jeton de
+  l'animateur). `Jeu.banques` est une PROPRIÉTÉ (banques filtrées, en cache ; `banques_toutes` = tout) : tirages, choix de
+  thème (carte, roi), Hold-up, durées n'en voient jamais d'autres. Repli : banque sous son seuil `MANCHES[t]["n"]` =
+  manche retirée (plus votable ni imposée) ; sauf QCM Éclair et Pesée (`OBLIGATOIRES`), qui ignorent alors le filtre (et
+  carte/roi/lettres/duo disparaissent si le QCM l'ignore). « Qui dans le salon ? » jamais filtrée. La fenêtre le signale
+  (`etat.themes` à l'accueil : familles, retirees, ignorees). Testé : `outils/test_themes.py` + capture Chromium, PAS en vrai.
 - Retours du 21 décembre 2026 (propriétaire, après une partie) :
   - « Qui dans le salon ? » : 3 HUMAINS au moins (`min_humains`, dans `_jouable`) ; les robots ne comptent pas.
   - Robots jamais pressés : plus de `_robots_presser`. `avancer` abrège (T_COMPLET) quand les humains ont répondu ET
