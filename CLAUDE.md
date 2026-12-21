@@ -96,6 +96,26 @@ questions par manche), options `--sans-navigateur --sans-memoire --sans-stats`.
   (QCM à la carte, roi) est la Bible ou si l'énoncé le dit déjà (`DEJA_BIBLIQUE` : biblique, Testament, évangile, Genèse,
   Apocalypse). Minuscule seulement devant un mot de `MOTS_COURANTS` (pas devant « Moïse »). Banques et statistiques gardent
   l'énoncé d'origine ; Tiroir et Intrus non touchés. Test : `outils/test_bible.py`.
+- Retours du 21 décembre 2026 (propriétaire, après une partie) :
+  - « Qui dans le salon ? » : 3 HUMAINS au moins (`min_humains`, dans `_jouable`) ; les robots ne comptent pas.
+  - Robots jamais pressés : plus de `_robots_presser`. `avancer` abrège (T_COMPLET) quand les humains ont répondu ET
+    `actions_robots` est vide (un robot au plan None ne retient rien). Une question avec un robot « nul » peut donc durer plus.
+  - Rythme : `t_reveal` raccourcis (QCM 8,5 s…, Pesée 16,5), `T_SCORES` 10, `T_COMPLET` 1,8, vedette voix + 1,5, intermède + 2.
+    Garder au moins ~1,5 s après la plus longue voix de révélation de la manche (vérifié à la main dans web/voix/index.json).
+  - Pause (menu ⚙ de la télé, `/api/pause {"pause": bool}`) : `Jeu.horloge()` remplace `time.time()` dans toute la classe
+    Jeu ; en pause elle s'arrête (`t_pause`), à la reprise `decale` absorbe la durée. `avancer` ne fait rien, `repondre`
+    refuse. `etat.en_pause` : la télé et les téléphones figent `maintenant()` et affichent « Pause », la télé coupe le son
+    (`Son.sourdine`). Test : `outils/test_pause.py`.
+  - Menu ⚙ : croix ✕ en haut à droite (plus de bouton « Fermer ») ; « Fermer la salle » et « Revenir à l'accueil » ouvrent
+    une fenêtre de confirmation au centre (`confirmer()` dans ecran.html), le bouton ne se transforme plus.
+  - Remise des prix : le serveur tire les variantes des répliques (`voix_tiree`, `prix.voix` dans l'état) et cale le minutage
+    sur LEUR durée (avant : la plus longue variante, d'où des blancs) ; la télé les impose (`choisies`) et les précharge.
+    Le carton du nom révélé et la liste du pied du podium montrent les points.
+  - Tiroir : plus aucun barème de points affiché (télé et téléphone), seulement « Indice suivant dans X s ».
+  - Pesée : aiguille sans tremblement, en douceur (`feintePesee`) : balancier (dépasse, revient, se pose), direct, ou
+    une fois sur quatre le bluff (file vers la réponse la plus éloignée, s'y arrête, puis revient).
+  - 85 répliques de plus (réactions aux révélations, « tout le monde a répondu », Menteur, commentaires, annonces),
+    voix générées avec `essais_voix.py --jeu` : 501 répliques, toutes avec voix.
 - `IDEES.md` : catalogue d'idées (22 manches, 16 rebondissements, 4 finales) ; réalisés : Tous contre le roi, Plus ou moins, Chronologie express, Le Tiroir à indices, Le Hold-up. En duo (hors catalogue).
 
 ## État
