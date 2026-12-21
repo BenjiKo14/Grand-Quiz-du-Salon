@@ -7,7 +7,8 @@ depuis l'ordinateur branché à la télé, les joueurs la rejoignent avec le QR 
 
 **Nouveau dans cette version :** le projet s'appelle maintenant partout « Grand Quiz du Salon » (nouvelle adresse du site
 ci-dessus) et le jeu n'enregistre plus aucune statistique sur votre ordinateur. Le podium de la remise des prix ne
-clignote plus, et ses marches ne prennent plus la couleur des joueurs. Vos réglages et la liste des questions déjà
+clignote plus, et ses marches ne prennent plus la couleur des joueurs. Les questions sur la Bible
+commencent par « Dans la Bible, … » quand on ne joue pas sur ce thème. Vos réglages et la liste des questions déjà
 posées sont gardés.
 
 | Ordinateur | Fichier |
