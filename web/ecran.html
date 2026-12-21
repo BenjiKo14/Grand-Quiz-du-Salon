@@ -1530,7 +1530,7 @@ function lancerCoupe(v) {
   if (!j1 || !P.podium || !avec3D) return;
   const retard = CALAGE_COUPE[v] || 0;
   P.coupe(j1.id, retard);   // horloge du plateau : pas de setTimeout, qui partirait en retard sur une machine lente
-  setTimeout(() => { if (etat.phase === 'prix' && vuePrix.cle !== 'classement') { P.plan('joueur:' + j1.id, false, 4); montrerCarton(j1, place(1), PRIX(1)); } }, (retard + 3.5) * 1000);
+  setTimeout(() => { if (etat.phase === 'prix' && vuePrix.cle !== 'classement') { P.plan('joueur:' + j1.id, false, 4); montrerCarton(j1, place(1), PRIX(1) + ' · ' + nb(j1.points) + ' pts'); } }, (retard + 3.5) * 1000);
 }
 function vuePrix() { vuePrix.cle = null; vuePrix.coupe = 0; vuePrix.cadre = null; Q.fete(null); majPrix(); }
 function majPrix() {
@@ -1627,6 +1627,7 @@ function majTrophees() {
 }
 function vueFinal() {
   const g = joueur(etat.classement[0]);
+  Q.ecran && Q.ecran('BRAVO', ['À TOUS !']);   // l'écran du plateau ne doit plus afficher « Prix spéciaux »
   vue.innerHTML = '<div class="petit" style="font-size:3.4vh">Et la victoire revient à…</div><div class="gagnant" style="color:' + g.couleur + '">' + nomJ(g) + ' 🏆</div><div class="podium' + largeClassement() + '">' + lignesClassement() + ((etat.trophees || {}).liste || []).map(y => '<div class="petit" style="text-align:left;font-size:2.2vh">🏅 ' + esc(nom(y.id)) + ' — ' + esc(y.titre) + '</div>').join('') +
     '</div><div class="boutons-fin"><button class="bouton" id="re">Rejouer</button><button class="bouton" id="quitter">Quitter</button></div>';
   // Rejouer : une nouvelle partie tout de suite, mêmes joueurs, mêmes réglages (le serveur relance depuis « final »).

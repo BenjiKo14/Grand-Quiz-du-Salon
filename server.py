@@ -1896,7 +1896,7 @@ class Jeu:
             e["vote"] = {"candidats": [{"id": t, "nom": MANCHES[t]["nom"], "regle": self._regle(t)}
                                        for t in v["candidats"]],
                          "comptes": v["comptes"], "choisi": v["choisi"], "dernier": v.get("dernier"),
-                         "egalite": v.get("egalite"), "t_intro": v.get("t_intro"), "double": v.get("double", False),
+                         "egalite": v.get("egalite"), "t_intro": v.get("t_intro"), "double": v.get("double", False), "double_pour": v.get("double_pour"),
                          "numero": self.i_manche + 1}
         if self.q and self.phase in ("ecrire", "question", "reveal"):
             e["question"] = {"texte": self.q["texte"], "unite": self.q["unite"], "image": self.q.get("image")}
