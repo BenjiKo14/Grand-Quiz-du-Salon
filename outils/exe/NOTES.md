@@ -2,11 +2,12 @@
 
 Un seul fichier à télécharger, rien à installer, pas besoin d'internet pendant la partie.
 
-**Sans rien télécharger :** le jeu existe aussi en ligne, sur https://grand-quiz-production.up.railway.app : créez une salle
+**Sans rien télécharger :** le jeu existe aussi en ligne, sur https://grand-quiz-du-salon.up.railway.app : créez une salle
 depuis l'ordinateur branché à la télé, les joueurs la rejoignent avec le QR code, en wifi comme en 4G.
 
-**Nouveau dans cette version :** jusqu'à 20 joueurs (20 avatars), la manche En duo, le temps de lire la question avant les
-propositions, l'aiguille de la Pesée qui feinte, une remise des prix plus lisible et un son plus fiable.
+**Nouveau dans cette version :** le projet s'appelle maintenant partout « Grand Quiz du Salon » (nouvelle adresse du site
+ci-dessus) et le jeu n'enregistre plus aucune statistique sur votre ordinateur. Vos réglages et la liste des questions déjà
+posées sont gardés.
 
 | Ordinateur | Fichier |
 |---|---|

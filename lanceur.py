@@ -1,4 +1,4 @@
-"""Point d'entrée de l'exécutable « Super-Quiz » (voir outils/exe/).
+"""Point d'entrée de l'exécutable « Grand Quiz du Salon » (voir outils/exe/).
 
 Ce que fait le lanceur en plus de server.py :
 - si le jeu tourne déjà sur cet ordinateur, il rouvre simplement l'écran télé ;

@@ -212,8 +212,11 @@ def dossier_donnees():
         racine = Path.home() / "Library" / "Application Support"
     else:
         racine = Path(os.environ.get("XDG_DATA_HOME") or Path.home() / ".local" / "share")
-    d = racine / "Super-Quiz"
+    d = racine / "Grand-Quiz-du-Salon"
+    ancien = racine / "Super-Quiz"                 # nom d'avant la v1.5 : on garde réglages et questions déjà posées
     try:
+        if ancien.is_dir() and not d.exists():
+            ancien.rename(d)
         d.mkdir(parents=True, exist_ok=True)
     except OSError:
         d = Path(os.path.dirname(sys.executable))

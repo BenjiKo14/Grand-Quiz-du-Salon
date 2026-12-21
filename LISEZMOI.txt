@@ -1,4 +1,4 @@
-LE GRAND QUIZ DU SALON (Super-Quiz)
+LE GRAND QUIZ DU SALON
 
 Un jeu de quiz facon plateau tele : l'ordinateur branche sur la tele affiche le show,
 et 2 a 6 joueurs repondent avec leur telephone. Aucune application a installer,

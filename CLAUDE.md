@@ -32,11 +32,12 @@ questions par manche), options `--sans-navigateur --sans-memoire --sans-stats`.
   Edge/Chrome/Chromium/Brave en `--app` plein écran avec `--autoplay-policy=no-user-gesture-required` et un profil séparé,
   sinon navigateur par défaut). `outils/exe/fabriquer.py` (PyInstaller `--onefile --console`, ~33 Mo, icône `outils/exe/icone.*`).
   Emballé (`server.EMBALLE`), web/ et questions/ sont lus dans `sys._MEIPASS` et config.json / deja_posees.json écrits dans
-  `DONNEES` = %APPDATA%\Super-Quiz (Windows), ~/Library/Application Support/Super-Quiz (Mac), ~/.local/share/Super-Quiz (Linux).
+  `DONNEES` = %APPDATA%\Grand-Quiz-du-Salon (Windows), ~/Library/Application Support/Grand-Quiz-du-Salon (Mac), ~/.local/share/Grand-Quiz-du-Salon (Linux) ;
+  l'ancien dossier Super-Quiz (avant la v1.5) est renommé tout seul au démarrage.
   GitHub Actions (`.github/workflows/exe.yml`) fabrique Windows, Mac (puce Apple) et Linux à chaque étiquette `v*`, teste que
   l'exe sert le jeu, et publie une Release (notes : `outils/exe/NOTES.md`). Exe non signé : avertissement SmartScreen / Gatekeeper.
   L'écran télé tente un son muet au chargement : si le navigateur l'autorise, le son s'active sans clic.
-  Release v1.0 publiée le 20 décembre 2026 (https://github.com/BenjiKo14/Super-Quiz/releases/latest). Testé : les trois exe
+  Release v1.0 publiée le 20 décembre 2026 (https://github.com/BenjiKo14/Grand-Quiz-du-Salon/releases/latest). Testé : les trois exe
   démarrent et servent le jeu sur les machines de GitHub ; jamais essayé sur un vrai PC avec l'écran télé et des téléphones.
   Exe Linux de la Release essayé le 20 décembre 2026 sur le serveur du propriétaire : il ouvre bien Chromium en `--app` plein écran
   avec le son sans clic ; partie complète (4 manches, Hold-up compris) avec 4 téléphones robots Playwright : 0 erreur, 55 voix jouées.

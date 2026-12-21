@@ -26,9 +26,9 @@ projet soit reconnu comme Python).
 
 ## Déployer (première fois)
 ```bash
-cd Super-Quiz                       # la racine du dépôt, sur la branche à mettre en ligne
+cd Grand-Quiz-du-Salon             # la racine du dépôt, sur la branche à mettre en ligne
 railway login
-railway init --name grand-quiz      # nouveau projet Railway (ou : railway link, s'il existe déjà)
+railway init --name grand-quiz-du-salon   # nouveau projet Railway (ou : railway link, s'il existe déjà)
 railway up --detach                 # envoie le dossier (moins .railwayignore), construit et démarre
 railway domain                      # crée l'adresse gratuite *.up.railway.app
 ```
