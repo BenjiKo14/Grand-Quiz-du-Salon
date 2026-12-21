@@ -444,7 +444,8 @@ window.Plateau = (function () {
   //   P.enAvant(ids)      les autres s'estompent pendant qu'il est mis en avant (voir plus bas) ; P.enAvant(null) : fini.
   //   P.medaille(id, r)   médaille autour du cou : 1 or, 2 argent, 3 bronze, 4 chocolat, 5 carton, 6 cuillère en bois.
   //   P.coupe(id, retard) séquence de 5 s (qui démarre dans « retard » secondes) : le présentateur apporte la coupe, le candidat la brandit, une couronne se pose, confettis.
-  //   P.podium(null)      range tout (pupitres, places, médailles, coupe, couronne, présentateur).
+  //   P.podium(null)      range tout (pupitres, places, médailles, coupe, couronne, présentateur) et arrête P.fete.
+  //   P.fete(id)          écran final : tout le monde salue en boucle, d'un bras ; le gagnant « id » lève les deux. P.fete(null) : fini.
   // Tant que le podium est installé, P.h.x, P.h.court, P.h.tourne et P.h.coiffe sont ignorés (P.h.parle et P.h.brasHaut restent lus).
   // Les animations suivent l'horloge réelle : elles durent le même temps sur une machine lente.
   // Marches en ardoise (1re la plus foncée) : aucune des COULEURS des joueurs, pour qu'un candidat ne se fonde pas dans sa marche.
@@ -547,7 +548,7 @@ window.Plateau = (function () {
       });
       PD = null; avant = null; recadrer();
     }
-    if (!sig) return;
+    if (!sig) { fete = null; return; }
     if (!podG) construirePodium();
     PD = { sig, ids: ids.slice(), rangs: {}, med: {}, coupe: null, t0: performance.now() / 1000, attente: !!attente, montes: {} };
     podG.visible = true; hostParts.desk.visible = false;
@@ -565,8 +566,9 @@ window.Plateau = (function () {
   };
   P.arrive = id => !!(PD && PD.montes[id] && candidats[id] && !candidats[id].mv);
 
+  // Rend true quand la médaille vient d'être remise (pour le faire saluer à ce moment-là, pas quand le podium est refait).
   P.medaille = function (id, rang) {
-    if (!P.ok || !PD || !candidats[id] || PD.med[id]) return;
+    if (!P.ok || !PD || !candidats[id] || PD.med[id]) return false;
     rang = Math.max(1, Math.min(6, rang | 0));
     if (!geoMed) geoMed = { ruban: new THREE.TorusGeometry(0.33, 0.032, 6, 20), disque: new THREE.CylinderGeometry(0.17, 0.17, 0.045, 20), relief: new THREE.CylinderGeometry(0.11, 0.11, 0.065, 16),
       carton: new THREE.BoxGeometry(0.3, 0.045, 0.3), manche: new THREE.CylinderGeometry(0.03, 0.04, 0.46, 8), creux: new THREE.SphereGeometry(0.15, 12, 10) };
@@ -585,6 +587,7 @@ window.Plateau = (function () {
     }
     sansOmbre(g);
     PD.med[id] = { g, rang, t0: performance.now() / 1000 };
+    return true;
   };
 
   P.coupe = function (id, retard) {   // retard (s) : la séquence démarre un peu plus tard (calée sur la voix)
@@ -660,20 +663,25 @@ window.Plateau = (function () {
 
   // ───────── mise en avant (remise des prix) ─────────
   // P.enAvant(ids) : tant qu'un candidat (ou un groupe) est mis en avant sur le podium, les autres candidats et la tribune
-  // s'estompent à OP_FOND (fondu doux), ainsi que le présentateur s'il passe entre la caméra et lui (sauf quand il apporte
-  // la coupe). P.enAvant(null) : tout le monde redevient opaque. P.podium(null) l'annule aussi.
-  const OP_FOND = 0.3, fonduTrib = { op: 1, vu: 1 }, fonduHote = { op: 1 }, rayon = new THREE.Raycaster();
+  // disparaissent (fondu doux jusqu'à OP_CACHE : invisibles, demande du propriétaire, « à moitié » ne suffisait pas), et le
+  // présentateur s'estompe à OP_FOND s'il passe entre la caméra et lui (sauf quand il apporte la coupe).
+  // P.enAvant(null) : tout le monde redevient opaque. P.podium(null) l'annule aussi.
+  const OP_FOND = 0.3, OP_CACHE = 0, fonduTrib = { op: 1, vu: 1 }, fonduHote = { op: 1 }, rayon = new THREE.Raycaster();
   let avant = null, tRayon = 0, hoteDevant = false;
   P.enAvant = ids => {
     const sig = ids && ids.length ? ids.map(String).join('|') : '';
     if (sig !== (avant ? avant.sig : '')) avant = sig ? { sig, ids: new Set(ids.map(String)) } : null;
   };
+  // Écran final : tout le monde salue (voir la boucle de image) ; le gagnant lève les deux bras.
+  let fete = null;
+  P.fete = id => { fete = id == null ? null : { id: String(id) }; };
   const approche = (op, cible, k) => Math.abs(cible - op) <= 0.01 ? cible : op + (cible - op) * k;
   // Opacité d'un groupe (matériaux propres au groupe, ou partagés par des objets qui s'estompent ensemble, comme la
   // tribune). Chaque matériau garde son réglage d'origine pour y revenir ; les pièces ajoutées en route (médaille, coupe,
   // jambes) sont prises au passage. depthWrite reste actif à mi-transparence (pas d'effet « rayons X » à l'intérieur
   // d'un personnage) et se coupe pour le presque invisible du gros plan.
   function opacite(g, op) {
+    g.visible = op > 0.01;                                // complètement estompé : plus dessiné du tout (ni ombre ni reflet)
     g.traverse(o => {
       if (!o.isMesh || !o.material) return;
       (Array.isArray(o.material) ? o.material : [o.material]).forEach(m => {
@@ -777,8 +785,8 @@ window.Plateau = (function () {
     Object.keys(candidats).forEach(id => {
       const c = candidats[id];
       // Gros plan : le candidat en vedette garde son aura, les autres deviennent presque transparents.
-      // Sur le podium : seul P.enAvant estompe (à moitié) ceux qui ne sont pas mis en avant.
-      const moi = vedette === id, cible = PD ? (avant && !avant.ids.has(id) ? OP_FOND : 1) : vedette && candidats[vedette] && !moi ? 0.07 : 1;
+      // Sur le podium : seul P.enAvant cache ceux qui ne sont pas mis en avant.
+      const moi = vedette === id, cible = PD ? (avant && !avant.ids.has(id) ? OP_CACHE : 1) : vedette && candidats[vedette] && !moi ? 0.07 : 1;
       if (c.op !== cible || c.op < 1) { c.op = approche(c.op, cible, kf); opacite(c.g, c.op); }
       const am = c.aura.material; am.opacity += ((moi ? 0.95 : 0) - am.opacity) * 0.12; c.aura.visible = am.opacity > 0.01;
       const ta = 4.3 + Math.sin(t * 3) * 0.3; c.aura.scale.set(ta, ta, 1);
@@ -788,13 +796,20 @@ window.Plateau = (function () {
       const salut = c.salue > t;
       c.bras[0].rotation.z = -0.35; c.bras[1].rotation.z = salut ? 2.6 + Math.sin(t * 12) * 0.4 : c.saute > t ? 2.7 : 0.35;
       if (c.saute > t) c.bras[0].rotation.z = -2.7;
+      if (fete && fete.id === id) {                       // le gagnant : les deux bras en l'air (la coupe, si elle est là, passe devant)
+        c.bras[0].rotation.z = -2.6 - Math.sin(t * 6) * 0.25; c.bras[1].rotation.z = 2.6 + Math.sin(t * 6 + 1.5) * 0.25;
+      } else if (fete && c.saute <= t) {                  // les autres : un bras qui salue, l'autre le long du corps, chacun son rythme
+        c.bras[1].rotation.z = 2.5 + Math.sin(t * 7 + c.ph * 2.1) * 0.45;
+      }
     });
-    fonduTrib.op = approche(fonduTrib.op, PD && avant ? OP_FOND : 1, kf);
+    fonduTrib.op = approche(fonduTrib.op, PD && avant ? OP_CACHE : 1, kf);
     if (fonduTrib.op < 1 || fonduTrib.vu < 1) Object.values(tribune).forEach(c => opacite(c.g, fonduTrib.op));
     fonduTrib.vu = fonduTrib.op;
     if (PD && avant && reel - tRayon > 0.25) { tRayon = reel; hoteDevant = hoteCache(); }
     const q = PD && PD.coupe, cibleH = PD && avant && hoteDevant && !(q && reel - q.t0 < 5) ? OP_FOND : 1;
     if (fonduHote.op !== cibleH || fonduHote.op < 1) { fonduHote.op = approche(fonduHote.op, cibleH, kf); opacite(host, fonduHote.op); }
+    // écran final : la tribune (sans bras) sautille de joie, chacun à son tour
+    Object.values(tribune).forEach(c => { if (fete && c.saute <= t && Math.sin(t * 0.9 + c.ph * 2.3) > 0.6) c.saute = t + 0.8; });
     Object.values(tribune).forEach(c => { c.g.position.y = c.y + (c.saute > t ? Math.abs(Math.sin(t * 8 + c.ph)) * 0.4 : Math.abs(Math.sin(t * 2 + c.ph)) * 0.04); });
     animerPodium(t);
     confP.forEach((c, i) => {
