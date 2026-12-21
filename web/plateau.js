@@ -447,7 +447,8 @@ window.Plateau = (function () {
   //   P.podium(null)      range tout (pupitres, places, médailles, coupe, couronne, présentateur).
   // Tant que le podium est installé, P.h.x, P.h.court, P.h.tourne et P.h.coiffe sont ignorés (P.h.parle et P.h.brasHaut restent lus).
   // Les animations suivent l'horloge réelle : elles durent le même temps sur une machine lente.
-  const POD = { x: 0.4, z: 3, H: [1.95, 1.5, 1.2], DX: [0, -1.5, 1.5], L: 1.5, PROF: 1.3, COUL: ['#ffd23f', '#ff3d8b', '#18c8b0'] };
+  // Marches en ardoise (1re la plus foncée) : aucune des COULEURS des joueurs, pour qu'un candidat ne se fonde pas dans sa marche.
+  const POD = { x: 0.4, z: 3, H: [1.95, 1.5, 1.2], DX: [0, -1.5, 1.5], L: 1.5, PROF: 1.3, COUL: ['#3a4670', '#4f5b80', '#646f90'] };
   const POD_HOTE = [POD.x - 3.95, POD.z - 0.1], POD_DON = [POD.x - 1.3, POD.z + 1.75];   // où se tient le présentateur ; où il donne la coupe
   // [disque, ruban, relief] par rang
   const MEDAILLES = [null, ['#ffc400', '#e0202a', '#e89a00'], ['#c3ccdc', '#5b8cff', '#99a5ba'], ['#d2691e', '#18c8b0', '#a84d12'],
