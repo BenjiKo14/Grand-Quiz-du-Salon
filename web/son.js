@@ -417,6 +417,8 @@ const Son = (() => {
     changement();
   };
   // Vrai seulement quand le son est voulu ET que le navigateur le laisse vraiment sortir.
+  // Pause du jeu : tout le son se tait (voix et musique continuent en silence, le jeu ne les attend pas).
+  api.sourdine = oui => { if (sortie && ctx) sortie.gain.setTargetAtTime(oui ? 0 : 1, ctx.currentTime, 0.08); };
   Object.defineProperty(api, 'actif', { get: () => voulu && enMarche() });
   return api;
 })();

@@ -162,7 +162,7 @@ def main():
     # Pilotage : chaque route de ROUTES_PILOTAGE refusée sans le jeton, ou avec le jeton d'une autre salle.
     autre_code, autre = cl.creer(ip="198.51.100.7")
     corps = {"lancer": {}, "config": {"manches": 3}, "passer": {}, "finir_manche": {}, "lobby": {}, "retirer": {"id": 1},
-             "robot": {"action": "ajouter", "niveau": "fort"}, "supprimer": {}}
+             "robot": {"action": "ajouter", "niveau": "fort"}, "supprimer": {}, "pause": {"pause": True}}
     assert set(corps) == set(server.ROUTES_PILOTAGE), "une route de pilotage n'est pas testée"
     jeu = server.SALLES.trouver(code).jeu
     for route, c in corps.items():

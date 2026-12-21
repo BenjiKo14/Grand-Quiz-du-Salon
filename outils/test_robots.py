@@ -187,7 +187,7 @@ def main():
     print("6. Tous contre le roi : ok")
 
     # 7. Le Hold-up : un robot en dernière place braque (le fort vise la première place, le nul au hasard) et joue le
-    # duel ; un robot peut aussi être la cible. Le jeu n'attend pas le robot quand l'humain du duel a joué.
+    # duel ; un robot peut aussi être la cible. Quand l'humain du duel a joué, le robot garde son rythme (jamais pressé).
     vises = {"fort": set(), "nul": set()}
     for essai in range(30):
         niveau = "fort" if essai % 2 else "nul"
@@ -207,12 +207,12 @@ def main():
         h = jeu.holdup
         assert not h["auto"] and horloge[0] - debut <= server.T_ROBOT_RAPIDE[1] + server.T_HOLDUP_CHOISI + 0.5
         vises[niveau].add(h["cible"] == humain)       # la première place est l'humain
-        if h["cible"] == humain:               # l'humain joue dès l'apparition des choix : le robot se dépêche
+        if h["cible"] == humain:               # l'humain joue dès l'apparition des choix : le robot ne se dépêche pas
             horloge[0] = max(horloge[0], jeu.t_choix)
+            prevue = min(a[0] for a in jeu.actions_robots if a[1] == ids[2])
             assert jeu.repondre(jt[0], h["q"]["options"][0]["id"]) is None
-            debut = horloge[0]
             avancer_jusqua(jeu, "holdup_verdict")
-            assert horloge[0] - debut <= 1.5 + server.T_COMPLET + 0.5, horloge[0] - debut
+            assert horloge[0] >= prevue and horloge[0] - prevue <= server.T_COMPLET + 0.5, (horloge[0], prevue)
         else:                                  # robot contre robot : les deux répondent
             avancer_jusqua(jeu, "holdup_verdict")
             assert set(h["reponses"]) == {ids[2], h["cible"]}, h["reponses"]
@@ -314,6 +314,31 @@ def main():
             assert all((d["butin"] > 0) == d["succes"] or jeu.joueurs[d["cible"]]["points"] == 0 for d in h["duels"])
             avancer_jusqua(jeu, "pause")
     print("10. Le Hold-up en duels parallèles (règle du tiers), robots compris : ok")
+    # 11. Les robots ne se dépêchent pas quand tous les humains ont répondu (21 décembre 2026) : chacun répond à
+    # l'heure qu'il avait prévue, et la question ne s'abrège qu'ensuite.
+    jeu, jt, ids = nouveau(banques, humains=1, robots=("nul", "moyen"), questions=2)
+    assert jeu.lancer() is None
+    jeu.i_manche = 1
+    jeu._intro("qcm")
+    avancer_jusqua(jeu, "question")
+    horloge[0] = max(horloge[0], jeu.t_choix)
+    plans = {a[1]: a[0] for a in jeu.actions_robots}
+    assert set(plans) == set(ids)
+    quand = {}
+    vrai = jeu._repondre
+    jeu._repondre = lambda j, v: (quand.setdefault(j["id"], horloge[0]), vrai(j, v))[1]
+    assert jeu.repondre(jt[0], jeu.saisie["options"][0]["id"]) is None
+    avancer_jusqua(jeu, "reveal")
+    for i in ids:
+        assert quand[i] >= plans[i] - 0.01, (quand[i], plans[i])
+    assert horloge[0] - max(plans.values()) <= server.T_COMPLET + 0.5
+    print("11. robots jamais pressés par les humains : ok")
+
+    # 12. « Qui dans le salon ? » : les robots ne comptent pas, il faut 3 humains.
+    for humains, robots, ok in ((2, ("fort",) * 4, False), (3, (), True), (3, ("nul",), True), (1, ("fort",) * 4, False)):
+        jeu, jt, ids = nouveau(banques, humains=humains, robots=robots)
+        assert jeu._jouable("qui", 2) is ok, (humains, robots)
+    print("12. Qui dans le salon : 3 humains au moins, robots non comptés : ok")
     print("Les robots : toutes les règles sont respectées.")
 
 

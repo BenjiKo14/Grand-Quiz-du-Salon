@@ -80,9 +80,14 @@
   .choix.arrive button:nth-child(2) { animation-delay: .08s; } .choix.arrive button:nth-child(3) { animation-delay: .16s; }
   .choix.arrive button:nth-child(4) { animation-delay: .24s; } .choix.arrive button:nth-child(5) { animation-delay: .32s; }
   @keyframes arrive { from { transform: translateY(24px) scale(.85); opacity: 0; } }
+  #enPause { position: fixed; inset: 0; z-index: 50; display: none; flex-direction: column; align-items: center; justify-content: center; gap: 10px;
+    background: rgba(10,2,22,.9); text-align: center; padding: 16px; }
+  #enPause.ouvert { display: flex; }
+  #enPause b { font-size: 44px; color: #ffd23f; }
 </style>
 </head>
 <body>
+<div id="enPause"><b>⏸ Pause</b><p>Le jeu reprend dans un instant.<br>Ne bougez pas !</p></div>
 <header><i id="pastille"></i><span id="monNom">Le Grand Quiz du Salon</span><span id="mesPoints"></span></header>
 <main id="vue"></main>
 <script src="/web/avatars.js"></script>
@@ -105,7 +110,7 @@ const nb = v => Number(v).toLocaleString('fr-FR', { maximumFractionDigits: 2 });
 const estAnnee = () => { const q = etat && etat.question; return !!q && !q.unite && /\bann[ée]es?\b/i.test(q.texte || ''); };
 const nbAff = v => estAnnee() ? String(v).replace('-', '\u2212') : nb(v);
 const avecUnite = (v, u) => nbAff(v) + (u ? ' ' + u : '');
-const maintenant = () => Date.now() / 1000 + decalage;
+const maintenant = () => etat && etat.en_pause ? etat.maintenant : Date.now() / 1000 + decalage;   // en pause : l'heure s'arrête
 const joueur = id => etat.joueurs.find(j => j.id === id);
 // joueurs robots (champ « robot » non nul) : un « 🤖 » suit leur nom
 const robo = j => j && j.robot ? ' 🤖' : '';
@@ -385,8 +390,8 @@ function indicesTel() {
 }
 function baremeTel() {
   const t = etat.tiroir, rep = etat.moi.reponse;
-  if (rep !== null) return 'Indice ' + (etat.moi.indice || '?') + ' : ' + nb(t.bareme[(etat.moi.indice || 1) - 1]) + ' points si c\'est juste';
-  return 'Maintenant : ' + nb(t.points) + ' points' + (t.t_suivant ? ' · indice suivant dans ' + Math.max(0, Math.ceil(t.t_suivant - maintenant())) + ' s' : ' · dernier indice !');
+  if (rep !== null) return '';                     // pas de points affichés : ça ne sert à rien et ça prend de la place
+  return t.t_suivant ? 'Indice suivant dans ' + Math.max(0, Math.ceil(t.t_suivant - maintenant())) + ' s' : 'Dernier indice !';
 }
 function vueQuestionTiroir() {
   const t = etat.tiroir, rep = etat.moi.reponse;
@@ -580,6 +585,7 @@ function recevoir(e) {
   if (e.ferme) { fermerFlux(); location.href = '/?fermee=' + SALLE; return; }    // salle fermée par l'animateur (ou 2 h sans action)
   etat = e;
   decalage = etat.maintenant - Date.now() / 1000;
+  document.getElementById('enPause').classList.toggle('ouvert', !!etat.en_pause);   // le jeu est en pause (menu ⚙ de la télé)
   afficher();
 }
 // Flux poussé (server.py, /flux, Server-Sent Events) : l'état arrive dès qu'il change, le même objet que /etat.

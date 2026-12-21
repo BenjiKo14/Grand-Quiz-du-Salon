@@ -56,18 +56,14 @@ def partie(n_joueurs, manches, questions, banques, robots=()):
         e = jeu.etat(jetons[0], "x")           # l'état doit toujours pouvoir être fabriqué
         cle = (jeu.phase, jeu.i_manche, jeu.i_q, (jeu.annonce or {}).get("genre") if jeu.phase == "annonce" else None)
         if ids_robots:
-            # Les robots ne font jamais attendre : dès que plus aucun humain n'est attendu, la phase finit vite.
+            # Les robots prennent leur temps (jamais pressés par les humains), mais dès que plus personne n'est attendu
+            # (humains répondus, plus aucun robot qui réfléchit), la phase finit vite.
             ph = jeu.phase
             libre = None
             if ph in ("vote", "ecrire") or (ph == "question" and jeu.type != "roi"):
-                libre = all(j["reponse"] is not None for j in humains) and server.T_COMPLET
-            elif ph == "question" and jeu.type == "roi":    # plus aucun humain ne peut répondre : le robot se dépêche
-                libre = all(jeu._bloque_roi(j["id"]) for j in humains) and 1.5 + server.T_COMPLET
-            elif ph == "holdup_duel":                       # duel humain contre robot : l'humain a joué
-                h = jeu.holdup
-                duel = [jeu.joueurs[i] for i in jeu._holdup_joueurs()]       # tous les duels
-                libre = (any(j["robot"] for j in duel) and all(j["id"] in h["reponses"] for j in duel if not j["robot"])
-                         and any(not j["robot"] for j in duel) and 1.5 + server.T_COMPLET)
+                libre = all(j["reponse"] is not None for j in humains) and not jeu.actions_robots and server.T_COMPLET
+            elif ph == "holdup_duel":                       # tous les duels ont joué
+                libre = all(i in jeu.holdup["reponses"] for i in jeu._holdup_joueurs()) and server.T_COMPLET
             elif ph == "pause":
                 libre = all(j["id"] in jeu.prets for j in humains) and 1.2
             elif ph == "theme" and jeu.decideur in ids_robots:

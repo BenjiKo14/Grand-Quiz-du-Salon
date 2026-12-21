@@ -109,8 +109,6 @@
   .indices .ind.neuf { animation: pop .45s cubic-bezier(.3,1.6,.5,1); border-color: #ffd23f; }
   .bareme { display: flex; gap: 1.2vh; justify-content: center; align-items: center; margin-top: 1.6vh; font-size: 2.6vh; font-weight: bold; color: #a892d6; }
   .bareme span { padding: .6vh 1.8vh; border-radius: 99vh; background: #2a1245; }
-  .bareme span.actuel { background: #ff3d8b; color: #fff; font-size: 3.2vh; transform: scale(1.08); }
-  .bareme span.passe { text-decoration: line-through; opacity: .45; }
   .reponse-tiroir { font-size: 7vh; font-weight: bold; color: #ffd23f; text-shadow: 0 .6vh 0 #b3166b; text-transform: uppercase; margin: .5vh 0 1vh; animation: pop .5s cubic-bezier(.3,1.6,.5,1); }
   .tapes { display: grid; grid-template-columns: repeat(auto-fit, minmax(26vw, 1fr)); gap: 1.2vh 1.5vw; width: 88vw; margin-top: 2vh; }
   .tape { display: flex; align-items: center; gap: 1.4vh; background: rgba(42,18,69,.92); border-radius: 2vh; padding: 1vh 1.8vh; font-size: 2.6vh; text-align: left; border: .4vh solid #50298c; }
@@ -162,6 +160,16 @@
   #roue { position: fixed; top: .8vh; right: .8vw; z-index: 50; width: 5.2vh; height: 5.2vh; font-size: 3vh; line-height: 1; border: 0; border-radius: 50%; background: rgba(42,18,69,.85); color: #ffd23f; cursor: pointer; }
   #menu { position: fixed; top: 7vh; right: .8vw; z-index: 50; display: none; flex-direction: column; gap: 1.2vh; min-width: 34vh; background: rgba(18,6,34,.96); border: .5vh solid #ffd23f; border-radius: 3vh; padding: 2.4vh; }
   #menu.ouvert { display: flex; }
+  #menu .croix { position: absolute; top: 1.2vh; right: 1.4vh; width: 4.4vh; height: 4.4vh; padding: 0; border-radius: 50%; background: none; color: #ffd23f; font-size: 3vh; text-align: center; line-height: 4.4vh; }
+  #menu .croix:hover { background: #50298c; }
+  #enPause, #confirmer { position: fixed; inset: 0; z-index: 60; display: none; align-items: center; justify-content: center; background: rgba(10,2,22,.82); }
+  #enPause.ouvert, #confirmer.ouvert { display: flex; }
+  #enPause > div, #confirmer > div { background: #1d0838; border: .5vh solid #ffd23f; border-radius: 3vh; padding: 4vh 5vh; text-align: center; max-width: 70vw; }
+  #enPause h2 { font-size: 7vh; margin: 0 0 1vh; color: #ffd23f; }
+  #confirmer h2 { font-size: 3.6vh; margin: 0 0 1.4vh; color: #ffd23f; }
+  #confirmer p, #enPause p { font-size: 2.6vh; margin: 0 0 3vh; }
+  #enPause button, #confirmer button { font: inherit; font-size: 2.6vh; font-weight: bold; border: 0; border-radius: 99vh; padding: 1.4vh 3.4vh; margin: 0 1vh; background: #50298c; color: #fff; cursor: pointer; }
+  #enPause button, #confirmer button.oui { background: #ff3d8b; }
   #menu h3 { margin: 0 0 .6vh; font-size: 2.8vh; color: #ffd23f; }
   #menu button { font: inherit; font-size: 2.4vh; font-weight: bold; border: 0; border-radius: 99vh; padding: 1.2vh 2.4vh; background: #50298c; color: #fff; cursor: pointer; text-align: left; }
   #menu button.danger { background: #b3166b; }
@@ -346,13 +354,15 @@
 <button id="passer">Passer ▸▸</button>
 <button id="son">🔊 Cliquez pour le son</button>
 <button id="roue" title="Paramètres">⚙</button>
-<div id="menu"><h3>Paramètres</h3>
+<div id="menu"><button class="croix" id="mFermer" title="Fermer">✕</button><h3>Paramètres</h3>
+  <button id="mPause">⏸ Mettre en pause</button>
   <button id="mSon"></button>
   <button id="mManche">⏭ Finir la manche maintenant</button>
   <button id="mAccueil">↩ Revenir à l'accueil</button>
   <button id="mSalle" style="display:none">✖ Fermer la salle</button>
-  <button id="mFermer">Fermer</button>
 </div>
+<div id="enPause"><div><h2>⏸ Pause</h2><p>Le jeu est arrêté. Il reprend exactement où il en était.</p><button id="reprendre">▶ Reprendre</button></div></div>
+<div id="confirmer"><div><h2 id="cTitre"></h2><p id="cTexte"></p><button id="cNon">Annuler</button><button class="oui" id="cOui"></button></div></div>
 <div id="erreur"></div>
 <script src="/web/qrcode.js"></script>
 <script src="/web/three.min.js"></script>
@@ -372,7 +382,7 @@ const nb = v => Number(v).toLocaleString('fr-FR', { maximumFractionDigits: 2 });
 const estAnnee = () => { const q = etat && etat.question; return !!q && !q.unite && /\bann[ée]es?\b/i.test(q.texte || ''); };
 const nbAff = v => estAnnee() ? String(v).replace('-', '\u2212') : nb(v);
 const avecUnite = (v, u) => nbAff(v) + (u ? ' ' + u : '');
-const maintenant = () => Date.now() / 1000 + decalage;
+const maintenant = () => etat && etat.en_pause ? etat.maintenant : Date.now() / 1000 + decalage;   // en pause : l'heure s'arrête
 const joueur = id => etat.joueurs.find(j => j.id === id);
 // joueurs robots (champ « robot » : null, 'nul', 'moyen' ou 'fort') : un « 🤖 » suit leur nom partout où il s'affiche
 const robo = j => j && j.robot ? ' 🤖' : '';
@@ -595,7 +605,9 @@ function majMenu() {
   document.getElementById('mManche').style.display = etat && ['theme', 'annonce', 'ecrire', 'question', 'reveal'].includes(etat.phase) ? '' : 'none';
   a.style.display = enJeu ? '' : 'none';
   document.getElementById('mSalle').style.display = SALLE && PROPRIO ? '' : 'none';
-  if (!enJeu) { a.classList.remove('danger'); a.textContent = '↩ Revenir à l\'accueil'; }
+  const p = document.getElementById('mPause');
+  p.style.display = enJeu ? '' : 'none';
+  p.textContent = etat && etat.en_pause ? '▶ Reprendre' : '⏸ Mettre en pause';
 }
 const premierGeste = () => { if (sonVoulu && !Son.actif) reglerSon(true); };
 document.addEventListener('pointerdown', premierGeste, true);
@@ -611,14 +623,28 @@ document.getElementById('roue').onclick = () => { document.getElementById('menu'
 document.getElementById('mFermer').onclick = () => document.getElementById('menu').classList.remove('ouvert');
 document.getElementById('mSon').onclick = () => reglerSon(!sonVoulu);
 document.getElementById('mManche').onclick = () => { envoyer('/api/finir_manche'); document.getElementById('menu').classList.remove('ouvert'); };
-document.getElementById('mAccueil').onclick = e => {   // deux clics : le retour à l'accueil arrête la partie en cours
-  const b = e.currentTarget;
-  if (!b.classList.contains('danger')) { b.classList.add('danger'); b.textContent = 'Arrêter la partie ? Cliquez pour confirmer'; return; }
-  envoyer('/api/lobby'); document.getElementById('menu').classList.remove('ouvert'); majMenu();
-};
-document.getElementById('mSalle').onclick = async e => {   // en ligne : fermer sa salle (deux clics), puis retour à l'accueil du site
-  const b = e.currentTarget;
-  if (!b.classList.contains('danger')) { b.classList.add('danger'); b.textContent = 'Fermer la salle pour tout le monde ? Cliquez pour confirmer'; return; }
+// Pause : le serveur fige son horloge (chronos, robots, révélations) ; la télé et les téléphones affichent « Pause ».
+document.getElementById('mPause').onclick = () => { envoyer('/api/pause', { pause: !(etat && etat.en_pause) }); document.getElementById('menu').classList.remove('ouvert'); };
+document.getElementById('reprendre').onclick = () => envoyer('/api/pause', { pause: false });
+function majPauseJeu() {
+  const p = !!(etat && etat.en_pause);
+  document.getElementById('enPause').classList.toggle('ouvert', p);
+  if (p !== majPauseJeu.p) { majPauseJeu.p = p; Son.sourdine(p); }
+}
+// Une fenêtre au milieu de l'écran pour confirmer une action qu'on ne peut pas défaire.
+function confirmer(titre, texte, oui, action) {
+  document.getElementById('menu').classList.remove('ouvert');
+  document.getElementById('cTitre').textContent = titre; document.getElementById('cTexte').textContent = texte;
+  document.getElementById('cOui').textContent = oui;
+  const c = document.getElementById('confirmer'); c.classList.add('ouvert');
+  document.getElementById('cNon').onclick = () => c.classList.remove('ouvert');
+  document.getElementById('cOui').onclick = () => { c.classList.remove('ouvert'); action(); };
+}
+document.getElementById('mAccueil').onclick = () => confirmer('Revenir à l\'accueil ?', 'La partie en cours sera arrêtée.', 'Arrêter la partie',
+  () => { envoyer('/api/lobby'); majMenu(); });
+document.getElementById('mSalle').onclick = () => confirmer('Fermer la salle pour tout le monde ?',
+  'La partie sera supprimée et tous les téléphones seront déconnectés.', 'Fermer la salle', fermerSalle);
+async function fermerSalle() {   // en ligne : fermer sa salle, puis retour à l'accueil du site
   fermeture = true;
   try { await fetch(API + '/supprimer', { method: 'POST', headers: { 'Content-Type': 'application/json', 'X-Quiz-Proprio': PROPRIO }, body: '{}' }); } catch (e) {}
   try { localStorage.removeItem('quiz_salle'); localStorage.removeItem('quiz_proprio'); } catch (e) {}
@@ -1029,8 +1055,8 @@ function indicesTiroir(tous) {
 }
 function baremeTiroir() {
   const t = etat.tiroir, reste = t.t_suivant ? Math.max(0, Math.ceil(t.t_suivant - maintenant())) : 0;
-  return t.bareme.map((p, i) => '<span class="' + (i + 1 === t.n ? 'actuel' : i + 1 < t.n ? 'passe' : '') + '">' + (i + 1 === t.n ? 'Maintenant : ' : '') + nb(p) + ' pts</span>').join('') +
-    (t.t_suivant ? '<span style="background:none">indice suivant dans ' + reste + ' s</span>' : '<span style="background:none">dernier indice !</span>');
+  // pas de points affichés (demande du propriétaire, 21 décembre 2026) : seulement l'arrivée du prochain indice
+  return (t.t_suivant ? '<span style="background:none">Indice suivant dans ' + reste + ' s</span>' : '<span style="background:none">Dernier indice !</span>');
 }
 function vueQuestionTiroir() {
   const t = etat.tiroir;
@@ -1260,24 +1286,22 @@ function vuePesee() {
   Son.jouer('roulement', 0.7);   // trois secondes de tambour, la cymbale tombe quand la jauge part
   majPesee();
 }
-// La jauge ne file pas droit sur la bonne réponse : elle feinte. Elle dépasse, revient, hésite… et parfois (une fois sur
-// trois environ) elle fonce jusqu'au bout de l'échelle, vers la réponse la plus éloignée, pour faire y croire, avant de
-// revenir (« ah non ! »). Le tracé est tiré de la graine de la question : il est le même à chaque rafraîchissement.
+// La jauge glisse vers la bonne réponse comme un balancier qui se pose (21 décembre 2026 : plus de tremblement ni
+// d'à-coups) : elle dépasse un peu, revient un peu, encore un tout petit peu, et s'arrête. Parfois elle arrive directement.
+// Et de temps en temps, le bluff : elle file en douceur vers la réponse la plus éloignée, s'y arrête comme si c'était
+// gagné… puis repart vers la vérité. Le tracé est tiré de la graine de la question : le même à chaque rafraîchissement.
 let pesee = null;
 function feintePesee(reps, v, g) {
   let s = (g * 9301 + 49297) % 233280; const hasard = () => (s = (s * 9301 + 49297) % 233280) / 233280;
   const borne = p => Math.max(1, Math.min(99, p));
-  const cote = v < 50 ? 1 : -1;                                     // du côté où il y a de la place
-  const loin = reps.length ? reps.reduce((a, b) => Math.abs(b - v) > Math.abs(a - v) ? b : a, reps[0]) : v + cote * 40;
-  const pts = [[0, 0]];                                              // [instant de 0 à 1, position en %]
-  if (hasard() < 0.35 && Math.abs(loin - v) > 15) {                  // le grand bluff
-    const bout = borne(loin + Math.sign(loin - v) * 3);
-    pts.push([0.22, bout], [0.42, bout - Math.sign(loin - v) * 2], [0.5, bout], [0.68, borne(v - Math.sign(loin - v) * 9)], [0.82, borne(v + Math.sign(loin - v) * 4)], [1, v]);
-  } else {                                                           // les petites feintes
-    const a = 10 + hasard() * 12, b = 6 + hasard() * 8, c = 2 + hasard() * 3, sens = hasard() < 0.5 ? 1 : -1;
-    pts.push([0.3, borne(v + sens * a)], [0.52, borne(v - sens * b)], [0.7, borne(v + sens * b * 0.6)], [0.85, borne(v - sens * c)], [1, v]);
+  const loin = reps.length ? reps.reduce((a, b) => Math.abs(b - v) > Math.abs(a - v) ? b : a, reps[0]) : v;
+  const de = hasard(), a = 6 + hasard() * 6, b = a * 0.45, c = b * 0.4;   // dépassements, en % de l'échelle
+  if (de < 0.25 && Math.abs(loin - v) > 15) {                         // le bluff : on y croit… puis non
+    const sens = Math.sign(v - loin), d = Math.min(5, Math.abs(v - loin) / 4);
+    return [[0, 0], [0.32, borne(loin)], [0.5, borne(loin)], [0.78, borne(v + sens * d)], [0.9, borne(v - sens * d * 0.35)], [1, v]];
   }
-  return pts;
+  if (de < 0.5 || v + a > 99) return [[0, 0], [1, v]];               // directement (ou pas la place de dépasser)
+  return [[0, 0], [0.4, v + a], [0.64, Math.max(1, v - b)], [0.84, v + c], [1, v]];
 }
 function aiguillePesee() {
   const j = document.getElementById('jauge'), a = j && j.querySelector('.aiguille'); if (!a || !pesee) return;
@@ -1285,9 +1309,8 @@ function aiguillePesee() {
   const f = Math.max(0, Math.min(1, (maintenant() - res.t_verite) / d)), pts = pesee.pts;
   let k = 1; while (k < pts.length - 1 && pts[k][0] < f) k++;
   const [t0, p0] = pts[k - 1], [t1, p1] = pts[k], u = Math.max(0, Math.min(1, (f - t0) / (t1 - t0 || 1)));
-  const e = k === 1 ? 1 - Math.pow(1 - u, 3) : u < 0.5 ? 4 * u * u * u : 1 - Math.pow(-2 * u + 2, 3) / 2;   // part d'un coup, puis hésite en douceur
-  const tremble = f < 1 ? Math.sin(maintenant() * 40) * 0.35 : 0;               // l'aiguille frémit tant qu'elle cherche
-  a.style.left = (p0 + (p1 - p0) * e + tremble).toFixed(2) + '%';
+  const e = k === 1 ? 1 - Math.pow(1 - u, 3) : (1 - Math.cos(Math.PI * u)) / 2;   // part en douceur, puis balance sans à-coup
+  a.style.left = (p0 + (p1 - p0) * e).toFixed(2) + '%';
   if (f < 1 && document.body.contains(a)) pesee.raf = requestAnimationFrame(aiguillePesee);
 }
 function majPesee() {
@@ -1410,7 +1433,7 @@ function revelesPrix() {      // qui a déjà été annoncé (les autres ne mont
 function lignesPrix(ids, points, defile) {
   const tri = ids.slice().sort((a, b) => rangPrix(a) - rangPrix(b));
   const lignes = tri.map((id, i) => { const j = joueur(id), r = rangPrix(id);
-    return puce(j, '<span class="droite">' + (points ? nb(j.points) + ' pts' : esc(PRIX(r))) + '</span>').replace('</i>', '</i>' + (points ? PRIX(r).split(' ').pop() + ' ' : '') + r + '. ')
+    return puce(j, '<span class="droite">' + (points ? nb(j.points) + ' pts' : esc(PRIX(r)) + ' · ' + nb(j.points) + ' pts') + '</span>').replace('</i>', '</i>' + (points ? PRIX(r).split(' ').pop() + ' ' : '') + r + '. ')
       .replace('class="puce ', 'style="animation-delay:' + (defile ? (tri.length - 1 - i) * 0.6 : 0) + 's" class="puce '); });
   if (tri.length <= seuil('salon')) return lignes.join('');
   return '<div class="cols' + (defile ? ' liste-prix' : '') + '" style="display:grid;grid-template-columns:1fr 1fr;gap:.8vh 1.6vh;grid-auto-flow:column;grid-template-rows:repeat(' + Math.ceil(tri.length / 2) + ',auto)">' + lignes.join('') + '</div>';
@@ -1435,6 +1458,9 @@ function vuePrix() { vuePrix.cle = null; vuePrix.coupe = 0; vuePrix.cadre = null
 function majPrix() {
   const x = etat.prix; if (!x || !x.etapes || etat.phase !== 'prix') return;
   const t = tempsJeu(), g = etat.debut | 0, podium = !!P.podium && avec3D, et = x.etapes, der = et[et.length - 1];
+  // le serveur a tiré les variantes et calé le minutage sur leur durée : on dit exactement celles-là (sinon : des blancs)
+  if (x.voix) Object.keys(x.voix).forEach(c => { if (choisies[c + '|' + g] !== x.voix[c]) { choisies[c + '|' + g] = x.voix[c]; utiliser(c, x.voix[c]); } });
+  if (x.voix && vuePrix.charge !== g) { vuePrix.charge = g; Son.precharger(Object.keys(x.voix).map(c => 'v:' + c + '.' + (x.voix[c] + 1)), true); }
   // Le classement attend la fin de la coupe (voix en retard sur une machine lente), mais jamais au point de ne plus
   // laisser 4 s pour le lire avant la fin de la phase.
   const coupeEnCours = vuePrix.coupe === 1 || (vuePrix.coupe === 2 && performance.now() < vuePrix.finCoupe);
@@ -1490,7 +1516,7 @@ function majPrix() {
   if (stade.endsWith('t')) return Son.jouer('roulement', 0.75);   // la cymbale tombe quand le nom apparaît
   // le nom est révélé
   if (groupe) { montrerCarton(null); vue.innerHTML = '<h1>Au pied du podium</h1>' + liste(e.ids, true); }
-  else { const j = joueur(e.ids[0]); montrerCarton(j, place(r0), PRIX(r0)); vue.innerHTML = avec3D ? '' : liste(deja); if (!podium) Q.salue(j.id, 3); }
+  else { const j = joueur(e.ids[0]); montrerCarton(j, place(r0), PRIX(r0) + ' · ' + nb(j.points) + ' pts'); vue.innerHTML = avec3D ? '' : liste(deja); if (!podium) Q.salue(j.id, 3); }
   if (r0 === 1) Son.jouer('bonne', 0.7);
   applaudir(r0 <= 3 ? 3.5 : 2.5);
   dire(groupe ? 'prix.pied.' + Math.min(3, e.ids.length) : 'prix.' + r0, g);   // voix pour 2 et 3 seulement
@@ -1704,6 +1730,8 @@ function recevoir(e) {
   if (e.ferme) { fermerFlux(); if (!fermeture) location.href = '/?fermee=' + SALLE; return; }    // salle fermée (par l'animateur ou après 2 h sans action)
   etat = e;
   decalage = etat.maintenant - Date.now() / 1000;
+  majPauseJeu();
+  if (document.getElementById('menu').classList.contains('ouvert')) majMenu();
   if (enPanne) { enPanne = false; demandees = {}; }
   try { afficher(); } catch (e) { console.error('Affichage :', e); }
 }
