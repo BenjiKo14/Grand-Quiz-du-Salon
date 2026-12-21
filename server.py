@@ -1019,10 +1019,13 @@ class Jeu:
             for j, cle in zip(libres, lots + lots):
                 liste.append({"id": j["id"], "cle": cle, "titre": titres[cle], "detail": ""})
         random.shuffle(liste)
-        t = [duree_voix("trophees.debut", 6) + 1.0]
+        # Rythmé par Jean-Mi (21 décembre 2026 : « dès qu'il a fini, bim, on passe au suivant ») : variantes tirées par le
+        # serveur (voix_tiree), chaque prix commence 0,5 s après la fin de la réplique du précédent.
+        voix = {}
+        t = [voix_tiree("trophees.debut", 6, voix) + 0.5]
         for x in liste:
-            t.append(t[-1] + duree_voix("trophee." + x["cle"], 6) + 1.2)
-        self.trophees = {"liste": liste, "debuts": t[:-1]}
+            t.append(t[-1] + voix_tiree("trophee." + x["cle"], 6, voix) + 0.5)
+        self.trophees = {"liste": liste, "debuts": t[:-1], "voix": voix}
         self._phase("trophees", t[-1] + 1)
 
     def _apres_scores(self):

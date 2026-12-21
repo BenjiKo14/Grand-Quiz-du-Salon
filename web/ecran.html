@@ -1551,6 +1551,9 @@ function vueTrophees() { vueTrophees.i = null; majTrophees(); }
 function majTrophees() {
   const x = etat.trophees; if (!x || etat.phase !== 'trophees') return;
   const t = tempsJeu(), i = x.debuts.filter(d => d <= t).length - 1, g = etat.debut | 0, podium = !!P.podium && avec3D;
+  // le serveur a tiré les variantes et calé chaque prix sur leur durée : on dit exactement celles-là
+  if (x.voix) Object.keys(x.voix).forEach(c => { if (choisies[c + '|' + g] !== x.voix[c]) { choisies[c + '|' + g] = x.voix[c]; utiliser(c, x.voix[c]); } });
+  if (x.voix && majTrophees.charge !== g) { majTrophees.charge = g; Son.precharger(Object.keys(x.voix).map(c => 'v:' + c + '.' + (x.voix[c] + 1)), true); }
   if (podium) { P.podium(etat.classement); P.enAvant(null); etat.classement.forEach((id, k) => P.medaille(id, recompense(k + 1, nJ()))); P.coupe(etat.classement[0]); }
   if (i === vueTrophees.i) return;
   vueTrophees.i = i;
