@@ -358,6 +358,31 @@ const Son = (() => {
       .catch(e => { if (e && e.name !== 'Suspendu' && !muets[n]) { muets[n] = 1; console.error('Son : effet illisible', n, (e && e.name) || ''); } });
   };
 
+  // Deux petits bruits synthétisés (aucun fichier ne convient dans web/sons/) : « verre » (un cadre qui se brise en
+  // coulisse : bruit blanc filtré, puis des éclats aigus) et « bonk » (un tableau sur une tête : un son qui tombe).
+  api.bruit = function (sorte, volume) {
+    if (!api.actif || !ctx) return;
+    try {
+      const t = ctx.currentTime, v = Math.min(1, volume == null ? 0.7 : volume), g = ctx.createGain();
+      g.connect(sortie);
+      if (sorte === 'bonk') {
+        const o = ctx.createOscillator(); o.type = 'sine';
+        o.frequency.setValueAtTime(520, t); o.frequency.exponentialRampToValueAtTime(110, t + 0.22);
+        g.gain.setValueAtTime(v, t); g.gain.exponentialRampToValueAtTime(0.001, t + 0.3);
+        o.connect(g); o.start(t); o.stop(t + 0.32);
+        return;
+      }
+      const n = Math.floor(ctx.sampleRate * 0.9), buf = ctx.createBuffer(1, n, ctx.sampleRate), d = buf.getChannelData(0);
+      for (let i = 0; i < n; i++) {   // le choc, puis des éclats qui retombent au hasard
+        const x = i / ctx.sampleRate, eclat = Math.random() < 0.0009 * Math.exp(-x * 3) ? 1 : 0;
+        d[i] = (Math.random() * 2 - 1) * (Math.exp(-x * 18) + 0.25 * Math.exp(-x * 5)) + eclat * (Math.random() * 2 - 1);
+      }
+      const s = ctx.createBufferSource(), f = ctx.createBiquadFilter();
+      f.type = 'highpass'; f.frequency.value = 1800;
+      s.buffer = buf; s.connect(f); f.connect(g); g.gain.value = v; s.start(t);
+    } catch (e) {}
+  };
+
   // ───────── la musique de fond ─────────
   // Une piste à la fois, enchaînée en fondu ; elle baisse dès que le présentateur parle.
   let piste = null, nomPiste = '', anciennes = [], fond = null;

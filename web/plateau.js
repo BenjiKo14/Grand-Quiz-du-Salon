@@ -168,8 +168,10 @@ window.Plateau = (function () {
     mesh(new THREE.SphereGeometry(0.07, 10, 8), skin, 0, -0.03, 0.45, head);
     const smile = mesh(new THREE.CircleGeometry(0.2, 20, Math.PI, Math.PI), new THREE.MeshBasicMaterial({ color: '#fff' }), 0, -0.14, 0.415, head);
     smile.rotation.x = 0.25; smile.castShadow = false; hostParts.smile = smile;
-    mesh(new THREE.SphereGeometry(0.47, 20, 14), hair, 0, 0.14, -0.07, head).scale.set(1.02, 0.95, 1.02);
-    const banane = new THREE.Group(); head.add(banane); hostParts.banane = banane;      // la coupe de star
+    // la moumoute (les cheveux et la banane) : un seul groupe, qu'un tableau bien lancé peut faire s'envoler (voir animerTableau)
+    const moumoute = new THREE.Group(); head.add(moumoute); hostParts.moumoute = moumoute;
+    mesh(new THREE.SphereGeometry(0.47, 20, 14), hair, 0, 0.14, -0.07, moumoute).scale.set(1.02, 0.95, 1.02);
+    const banane = new THREE.Group(); moumoute.add(banane); hostParts.banane = banane;      // la coupe de star
     mesh(new THREE.SphereGeometry(0.36, 18, 14), hair, 0, 0.5, 0.2, banane).scale.set(1.1, 0.8, 1.15);
     mesh(new THREE.SphereGeometry(0.27, 16, 12), hair, 0.04, 0.66, 0.44, banane).scale.set(1.1, 0.85, 1.1);
     mesh(new THREE.SphereGeometry(0.15, 12, 10), hair, 0.1, 0.62, 0.68, banane);
@@ -188,7 +190,7 @@ window.Plateau = (function () {
     mesh(new THREE.CylinderGeometry(0.9, 0.9, 0.1, 6), toon('#ff3d8b'), 0, 0.67, 0, desk);
   }
   function animerHote(t, dt) {
-    const h = P.h, pd = PD ? hotePodium(dt) : null;   // pendant le podium, c'est le plateau qui place le présentateur
+    const h = P.h, pd = PD ? hotePodium(dt) : REM ? hoteRemise() : null;   // podium, remise du tableau : c'est le plateau qui place le présentateur
     if (!pd) { host.position.x += (h.x - host.position.x) * Math.min(1, dt * 12); host.position.z = 1.6; }
     const court = pd ? pd.marche : h.court, cible = pd ? pd.rot : h.court ? Math.PI / 2 : 0.5 + h.tourne;
     const ecart = ((cible - host.rotation.y + Math.PI) % (2 * Math.PI) + 2 * Math.PI) % (2 * Math.PI) - Math.PI;
@@ -546,7 +548,7 @@ window.Plateau = (function () {
         delete c.hPod; delete c.mv; c.guy.rotation.y = 0; c.pod.visible = true; c.jambes.visible = c.plaque.visible = false;
         c.g.position.set(c.siege[0], 0, c.siege[1]); c.g.lookAt(2.5, 0, 16);
       });
-      PD = null; avant = null; recadrer();
+      PD = null; avant = null; rangerTableau(); recadrer();
     }
     if (!sig) { fete = null; return; }
     if (!podG) construirePodium();
@@ -590,9 +592,10 @@ window.Plateau = (function () {
     return true;
   };
 
-  P.coupe = function (id, retard) {   // retard (s) : la séquence démarre un peu plus tard (calée sur la voix)
+  P.coupe = function (id, retard, lancer) {   // retard (s) : la séquence démarre un peu plus tard (calée sur la voix)
     if (!P.ok || !PD || PD.coupe || !candidats[id]) return;
-    PD.coupe = { id, t0: performance.now() / 1000 + (retard || 0), dep: [host.position.x, host.position.z], lance: false };
+    // lancer : le gagnant tient le tableau et le jette avant de prendre la coupe (voir animerTableau)
+    PD.coupe = { id, t0: performance.now() / 1000 + (retard || 0), dep: [host.position.x, host.position.z], lance: false, lancer: lancer || null };
   };
 
   // Place du présentateur pendant le podium. Rend { marche, rot, porte (-1 ou 0..1 : il tend la coupe), haut }.
@@ -707,6 +710,201 @@ window.Plateau = (function () {
     return false;
   }
 
+  // ───────── le tableau (licorne ou chaton) ─────────
+  // Offert à la dernière place pendant l'intermède, gardé en main toute la partie (pupitre, podium, écran final).
+  // Usage (depuis ecran.html) :
+  //   P.cadeau(id, url)          qui tient le tableau (url : son image) ; P.cadeau(null) : plus personne (rien n'est montré).
+  //   P.remise(id)               intermède : Jean-Mi apporte le tableau au candidat (au pupitre) ; en tribune, le tableau
+  //                              tombe du ciel devant lui. P.remise(null) : fini (le tableau est alors dans ses mains).
+  //   P.cadeauHumeur(h, duree)   'fier' : il le brandit ; 'calin' : il le serre contre lui ; sinon il le tient, simplement.
+  //   P.coupe(id, retard, lancer) lancer = {issue: 'coulisse'|'candidat'|'jeanmi', cible} : le gagnant jette le tableau
+  //                              par-dessus l'épaule juste avant de prendre la coupe (voir animerTableau).
+  //   P.tableauPose()            vrai dès que le tableau jeté est retombé ; P.surTableau(issue) est appelé à ce moment-là.
+  // Le tableau est rattaché à chaque image au candidat qui le tient : il survit aux plateaux refaits (P.joueurs, P.podium).
+  const T_JET = 2.0, T_VOL = 1.1, T_REM = { marche: 1.4, tend: 2.0, donne: 2.6 };
+  const POSES = {   // bras gauche [rotation x, rotation z], centre du tableau par rapport à la main, inclinaison [x, z]
+    pupitre: [-1.25, 0.35, [0.02, 0.2, 0.04], [-0.15, 0.08]],   // au-dessus du pupitre (la main au repos y serait cachée)
+    podium: [-0.35, -0.45, [0, 0.12, 0.08], [0, -0.1]],         // sur le côté : la médaille est sur la poitrine
+    fier: [0, -2.75, [0, 0.24, 0], [0, 0.15]],                    // brandi bien haut
+    calin: [-1.45, 0.95, [0.05, -0.12, 0.06], [-0.1, 0.4]],       // serré contre lui
+    lance: [-3.5, -0.2, [0, 0.15, -0.05], [0.7, 0]],              // l'élan, par-dessus l'épaule
+  };
+  const CAD = { id: null, url: '', g: null, tex: null, humeur: '', fin: 0, p: null, vol: null, bonk: null, moum: null };
+  let REM = null, etoilesG = null;
+  const eTmp = new THREE.Euler(), vTmp3 = new THREE.Vector3();
+  function construireTableau() {
+    const g = new THREE.Group(), W = 0.56, H = 0.42, B = 0.06;
+    CAD.tex = canvasTex(256, 192, (x, w, h) => { x.fillStyle = '#fff6e0'; x.fillRect(0, 0, w, h); });
+    mesh(new THREE.BoxGeometry(W + 2 * B, H + 2 * B, 0.04), toon('#6b3a1e'), 0, 0, -0.025, g);           // le dos, en bois
+    mesh(new THREE.PlaneGeometry(W, H), new THREE.MeshBasicMaterial({ map: CAD.tex }), 0, 0, 0.004, g).castShadow = false;
+    const or = vif('#ffcc1f', 0.3);                                                                       // le cadre doré
+    [[0, (H + B) / 2, W + 2 * B, B], [0, -(H + B) / 2, W + 2 * B, B], [(W + B) / 2, 0, B, H], [-(W + B) / 2, 0, B, H]]
+      .forEach(([x, y, w, h]) => mesh(new THREE.BoxGeometry(w, h, 0.05), or, x, y, 0.005, g));
+    CAD.g = g;
+  }
+  P.cadeau = function (id, url) {
+    if (!P.ok) return;
+    id = id == null ? null : String(id);
+    if (id && !CAD.g) construireTableau();
+    if (id !== CAD.id) { CAD.id = id; CAD.vol = null; CAD.humeur = ''; CAD.p = null; }
+    if (url && url !== CAD.url) {
+      CAD.url = url;
+      const img = new Image();
+      img.onload = () => CAD.tex.redraw((x, w, h) => { x.fillStyle = '#fff'; x.fillRect(0, 0, w, h); x.drawImage(img, 0, 0, w, h); });
+      img.src = url;
+    }
+  };
+  P.cadeauHumeur = (h, duree) => { CAD.humeur = h || ''; CAD.fin = temps + (duree || 3); };
+  P.tableauPose = () => !!(CAD.vol && CAD.vol.pose);
+  P.surTableau = null;
+  // Où Jean-Mi se tient pour donner le tableau : derrière le candidat, un peu sur sa gauche (côté caméra, il ne le cache pas).
+  function placeRemise(c) { c.guy.updateWorldMatrix(true, false); const p = c.guy.getWorldPosition(vTmp3); return [p.x - 1.6, p.z - 0.6, p.x, p.z]; }
+  P.remise = function (id) {
+    if (!P.ok) return;
+    if (id == null) { REM = null; return; }
+    id = String(id);
+    if (REM && REM.id === id) return;
+    const c = candidats[id];
+    if (!c || PD) { REM = { id, t0: reel, pop: true }; return; }   // en tribune : il tombe du ciel
+    const [x, z, cx, cz] = placeRemise(c);
+    REM = { id, t0: reel, de: [x - 3.4, z], a: [x, z], c: [cx, cz] };
+  };
+  function hoteRemise() {
+    const tr = reel - REM.t0, p = host.position, r = { marche: false, rot: 0.45, porte: -1, haut: false };
+    if (REM.pop) { p.x += (P.h.x - p.x) * 0.2; p.z = 1.6; r.rot = 0.5; return r; }
+    const entre = e => { p.x = REM.de[0] + (REM.a[0] - REM.de[0]) * e; p.z = REM.de[1] + (REM.a[1] - REM.de[1]) * e; };
+    const versLui = Math.atan2(REM.c[0] - REM.a[0], REM.c[1] - REM.a[1]);
+    if (tr < T_REM.marche) { entre(ease(tr / T_REM.marche)); r.marche = true; r.porte = 0; r.rot = Math.PI / 2; }
+    else if (tr < T_REM.donne) { entre(1); r.porte = ease((tr - T_REM.marche) / (T_REM.tend - T_REM.marche)); r.rot = versLui; }
+    else { entre(1); r.haut = true; r.rot = 0.3; }
+    return r;
+  }
+  // La pose du candidat qui tient le tableau : son bras gauche, et la place du tableau dans son repère (c.guy).
+  // Les poses s'enchaînent en douceur (CAD.p suit la pose voulue), même sur une machine lente.
+  function poseTableau(c, nom, t, dtr) {
+    const v = POSES[nom], k = nom === 'lance' ? 1 - Math.exp(-dtr * 16) : 1 - Math.exp(-dtr * 7);
+    const cible = [v[0], v[1], v[2][0], v[2][1], v[2][2], v[3][0], v[3][1]];
+    if (nom === 'fier') { cible[1] += Math.sin(t * (fete ? 7 : 5)) * (fete ? 0.4 : 0.15); cible[6] += Math.sin(t * 5) * 0.12; }   // il l'agite
+    if (nom === 'calin') cible[6] += Math.sin(t * 4) * 0.12;                                                         // il le berce
+    if (!CAD.p) CAD.p = cible.slice(); else CAD.p = CAD.p.map((x, i) => x + (cible[i] - x) * k);
+    const q = CAD.p, bras = c.bras[0];
+    bras.rotation.set(q[0], 0, q[1]); bras.updateMatrix();
+    const main = vTmp.set(0, -0.55, 0).applyMatrix4(bras.matrix);
+    if (nom === 'calin') { c.bras[1].rotation.set(-1.45, 0, -0.95); c.guy.rotation.z = Math.sin(t * 4) * 0.06; }   // les deux bras, et il se balance
+    return { pos: main.add(vTmp2.set(q[2], q[3], q[4])), rot: eTmp.set(q[5], 0, q[6]) };
+  }
+  function rattacher(g, parent, op) { if (g.parent !== parent) { parent.add(g); opacite(g, op); } }
+  function animerTableau(t, dtr) {
+    const g = CAD.g; if (!g) return;
+    const q = PD && PD.coupe, L = q && q.lancer && String(q.id) === CAD.id ? q : null, tc = L ? reel - L.t0 : -1;
+    if (L && tc >= T_JET) return volTableau(L);
+    const c = CAD.id && candidats[CAD.id], tb = CAD.id && tribune[CAD.id];
+    if (!c && !tb) { if (g.parent) g.parent.remove(g); return; }
+    const rem = REM && REM.id === CAD.id ? REM : null, tr = rem ? reel - rem.t0 : 99;
+    if (tb) {   // en tribune : posé devant lui (ces petits avatars n'ont pas de bras) ; à la remise, il tombe du ciel
+      rattacher(g, tb.g, fonduTrib.op);
+      const e = rem ? Math.min(1, tr / 0.7) : 1;
+      g.position.set(0.05, 0.62 + (1 - ease(e)) * 2.2, 0.33); g.rotation.set(-0.1, (1 - e) * 9, 0.08);
+      g.scale.setScalar(0.62 * (e < 1 ? 0.4 + 0.6 * e + Math.sin(e * Math.PI) * 0.3 : 1));
+      return;
+    }
+    g.scale.setScalar(1);
+    let nom = PD ? 'podium' : 'pupitre';
+    if (CAD.humeur && CAD.fin > t) nom = CAD.humeur;
+    if (c.saute > t || (fete && fete.id !== CAD.id)) nom = 'fier';            // il saute de joie, il salue à la fin : avec le tableau
+    if (rem && !rem.pop && tr >= T_REM.donne && tr < T_REM.donne + 2.5) nom = 'calin';   // tout juste reçu : un câlin
+    if (L && tc >= T_JET - 0.6) nom = 'lance';
+    const pose = poseTableau(c, nom, t, dtr);
+    if (rem && rem.pop && tr < 0.7) {                                           // sans Jean-Mi : il tombe du ciel dans ses mains
+      const e = tr / 0.7; pose.pos.y += (1 - ease(e)) * 2.5; pose.rot.y = (1 - e) * 9;
+    }
+    if (rem && !rem.pop && tr < T_REM.donne) {                                  // encore dans la main de Jean-Mi, puis d'une main à l'autre
+      if (g.parent !== scene) { scene.add(g); opacite(g, 1); }
+      host.updateMatrixWorld(true);
+      const dep = hostParts.armFree.localToWorld(vTmp3.set(0, -0.86, 0)); dep.y += 0.3;
+      if (tr > T_REM.tend) {
+        const e = ease((tr - T_REM.tend) / (T_REM.donne - T_REM.tend)); c.guy.updateWorldMatrix(true, false);
+        dep.lerp(c.guy.localToWorld(pose.pos), e); dep.y += Math.sin(e * Math.PI) * 0.4;
+      }
+      g.position.copy(dep); g.rotation.set(0, host.rotation.y * 0.5, 0);
+      return;
+    }
+    rattacher(g, c.guy, c.op);
+    g.position.copy(pose.pos); g.rotation.copy(pose.rot);
+  }
+  // Le tableau jeté : il vole en tournoyant vers sa destination, retombe, et ce qui s'ensuit (bosse, moumoute, fracas).
+  function volTableau(L) {
+    const g = CAD.g, V = CAD.vol || (CAD.vol = { t0: L.t0 + T_JET, issue: L.lancer.issue, cible: String(L.lancer.cible), pose: false });
+    if (!V.de) { if (!g.parent) scene.add(g); g.updateWorldMatrix(true, false); V.de = g.getWorldPosition(new THREE.Vector3()); scene.attach(g); opacite(g, 1); }
+    const e = (reel - V.t0) / T_VOL, c = candidats[V.cible], but = vTmp2;
+    if (V.issue === 'jeanmi') { host.updateMatrixWorld(true); hostParts.head.getWorldPosition(but); but.y += 0.45; }
+    else if (V.issue === 'candidat' && c) { c.hd.updateWorldMatrix(true, false); c.hd.getWorldPosition(but); but.y += 0.35; }
+    else but.set(-12, 2.5, -8);                                                  // en coulisse, loin derrière
+    if (!V.pose) {
+      if (e < 1) {
+        g.position.lerpVectors(V.de, but, e); g.position.y += Math.sin(e * Math.PI) * (V.issue === 'coulisse' ? 3.5 : 2.4);
+        g.rotation.set(0.3 + e * 2, e * 3, e * 14);                           // il tournoie, l'image presque toujours face au public
+        return;
+      }
+      V.pose = true; V.chute = but.clone(); V.tp = reel;
+      if (V.issue === 'coulisse') g.visible = false;
+      if (V.issue === 'candidat' && c) CAD.bonk = { id: V.cible, t0: reel };
+      if (V.issue === 'jeanmi') CAD.moum = { t0: reel };
+      if (P.surTableau) P.surTableau(V.issue);
+      return;
+    }
+    if (V.issue === 'coulisse') return;
+    // il rebondit sur la tête et retombe à plat par terre, à côté
+    const f = Math.min(1, (reel - V.tp) / 0.7);
+    g.position.set(V.chute.x + 0.7 * f, Math.max(0.04, V.chute.y * (1 - f) + Math.sin(f * Math.PI) * 0.6), V.chute.z + 0.5 * f);
+    g.rotation.set(-Math.PI / 2 * ease(f), 0, 0.5 + f * 2);
+  }
+  // Les suites du tableau jeté : le candidat touché voit des étoiles, la moumoute de Jean-Mi s'envole puis revient.
+  function animerSuites(t) {
+    const b = CAD.bonk;
+    if (b) {
+      const c = candidats[b.id], e = (reel - b.t0) / 2.4;
+      if (!etoilesG) {
+        etoilesG = new THREE.Group();
+        const forme = new THREE.Shape();
+        for (let k = 0; k < 10; k++) { const a = k * Math.PI / 5 + Math.PI / 2, r = k % 2 ? 0.035 : 0.085; forme[k ? 'lineTo' : 'moveTo'](Math.cos(a) * r, Math.sin(a) * r); }
+        const geo = new THREE.ShapeGeometry(forme), mat = new THREE.MeshBasicMaterial({ color: '#ffe14d', side: THREE.DoubleSide });
+        for (let k = 0; k < 5; k++) { const s = new THREE.Mesh(geo, mat); s.position.set(Math.cos(k * 1.257) * 0.32, 0, Math.sin(k * 1.257) * 0.32); etoilesG.add(s); }
+      }
+      if (!c || e >= 1) {
+        if (etoilesG.parent) etoilesG.parent.remove(etoilesG);
+        if (c) { c.guy.rotation.z = 0; c.guy.scale.set(1, 1, 1); }
+        CAD.bonk = null;
+      } else {
+        if (etoilesG.parent !== c.hd) c.hd.add(etoilesG);
+        etoilesG.position.set(0, (SOMMET[c.av] || 0.29) + 0.12, 0); etoilesG.rotation.y = t * 6;
+        etoilesG.children.forEach(s => s.lookAt(camera.position));
+        const amort = 1 - ease((e - 0.6) / 0.4);
+        c.guy.rotation.z = Math.sin(t * 9) * 0.22 * amort;                     // il tangue…
+        c.guy.scale.set(1 + 0.1 * amort, 1 - 0.22 * amort, 1 + 0.1 * amort);    // …tassé par le choc, puis il se redresse
+      }
+    }
+    const m = CAD.moum, mo = hostParts.moumoute;
+    if (m) {
+      const tm = reel - m.t0;
+      if (!m.de) { host.updateMatrixWorld(true); m.de = mo.getWorldPosition(new THREE.Vector3()); scene.attach(mo); m.sol = new THREE.Vector3(m.de.x - 1.3, 0.25, m.de.z + 0.6); }
+      if (tm < 0.9) {                                                            // elle s'envole en tournoyant…
+        const e = tm / 0.9; mo.position.lerpVectors(m.de, m.sol, e); mo.position.y += Math.sin(e * Math.PI) * 1.4; mo.rotation.set(e * 6, e * 3, e * 9);
+      } else if (tm < 2.6) { mo.position.copy(m.sol); mo.rotation.set(Math.PI, 0, 0.3); }   // …atterrit à l'envers…
+      else if (tm < 3.2) {                                                       // …et lui revient sur la tête d'un bond
+        const e = (tm - 2.6) / 0.6; host.updateMatrixWorld(true); const h = hostParts.head.getWorldPosition(vTmp3);
+        mo.position.lerpVectors(m.sol, h, ease(e)); mo.position.y += Math.sin(e * Math.PI) * 1.2; mo.rotation.set(Math.PI * (1 - e), 0, 0.3 * (1 - e));
+      } else { CAD.moum = null; remettreMoumoute(); }
+    }
+  }
+  function remettreMoumoute() { const mo = hostParts.moumoute; if (mo.parent !== hostParts.head) hostParts.head.add(mo); mo.position.set(0, 0, 0); mo.rotation.set(0, 0, 0); }
+  // Tout ce que le tableau jeté a dérangé revient à sa place (P.podium(null) : nouvelle partie, retour aux pupitres).
+  function rangerTableau() {
+    CAD.vol = null; CAD.moum = null; remettreMoumoute();
+    if (CAD.bonk) { const c = candidats[CAD.bonk.id]; if (c) { c.guy.rotation.z = 0; c.guy.scale.set(1, 1, 1); } CAD.bonk = null; }
+    if (etoilesG && etoilesG.parent) etoilesG.parent.remove(etoilesG);
+  }
+
   // ───────── caméra ─────────
   const PLANS = {
     large: { pos: [0, 7.5, 23], look: [0, 4.4, -2] },
@@ -733,6 +931,13 @@ window.Plateau = (function () {
       const ps = Object.values(tribune).map(t => t.g.position), cx = ps.reduce((a, p) => a + p.x, 0) / ps.length, cz = ps.reduce((a, p) => a + p.z, 0) / ps.length;
       s = { pos: [cx - 0.3, 7.2, cz + 9.5], look: [cx, 1.0, cz - 0.4] };   // en hauteur : par-dessus les pupitres
     }
+    if (!s && nom.indexOf('remise:') === 0) {
+      // Intermède : Jean-Mi apporte le tableau (voir P.remise) ; on voit le candidat et la place de Jean-Mi, derrière sur sa gauche.
+      const c = candidats[nom.slice(7)];
+      if (!c || PD) return P.plan('joueur:' + nom.slice(7), instant, vitesse);
+      const [x, z, cx, cz] = placeRemise(c), mx = (x + cx) / 2;
+      s = { pos: [mx - 0.5, 3.6, cz + 6.4], look: [mx, 1.9, (z + cz) / 2] };
+    }
     if (!s && nom.indexOf('marche:') === 0) {
       // Remise des prix : cadré d'avance sur la place où il va (il entre dans le champ en sautillant), dans la moitié
       // droite de l'image comme le gros plan (le carton de son nom occupe la gauche et ne le cache jamais).
@@ -750,7 +955,7 @@ window.Plateau = (function () {
       s = { pos: [p.x - 1.3, 2.75, p.z + 3.3], look: [p.x - 1.0, 1.95, p.z - 0.5] };
     }
     if (!s) return;
-    vedette = nom.indexOf('joueur:') === 0 || nom.indexOf('marche:') === 0 ? nom.slice(7) : '';
+    vedette = nom.indexOf('joueur:') === 0 || nom.indexOf('marche:') === 0 || nom.indexOf('remise:') === 0 ? nom.slice(7) : '';
     cam.nom = nom; cam.v = vitesse || 2.6;
     cam.posG.fromArray(s.pos); cam.lookG.fromArray(s.look);
     if (instant) { cam.pos.copy(cam.posG); cam.look.copy(cam.lookG); }
@@ -792,7 +997,8 @@ window.Plateau = (function () {
       const ta = 4.3 + Math.sin(t * 3) * 0.3; c.aura.scale.set(ta, ta, 1);
       let y = PD ? 0 : Math.abs(Math.sin(t * 2 + c.ph)) * 0.05;   // sur le podium, les pieds restent posés
       if (c.saute > t) y += Math.abs(Math.sin(t * 8 + c.ph)) * 0.45;
-      c.guy.position.y = y;
+      c.guy.position.y = y; c.guy.rotation.z = 0;
+      c.bras.forEach(b => { b.rotation.x = b.rotation.y = 0; });   // le tableau (câlin, lancer) peut les avoir tournés autrement
       const salut = c.salue > t;
       c.bras[0].rotation.z = -0.35; c.bras[1].rotation.z = salut ? 2.6 + Math.sin(t * 12) * 0.4 : c.saute > t ? 2.7 : 0.35;
       if (c.saute > t) c.bras[0].rotation.z = -2.7;
@@ -811,7 +1017,9 @@ window.Plateau = (function () {
     // écran final : la tribune (sans bras) sautille de joie, chacun à son tour
     Object.values(tribune).forEach(c => { if (fete && c.saute <= t && Math.sin(t * 0.9 + c.ph * 2.3) > 0.6) c.saute = t + 0.8; });
     Object.values(tribune).forEach(c => { c.g.position.y = c.y + (c.saute > t ? Math.abs(Math.sin(t * 8 + c.ph)) * 0.4 : Math.abs(Math.sin(t * 2 + c.ph)) * 0.04); });
+    animerTableau(t, dtr);   // avant la coupe : elle a la priorité sur les bras du gagnant
     animerPodium(t);
+    animerSuites(t);
     confP.forEach((c, i) => {
       if (c.y > -5) { c.vy -= 6 * dt; c.vx *= 0.99; c.vz *= 0.99; c.x += c.vx * dt; c.y += Math.max(c.vy, -2.2) * dt; c.z += c.vz * dt; }
       dummy.position.set(c.x, c.y, c.z); dummy.rotation.set(t * c.s, c.r + t * c.s * 0.7, c.r); dummy.updateMatrix(); conf.setMatrixAt(i, dummy.matrix);

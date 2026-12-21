@@ -184,7 +184,7 @@
   body.plateau #animateur { background: linear-gradient(transparent, rgba(10,3,25,.9)); border-top: 0; justify-content: center; }
   body.plateau #tete { display: none; }
   body.plateau #bulle { text-align: center; max-width: 80vw; box-shadow: 0 .6vh 0 #ff3d8b; }
-  body.plateau #vue.p-lobby, body.plateau #vue.p-scores, body.plateau #vue.p-final { align-items: flex-start; justify-content: flex-start; }
+  body.plateau #vue.p-lobby, body.plateau #vue.p-scores, body.plateau #vue.p-final, body.plateau #vue.p-intermede { align-items: flex-start; justify-content: flex-start; }
   body.plateau .p-lobby h1 { display: none; }   /* l'écran géant du plateau affiche déjà le titre */
   body.plateau .p-lobby .lobby > div:first-child { width: 31vw; flex: none; }
   .p-lobby .reglages .ligne span { line-height: 1.15; }
@@ -458,7 +458,7 @@ function parler(texte, qui) {
 let demandees = {}, choisies = {}, usage = {};
 const cleEcran = () => cle;
 // 3 = à dire absolument, 1 = pour meubler (jamais si une autre réplique est en cours), 2 = le reste.
-const PRIORITES = [[/^(ouverture|reveal|menteur|qui|pesee|scores|final|intro|regle|annonce|vedette|impose|blague|intermede|prix|trophee|pause|vote\.debut|vote\.double|vote\.clos|vote\.egalite|theme\.choisi|panne)/, 3], [/^(commentaire|question\.(?!presse|complet))/, 1]];
+const PRIORITES = [[/^(ouverture|reveal|menteur|qui|pesee|scores|final|intro|regle|annonce|vedette|impose|blague|intermede|prix|cadeau|trophee|pause|vote\.debut|vote\.double|vote\.clos|vote\.egalite|theme\.choisi|panne)/, 3], [/^(commentaire|question\.(?!presse|complet))/, 1]];
 // La variante est choisie parmi les moins entendues. Le tirage est fait D'AVANCE (`prochaines`) : c'est la variante qui sera dite
 // que l'on précharge (préchargement ciblé, voir prechargerVoix plus bas).
 let prochaines = {};
@@ -576,6 +576,7 @@ function prechargerVoix() {
     if (n === 4) f.push('prix.annonce.4', 'prix.4');
     if (n >= 5) f.push('prix.annonce.pied', 'prix.pied.' + Math.min(3, n - 3));
     f.push('prix.coupe', 'prix.classement', 'trophees.debut');
+    if (etat.prix && etat.prix.lancer) f.push('cadeau.' + etat.prix.lancer.issue);   // le tableau jeté (variante tirée par le serveur : majPrix)
     Object.keys(REPLIQUES).filter(c => c.indexOf('trophee.') === 0).forEach(c => f.push(c));
     f.push('final');
   };
@@ -616,7 +617,7 @@ function prechargerVoix() {
   else if (p === 'ouverture') prep = tirage('ouverture.presentation', Math.max(1, Math.min(n, seuil('presentes')))).map(i => 'v:ouverture.presentation.' + (i + 1))
     .concat(['ouverture.programme', 'ouverture.prets', 'intro.qcm'].concat(expl ? ['regle.qcm'] : []).map(id));
   else if (p === 'intro' && m) prep = (expl ? ['regle.' + m.type] : []).concat(['annonce.premiere']).map(id);
-  else if (p === 'prix') prep = ids.filter(k => /^v:prix\./.test(k));
+  else if (p === 'prix') prep = ids.filter(k => /^v:(prix|cadeau)\./.test(k));
   else if (p === 'trophees') prep = ((etat.trophees || {}).liste || []).map(x => id('trophee.' + x.cle)).concat([id('final')]);
   Son.preparer(prep.filter(k => k && (k[0] === 's' || Son.duree(k.slice(2)) > 0)));
 }
@@ -789,7 +790,8 @@ function votePasFini() { const v = etat.vote; return !!(v && v.choisi && mainten
 function modePlateau() {
   if (!avec3D) return false;
   if (['lobby', 'ouverture', 'vedette', 'scores', 'pause', 'prix', 'trophees', 'final'].includes(etat.phase)) return true;
-  if (etat.phase === 'intermede') return !etat.intermede.image;   // la licorne et le chaton s'affichent en grand, sans le plateau
+  // la licorne et le chaton s'affichent d'abord en grand, sans le plateau ; puis Jean-Mi apporte le tableau en 3D (P.remise)
+  if (etat.phase === 'intermede') return !etat.intermede.image || tempsJeu() >= T_IMAGE_CADEAU;
   return etat.phase === 'intro' && !votePasFini();
 }
 let modePrec = null, arret = 0;
@@ -817,7 +819,12 @@ function majMode() {
   if (etat.phase === 'lobby') { P.plan('lobby'); etat.joueurs.forEach(j => une('salut' + j.id + '.' + j.avatar, () => P.salue(j.id, 2.5))); }
   if (etat.phase === 'scores' || etat.phase === 'pause') P.plan('scores');
   if (etat.phase === 'vedette') { const g = etat.vedette.id; P.plan('joueur:' + g, false, 4); une('ved', () => { P.saute(g, 5); P.confettisSur(g); }); }
-  if (etat.phase === 'intermede' && mp) { const x = etat.intermede; if (x.id) { P.plan('joueur:' + x.id, false, 4); une('salut', () => P.salue(x.id, 4)); } else P.plan('hoteGros'); }
+  majTableau(mp);
+  if (etat.phase === 'intermede' && mp) {
+    const x = etat.intermede;
+    if (x.id && x.image) une('remise', () => { P.plan('remise:' + x.id, true); P.remise(x.id); });   // on coupe : de l'image en grand au plateau
+    else if (x.id) { P.plan('joueur:' + x.id, false, 4); une('salut', () => P.salue(x.id, 4)); } else P.plan('hoteGros');
+  }
   if (etat.phase === 'final') {   // tout le monde reste sur le podium, avec ses médailles et la coupe
     const g = etat.classement[0];
     if (P.podium) { P.podium(etat.classement); P.enAvant(null); etat.classement.forEach((id, k) => P.medaille(id, recompense(k + 1, nJ()))); P.coupe(g); P.plan('podium'); } else P.plan('joueur:' + g);
@@ -834,6 +841,19 @@ function majMode() {
     // Jean-Mi annonce la manche face caméra, puis on regarde l'écran du plateau pendant qu'il lit la règle.
     P.plan(r < 1.3 ? 'zoomEcran' : tPresentation() >= seq[seq.length - 1][2] + (m.explications === false ? 2.5 : 0) ? 'ecran' : 'hote', false, r > 1.3 ? 2.6 : 4.5);
   }
+}
+// Le tableau (licorne ou chaton) offert à la dernière place : le joueur le garde en main jusqu'à la fin (etat.cadeau).
+// Il le brandit quand il a marqué des points dans la manche, le serre contre lui sinon (au classement : la révélation des
+// réponses n'est pas sur le plateau 3D). Le premier le jette pour prendre la coupe (etat.prix.lancer, voir lancerCoupe) :
+// ensuite, plus de tableau.
+const T_IMAGE_CADEAU = 2.5;   // intermède : secondes de l'image en grand avant que Jean-Mi apporte le tableau sur le plateau
+function majTableau(mp) {
+  const cad = etat.cadeau, jete = !!(cad && etat.prix && etat.prix.lancer && ['trophees', 'final'].includes(etat.phase));
+  P.cadeau(cad && !jete ? cad.id : null, cad ? '/web/images/' + encodeURIComponent(cad.image) : '');
+  if (etat.phase !== 'intermede') P.remise(null);
+  if (!cad || jete || !mp) return;
+  if (etat.phase === 'vedette' && etat.vedette && etat.vedette.id === cad.id) une('tableau', () => P.cadeauHumeur('fier', 6));
+  if (etat.phase === 'scores') une('tableau', () => P.cadeauHumeur((etat.gains_manche || {})[cad.id] > 0 ? 'fier' : 'calin', 5));
 }
 function majBandeau() {
   const m = etat.manche;
@@ -1497,6 +1517,12 @@ function vueIntermede() {
   }
   dire(x.genre === 'blague' ? 'blague' : 'intermede.' + x.genre, etat.debut | 0);
 }
+// Avec la 3D, la licorne (ou le chaton) ne reste en grand que T_IMAGE_CADEAU secondes : le tableau passe ensuite sur le
+// plateau, où Jean-Mi l'apporte au candidat (majMode, P.remise). Le titre reste.
+function majIntermede() {
+  const img = vue.querySelector('img.cadeau');
+  if (img && avec3D && tempsJeu() >= T_IMAGE_CADEAU) img.remove();
+}
 // Remise des prix à suspense (rythme donné par le serveur, voir _etapes_prix) : tout le monde attend devant le podium ;
 // pour chaque étape, Jean-Mi annonce la place, roulement de tambour, puis le nom et la médaille, et le candidat va à sa place.
 // Les places à partir de la 4e sont révélées ensemble quand il y a 5 ou 6 joueurs. Pour finir : le classement avec les points.
@@ -1525,20 +1551,30 @@ function lignesPrix(ids, points, defile) {
 const CALAGE_COUPE = [0.2, 0.7];
 function lancerCoupe(v) {
   if (etat.phase !== 'prix' || vuePrix.coupe !== 1 || !etat.prix) return;
-  vuePrix.coupe = 2; vuePrix.finCoupe = performance.now() + ((CALAGE_COUPE[v] || 0) + 5.5) * 1000;
-  const x = etat.prix, j1 = joueur(x.etapes[x.etapes.length - 1].ids[0]);
+  const x = etat.prix, j1 = joueur(x.etapes[x.etapes.length - 1].ids[0]), lancer = avec3D && P.podium ? x.lancer : null;
+  // Le tableau jeté (si le gagnant l'avait) : son vol, sa chute et la réaction de Jean-Mi passent avant le classement
+  // (le serveur compte T_LANCER = 3 s plus la voix cadeau.<issue>).
+  const gag = lancer ? 3 + (Son.duree('cadeau.' + lancer.issue + '.' + (variante('cadeau.' + lancer.issue, etat.debut | 0) + 1)) || 4) + 0.2 : 0;
+  vuePrix.coupe = 2; vuePrix.finCoupe = performance.now() + ((CALAGE_COUPE[v] || 0) + 5.5 + gag) * 1000;
   if (!j1 || !P.podium || !avec3D) return;
   const retard = CALAGE_COUPE[v] || 0;
-  P.coupe(j1.id, retard);   // horloge du plateau : pas de setTimeout, qui partirait en retard sur une machine lente
-  setTimeout(() => { if (etat.phase === 'prix' && vuePrix.cle !== 'classement') { P.plan('joueur:' + j1.id, false, 4); montrerCarton(j1, place(1), PRIX(1) + ' · ' + nb(j1.points) + ' pts'); } }, (retard + 3.5) * 1000);
+  P.coupe(j1.id, retard, lancer);   // horloge du plateau : pas de setTimeout, qui partirait en retard sur une machine lente
+  // Le gros plan sur le gagnant attend la fin du gag (plan d'ensemble : on voit où tombe le tableau)
+  setTimeout(() => { if (etat.phase === 'prix' && vuePrix.cle !== 'classement') { P.plan('joueur:' + j1.id, false, 4); montrerCarton(j1, place(1), PRIX(1) + ' · ' + nb(j1.points) + ' pts'); } }, (retard + 3.5 + gag) * 1000);
 }
+// Le tableau jeté retombe (plateau.js) : fracas en coulisse, ou « bonk » sur une tête ; le public rit. La réplique de
+// Jean-Mi suit (majPrix, dès que P.tableauPose()).
+if (avec3D) P.surTableau = issue => { Son.bruit(issue === 'coulisse' ? 'verre' : 'bonk'); Son.jouer('rires', 0.8); };
 function vuePrix() { vuePrix.cle = null; vuePrix.coupe = 0; vuePrix.cadre = null; Q.fete(null); majPrix(); }
 function majPrix() {
   const x = etat.prix; if (!x || !x.etapes || etat.phase !== 'prix') return;
   const t = tempsJeu(), g = etat.debut | 0, podium = !!P.podium && avec3D, et = x.etapes, der = et[et.length - 1];
   // le serveur a tiré les variantes et calé le minutage sur leur durée : on dit exactement celles-là (sinon : des blancs)
   if (x.voix) Object.keys(x.voix).forEach(c => { if (choisies[c + '|' + g] !== x.voix[c]) { choisies[c + '|' + g] = x.voix[c]; utiliser(c, x.voix[c]); } });
-  if (x.voix && vuePrix.charge !== g) { vuePrix.charge = g; Son.precharger(Object.keys(x.voix).map(c => 'v:' + c + '.' + (x.voix[c] + 1)), true); }
+  if (x.voix && vuePrix.charge !== g) {
+    vuePrix.charge = g; Son.precharger(Object.keys(x.voix).map(c => 'v:' + c + '.' + (x.voix[c] + 1)), true);
+    if (x.lancer) Son.preparer(['v:cadeau.' + x.lancer.issue + '.' + ((x.voix['cadeau.' + x.lancer.issue] || 0) + 1)]);   // décodée d'avance
+  }
   // Le classement attend la fin de la coupe (voix en retard sur une machine lente), mais jamais au point de ne plus
   // laisser 4 s pour le lire avant la fin de la phase.
   const coupeEnCours = vuePrix.coupe === 1 || (vuePrix.coupe === 2 && performance.now() < vuePrix.finCoupe);
@@ -1565,6 +1601,7 @@ function majPrix() {
   // même. Tant qu'une voix se charge ou attend son tour (Son.parle), on attend : sur une machine lente, une voix met
   // plusieurs secondes à démarrer (mesuré jusqu'à 7 s dans Chromium sans carte graphique).
   if (vuePrix.coupe === 1 && performance.now() - vuePrix.tCoupe > 1500 && !Son.parle()) lancerCoupe(0);
+  if (podium && x.lancer && vuePrix.coupe === 2 && P.tableauPose()) dire('cadeau.' + x.lancer.issue, g);
   // Un candidat seul révélé : la caméra cadre tout de suite sa place (il y entre en sautillant, à droite de l'image, le
   // carton de son nom à gauche ne le cache jamais), puis le gros plan habituel quand il y est.
   if (!fini && e && t >= e.revele && e.ids.length === 1 && !vuePrix.coupe) {
@@ -1803,7 +1840,7 @@ function majLecture() {
 }
 const VUES = { lobby: [vueLobby, majLobby], ouverture: [vueOuverture, null], vote: [vueVote, majVote], intro: [vueIntro, majIntro], theme: [vueTheme, majTheme], ecrire: [vueEcrire, majQuestion],
   question: [vueQuestion, majQuestion], reveal: [vueReveal, majReveal], scores: [vueScores, null], final: [vueFinal, null],
-  pause: [vuePause, majPause], trophees: [vueTrophees, majTrophees], annonce: [vueAnnonce, null], vedette: [vueVedette, null], intermede: [vueIntermede, null], prix: [vuePrix, majPrix] };
+  pause: [vuePause, majPause], trophees: [vueTrophees, majTrophees], annonce: [vueAnnonce, null], vedette: [vueVedette, null], intermede: [vueIntermede, majIntermede], prix: [vuePrix, majPrix] };
 Object.assign(VUES, { holdup: [vueHoldup, null], holdup_cible: [vueHoldupCible, majHoldupCible], holdup_duel: [vueHoldupDuel, majHoldupDuel], holdup_verdict: [vueHoldupVerdict, majHoldupVerdict] });
 function afficher() {
   const m = etat.manche;
