@@ -2440,6 +2440,7 @@ TYPES_MIME = {".html": "text/html; charset=utf-8", ".js": "application/javascrip
 EN_LIGNE = os.environ.get("QUIZ_EN_LIGNE", "") not in ("", "0") or "--en-ligne" in sys.argv
 URL_PUBLIQUE = os.environ.get("QUIZ_URL_PUBLIQUE", "").strip().rstrip("/")    # pour le QR code ; sinon déduite de la requête
 MAX_SALLES = 20                  # salles ouvertes en même temps, au maximum
+T_ACTIVITE = 15 * 60            # /activite : une salle à l'accueil compte comme occupée si une action date de moins de 15 min
 T_INACTIF = 2 * 3600             # une salle sans aucune action (POST) depuis 2 h est supprimée ; le sondage ne compte pas
 CREATIONS_IP = (6, 600)          # au plus 6 créations de salle par adresse IP en 10 minutes (ne ferme jamais rien)
 LETTRES_CODE = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789"    # sans 0/O ni 1/I
@@ -2705,6 +2706,8 @@ class Requete(BaseHTTPRequestHandler):
             return self._fichier(u.path[5:])
         if u.path == "/stats":                       # statistiques : clé QUIZ_STATS_CLE (en-tête ou formulaire), sinon 404
             return stats.page_http(self)
+        if u.path == "/activite" and EN_LIGNE:
+            return self._activite()
         if EN_LIGNE:
             return self._get_en_ligne(u)
         if u.path == "/":
@@ -2819,6 +2822,31 @@ class Requete(BaseHTTPRequestHandler):
         if not isinstance(d, dict):
             raise ValueError
         return d
+
+    def _activite(self):
+        """GET /activite (en ligne, clé QUIZ_STATS_CLE dans l'en-tête X-Quiz-Stats-Cle, sinon 404) : y a-t-il des gens en
+        train de jouer ? Sert à ne jamais redéployer (git push sur main) pendant une partie : les salles sont en mémoire et
+        seraient perdues. Une salle est « occupée » si un écran y est connecté (flux ouvert) et qu'elle est en pleine partie,
+        ou qu'elle a eu une action depuis moins de T_ACTIVITE (des joueurs qui arrivent à l'accueil)."""
+        cle = stats.cle_admin()
+        donnee = self.headers.get(stats.EN_TETE_CLE, "")
+        if not cle or not donnee or not secrets.compare_digest(donnee.encode("utf-8"), cle.encode("utf-8")):
+            if donnee:
+                time.sleep(0.5)
+            self.send_error(404)
+            return
+        t, salles = time.time(), []
+        with SALLES.verrou:
+            liste = list(SALLES.salles.values())
+        for s in liste:
+            d = DIFFUSIONS.get(s.jeu)
+            ecrans = d.n if d else 0
+            phase = s.jeu.phase
+            humains = sum(1 for j in s.jeu.joueurs.values() if not j["robot"])
+            inactif = round(t - s.vu)
+            occupee = ecrans > 0 and (phase not in ("lobby", "final") or inactif < T_ACTIVITE)
+            salles.append({"phase": phase, "humains": humains, "ecrans": ecrans, "inactif_s": inactif, "occupee": occupee})
+        return self._json({"occupees": sum(1 for x in salles if x["occupee"]), "salles": salles})
 
     def do_POST(self):
         u = urlparse(self.path)

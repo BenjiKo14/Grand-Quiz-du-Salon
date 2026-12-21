@@ -141,6 +141,8 @@ questions par manche), options `--sans-navigateur --sans-memoire --sans-stats`.
     prix spéciaux dont les variantes sont tirées par le serveur : `trophees.voix`).
   - Écran final : tout le monde salue (`P.fete`, le gagnant les deux bras en l'air), boutons Rejouer (`/api/lancer` direct)
     et Quitter (`/api/lobby`) ; chaque médaillé salue en recevant sa médaille.
+  - `GET /activite` (en ligne, en-tête X-Quiz-Stats-Cle) : `{"occupees": n, "salles": [...]}`. AVANT tout `git push` sur
+    main (qui redéploie et efface les salles en mémoire), vérifier `occupees == 0`, sinon attendre (demande du propriétaire).
   - 85 répliques de plus (réactions aux révélations, « tout le monde a répondu », Menteur, commentaires, annonces),
     voix générées avec `essais_voix.py --jeu` : 501 répliques, toutes avec voix.
 - `IDEES.md` : catalogue d'idées (22 manches, 16 rebondissements, 4 finales) ; réalisés : Tous contre le roi, Plus ou moins, Chronologie express, Le Tiroir à indices, Le Hold-up. En duo (hors catalogue).
