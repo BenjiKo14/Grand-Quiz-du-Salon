@@ -6,7 +6,8 @@ Un seul fichier à télécharger, rien à installer, pas besoin d'internet penda
 depuis l'ordinateur branché à la télé, les joueurs la rejoignent avec le QR code, en wifi comme en 4G.
 
 **Nouveau dans cette version :** le projet s'appelle maintenant partout « Grand Quiz du Salon » (nouvelle adresse du site
-ci-dessus) et le jeu n'enregistre plus aucune statistique sur votre ordinateur. Vos réglages et la liste des questions déjà
+ci-dessus) et le jeu n'enregistre plus aucune statistique sur votre ordinateur. Le podium de la remise des prix ne
+clignote plus, et ses marches ne prennent plus la couleur des joueurs. Vos réglages et la liste des questions déjà
 posées sont gardés.
 
 | Ordinateur | Fichier |
