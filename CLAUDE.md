@@ -137,6 +137,10 @@ questions par manche), options `--sans-navigateur --sans-memoire --sans-stats`.
   - Menteur simplifié : plus de « Réponse attendue » (le champ `forme` des questions ne sert plus à l'écran), pas de temps
     de lecture avant les propositions (retiré de `LECTURE`), mensonges des robots « écrits à la main » (`_a_la_main` :
     parfois sans article, parfois sans majuscule). Règles parlées (`regle.*`, `annonce.ecrire/voter`) raccourcies.
+  - `APRES_VOIX` = 0,2 s : le blanc après chaque réplique avant d'enchaîner (révélation, annonce, générique, remise des prix,
+    prix spéciaux dont les variantes sont tirées par le serveur : `trophees.voix`).
+  - Écran final : tout le monde salue (`P.fete`, le gagnant les deux bras en l'air), boutons Rejouer (`/api/lancer` direct)
+    et Quitter (`/api/lobby`) ; chaque médaillé salue en recevant sa médaille.
   - 85 répliques de plus (réactions aux révélations, « tout le monde a répondu », Menteur, commentaires, annonces),
     voix générées avec `essais_voix.py --jeu` : 501 répliques, toutes avec voix.
 - `IDEES.md` : catalogue d'idées (22 manches, 16 rebondissements, 4 finales) ; réalisés : Tous contre le roi, Plus ou moins, Chronologie express, Le Tiroir à indices, Le Hold-up. En duo (hors catalogue).
@@ -403,7 +407,7 @@ Fait par un agent, testé par les tests unitaires et Chromium headless (planche 
   vient en plus (`COULEURS[i % 8]` si libre, sinon la moins utilisée). Téléphone : grille de 4 × 5. Les accessoires 3D partagent
   leurs géométries (`geoAcc`) ; la tribune a aussi l'accessoire (réduit, matériaux partagés). `SOMMET` = hauteur de la couronne
   du vainqueur selon l'accessoire. Règle : rien ne descend devant les yeux (la casquette cachait les yeux, corrigée).
-- Remise des prix : `P.enAvant(ids)` (plateau.js) estompe à 0,3 les autres candidats et la tribune (et le présentateur s'il passe
+- Remise des prix : `P.enAvant(ids)` (plateau.js) rend invisibles les autres candidats et la tribune (OP_CACHE, 21 décembre 2026 ; plus personne de caché pendant la coupe) (et le présentateur s'il passe
   entre la caméra et lui, sauf quand il apporte la coupe) dès que le nom est révélé, jusqu'à l'annonce suivante. Jamais pendant
   l'annonce (ce serait vendre la mèche). `opacite()` garde le réglage d'origine de chaque matériau ; fondus en temps réel.
   Un candidat seul révélé : `P.plan('marche:<id>')` cadre d'avance sa place (à droite de l'image, le carton à gauche).
