@@ -280,6 +280,9 @@ def voix_tiree(cle, defaut, choix):
     return v
 
 
+P_LANCER = {"coulisse": 0.5, "candidat": 0.35, "jeanmi": 0.15}   # le premier jette son tableau : où il atterrit
+T_LANCER = 3.0             # le vol du tableau et sa chute, avant la réaction de Jean-Mi
+
 T_ROULEMENT = 3.0          # remise des prix : roulement de tambour avant chaque nom (la cymbale tombe vers 3 s)
 T_CLASSEMENT_PRIX = 6.0    # remise des prix : temps laissé pour lire le classement final
 
@@ -661,6 +664,9 @@ class Jeu:
         self.vedette = None            # meilleur score de la manche qui vient de finir
         self.intermede = None          # petite animation entre deux manches
         self.intermedes_faits = []
+        # Le tableau (licorne ou chaton) offert à la dernière place : {"id", "image"}. Le joueur le garde en main jusqu'à la
+        # fin (pupitre, podium) ; s'il finit premier, il le jette pour prendre la coupe (prix["lancer"]).
+        self.cadeau = None
         self.prix = None               # remise des prix
         self.trophees = None           # prix spéciaux (un par joueur), montrés après le podium
         self.modes_vus = []            # Lettre par lettre : derniers modes de dévoilement tirés
@@ -727,7 +733,18 @@ class Jeu:
     def _t_vedette(self):
         return duree_voix("vedette", 7) + 1.5
 
-    def _etapes_prix(self, ordre, voix=None):
+    def _lancer_cadeau(self, ordre):
+        """Le premier a le tableau : il le jette par-dessus l'épaule pour prendre la coupe. Où atterrit-il ? En coulisse
+        (P_LANCER), sur la tête d'un candidat au pied du podium (s'il y en a un sur scène), ou sur Jean-Mi. None sinon."""
+        c = self.cadeau
+        if not c or not ordre or ordre[-1] != c["id"] or c["id"] not in self.joueurs:
+            return None
+        pied = [i for i in ordre[:-3] if i in self.scene and i in self.joueurs]
+        poids = dict(P_LANCER) if pied else {"coulisse": P_LANCER["coulisse"], "jeanmi": P_LANCER["jeanmi"]}
+        issue = random.choices(list(poids), weights=list(poids.values()))[0]
+        return {"issue": issue, "cible": random.choice(pied) if issue == "candidat" else None}
+
+    def _etapes_prix(self, ordre, voix=None, lancer=None):
         """Remise des prix à suspense, du dernier au premier. Tout le monde attend devant le podium ; les places à partir
         de la 4e sont annoncées ensemble (« au pied du podium »), puis la 3e, la 2e et la 1re, une par une.
         Chaque étape : l'annonce de Jean-Mi, un roulement de tambour, puis le nom (révélé) et la réplique de la médaille.
@@ -747,6 +764,8 @@ class Jeu:
             if rangs[0] == 1:
                 fin += voix_tiree("prix.coupe", 6, voix) + 4.5   # après la médaille d'or, Jean-Mi apporte la coupe (marge : sa
                                                                  # voix peut partir en retard, la télé attend la fin de la coupe)
+                if lancer:                                       # le tableau jeté : vol, chute, et la réaction de Jean-Mi
+                    fin += T_LANCER + voix_tiree("cadeau." + lancer["issue"], 4, voix) + APRES_VOIX
             etapes.append({"ids": ids, "rangs": rangs, "debut": round(t, 2), "roulement": round(roulement, 2), "revele": round(revele, 2)})
             t = fin
         return etapes, round(t, 2), t + voix_tiree("prix.classement", 3, voix) + T_CLASSEMENT_PRIX
@@ -1083,11 +1102,13 @@ class Jeu:
         ordre = list(reversed(self.classement()))      # du dernier au premier
         self._maj_scene(par_id=True)                   # soirée : les 6 premiers sur scène, dans un ordre qui ne révèle rien
         voix = {}
-        etapes, classement, fin = self._etapes_prix(ordre, voix)
+        lancer = self._lancer_cadeau(ordre)
+        etapes, classement, fin = self._etapes_prix(ordre, voix, lancer)
         revele = {i: x["revele"] for x in etapes for i in x["ids"]}
         # debuts[i] : secondes (temps de jeu) avant que ordre[i] soit révélé (les téléphones attendent jusque-là)
         # voix : {réplique: indice de la variante} que la télé doit dire (le minutage est calé dessus)
-        self.prix = {"ordre": ordre, "etapes": etapes, "classement": classement, "debuts": [revele[i] for i in ordre], "voix": voix}
+        self.prix = {"ordre": ordre, "etapes": etapes, "classement": classement, "debuts": [revele[i] for i in ordre], "voix": voix,
+                     "lancer": lancer}
         self._phase("prix", fin)
 
     def _prix_speciaux(self):
@@ -1164,6 +1185,8 @@ class Jeu:
         genre, jid, image = random.choice(possibles)
         self.intermedes_faits.append(genre)
         self.intermede = {"genre": genre, "id": jid, "image": image}
+        if image:
+            self.cadeau = {"id": jid, "image": image}
         self._phase("intermede", duree_voix("blague" if genre == "blague" else "intermede." + genre, 9) + 2)
 
     def _pause(self):
@@ -1906,6 +1929,8 @@ class Jeu:
             e["vedette"] = self.vedette
         if self.phase == "intermede":
             e["intermede"] = self.intermede
+        if self.cadeau and self.cadeau["id"] in self.joueurs and self.phase != "lobby":
+            e["cadeau"] = self.cadeau                  # qui tient le tableau (toute la partie, podium compris)
         if self.phase in ("prix", "trophees", "final") and self.prix:
             e["prix"] = self.prix
         if self.phase in ("trophees", "final") and self.trophees:

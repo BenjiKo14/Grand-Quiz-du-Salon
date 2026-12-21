@@ -499,5 +499,13 @@
  "annonce.question.11": "On repart !",
  "annonce.question.12": "Attention, la voici !",
  "annonce.question.13": "Nouvelle question, nouveau suspense !",
- "annonce.question.14": "Une autre !"
+ "annonce.question.14": "Une autre !",
+ "cadeau.coulisse.1": "Aïe ! Le cadre était d'époque…",
+ "cadeau.coulisse.2": "Et hop, par-dessus l'épaule ! Quelqu'un ramassera.",
+ "cadeau.coulisse.3": "La gloire fait oublier les vieux amis. Adieu, petit tableau !",
+ "cadeau.candidat.1": "Oh ! Dommage collatéral ! On applaudit le courage.",
+ "cadeau.candidat.2": "Aïe, en pleine tête ! Le pied du podium, c'est dangereux.",
+ "cadeau.candidat.3": "Bonk ! Ça, c'est une victoire qui fait mal… aux autres.",
+ "cadeau.jeanmi.1": "Ma moumoute ! On ne touche pas à la moumoute !",
+ "cadeau.jeanmi.2": "Aïe ! Sur le présentateur ! Je porterai plainte… après la pub."
 }

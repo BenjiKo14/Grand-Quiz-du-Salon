@@ -344,6 +344,10 @@ const REPLIQUES = {
     'Médaille d\'or ! Quelle victoire ! Ovation !'],
   'prix.coupe': ['Et pour une victoire pareille, il fallait bien une coupe. La voici ! Ne la faites pas tomber.',
     'Et ce n\'est pas fini : la coupe du Grand Quiz du Salon ! Et la couronne qui va avec.'],
+  // Le premier jette son tableau (licorne ou chaton) pour prendre la coupe : où il atterrit (prix.lancer.issue).
+  'cadeau.coulisse': ['Aïe ! Le cadre était d\'époque…', 'Et hop, par-dessus l\'épaule ! Quelqu\'un ramassera.', 'La gloire fait oublier les vieux amis. Adieu, petit tableau !'],
+  'cadeau.candidat': ['Oh ! Dommage collatéral ! On applaudit le courage.', 'Aïe, en pleine tête ! Le pied du podium, c\'est dangereux.', 'Bonk ! Ça, c\'est une victoire qui fait mal… aux autres.'],
+  'cadeau.jeanmi': ['Ma moumoute ! On ne touche pas à la moumoute !', 'Aïe ! Sur le présentateur ! Je porterai plainte… après la pub.'],
   'prix.classement': ['Et voici le classement final !', 'Le classement final, avec tous les points. Bravo à tous !'],
 
   // ── prix spéciaux de fin de partie (trophee.<clé> : voir TROPHEES dans server.py) ──
