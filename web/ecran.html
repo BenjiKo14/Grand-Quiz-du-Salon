@@ -474,7 +474,7 @@ Son.surDebut = r => { parler(r.texte, r.qui); if (r.cle === 'prix.coupe') lancer
 // Le public rit après les répliques qui s'y prêtent.
 const FAIT_RIRE = /^(ouverture\.(merci|bienvenue|presentation|programme)|lobby\.arrivee|commentaire|blague|intermede|impose|prix\.[2-6]|trophee|reveal\.(personne|certains)|menteur|qui\.|theme\.choisi|vote\.clos|final|pesee\.(verdict|reponses))/;
 // Rythmé par Jean-Mi : dès qu'il a fini LA réplique d'un écran (réaction à la réponse, meilleur score, chaton ou licorne,
-// règle de la manche, classement), on passe à l'écran suivant (le serveur garde un minimum d'affichage, voir MINI_VOIX).
+// règle de la manche, classement, « Question suivante ! »), on passe à l'écran suivant (le serveur garde un minimum d'affichage, voir MINI_VOIX).
 // Les rires et applaudissements du public peuvent continuer pendant l'écran suivant.
 const VOIX_REVEAL = /^(reveal|menteur\.|qui\.|intrus\.)/;
 function voixFinie(r) {
@@ -484,6 +484,7 @@ function voixFinie(r) {
     : p === 'vedette' ? r.cle === 'vedette'
     : p === 'intermede' ? /^(blague|intermede\.)/.test(r.cle)
     : p === 'scores' ? /^scores\./.test(r.cle)
+    : p === 'annonce' ? !!etat.annonce && r.cle === etat.annonce.cle
     : p === 'intro' ? !votePasFini() && (sequenceIntro().slice(-1)[0] || [])[0] === r.cle
     : false;
   if (!ok || voixFinie.d === p + etat.debut) return;

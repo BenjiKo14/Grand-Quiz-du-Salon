@@ -153,9 +153,10 @@ RATTRAPAGE_MAX = 1.5     # … et on ne lui rend jamais plus de 1,5 s par rappor
 # réplique d'un écran est finie (/api/voix_finie) et on enchaîne aussitôt (T_REVEAL_APRES), avec un minimum d'affichage par
 # phase (MINI_VOIX ; révélation : T_REVEAL_MIN, plus là où il y a beaucoup à lire). Sans son : les durées prévues.
 T_REVEAL_MIN = 4.0
-MINI_VOIX = {"vedette": 2.5, "intermede": 2.0, "intro": 1.5, "scores": 4.5}   # scores : le décompte animé dure 4,1 s
+MINI_VOIX = {"vedette": 2.5, "intermede": 2.0, "intro": 1.5, "scores": 4.5, "annonce": 0.8}   # scores : le décompte animé dure 4,1 s
 T_REVEAL_MIN_LIRE = {"menteur": 6.0, "chrono": 6.0, "tiroir": 6.5, "duo": 5.0, "intrus": 5.0}
-T_REVEAL_APRES = 0.5     # après la fin de la voix
+APRES_VOIX = 0.2         # le blanc laissé après la fin d'une réplique avant d'enchaîner (propriétaire, 21 décembre 2026)
+T_REVEAL_APRES = APRES_VOIX
 T_COMPLET = 1.8          # tout le monde a répondu : on laisse ce délai avant d'enchaîner (2,5 avant le 21 décembre)
 MIN_PAR_THEME = 8        # un thème n'est proposé que s'il a au moins autant de questions
 T_TIRAGE = 6             # égalité au vote : tirage au sort animé entre les manches à égalité
@@ -324,7 +325,7 @@ def plan_presentations(n):
             random.shuffle(sac)
         v = sac.pop()
         variantes.append(v)
-        t += max(4.0, (VOIX.get("ouverture.presentation.%d" % (v + 1)) or 5.4) + 0.7)
+        t += max(3.5, (VOIX.get("ouverture.presentation.%d" % (v + 1)) or 5.4) + APRES_VOIX)
     return {"variantes": variantes, "debuts": debuts, "fin": round(t, 2)}
 
 
@@ -666,16 +667,16 @@ class Jeu:
         Pour finir, le classement complet avec les points. Rend (étapes, heure du classement, heure de fin).
         Au-delà de 6 joueurs, les places 4 et suivantes défilent en liste rapide (T_LISTE_PRIX par nom au-delà du 3e).
         voix : dict rempli des variantes tirées (voir voix_tiree), None pour une simple estimation."""
-        n, t, etapes = len(ordre), voix_tiree("prix.debut", 6, voix) + 0.6, []
+        n, t, etapes = len(ordre), voix_tiree("prix.debut", 6, voix) + APRES_VOIX, []
         groupes = ([ordre[:n - 3]] if n > 3 else []) + [[i] for i in ordre[max(0, n - 3):]]
         for ids in groupes:
             rangs = [n - ordre.index(i) for i in ids]
             pied = len(ids) > 1
             annonce = "prix.annonce.pied" if pied else "prix.annonce.%d" % rangs[0]
             medaille = "prix.pied.%d" % min(3, len(ids)) if pied else "prix.%d" % rangs[0]   # voix pour 2 et 3 seulement
-            roulement = t + voix_tiree(annonce, 3, voix) + 0.2
+            roulement = t + voix_tiree(annonce, 3, voix) + APRES_VOIX
             revele = roulement + T_ROULEMENT
-            fin = revele + voix_tiree(medaille, 5, voix) + 1.0 + max(0, len(ids) - 3) * T_LISTE_PRIX   # la liste rapide défile
+            fin = revele + voix_tiree(medaille, 5, voix) + APRES_VOIX + max(0, len(ids) - 3) * T_LISTE_PRIX   # la liste rapide défile
             if rangs[0] == 1:
                 fin += voix_tiree("prix.coupe", 6, voix) + 4.5   # après la médaille d'or, Jean-Mi apporte la coupe (marge : sa
                                                                  # voix peut partir en retard, la télé attend la fin de la coupe)
@@ -1020,11 +1021,11 @@ class Jeu:
                 liste.append({"id": j["id"], "cle": cle, "titre": titres[cle], "detail": ""})
         random.shuffle(liste)
         # Rythmé par Jean-Mi (21 décembre 2026 : « dès qu'il a fini, bim, on passe au suivant ») : variantes tirées par le
-        # serveur (voix_tiree), chaque prix commence 0,5 s après la fin de la réplique du précédent.
+        # serveur (voix_tiree), chaque prix commence APRES_VOIX après la fin de la réplique du précédent.
         voix = {}
-        t = [voix_tiree("trophees.debut", 6, voix) + 0.5]
+        t = [voix_tiree("trophees.debut", 6, voix) + APRES_VOIX]
         for x in liste:
-            t.append(t[-1] + voix_tiree("trophee." + x["cle"], 6, voix) + 0.5)
+            t.append(t[-1] + voix_tiree("trophee." + x["cle"], 6, voix) + APRES_VOIX)
         self.trophees = {"liste": liste, "debuts": t[:-1], "voix": voix}
         self._phase("trophees", t[-1] + 1)
 
