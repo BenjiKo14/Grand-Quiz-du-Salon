@@ -351,7 +351,7 @@
   <div id="bulle"><small id="quiParle">Jean-Mi Paillettes</small><span id="dit"></span></div>
 </div>
 <div id="carton"></div>
-<button id="passer">Passer ▸▸</button>
+<button id="passer">Passer »</button>
 <button id="son">🔊 Cliquez pour le son</button>
 <button id="roue" title="Paramètres">⚙</button>
 <div id="menu"><button class="croix" id="mFermer" title="Fermer">✕</button><h3>Paramètres</h3>
@@ -1392,7 +1392,7 @@ function vueScores() {
 // Pause entre deux manches : rien n'avance tant que les joueurs n'ont pas touché « Continuer » sur leur téléphone.
 function vuePause() {
   vue.innerHTML = '<h1>Prêts pour la suite ?</h1><div class="podium' + largeClassement() + (nJ() > seuil('salon') ? ' serre' : '') + '">' + lignesClassement() + '<div class="petit" style="margin-top:1.5vh">Touchez « Continuer » sur votre téléphone</div><div class="rang" id="rang" style="margin-top:1vh;justify-content:flex-start"></div>' +
-    '<button class="bouton" id="suite" style="font-size:2.4vh;margin-top:2vh;background:#50298c;box-shadow:0 .6vh 0 #2a1245">Continuer sans attendre ▸</button></div>';
+    '<button class="bouton" id="suite" style="font-size:2.4vh;margin-top:2vh;background:#50298c;box-shadow:0 .6vh 0 #2a1245">Continuer sans attendre »</button></div>';
   document.getElementById('suite').onclick = () => envoyer('/api/passer');
   majPause();
 }
