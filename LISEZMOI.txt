@@ -79,9 +79,10 @@ Les points
                         meme bonne reponse = de 40 a 250 points chacun, selon la rapidite du plus lent ;
                         meme mauvaise reponse = 30 points chacun ; sinon rien. Seulement avec un nombre
                         PAIR de joueurs (robots compris), 4 au moins. Un robot y joue toujours en « fort ».
-  La Pesee              estimer un nombre : 150 points au plus proche (300 si c'est pile),
-                        50 points en moins pour le plus loin, et de 10 a 80 points pour tous les
-                        autres, selon leur precision (le tout double en finale). Ne pas repondre = etre le plus loin.
+  La Pesee              estimer un nombre. En finale (points doubles) : 300 points au plus proche
+                        (600 si c'est pile) ; un quart des joueurs, les plus loin, perd 100 points
+                        (1 a 4 joueurs, 2 a 8) ; tous les autres : 200 points x leur precision
+                        (80 % de precision = 160 points). Ne pas repondre = etre le plus loin.
   Le score ne descend jamais en dessous de zero.
   Temps de lecture : quand une question a des propositions (QCM, a la carte, roi, duo, Menteur,
   Qui dans le salon ?, Chronologie, duel du Hold-up), elle s'affiche d'abord seule 2 a 3,5 secondes ;

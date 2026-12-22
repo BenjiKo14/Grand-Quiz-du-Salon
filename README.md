@@ -112,7 +112,7 @@ de 1 à 12 manches et de 1 à 12 questions par manche. La durée estimée s'affi
 | **Chronologie express** | Quatre éléments à remettre dans l'ordre sur son téléphone. Tout juste, c'est le gros lot ; sinon, quelques points par élément bien placé. |
 | **Le Tiroir à indices** | Une réponse à deviner, quatre indices qui sortent un par un, du plus obscur au plus évident. Une seule tentative chacun, tapée au clavier : plus on répond tôt, plus ça rapporte (de 250 à 100 points). |
 | **En duo** | La première place fait équipe avec la dernière, la deuxième avec l'avant-dernière… Chacun répond seul sur son téléphone : même bonne réponse, les deux marquent (au rythme du plus lent) ; même erreur, un petit lot de consolation ; sinon, rien. Avec un nombre pair de joueurs, quatre au moins. |
-| **La Pesée** | Estimer un nombre. Le plus proche gagne gros, le plus loin perd des points, les autres marquent selon leur précision. |
+| **La Pesée** | Estimer un nombre. Le plus proche gagne gros, les plus loin perdent des points, les autres marquent selon leur précision. |
 
 **Le temps de lire** : dans les manches où il y a une question et des propositions (QCM, à la carte, Tous contre le roi,
 En duo, Le Menteur au moment de chercher la vraie, Qui dans le salon ?, Chronologie express, duel du Hold-up), la question

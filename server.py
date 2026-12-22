@@ -96,7 +96,7 @@ MANCHES = {
                 regle="La première place fait équipe avec la dernière, la deuxième avec l'avant-dernière… "
                       "Même bonne réponse que votre duo, sans vous concerter : des points pour les deux. Même erreur : un petit lot."),
     "pesee": dict(nom="La Pesée", n=4, t=30, t_reveal=16.5,
-                  regle="Estimez un nombre. Le plus proche gagne gros, le plus loin perd des points, les autres marquent selon leur précision."),
+                  regle="Estimez un nombre. Le plus proche gagne gros, les plus loin perdent des points, les autres marquent selon leur précision."),
 }
 # Déroulé d'une partie : "vote" = les joueurs choisissent parmi 3 manches tirées au sort ;
 # "impose" = le présentateur choisit lui-même (tiré au sort au lancement, pour varier les parties).
@@ -117,10 +117,10 @@ T_THEME = 20             # le dernier choisit le thème du QCM à la carte (le r
 CHRONO_PLACE = 25        # Chronologie express : par élément à sa place quand l'ordre n'est pas entièrement juste
 # Rapidité : points d'une bonne réponse, de la dernière seconde (min) à tout de suite (max). La courbe est au carré :
 # les premières secondes valent beaucoup plus que les suivantes (demande du propriétaire : bien récompenser la vitesse).
-# La Pesée (avant le ×2 de la finale) : le plus proche (le double s'il tombe pile), le plus loin, et entre les deux de
-# PESEE_MILIEU[0] à [1] selon la précision (voir precision_pesee). Équilibre simulé le 22 décembre 2026 : à 80, une finale
-# rapporte en moyenne autant qu'une manche de QCM, et le premier gagne toujours presque le double du mieux placé des autres.
-PESEE_PROCHE, PESEE_PILE, PESEE_LOIN, PESEE_MILIEU = 150, 300, -50, (10, 80)
+# La Pesée, règles du propriétaire (22 décembre 2026), AVANT le ×2 de la finale : le plus proche 150 (300 s'il tombe pile) ;
+# un quart des joueurs, les plus loin, perd 50 (n_perdants) ; tous les autres : leur précision (precision_pesee) × 100.
+# Simulé de 3 à 20 joueurs : une finale rapporte en moyenne autant qu'une manche de QCM ; à 125 au lieu de 100, un peu trop.
+PESEE_PROCHE, PESEE_PILE, PESEE_LOIN, PESEE_PRECISION = 150, 300, -50, 100
 POINTS_RAPIDE = {"vf": (20, 180), "plusmoins": (20, 180)}
 POINTS_RAPIDE_DEFAUT = (20, 250)     # QCM, intrus, à la carte, lettre par lettre
 TEXTE_INTRUS = "Trois vont ensemble. Lequel est l'intrus\u00a0?"   # L'Intrus n'a pas de question : ce texte la remplace
@@ -604,6 +604,11 @@ def deja_valide(d):
         return {}
     return {t: [e for e in l[-DEJA_MAX:] if isinstance(e, str) and re.fullmatch(r"[0-9a-f]{10}", e)]
             for t, l in d.items() if t in MANCHES and isinstance(l, list)}
+
+
+def n_perdants(n):
+    """La Pesée : combien de joueurs perdent des points (un quart, au moins un : 1 à 4 joueurs, 2 à 8, 5 à 20)."""
+    return max(1, n // 4)
 
 
 def precision_pesee(ecart, brut):
@@ -1885,17 +1890,25 @@ class Jeu:
             avec = [l for l in lignes if l["ecart"] is not None]
             sans = [l for l in lignes if l["ecart"] is None]
             if avec:
-                mini, maxi = min(l["ecart"] for l in avec), max(l["ecart"] for l in avec)
+                ecarts = sorted({l["ecart"] for l in avec}, reverse=True)
                 for l in avec:
-                    l["proche"] = l["ecart"] == mini
-                    l["perd"] = not sans and maxi > mini and l["ecart"] == maxi
-            for l in sans:                             # ne pas répondre, c'est être le plus loin
+                    l["proche"] = l["ecart"] == ecarts[-1]
+                # Ne pas répondre, c'est être le plus loin : ces places-là sont prises d'abord. Puis les plus loin, un écart
+                # après l'autre ; des ex æquo de trop sont tous épargnés, sauf s'ils sont les seuls derniers.
+                reste = n_perdants(len(lignes)) - len(sans)
+                for e in ecarts[:-1]:
+                    groupe = [l for l in avec if l["ecart"] == e]
+                    if len(groupe) > reste and (sans or e != ecarts[0]):
+                        break
+                    for l in groupe:
+                        l["perd"] = True
+                    reste -= len(groupe)
+            for l in sans:
                 l["perd"] = True
-            bas, haut = PESEE_MILIEU
             for l in lignes:                           # doublés en finale
                 l["precision"] = None if l["ecart"] is None else round(precision_pesee(l["ecart"], self.q["brut"]), 3)
                 gains[l["id"]] = ((PESEE_PILE if l["ecart"] == 0 else PESEE_PROCHE) if l["proche"] else PESEE_LOIN if l["perd"]
-                                  else bas + (haut - bas) * l["precision"])
+                                  else PESEE_PRECISION * l["precision"])
             res = {"verite": verite, "lignes": lignes,
                    "t_verite": self.horloge() + T_VERITE / _ACC, "t_verdict": self.horloge() + T_VERDICT / _ACC}
 

@@ -478,7 +478,7 @@ function vueReveal(moi) {
     const nous = res.gagnant === etat.moi.camp, roi = etat.moi.camp === 'roi';
     titre = !res.gagnant ? 'Personne ne marque' : nous ? (roi ? 'La couronne tient ! 👑' : 'L\'équipe gagne ! 🤝') : (roi ? 'La révolte l\'emporte…' : 'Le roi garde la main…');
   }
-  if (type === 'pesee') { const l = res.lignes.find(x => x.id === moi.id) || {}; titre = l.proche ? (l.ecart === 0 ? 'Pile dessus !' : 'Le plus proche !') : l.perd ? 'Le plus loin…' : l.precision >= 0.8 ? 'Tout près !' : l.precision >= 0.4 ? 'Pas mal !' : 'Un peu loin…'; }
+  if (type === 'pesee') { const l = res.lignes.find(x => x.id === moi.id) || {}; titre = l.proche ? (l.ecart === 0 ? 'Pile dessus !' : 'Le plus proche !') : l.perd ? 'Trop loin…' : l.precision >= 0.8 ? 'Tout près !' : l.precision >= 0.4 ? 'Pas mal !' : 'Un peu loin…'; }
   if (type === 'tiroir') {   // la bonne réponse, et ce qu'on avait tapé
     const l = res.lignes.find(x => x.id === moi.id) || {};
     titre = l.juste ? 'Trouvé à l\'indice ' + l.indice + ' !' : l.texte ? 'Raté !' : 'Pas de réponse';
@@ -487,6 +487,8 @@ function vueReveal(moi) {
     return;
   }
   vue.innerHTML = '<div class="carte ' + (g > 0 ? 'bon' : g < 0 ? 'mauvais' : '') + '"><div class="gros">' + titre + '</div><div class="enorme">' + (g > 0 ? '+' + g : g < 0 ? '−' + (-g) : '0') + '</div><p>point' + (Math.abs(g) > 1 ? 's' : '') + '</p></div>';
+  if (type === 'pesee') { const l = res.lignes.find(x => x.id === moi.id) || {};   // d'où viennent les points
+    if (l.precision !== null && l.precision !== undefined) vue.innerHTML += '<div class="carte"><p>Votre précision</p><div class="gros">' + Math.round(l.precision * 100) + ' %</div></div>'; }
   if (type === 'plusmoins') { const o = etat.saisie && etat.saisie.options.find(x => x.id === res.bonne);   // la bonne proposition et les deux valeurs
     vue.innerHTML += '<div class="carte"><p>La bonne réponse</p><div class="gros">' + esc(o ? o.texte : '') + '</div>' + (res.info ? '<p>' + esc(res.info) + '</p>' : '') + '</div>'; }
   if (type === 'intrus') { const o = etat.saisie && etat.saisie.options.find(x => x.id === res.bonne);   // l'intrus et pourquoi (écrit, jamais dit)
