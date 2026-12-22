@@ -67,7 +67,7 @@ def partie(n_joueurs, manches, questions, banques, robots=()):
             elif ph == "pause":
                 libre = all(j["id"] in jeu.prets for j in humains) and 1.2
             elif ph == "theme" and jeu.decideur in ids_robots:
-                libre = server.T_ROBOT_RAPIDE[1] + 2.5
+                libre = server.T_ROBOT_RAPIDE[1] + server.duree_voix("theme.choisi", 2.5) + server.APRES_VOIX   # (sans télé : pas de voix_finie)
             elif ph == "holdup_cible" and all(b in ids_robots for b in jeu._holdup_braqueurs()):
                 libre = server.T_ROBOT_RAPIDE[1] + server.T_HOLDUP_CHOISI
             if libre:

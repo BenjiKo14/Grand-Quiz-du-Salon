@@ -446,7 +446,14 @@ const Son = (() => {
   // Pause du jeu : tout le son se tait (voix et musique continuent en silence, le jeu ne les attend pas).
   api.sourdine = oui => { if (sortie && ctx) sortie.gain.setTargetAtTime(oui ? 0 : 1, ctx.currentTime, 0.08); };
   // Pause du jeu : Jean-Mi se tait TOUT DE SUITE (réplique en cours coupée, file vidée) et tout le son baisse à zéro.
-  api.figer = oui => { api.sourdine(oui); if (oui) { attente = []; couper(); } };
+  // Pause du jeu : la réplique en cours et la file sont mises de côté, puis redites à la reprise (depuis le début de la
+  // phrase) si leur écran est toujours là ; sinon un blanc jusqu'à la fin prévue de l'écran (voix_finie jamais envoyée).
+  let gelees = [];
+  api.figer = oui => {
+    api.sourdine(oui);
+    if (oui) { gelees = (enCours ? [enCours.req] : []).concat(attente); attente = []; couper(); }
+    else { const g = gelees; gelees = []; g.forEach(r => { if (valide(r)) api.dire(r); }); }
+  };
   Object.defineProperty(api, 'actif', { get: () => voulu && enMarche() });
   return api;
 })();

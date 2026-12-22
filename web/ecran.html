@@ -510,7 +510,11 @@ const VOIX_REVEAL = /^(reveal|menteur\.|qui\.|intrus\.)/;
 function voixFinie(r) {
   if (!etat || etat.en_pause) return;
   const p = etat.phase, m = etat.manche;
-  const ok = p === 'reveal' ? m && m.type !== 'pesee' && VOIX_REVEAL.test(r.cle)
+  const ok = p === 'reveal' ? m && (m.type === 'pesee' ? /^pesee\.(verdict|pile|personne|sansPerdant)/.test(r.cle) : VOIX_REVEAL.test(r.cle))
+    : p === 'holdup' ? /^holdup\.annonce/.test(r.cle)
+    : p === 'holdup_verdict' ? /^holdup\.(reussi|rate)$/.test(r.cle)
+    : p === 'prix' ? r.cle === 'prix.classement'
+    : p === 'theme' ? r.cle === 'theme.choisi' && !!(etat.theme && etat.theme.choisi)
     : p === 'vedette' ? r.cle === 'vedette'
     : p === 'intermede' ? /^(blague|intermede\.)/.test(r.cle)
     : p === 'scores' ? /^scores\./.test(r.cle)
@@ -681,7 +685,12 @@ document.getElementById('reprendre').onclick = () => envoyer('/api/pause', { pau
 function majPauseJeu() {
   const p = !!(etat && etat.en_pause);
   document.getElementById('enPause').classList.toggle('ouvert', p);
-  if (p !== majPauseJeu.p) { majPauseJeu.p = p; Son.figer(p); if (p) parler(''); }
+  if (p !== majPauseJeu.p) {
+    majPauseJeu.p = p; Son.figer(p); if (p) parler('');
+    // la coupe (remise des prix) se cale sur l'heure réelle : on la décale de la durée de la pause
+    if (p) majPauseJeu.t0 = performance.now();
+    else if (majPauseJeu.t0) { const d = performance.now() - majPauseJeu.t0; ['tCoupe', 'finCoupe', 'tImpact'].forEach(k => { if (vuePrix[k]) vuePrix[k] += d; }); majPauseJeu.t0 = 0; }
+  }
 }
 // Une fenêtre au milieu de l'écran pour confirmer une action qu'on ne peut pas défaire.
 function confirmer(titre, texte, oui, action) {
@@ -825,7 +834,7 @@ function majMode() {
   const scene = etat.scene || etat.joueurs.map(j => j.id), ordre = scene.map(joueur).filter(Boolean).concat(etat.joueurs.filter(j => scene.indexOf(j.id) < 0));
   P.joueurs(ordre.map(j => ({ id: j.id, tribune: scene.indexOf(j.id) < 0, nom: j.nom + robo(j), avatar: j.avatar, couleur: j.couleur, ligne: etat.phase === 'lobby' || etat.phase === 'ouverture' || (revelesPrix() || [j.id]).indexOf(j.id) < 0 ? '' : nb(j.points - (avantCompte ? (etat.gains_manche || {})[j.id] || 0 : 0)) + ' pts' })));
   if (etat.phase === 'lobby') { P.plan('lobby'); etat.joueurs.forEach(j => une('salut' + j.id + '.' + j.avatar, () => P.salue(j.id, 2.5))); }
-  if (etat.phase === 'scores' || etat.phase === 'pause') P.plan('scores');
+  if (etat.phase === 'scores' || etat.phase === 'pause') P.plan('scores', etat.phase === 'pause');   // pause : coupe franche (retour de Jean-Mi après l'intermède)
   if (etat.phase === 'vedette') { const g = etat.vedette.id; P.plan('joueur:' + g, false, 4); une('ved', () => { P.saute(g, 5); P.confettisSur(g); }); }
   majTableau(mp);
   if (etat.phase === 'intermede' && mp) {
@@ -1190,7 +1199,7 @@ function majQuestionTiroir() {
   if (n !== nReponses) { if (nReponses.slice(0, nReponses.lastIndexOf(':')) === cle && reste.length) Son.jouer('ding', 0.3); nReponses = n; }
   if (!reste.length) return dire('question.complet', graine());
   if (tf < 6 && reste.length <= 2) return dire('question.presse', graine());
-  meubler(['question.tiroir', 'commentaire'], Math.min(tf, t.t_suivant ? t.t_suivant - maintenant() : tf));
+  meubler(['question.tiroir', 'commentaire'], Math.min(reste.length <= 2 ? tf - 6 : tf, t.t_suivant ? t.t_suivant - maintenant() : tf));
 }
 // Révélation : la réponse, l'info, puis ce que chacun a tapé, à quel indice, juste ou non, et ses gains.
 function vueRevealTiroir() {
@@ -1232,7 +1241,7 @@ function majQuestionDuo() {
   if (n !== nReponses) { if (nReponses.slice(0, nReponses.lastIndexOf(':')) === cle && reste.length) Son.jouer('ding', 0.3); nReponses = n; }
   if (!reste.length) return dire('question.complet', graine());
   if (t < 6 && reste.length <= 2) return dire('question.presse', graine());
-  meubler(['question.duo', 'commentaire', 'commentaire.choix'], t);
+  meubler(['question.duo', 'commentaire', 'commentaire.choix'], reste.length <= 2 ? t - 6 : t);
 }
 const AVIS_DUO = { juste: '✅ D\'accord et juste', faux: '🤝 D\'accord… mais faux', desaccord: '✗ Pas d\'accord', muet: '✗ Il manque une réponse' };
 function vueRevealDuo() {
@@ -1290,7 +1299,7 @@ function majQuestionRoi() {
   if (d.camps.equipe.hors_jeu) return dire('roi.horsJeuEquipe', graine());
   const t = etat.fin - maintenant();
   if (t < 6) return dire('question.presse', graine());
-  meubler(['question.roi', 'commentaire', 'commentaire.choix'], t);
+  meubler(['question.roi', 'commentaire', 'commentaire.choix'], t - 6);
 }
 let nReponses = '';
 function majQuestion() {
@@ -1306,7 +1315,7 @@ function majQuestion() {
   if (t < 6 && reste.length <= 2) return dire('question.presse', graine());
   // des propositions avec une bonne réponse (pas le Vrai ou Faux, qui n'en a que deux) ?
   const choix = etat.phase === 'question' && s && s.type === 'choix' && !s.joueurs && type !== 'vf' && type !== 'plusmoins';
-  meubler(choix ? ['commentaire', 'commentaire.choix', 'commentaire'] : ['commentaire'], t);
+  meubler(choix ? ['commentaire', 'commentaire.choix', 'commentaire'] : ['commentaire'], reste.length <= 2 ? t - 6 : t);   // (la relance arrive à 6 s)
 }
 
 // ───────── révélations ─────────
@@ -1580,9 +1589,9 @@ if (avec3D) P.surTableau = issue => {
   Son.bruit(issue === 'coulisse' ? 'verre' : 'bonk'); Son.jouer('rires', 0.8);
   if (etat.phase === 'prix' && etat.prix && etat.prix.lancer) dire('cadeau.' + etat.prix.lancer.issue, etat.debut | 0);
 };
-function vuePrix() { vuePrix.cle = null; vuePrix.coupe = 0; vuePrix.cadre = null; Q.fete(null); majPrix(); }
+function vuePrix() { vuePrix.cle = null; vuePrix.rang = -2; vuePrix.coupe = 0; vuePrix.cadre = null; Q.fete(null); majPrix(); }
 function majPrix() {
-  const x = etat.prix; if (!x || !x.etapes || etat.phase !== 'prix') return;
+  const x = etat.prix; if (!x || !x.etapes || etat.phase !== 'prix' || etat.en_pause) return;
   const t = tempsJeu(), g = etat.debut | 0, podium = !!P.podium && avec3D, et = x.etapes, der = et[et.length - 1];
   // le serveur a tiré les variantes et calé le minutage sur leur durée : on dit exactement celles-là (sinon : des blancs)
   if (x.voix) Object.keys(x.voix).forEach(c => { if (choisies[c + '|' + g] !== x.voix[c]) { choisies[c + '|' + g] = x.voix[c]; utiliser(c, x.voix[c]); } });
@@ -1635,12 +1644,15 @@ function majPrix() {
     if (vuePrix.cadre !== k + (arrive ? 'j' : 'm')) { vuePrix.cadre = k + (arrive ? 'j' : 'm'); Q.plan((arrive ? 'joueur:' : 'marche:') + id, false, 4); }
   }
   const stade = fini ? 'classement' : k < 0 ? 'debut' : k + (t >= e.revele ? 'r' : t >= e.roulement ? 't' : 'a');
-  if (stade === vuePrix.cle) return;
+  // jamais de retour à une étape d'avant (roulement rejoué, carton en double) : l'heure du jeu oscille à chaque état reçu
+  const rang = fini ? 1e9 : k < 0 ? -1 : k * 3 + (t >= e.revele ? 2 : t >= e.roulement ? 1 : 0);
+  if (stade === vuePrix.cle || rang < vuePrix.rang) return;
+  vuePrix.rang = rang;
   vuePrix.cle = stade;
   const deja = revelesPrix(), liste = (ids, defile) => '<div class="podium' + (defile ? ' liste-prix' : '') + (ids.length > seuil('salon') ? ' large' : '') + '">' + lignesPrix(ids, false, defile) + '</div>';
   if (stade === 'debut') {
     vue.innerHTML = avec3D ? '' : '<h1>La remise des prix</h1>';
-    Q.ecran('LA REMISE', ['DES PRIX']);
+    Q.ecran('', ['LA REMISE DES PRIX'], { size: 72 });   // (plan podium : la ligne du haut passe sous le bandeau)
     Q.plan(podium ? 'podium' : 'large'); montrerCarton(null); applaudir(4);
     return dire('prix.debut', g);
   }
@@ -1665,15 +1677,15 @@ function majPrix() {
   dire(groupe ? 'prix.pied.' + Math.min(3, e.ids.length) : 'prix.' + r0, g);   // voix pour 2 et 3 seulement
 }
 // Prix spéciaux : un par joueur, tirés des statistiques de la partie (voir _prix_speciaux dans server.py).
-function vueTrophees() { vueTrophees.i = null; majTrophees(); }
+function vueTrophees() { vueTrophees.i = -2; majTrophees(); }
 function majTrophees() {
-  const x = etat.trophees; if (!x || etat.phase !== 'trophees') return;
+  const x = etat.trophees; if (!x || etat.phase !== 'trophees' || etat.en_pause) return;
   const t = tempsJeu(), i = x.debuts.filter(d => d <= t).length - 1, g = etat.debut | 0, podium = !!P.podium && avec3D;
   // le serveur a tiré les variantes et calé chaque prix sur leur durée : on dit exactement celles-là
   if (x.voix) Object.keys(x.voix).forEach(c => { if (choisies[c + '|' + g] !== x.voix[c]) { choisies[c + '|' + g] = x.voix[c]; utiliser(c, x.voix[c]); } });
   if (x.voix && majTrophees.charge !== g) { majTrophees.charge = g; Son.precharger(Object.keys(x.voix).map(c => 'v:' + c + '.' + (x.voix[c] + 1)), true); }
   if (podium) { P.podium(etat.classement); P.enAvant(null); etat.classement.forEach((id, k) => P.medaille(id, recompense(k + 1, nJ()))); P.coupe(etat.classement[0]); }
-  if (i === vueTrophees.i) return;
+  if (i <= vueTrophees.i) return;   // jamais en arrière (l'heure du jeu oscille à chaque état reçu)
   vueTrophees.i = i;
   if (i < 0) {
     vue.innerHTML = avec3D ? '' : '<h1>Les prix spéciaux du jury</h1>';
@@ -1690,7 +1702,7 @@ function majTrophees() {
 }
 function vueFinal() {
   const g = joueur(etat.classement[0]);
-  Q.ecran && Q.ecran('BRAVO', ['À TOUS !']);   // l'écran du plateau ne doit plus afficher « Prix spéciaux »
+  Q.ecran && Q.ecran('', ['BRAVO À TOUS !'], { size: 80 });   // l'écran du plateau ne doit plus afficher « Prix spéciaux »
   vue.innerHTML = '<div class="petit" style="font-size:3.4vh">Et la victoire revient à…</div><div class="gagnant" style="color:' + g.couleur + '">' + nomJ(g) + ' 🏆</div><div class="podium' + largeClassement() + '">' + lignesClassement() + ((etat.trophees || {}).liste || []).map(y => '<div class="petit" style="text-align:left;font-size:2.2vh">🏅 ' + esc(nom(y.id)) + ' — ' + esc(y.titre) + '</div>').join('') +
     '</div><div class="boutons-fin"><button class="bouton" id="re">Rejouer</button><button class="bouton" id="quitter">Quitter</button></div>';
   // Rejouer : une nouvelle partie tout de suite, mêmes joueurs, mêmes réglages (le serveur relance depuis « final »).
@@ -1873,7 +1885,8 @@ function afficher() {
   const k = [etat.phase, m ? m.numero + '.' + m.i_q : '', etat.adresse, etat.vote ? etat.vote.numero : ''].join('/');
   const v = VUES[etat.phase];
   majBandeau();
-  if (k !== cle) { if (etat.phase !== cle.split('/')[0]) { faits = {}; if (etat.phase === 'lobby') { choisies = {}; usage = {}; demandees = {}; prochaines = {}; } } cle = k; vue.className = 'p-' + (etat.phase === 'pause' ? 'scores' : etat.phase); v[0](); } else if (v[1]) v[1]();
+  // nouvelle partie (accueil, ou Rejouer : final -> ouverture sans repasser par l'accueil) : les répliques repartent de zéro
+  if (k !== cle) { if (etat.phase !== cle.split('/')[0]) { faits = {}; if (etat.phase === 'lobby' || etat.phase === 'ouverture') { choisies = {}; usage = {}; demandees = {}; prochaines = {}; } } cle = k; vue.className = 'p-' + (etat.phase === 'pause' ? 'scores' : etat.phase); v[0](); } else if (v[1]) v[1]();
   majLecture();
   majMode();
   ambiance();

@@ -161,6 +161,21 @@ questions par manche), options `--sans-navigateur --sans-memoire --sans-stats`.
     l'étape d'avant, d'où un carton du gagnant qui clignotait).
   - « On applaudit » : le public applaudit à CHAQUE réplique qui le demande (`DEMANDE_APPLAUDIR`), 1,5 s avant la fin de la
     phrase, déclenché au DÉBUT de la voix (`Son.surDebut`) : à la fin, une réplique coupée n'en avait pas.
+- Revue finale avant la v1.6 (22 décembre 2026, 5 agents + vérification adversariale, partie complète mesurée) :
+  - Nouveaux voix_finie : Pesée (seulement le verdict, minimum T_VERDICT + 1,5), Hold-up (annonce ; verdict à un duel,
+    jamais avant t_verdict ; à plusieurs duels durée fixe 3 + 5 s car bilanTiers est dit avant les résultats), remise des
+    prix (« Voici le classement final » fini -> encore T_LIRE_CLASSEMENT = 3 s), thème choisi (plafond = la plus longue
+    theme.choisi). Vote : T_RESULTAT_VOTE 4,8, T_TIRAGE 1,2. vf et plusmoins : t_reveal 8,1 (plafonds).
+  - Rejouer (final -> ouverture) vide demandees/choisies/usage/prochaines : sinon la 2e partie était muette.
+  - Pause : `Son.figer` garde la réplique coupée et la file, et les redit à la reprise. majPrix/majTrophees ne font rien
+    en pause ; tCoupe/finCoupe/tImpact sont décalés de la durée de la pause.
+  - Étapes de la remise des prix et des prix spéciaux monotones (`vuePrix.rang`, `vueTrophees.i`) : l'heure du jeu
+    recule parfois d'un état à l'autre (retard de réception), il ne faut jamais rejouer une étape.
+  - Menteur : `sans_article` pour comparer (« Numbat » = « Le numbat ») ; guillemet ouvrant resté seul refermé.
+    Prix spéciaux : jamais deux fois le même lot de consolation (le second passait en silence).
+  - meubler() ne lance plus un commentaire que « question.presse » couperait (reste - 6 s). Après l'intermède du
+    tableau, coupe franche de la caméra en pause (Jean-Mi traversait le plateau). Écran géant en plan podium : une seule
+    ligne, en bas (la ligne du titre passait sous le bandeau).
 - `IDEES.md` : catalogue d'idées (22 manches, 16 rebondissements, 4 finales) ; réalisés : Tous contre le roi, Plus ou moins, Chronologie express, Le Tiroir à indices, Le Hold-up. En duo (hors catalogue).
 
 ## État

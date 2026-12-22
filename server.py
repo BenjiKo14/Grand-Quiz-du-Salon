@@ -54,7 +54,7 @@ T_LISTE_PRIX = 0.6       # remise des prix : chaque nom de la liste rapide (plac
 MANCHES = {
     "qcm": dict(nom="Le QCM Éclair", n=6, t=20, t_reveal=8.5,
                 regle="Plusieurs réponses, une seule bonne. Plus vous êtes rapide, plus ça rapporte."),
-    "vf": dict(nom="Vrai ou Faux Express", n=6, t=10, t_reveal=8,
+    "vf": dict(nom="Vrai ou Faux Express", n=6, t=10, t_reveal=8.1,
                regle="Vrai ou faux ? Dix secondes, pas une de plus."),
     # L'Intrus : quatre propositions sans question ; l'explication (« raison ») s'affiche à la révélation, Jean-Mi ne la lit pas.
     "intrus": dict(nom="L'Intrus", n=4, t=20, t_reveal=10,
@@ -79,7 +79,7 @@ MANCHES = {
                 # à 6 joueurs et plus : un tiers des joueurs (les premières places) dans le camp des rois (n_defis)
                 regle_grand="Les premières places contre tout le salon. Une réponse par camp : le premier camp qui trouve gagne."),
     # Plus ou moins : deux propositions face à face, laquelle l'emporte ? Cousine du Vrai ou Faux : deux boutons, très rapide.
-    "plusmoins": dict(nom="Plus ou moins", n=6, t=8, t_reveal=7.5, t_regle=7,
+    "plusmoins": dict(nom="Plus ou moins", n=6, t=8, t_reveal=8.1, t_regle=7,
                       regle="Deux propositions face à face : touchez celle qui l'emporte. Huit secondes, pas une de plus."),
     # Chronologie express : remettre 4 éléments dans l'ordre (banque questions/chrono.json). t_regle : voir « roi ».
     "chrono": dict(nom="Chronologie express", n=4, t=30, t_reveal=10, t_regle=12,
@@ -112,7 +112,7 @@ P_IMPOSE = 0.35          # chance qu'une manche du milieu soit imposée par le p
 P_INTERMEDE = 0.6        # chance d'un intermède (blague, licorne…) après un classement
 
 T_VOTE = 25
-T_RESULTAT_VOTE = 6      # résultat du vote affiché avant la présentation de la manche
+T_RESULTAT_VOTE = 4.8    # résultat du vote affiché avant la présentation de la manche (vote.clos : 4,3 s au plus)
 T_THEME = 20             # le dernier choisit le thème du QCM à la carte (le roi, dans « Tous contre le roi »)
 CHRONO_PLACE = 25        # Chronologie express : par élément à sa place quand l'ordre n'est pas entièrement juste
 # Rapidité : points d'une bonne réponse, de la dernière seconde (min) à tout de suite (max). La courbe est au carré :
@@ -153,13 +153,13 @@ RATTRAPAGE_MAX = 1.5     # … et on ne lui rend jamais plus de 1,5 s par rappor
 # réplique d'un écran est finie (/api/voix_finie) et on enchaîne aussitôt (T_REVEAL_APRES), avec un minimum d'affichage par
 # phase (MINI_VOIX ; révélation : T_REVEAL_MIN, plus là où il y a beaucoup à lire). Sans son : les durées prévues.
 T_REVEAL_MIN = 4.0
-MINI_VOIX = {"vedette": 2.5, "intermede": 2.0, "intro": 1.5, "scores": 4.5, "annonce": 0.8}   # scores : le décompte animé dure 4,1 s
+MINI_VOIX = {"vedette": 2.5, "intermede": 2.0, "intro": 1.5, "scores": 4.5, "annonce": 0.8, "holdup": 3.0, "theme": 0.0}   # scores : le décompte animé dure 4,1 s
 T_REVEAL_MIN_LIRE = {"menteur": 6.0, "chrono": 6.0, "tiroir": 6.5, "duo": 5.0, "intrus": 5.0}
 APRES_VOIX = 0.2         # le blanc laissé après la fin d'une réplique avant d'enchaîner (propriétaire, 21 décembre 2026)
 T_REVEAL_APRES = APRES_VOIX
 T_COMPLET = 1.8          # tout le monde a répondu : on laisse ce délai avant d'enchaîner (2,5 avant le 21 décembre)
 MIN_PAR_THEME = 8        # un thème n'est proposé que s'il a au moins autant de questions
-T_TIRAGE = 6             # égalité au vote : tirage au sort animé entre les manches à égalité
+T_TIRAGE = 1.2           # égalité au vote : en plus, pour le tirage au sort animé (fini à 5,8 s ; vote.egalite : 5,9 s)
 T_SCORES = 10            # classement entre deux manches (12 avant le 21 décembre : « on attend un peu trop »)
 # Prix spéciaux de fin de partie : (clé, titre). Un par joueur, tirés des statistiques de la partie ; les quatre
 # derniers servent à ceux qui n'ont rien décroché. Chaque clé a sa réplique « trophee.<clé> » dans web/repliques.js.
@@ -284,7 +284,8 @@ P_LANCER = {"coulisse": 0.5, "candidat": 0.35, "jeanmi": 0.15}   # le premier je
 T_LANCER = 5.5             # de la fin de la médaille d'or à l'impact du tableau (~4,7 s), plus une marge
 
 T_ROULEMENT = 3.0          # remise des prix : roulement de tambour avant chaque nom (la cymbale tombe vers 3 s)
-T_CLASSEMENT_PRIX = 6.0    # remise des prix : temps laissé pour lire le classement final
+T_CLASSEMENT_PRIX = 6.0    # remise des prix : temps laissé pour lire le classement final (sans le son)
+T_LIRE_CLASSEMENT = 3.0    # … et après la fin de « Voici le classement final » (voix_finie)
 
 
 def t_lecture(texte):
@@ -587,6 +588,15 @@ def empreinte(q):
     return hashlib.md5(identite(q).encode("utf-8")).hexdigest()[:10]
 
 
+ARTICLE_TETE = r"^(?:(?:Le|La|Les|Un|Une|Des|Du)\s+|L['’]\s*)"
+
+
+def sans_article(s):
+    """Pour comparer deux réponses du Menteur : « Le numbat » et « numbat » sont la même proposition."""
+    s = str(s or "")
+    return normaliser(re.sub(ARTICLE_TETE, "", s, count=1, flags=re.I) or s)
+
+
 def normaliser(s):
     s = unicodedata.normalize("NFD", str(s).lower())
     return "".join(c for c in s if c.isalnum())
@@ -768,7 +778,7 @@ class Jeu:
                     fin += T_LANCER + voix_tiree("cadeau." + lancer["issue"], 4, voix) + APRES_VOIX
                 else:        # après la médaille d'or, Jean-Mi apporte la coupe (marge : sa voix peut partir en retard ; la
                              # télé passe au classement dès la coupe finie, sans attendre cette heure-là)
-                    fin += coupe + 2.5
+                    fin += coupe + 1.0
             etapes.append({"ids": ids, "rangs": rangs, "debut": round(t, 2), "roulement": round(roulement, 2), "revele": round(revele, 2)})
             t = fin
         return etapes, round(t, 2), t + voix_tiree("prix.classement", 3, voix) + T_CLASSEMENT_PRIX
@@ -1058,9 +1068,21 @@ class Jeu:
         if phase != self.phase or self.t_pause is not None or abs(debut - self.debut) > 1e-3:
             return
         if phase == "reveal":
-            if self.type == "pesee":                   # la Pesée a sa propre mise en scène (jauge, verdict)
+            if self.type == "pesee":                   # la Pesée : seulement après le verdict (la télé n'envoie que lui)
+                if self.horloge() < (self.resultat or {}).get("t_verdict", 0):
+                    return
+                mini = T_VERDICT + 1.5                 # le temps de lire les gains
+            else:
+                mini = T_REVEAL_MIN_LIRE.get(self.type, T_REVEAL_MIN)
+        elif phase == "holdup_verdict":                # la réplique du verdict, jamais avant le verdict lui-même
+            if self.horloge() < ((self.holdup or {}).get("t_verdict") or 1e18):
                 return
-            mini = T_REVEAL_MIN_LIRE.get(self.type, T_REVEAL_MIN)
+            mini = T_HOLDUP_SUSPENSE + 1.5
+        elif phase == "prix":                          # « Voici le classement final » dit : encore de quoi le lire
+            if not self.prix or self.horloge() < self.debut + self.prix["classement"] / _ACC - 6:
+                return
+            self.fin = min(self.fin, self.horloge() + T_LIRE_CLASSEMENT / _ACC)
+            return
         elif phase in MINI_VOIX:
             mini = MINI_VOIX[phase]
         else:
@@ -1156,7 +1178,7 @@ class Jeu:
         else:
             lots = [c for c, _ in CONSOLATIONS]
             random.shuffle(lots)
-            for j, cle in zip(libres, lots + lots):
+            for j, cle in zip(libres, lots):            # jamais deux fois le même lot (le second passait en silence)
                 liste.append({"id": j["id"], "cle": cle, "titre": titres[cle], "detail": ""})
         random.shuffle(liste)
         # Rythmé par Jean-Mi (21 décembre 2026 : « dès qu'il a fini, bim, on passe au suivant ») : variantes tirées par le
@@ -1422,7 +1444,7 @@ class Jeu:
         for j in self.joueurs.values():
             if not j["mensonge"]:
                 continue
-            meme = next((o for o in opts if not o["vrai"] and normaliser(o["texte"]) == normaliser(j["mensonge"])), None)
+            meme = next((o for o in opts if not o["vrai"] and sans_article(o["texte"]) == sans_article(j["mensonge"])), None)
             if meme:
                 meme["auteurs"].append(j["id"])
             else:
@@ -1440,7 +1462,7 @@ class Jeu:
         for leurre in brut["leurres"]:
             if len(opts) >= 4:
                 break
-            if all(normaliser(o["texte"]) != normaliser(leurre) for o in opts):
+            if all(sans_article(o["texte"]) != sans_article(leurre) for o in opts):
                 opts.append({"texte": leurre, "auteurs": [], "vrai": False})
         random.shuffle(opts)
         for k, o in enumerate(opts):
@@ -1497,10 +1519,12 @@ class Jeu:
             except (TypeError, ValueError, IndexError):
                 return "Choix inconnu."
             j["reponse"] = self.theme
-            self.fin = min(self.fin, self.horloge() + 2.5 / _ACC)   # le temps d'annoncer le thème
+            self.fin = min(self.fin, self.horloge() + (duree_voix("theme.choisi", 2.5) + APRES_VOIX) / _ACC)   # le temps de l'annoncer (voix_finie)
             return None
         if self.phase == "ecrire":
             texte = " ".join(str(valeur).split()).strip(" .!?…;:,«»\"")
+            if texte.count("«") > texte.count("»"):     # « Une « fanfare » » : le » final est parti avec le strip
+                texte += " »"
             if not texte:
                 return "Écrivez quelque chose !"
             if len(texte) > self.saisie.get("max", 40):
@@ -2107,7 +2131,7 @@ class Jeu:
                  for b in reversed(c[-n_defis(len(c)):])]
         self.holdup = {"braqueur": duels[0]["braqueur"], "cible": None, "auto": False, "q": None, "reponses": {},
                        "succes": None, "butin": 0, "t_verdict": None, "duels": duels}
-        self._phase("holdup", duree_voix("holdup.annonce", 11) + 2.5)
+        self._phase("holdup", duree_voix("holdup.annonce", 11) + 1.0)
 
     def _holdup_braqueurs(self):
         return [d["braqueur"] for d in self.holdup["duels"]]
@@ -2171,7 +2195,10 @@ class Jeu:
         h["succes"], h["butin"] = h["duels"][0]["succes"], h["duels"][0]["butin"]
         reussi = any(d["succes"] for d in h["duels"])
         stats.holdup(self, T_HOLDUP_DUEL, _ACC)
-        self._phase("holdup_verdict", T_HOLDUP_SUSPENSE + duree_voix("holdup.reussi" if reussi else "holdup.rate", 7) + 3)
+        if len(h["duels"]) > 1:                        # plusieurs duels : bilanTiers est dit avant ; les lignes à lire
+            self._phase("holdup_verdict", T_HOLDUP_SUSPENSE + 5.0)
+        else:                                          # un duel : la réplique du verdict finit la phase (voix_finie)
+            self._phase("holdup_verdict", T_HOLDUP_SUSPENSE + duree_voix("holdup.reussi" if reussi else "holdup.rate", 7) + 1.5)
         h["t_verdict"] = self.debut + T_HOLDUP_SUSPENSE / _ACC
 
     def _avancer_holdup(self, t):
@@ -2436,11 +2463,11 @@ class Jeu:
         aussi). Pris dans les leurres, on part des derniers : _menteur_options complète avec les premiers ; s'il tombe sur
         un leurre affiché, les deux sont de toute façon fusionnés en une seule proposition."""
         brut, maxi = self.q["brut"], self.saisie.get("max", 40)
-        deja = {normaliser(brut["vrai"])} | {normaliser(x["mensonge"]) for x in self.joueurs.values() if x["mensonge"]}
-        leurres = {normaliser(x) for x in brut["leurres"]}
-        ok = lambda m: _texte(m, maxi) and normaliser(m) and normaliser(m) not in deja
+        deja = {sans_article(brut["vrai"])} | {sans_article(x["mensonge"]) for x in self.joueurs.values() if x["mensonge"]}
+        leurres = {sans_article(x) for x in brut["leurres"]}
+        ok = lambda m: _texte(m, maxi) and sans_article(m) and sans_article(m) not in deja
         propres = [m for m in (brut.get("mensonges_robot") if isinstance(brut.get("mensonges_robot"), list) else [])
-                   if ok(m) and normaliser(m) not in leurres]
+                   if ok(m) and sans_article(m) not in leurres]
         m = random.choice(propres) if propres else next((m for m in reversed(brut["leurres"]) if ok(m)), None)
         return m and self._a_la_main(m, ok)
 
@@ -2450,7 +2477,7 @@ class Jeu:
         parfois sans l'article du début, parfois sans majuscule. Jamais au point de redevenir la vérité (ok)."""
         v = m
         if random.random() < 0.45:
-            v = re.sub(r"^(?:(?:Le|La|Les|Un|Une|Des|Du)\s+|L['’]\s*)", "", v, count=1) or v
+            v = re.sub(ARTICLE_TETE, "", v, count=1) or v
         if random.random() < 0.35 and v[:1].isupper() and v[1:2].islower():
             v = v[0].lower() + v[1:]
         return v if ok(v) else m
