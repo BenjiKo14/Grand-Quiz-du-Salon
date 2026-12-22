@@ -863,7 +863,7 @@ window.Plateau = (function () {
   function animerSuites(t) {
     const b = CAD.bonk;
     if (b) {
-      const c = candidats[b.id], e = (reel - b.t0) / 2.4;
+      const c = candidats[b.id], tb = reel - b.t0;
       if (!etoilesG) {
         etoilesG = new THREE.Group();
         const forme = new THREE.Shape();
@@ -871,17 +871,19 @@ window.Plateau = (function () {
         const geo = new THREE.ShapeGeometry(forme), mat = new THREE.MeshBasicMaterial({ color: '#ffe14d', side: THREE.DoubleSide });
         for (let k = 0; k < 5; k++) { const s = new THREE.Mesh(geo, mat); s.position.set(Math.cos(k * 1.257) * 0.38, 0, Math.sin(k * 1.257) * 0.38); etoilesG.add(s); }
       }
-      if (!c || e >= 1) {
+      if (!c) {
         if (etoilesG.parent) etoilesG.parent.remove(etoilesG);
-        if (c) { c.guy.rotation.z = 0; c.guy.scale.set(1, 1, 1); }
-        CAD.bonk = null;
-      } else {
+      } else {   // il reste K.-O. jusqu'à la fin (rangerTableau) : les étoiles tournent toujours au-dessus de sa tête
         if (etoilesG.parent !== c.hd) c.hd.add(etoilesG);
         etoilesG.position.set(0, (SOMMET[c.av] || 0.29) + 0.12, 0); etoilesG.rotation.y = t * 6;
         etoilesG.children.forEach(s => s.lookAt(camera.position));
-        const amort = 1 - ease((e - 0.6) / 0.4);
-        c.guy.rotation.z = Math.sin(t * 9) * 0.22 * amort;                     // il tangue…
-        c.guy.scale.set(1 + 0.1 * amort, 1 - 0.22 * amort, 1 + 0.1 * amort);    // …tassé par le choc, puis il se redresse
+        const tasse = 1 - ease((tb - 0.9) / 0.3), chute = ease((tb - 1.1) / 0.45);
+        const rebond = tb > 1.55 && tb < 1.95 ? Math.sin((tb - 1.55) / 0.4 * Math.PI) * 0.18 : 0;
+        // il tombe sur le côté, loin du podium (en arrière, son carton de points le cachait)
+        if (b.cote === undefined) { c.g.updateWorldMatrix(true, false); b.cote = c.g.getWorldPosition(vTmp3).x >= POD.x ? -1 : 1; }
+        c.guy.scale.set(1 + 0.1 * tasse, 1 - 0.22 * tasse, 1 + 0.1 * tasse);        // tassé par le choc…
+        c.guy.rotation.z = Math.sin(t * 9) * 0.22 * (1 - chute) + b.cote * (1.5 * chute - rebond);   // …il tangue, tombe, et y reste
+        c.bras.forEach((br, k) => { br.rotation.z = (k ? 1 : -1) * (0.35 + 1.0 * chute) + Math.sin(t * 2 + k) * 0.05 * chute; });   // bras en croix
       }
     }
     const m = CAD.moum, mo = hostParts.moumoute;

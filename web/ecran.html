@@ -458,7 +458,7 @@ function parler(texte, qui) {
 let demandees = {}, choisies = {}, usage = {};
 const cleEcran = () => cle;
 // 3 = à dire absolument, 1 = pour meubler (jamais si une autre réplique est en cours), 2 = le reste.
-const PRIORITES = [[/^(ouverture|reveal|menteur|qui|pesee|scores|final|intro|regle|annonce|vedette|impose|blague|intermede|prix|cadeau|trophee|pause|vote\.debut|vote\.double|vote\.clos|vote\.egalite|theme\.choisi|panne)/, 3], [/^(commentaire|question\.(?!presse|complet))/, 1]];
+const PRIORITES = [[/^cadeau\./, 4], [/^(ouverture|reveal|menteur|qui|pesee|scores|final|intro|regle|annonce|vedette|impose|blague|intermede|prix|trophee|pause|vote\.debut|vote\.double|vote\.clos|vote\.egalite|theme\.choisi|panne)/, 3], [/^(commentaire|question\.(?!presse|complet))/, 1]];
 // La variante est choisie parmi les moins entendues. Le tirage est fait D'AVANCE (`prochaines`) : c'est la variante qui sera dite
 // que l'on précharge (préchargement ciblé, voir prechargerVoix plus bas).
 let prochaines = {};
@@ -1554,19 +1554,23 @@ const CALAGE_COUPE = [0.2, 0.7];
 function lancerCoupe(v) {
   if (etat.phase !== 'prix' || vuePrix.coupe !== 1 || !etat.prix) return;
   const x = etat.prix, j1 = joueur(x.etapes[x.etapes.length - 1].ids[0]), lancer = avec3D && P.podium ? x.lancer : null;
-  // Le tableau jeté (si le gagnant l'avait) : son vol, sa chute et la réaction de Jean-Mi passent avant le classement
-  // (le serveur compte T_LANCER = 0,5 s plus la voix cadeau.<issue>).
-  const gag = lancer ? 1 + (Son.duree('cadeau.' + lancer.issue + '.' + (variante('cadeau.' + lancer.issue, etat.debut | 0) + 1)) || 4) + 0.2 : 0;
-  vuePrix.coupe = 2; vuePrix.finCoupe = performance.now() + ((CALAGE_COUPE[v] || 0) + 5.5 + gag) * 1000;
+  // Le tableau jeté (si le gagnant l'avait) : il retombe à retard + 3,1 s (plateau.js : T_JET + T_VOL) et Jean-Mi réagit
+  // à l'instant même, en se coupant la parole (cadeau.* : priorité 4). Le classement attend la fin de sa réaction.
+  const dc = lancer ? Son.duree('cadeau.' + lancer.issue + '.' + (variante('cadeau.' + lancer.issue, etat.debut | 0) + 1)) || 4 : 0;
+  vuePrix.coupe = 2; vuePrix.finCoupe = performance.now() + ((CALAGE_COUPE[v] || 0) + (lancer ? 3.1 + dc + 0.6 : 5.5)) * 1000;
+  vuePrix.tImpact = performance.now() + ((CALAGE_COUPE[v] || 0) + 3.1) * 1000;   // sans 3D, le gag s'entend à ce moment-là
   if (!j1 || !P.podium || !avec3D) return;
   const retard = CALAGE_COUPE[v] || 0;
   P.coupe(j1.id, retard, lancer);   // horloge du plateau : pas de setTimeout, qui partirait en retard sur une machine lente
-  // Le gros plan sur le gagnant attend la fin du gag (plan d'ensemble : on voit où tombe le tableau)
-  setTimeout(() => { if (etat.phase === 'prix' && vuePrix.cle !== 'classement') { P.plan('joueur:' + j1.id, false, 4); montrerCarton(j1, place(1), PRIX(1) + ' · ' + nb(j1.points) + ' pts'); } }, (retard + 3.5 + gag) * 1000);
+  if (lancer) return;   // plan d'ensemble jusqu'au classement : on voit le gagnant, la coupe ET la victime du tableau
+  setTimeout(() => { if (etat.phase === 'prix' && vuePrix.cle !== 'classement') { P.plan('joueur:' + j1.id, false, 4); montrerCarton(j1, place(1), PRIX(1) + ' · ' + nb(j1.points) + ' pts'); } }, (retard + 3.5) * 1000);
 }
 // Le tableau jeté retombe (plateau.js) : fracas en coulisse, ou « bonk » sur une tête ; le public rit. La réplique de
-// Jean-Mi suit (majPrix, dès que P.tableauPose()).
-if (avec3D) P.surTableau = issue => { Son.bruit(issue === 'coulisse' ? 'verre' : 'bonk'); Son.jouer('rires', 0.8); };
+// Jean-Mi réagit à l'instant même (priorité 4 : il se coupe la parole) ; majPrix redemande la réplique si besoin.
+if (avec3D) P.surTableau = issue => {
+  Son.bruit(issue === 'coulisse' ? 'verre' : 'bonk'); Son.jouer('rires', 0.8);
+  if (etat.phase === 'prix' && etat.prix && etat.prix.lancer) dire('cadeau.' + etat.prix.lancer.issue, etat.debut | 0);
+};
 function vuePrix() { vuePrix.cle = null; vuePrix.coupe = 0; vuePrix.cadre = null; Q.fete(null); majPrix(); }
 function majPrix() {
   const x = etat.prix; if (!x || !x.etapes || etat.phase !== 'prix') return;
@@ -1604,9 +1608,9 @@ function majPrix() {
   // plusieurs secondes à démarrer (mesuré jusqu'à 7 s dans Chromium sans carte graphique).
   if (vuePrix.coupe === 1 && performance.now() - vuePrix.tCoupe > 1500 && !Son.parle()) lancerCoupe(0);
   if (podium && x.lancer && vuePrix.coupe === 2 && P.tableauPose()) dire('cadeau.' + x.lancer.issue, g);
-  // Sans 3D : pas de vol à voir, mais le gag s'entend (fracas ou « bonk », rires, réplique) dès la fin de la voix de la coupe
-  // (le serveur a compté ce temps : sinon, un blanc).
-  if (!podium && x.lancer && vuePrix.coupe === 2 && vuePrix.bruit !== g && performance.now() - vuePrix.tCoupe > 2000 && !Son.parle() && Son.silence() > 0.3) {
+  // Sans 3D : pas de vol à voir, mais le gag s'entend (fracas ou « bonk », rires, réplique qui coupe la parole) au moment
+  // où, en 3D, le tableau retomberait (le serveur a compté ce temps : sinon, un blanc).
+  if (!podium && x.lancer && vuePrix.coupe === 2 && vuePrix.bruit !== g && performance.now() >= vuePrix.tImpact) {
     vuePrix.bruit = g; Son.bruit(x.lancer.issue === 'coulisse' ? 'verre' : 'bonk'); Son.jouer('rires', 0.8);
     dire('cadeau.' + x.lancer.issue, g);
   }

@@ -266,6 +266,7 @@ const Son = (() => {
 
   // ───────── la voix ─────────
   // Une seule réplique à la fois. Priorités : 3 = à dire absolument (annonces, résultats),
+  // 4 = réaction à ce qu'on voit à l'instant (le tableau qui tombe) : coupe toujours la parole.
   // 2 = utile (relances), 1 = commentaire pour meubler (jamais s'il faut couper ou attendre).
   // Les répliques qui attendent forment une file (priorité, puis ordre d'arrivée) : une réplique en attente n'est
   // abandonnée que si l'écran a changé (`valide`), jamais parce qu'une autre a mis du temps à se charger.
@@ -331,7 +332,7 @@ const Son = (() => {
     // chargement (pas entendue) n'est pas perdue : elle repasse dans la file, juste derrière l'annonce.
     if (req.prio >= 3 && req.prio > enCours.req.prio) {
       if (!enCours.entendue) { const r = enCours.req; couper(); if (r.prio >= 2) enfiler(r); lancer(req); return true; }
-      if (reste() > 1.8) { couper(); lancer(req); return true; }
+      if (reste() > 1.8 || req.prio >= 4) { couper(); lancer(req); return true; }   // 4 : réaction à ce qu'on voit, tout de suite
     }
     // Un commentaire pour meubler (prio 1) s'efface devant une réplique utile : sinon celle-ci attendrait et l'écran aurait changé.
     if (req.prio >= 2 && enCours.req.prio <= 1 && (!enCours.entendue || reste() > 1.2)) { couper(); lancer(req); return true; }

@@ -149,8 +149,11 @@ questions par manche), options `--sans-navigateur --sans-memoire --sans-stats`.
     `_remise_a_zero`), envoyé en `etat.cadeau` hors accueil. La dernière place le garde (pupitre, podium, écran final ;
     plateau.js `P.cadeau`, `P.remise`, `P.cadeauHumeur`). Si elle finit 1re, `_lancer_cadeau` tire l'issue (P_LANCER :
     coulisse 50 %, candidat au pied du podium 35 %, Jean-Mi 15 %) -> `prix["lancer"]` ; `P.coupe(id, retard, lancer)`
-    joue le vol, `P.surTableau` le bruit (`Son.bruit` synthétisé), puis `cadeau.<issue>`. Minutage : marge de la coupe
-    2 s au lieu de 4,5 + T_LANCER (0,5 s) + la voix. Sans 3D : bruit + rires + réplique à la fin de la voix de la coupe.
+    joue le vol ; à l'impact (retard + 3,1 s), `P.surTableau` fait le bruit (`Son.bruit` synthétisé) et dit `cadeau.<issue>`
+    TOUT DE SUITE : priorité 4 (son.js : coupe toujours la parole, ici la fin de `prix.coupe`), demande du propriétaire
+    (« il réagit 5 s après »). Le candidat assommé tombe à la renverse et reste par terre, étoiles comprises, jusqu'à
+    `rangerTableau` (P.podium(null)). Pas de gros plan sur le gagnant après un lancer (plan d'ensemble). Minutage serveur :
+    T_LANCER (5,5 s après la médaille d'or) + la voix + 0,2 s. Sans 3D : bruit + rires + réplique au même moment.
 - `IDEES.md` : catalogue d'idées (22 manches, 16 rebondissements, 4 finales) ; réalisés : Tous contre le roi, Plus ou moins, Chronologie express, Le Tiroir à indices, Le Hold-up. En duo (hors catalogue).
 
 ## État
