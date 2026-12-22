@@ -480,6 +480,10 @@ Demande du propriétaire : 3D et animations un peu meilleures, bouche de Jean-Mi
   côté du buzzer (`installer`), en chaise haute sur le podium (`chaiseHaute`), jambes qui gigotent, tétine = pièce « sourire » du visage
   (elle disparaît quand il rit). Le tableau jeté ne le vise jamais (`_lancer_cadeau`).
   Choix du propriétaire : le bébé est blanc, aux yeux bleus (`yeux`), houppette blonde.
+- « Areuh » du Bébé (22 décembre 2026, demande du propriétaire ; sons à valider par lui) : `majBebe` (ecran.html) à l'accueil, en
+  pause entre deux manches et à l'écran final seulement (jamais pendant une question ni par-dessus Jean-Mi) : son `areuh_N` (web/sons,
+  Gemini, pas refait par sons_jeu.py), onomatopée HTML `#areuh` accrochée à la bouche (`P.boucheBebe`, `P.areuh`), puis réplique
+  `bebe` 3 fois sur 4. Pas en tribune ni sans 3D. ATTENTION : `P.bouche` existe déjà (ouverture de la bouche de Jean-Mi).
 - Tribune resserrée (même jour, demande du propriétaire : « 20 centimètres, ça suffit ») : `TRIB.pas` = 0,8 d'un joueur au suivant ;
   la longueur des gradins suit le nombre de joueurs (`construireGradins(n)`), un seul rang jusqu'à 3, sinon deux rangs décalés.
 - Compatibilité télé : pas de `inset`, `roundRect`, `?.` ni `??` dans les pages (absents des navigateurs de télé de 2020-2021).

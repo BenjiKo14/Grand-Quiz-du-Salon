@@ -776,6 +776,15 @@ window.Plateau = (function () {
   P.salue = (id, duree) => { if (candidats[id]) candidats[id].salue = temps + (duree || 2); else P.saute(id, duree); };
   P.sauteTous = duree => Object.keys(candidats).concat(Object.keys(tribune)).forEach(id => P.saute(id, duree));
   P.enTribune = id => !!tribune[id];
+  // Le Bébé dit « areuh » : sa bouche s'ouvre et il se trémousse pendant `duree`. P.boucheBebe(id) : où est sa bouche sur la page
+  // ({ x, y } de 0 à 1, k = taille à l'écran), null hors de l'image. L'onomatopée elle-même est en HTML (majBebe, ecran.html).
+  P.areuh = (id, duree) => { const c = candidats[id]; if (c) { c.areuh = temps + duree; c.areuhT0 = temps; } };
+  P.boucheBebe = id => {
+    const c = candidats[id]; if (!P.ok || !actif || !c) return null;
+    c.hd.updateWorldMatrix(true, false); camera.updateMatrixWorld();
+    const p = c.hd.localToWorld(new THREE.Vector3(0, -0.12, 0.36)), d = p.distanceTo(camera.position); p.project(camera);
+    return p.z > 1 || Math.abs(p.x) > 0.97 || Math.abs(p.y) > 0.95 ? null : { x: (p.x + 1) / 2, y: (1 - p.y) / 2, k: 1 / (d * Math.tan(camera.fov * Math.PI / 360)) };
+  };
 
 
   // ───────── remise des prix : podium, médailles, coupe ─────────
@@ -1345,6 +1354,7 @@ window.Plateau = (function () {
     hT.set((o < 0.25 ? 0.1 : -0.02) * calme - c.joie * 0.12, (PD ? 0.25 : 1) * calme * (o < 0.45 ? 0 : o < 0.75 ? -0.6 : 0.45), Math.sin(t * 1.3 + ph) * 0.05 + (saute ? Math.sin(t * 9 + ph) * 0.07 : 0));
     const r = ressort(c.r, hT, dtr, 70, 12); c.hd.rotation.set(r.x, r.y, r.z);
     const v = c.hd.userData.peau.material.uniforms.visage.value; v.x = clignement(t, ph * 0.77); v.y += ((c.joie > 0.35 ? 0.72 + 0.2 * Math.sin(t * 8 + ph) : 0) - v.y) * k; v.z = r.y * 0.012;
+    if (c.areuh > t) { v.y = 0.35 + 0.6 * Math.abs(Math.sin((t - c.areuhT0) * 7)); c.hd.rotation.x = -0.16 + Math.sin((t - c.areuhT0) * 7) * 0.06; c.hd.rotation.y *= 0.3; }   // « areuh ! »
     // bras [x, z, coude] : mains posées sur le pupitre, le long du corps sur le podium, en l'air dans la joie
     const pose = PD ? [[0, -0.16, -0.25], [0, 0.16, -0.25]] : [[-0.62, -0.16, -0.95], [-0.62, 0.16, -0.95]];
     if (c.bebe) { const tape = Math.sin(t * 5.2 + ph) * (Math.sin(t * 0.7 + ph) > 0.35 ? 0.45 : 0.05); pose[0] = [-0.85 + tape, -0.22, -0.35]; pose[1] = [-0.85 + tape, 0.22, -0.35]; }   // par moments, il tape sur ses genoux

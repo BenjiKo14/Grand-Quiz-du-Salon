@@ -122,6 +122,10 @@ def rendu():
     durees['roulement'] = ecrire('roulement', roulement(3.0), -20)
     t = np.arange(int(0.07 * SR)) / SR                    # petit « tic » du tirage au sort
     durees['tic'] = ecrire('tic', mo.stereo(np.sin(2 * np.pi * 1500 * t) * np.exp(-t / 0.012)), -22)
+    # les « areuh » du Bébé viennent de Gemini (pas d'ici) : on garde ceux qui sont dans web/sons/
+    ancien = os.path.join(SORTIE, 'index.json')
+    if os.path.exists(ancien):
+        durees.update({k: v for k, v in json.load(open(ancien, encoding='utf-8')).items() if k.startswith('areuh_')})
     with open(os.path.join(SORTIE, 'index.json'), 'w', encoding='utf-8') as f:
         json.dump(durees, f, indent=1)
     print('%d sons dans %s' % (len(durees), SORTIE))

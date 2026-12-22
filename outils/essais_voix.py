@@ -241,6 +241,7 @@ STYLES_JEU = [
     ('intermede', 'Mock compassion, tender and over the top, like comforting a child, then delighted with his own idea'),
     ('pause', 'Relaxed and friendly, giving one simple instruction, no hurry'),
     ('pesee.pile', 'Amazed and thrilled, shouting with admiration'),
+    ('bebe', 'Melting with tenderness over an adorable baby, soft cooing voice, then a playful showman wink'),
     ('cadeau.coulisse', 'Mock dismay at a crash offstage, comic, then a cheeky shrug'),
     ('cadeau.candidat', 'Startled, wincing at an accident, then laughing it off like a showman'),
     ('cadeau.jeanmi', 'Outraged and comically hurt, clutching his toupee, exaggerated'),

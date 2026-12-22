@@ -378,6 +378,7 @@ const Son = (() => {
     const t = maintenant();
     lire('s:' + n, { volume: Math.min(1, volume == null ? 0.8 : volume), genre: 'effet', avant: () => api.actif && maintenant() - t < RETARD_EFFET })
       .catch(e => { if (e && e.name !== 'Suspendu' && !muets[n]) { muets[n] = 1; console.error('Son : effet illisible', n, (e && e.name) || ''); } });
+    return sons[n];   // sa durée (s)
   };
 
   // Deux petits bruits synthétisés (aucun fichier ne convient dans web/sons/) : « verre » (un cadre qui se brise en
