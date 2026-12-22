@@ -478,7 +478,7 @@ function vueReveal(moi) {
     const nous = res.gagnant === etat.moi.camp, roi = etat.moi.camp === 'roi';
     titre = !res.gagnant ? 'Personne ne marque' : nous ? (roi ? 'La couronne tient ! 👑' : 'L\'équipe gagne ! 🤝') : (roi ? 'La révolte l\'emporte…' : 'Le roi garde la main…');
   }
-  if (type === 'pesee') { const l = res.lignes.find(x => x.id === moi.id) || {}; titre = l.proche ? (l.ecart === 0 ? 'Pile dessus !' : 'Le plus proche !') : l.perd ? 'Le plus loin…' : 'Sauvé·e !'; }
+  if (type === 'pesee') { const l = res.lignes.find(x => x.id === moi.id) || {}; titre = l.proche ? (l.ecart === 0 ? 'Pile dessus !' : 'Le plus proche !') : l.perd ? 'Le plus loin…' : l.precision >= 0.8 ? 'Tout près !' : l.precision >= 0.4 ? 'Pas mal !' : 'Un peu loin…'; }
   if (type === 'tiroir') {   // la bonne réponse, et ce qu'on avait tapé
     const l = res.lignes.find(x => x.id === moi.id) || {};
     titre = l.juste ? 'Trouvé à l\'indice ' + l.indice + ' !' : l.texte ? 'Raté !' : 'Pas de réponse';

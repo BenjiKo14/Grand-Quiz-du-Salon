@@ -5,13 +5,13 @@ Un seul fichier à télécharger, rien à installer, pas besoin d'internet penda
 **Sans rien télécharger :** le jeu existe aussi en ligne, sur https://grand-quiz-du-salon.up.railway.app : créez une salle
 depuis l'ordinateur branché à la télé, les joueurs la rejoignent avec le QR code, en wifi comme en 4G.
 
-**Nouveau dans cette version :** le jeu peut se mettre en **pause** (menu ⚙ de la télé). Le rythme est plus
-soutenu : moins d'attente après les réponses, entre les manches et pendant la remise des prix, où les points s'affichent
-avec chaque nom. Jean-Mi a 85 nouvelles répliques. Les robots prennent leur temps au lieu de répondre juste après vous,
-et « Qui dans le salon ? » demande au moins trois vraies personnes. La jauge de la Pesée glisse en douceur, et le Tiroir
-à indices n'affiche plus les points. La dernière place garde son tableau de licorne ou de chaton jusqu'au bout,
-et si elle finit première… attention à la coupe. Choisissez vos thèmes sur l'accueil, et « Rejouer » relance tout de suite
-une partie. Vos réglages et la liste des questions déjà posées sont gardés.
+**Nouveau dans cette version :** plus de **8 600 questions** au lieu de 1 900, avec 13 nouveaux thèmes (l'espace, les contes,
+la mythologie, les années 80 et 90, les super-héros, la francophonie…) et 128 drapeaux de plus : même en jouant dix fois, on
+retombe rarement sur la même. En ligne aussi, la télé se souvient maintenant des questions déjà posées. **La Pesée** récompense
+tout le monde : le plus proche garde un gros avantage, le plus loin perd toujours des points, et les autres marquent selon leur
+précision. Le plateau 3D est tout neuf, plus doux et plus léger ; les lèvres de Jean-Mi suivent sa voix. Les personnages sont
+plus variés, et l'un d'eux est un bébé assis sur son pupitre (areuh !). Les cartes de thèmes, invisibles sur la télé quand un
+joueur choisissait le thème, sont revenues. Vos réglages et la liste des questions déjà posées sont gardés.
 
 | Ordinateur | Fichier |
 |---|---|

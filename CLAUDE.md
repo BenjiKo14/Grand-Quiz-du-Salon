@@ -255,7 +255,9 @@ Fait et testé en simulation (parties complètes sans erreur, jamais sur de vrai
     - Classement entre deux manches animé (validé par le propriétaire sur une démonstration, vitesse « rapide ») : on part des points
       d'avant la manche, les compteurs montent en 2,5 s et les lignes se doublent (`vueScores`, `T_COMPTE` dans ecran.html).
     - Équilibre voulu : chaque manche compte, la finale ne doit pas tout renverser. Pesée : 150 au plus proche, 300 pile dessus,
-      −50 au plus loin, puis ×2 en finale. Consignes complètes du Menteur à la première question seulement (`annonce.ecrireCourt`).
+      −50 au plus loin, et depuis le 22 décembre 2026 (demande du propriétaire) 10 à 80 pour tous les autres selon leur précision
+      (`precision_pesee`, `PESEE_MILIEU` ; test : `outils/test_pesee.py`), puis ×2 en finale. Simulé : moyenne d'une finale ≈ une
+      manche de QCM ; la finale change le gagnant une fois sur trois (comme avant). Consignes complètes du Menteur à la première question seulement (`annonce.ecrireCourt`).
     - Préréglages de l'accueil : Courte 4 manches × 4 questions, Normale 6 × 5, Longue 8 × 6 (environ 13, 22 et 33 min si on répond
       vite, d'après simulation.py). Les durées citées plus haut dans « État » datent d'avant ces changements.
     - Il confirme : pas de Blender, le plateau actuel lui plaît (« hyper drôle »).

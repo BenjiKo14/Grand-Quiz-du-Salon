@@ -96,7 +96,7 @@ MANCHES = {
                 regle="La première place fait équipe avec la dernière, la deuxième avec l'avant-dernière… "
                       "Même bonne réponse que votre duo, sans vous concerter : des points pour les deux. Même erreur : un petit lot."),
     "pesee": dict(nom="La Pesée", n=4, t=30, t_reveal=16.5,
-                  regle="Estimez un nombre. Le plus proche gagne gros, le plus loin perd des points."),
+                  regle="Estimez un nombre. Le plus proche gagne gros, le plus loin perd des points, les autres marquent selon leur précision."),
 }
 # Déroulé d'une partie : "vote" = les joueurs choisissent parmi 3 manches tirées au sort ;
 # "impose" = le présentateur choisit lui-même (tiré au sort au lancement, pour varier les parties).
@@ -117,6 +117,10 @@ T_THEME = 20             # le dernier choisit le thème du QCM à la carte (le r
 CHRONO_PLACE = 25        # Chronologie express : par élément à sa place quand l'ordre n'est pas entièrement juste
 # Rapidité : points d'une bonne réponse, de la dernière seconde (min) à tout de suite (max). La courbe est au carré :
 # les premières secondes valent beaucoup plus que les suivantes (demande du propriétaire : bien récompenser la vitesse).
+# La Pesée (avant le ×2 de la finale) : le plus proche (le double s'il tombe pile), le plus loin, et entre les deux de
+# PESEE_MILIEU[0] à [1] selon la précision (voir precision_pesee). Équilibre simulé le 22 décembre 2026 : à 80, une finale
+# rapporte en moyenne autant qu'une manche de QCM, et le premier gagne toujours presque le double du mieux placé des autres.
+PESEE_PROCHE, PESEE_PILE, PESEE_LOIN, PESEE_MILIEU = 150, 300, -50, (10, 80)
 POINTS_RAPIDE = {"vf": (20, 180), "plusmoins": (20, 180)}
 POINTS_RAPIDE_DEFAUT = (20, 250)     # QCM, intrus, à la carte, lettre par lettre
 TEXTE_INTRUS = "Trois vont ensemble. Lequel est l'intrus\u00a0?"   # L'Intrus n'a pas de question : ce texte la remplace
@@ -600,6 +604,17 @@ def deja_valide(d):
         return {}
     return {t: [e for e in l[-DEJA_MAX:] if isinstance(e, str) and re.fullmatch(r"[0-9a-f]{10}", e)]
             for t, l in d.items() if t in MANCHES and isinstance(l, list)}
+
+
+def precision_pesee(ecart, brut):
+    """La Pesée : 1 = exact, 0 = très loin, en ligne droite. Un nombre se juge en proportion (se tromper du double = 0) ;
+    une date, à son ancienneté : 20 ans d'écart, c'est beaucoup pour 1998, peu pour 1173 (0 à la moitié de l'âge, 50 ans au moins)."""
+    v = brut["answer"]
+    if not brut.get("unit") and "année" in brut["q"]:
+        echelle = max(50, (time.localtime().tm_year - v) / 2.0)
+    else:
+        echelle = abs(v) or 1
+    return max(0.0, 1 - ecart / float(echelle))
 
 
 ARTICLE_TETE = r"^(?:(?:Le|La|Les|Un|Une|Des|Du)\s+|L['’]\s*)"
@@ -1876,8 +1891,11 @@ class Jeu:
                     l["perd"] = not sans and maxi > mini and l["ecart"] == maxi
             for l in sans:                             # ne pas répondre, c'est être le plus loin
                 l["perd"] = True
-            for l in lignes:
-                gains[l["id"]] = (300 if l["ecart"] == 0 else 150) if l["proche"] else (-50 if l["perd"] else 0)   # doublés en finale
+            bas, haut = PESEE_MILIEU
+            for l in lignes:                           # doublés en finale
+                l["precision"] = None if l["ecart"] is None else round(precision_pesee(l["ecart"], self.q["brut"]), 3)
+                gains[l["id"]] = ((PESEE_PILE if l["ecart"] == 0 else PESEE_PROCHE) if l["proche"] else PESEE_LOIN if l["perd"]
+                                  else bas + (haut - bas) * l["precision"])
             res = {"verite": verite, "lignes": lignes,
                    "t_verite": self.horloge() + T_VERITE / _ACC, "t_verdict": self.horloge() + T_VERDICT / _ACC}
 
