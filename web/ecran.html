@@ -577,14 +577,15 @@ const bebe = { cle: '', t: 0, n: 0, id: null, fin: 0 };
 function areuh(id, duree) {   // les lettres partent de la bouche et grossissent en montant, avec quelques cœurs
   const el = document.getElementById('areuh'), p = P.boucheBebe(id); if (!p) return;
   const mots = ['AREUH !', 'AREUUUH !', 'AREUH ♥'], m = mots[bebe.n % mots.length], sens = p.x > 0.62 ? -1 : 1;
-  const taille = Math.max(0.045, Math.min(0.13, p.k * 0.55)) * innerHeight, lettres = m.split(''), larg = lettres.length * 0.7;
-  let h = '', x = sens > 0 ? 0.25 : -larg - 0.5;
+  const taille = Math.max(0.03, Math.min(0.05, p.k * 0.27)) * Math.min(innerHeight, innerWidth * 0.5625), lettres = m.split(''), larg = lettres.length * 0.7;
+  let h = '', x = sens > 0 ? -larg * 0.35 : -larg * 0.85;   // au-dessus de sa tête (sans cacher les voisins)
+ 
   lettres.forEach((c, i) => {
-    const e = i / (lettres.length - 1), k = 0.75 + 0.5 * (sens > 0 ? e : 1 - e), y = -0.45 - (sens > 0 ? e : 1 - e) * 1.05 - Math.sin(e * Math.PI) * 0.22;
+    const e = i / (lettres.length - 1), k = 0.75 + 0.5 * (sens > 0 ? e : 1 - e), y = -2.1 - (sens > 0 ? e : 1 - e) * 0.6 - Math.sin(e * Math.PI) * 0.22;
     if (c !== ' ') h += '<span style="--t:translate(' + x.toFixed(2) + 'em,' + y.toFixed(2) + 'em) scale(' + k.toFixed(2) + ') rotate(' + (-10 * sens + (i % 2 ? 5 : -4)) + 'deg);animation-delay:' + ((sens > 0 ? i : lettres.length - 1 - i) * 0.07).toFixed(2) + 's"><b>' + c + '</b></span>';
     x += c === ' ' ? 0.3 : 0.7 * k;
   });
-  for (let i = 0; i < 3; i++) h += '<span class="coeur" style="font-size:.5em;--t:translate(' + ((i - 1) * 1.5 + 0.2 * sens).toFixed(2) + 'em,' + (-3.2 - i % 2) + 'em) scale(1);animation-delay:' + (0.35 + i * 0.22) + 's">♥</span>';
+  for (let i = 0; i < 3; i++) h += '<span class="coeur" style="font-size:.5em;--t:translate(' + ((i - 1) * 1.5 + 0.2 * sens).toFixed(2) + 'em,' + (-3.6 - i % 2) + 'em) scale(1);animation-delay:' + (0.35 + i * 0.22) + 's">♥</span>';
   el.className = 'vu'; el.style.fontSize = taille + 'px'; el.innerHTML = h;
   bebe.id = id; bebe.fin = performance.now() + (duree + 0.9) * 1000;
   suivreBebe();
