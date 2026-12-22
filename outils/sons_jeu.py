@@ -120,6 +120,7 @@ def rendu():
     durees['ding'] = ecrire('ding', mo.ding(), -24)
     durees['bonne'] = ecrire('bonne', cloche([523.25, 659.25, 783.99, 1046.5]), -22)
     durees['roulement'] = ecrire('roulement', roulement(3.0), -20)
+    durees['cymbale'] = ecrire('cymbale', roulement(3.0)[int(2.99 * SR):], -20)   # la fin du roulement, seule (remise des prix)
     t = np.arange(int(0.07 * SR)) / SR                    # petit « tic » du tirage au sort
     durees['tic'] = ecrire('tic', mo.stereo(np.sin(2 * np.pi * 1500 * t) * np.exp(-t / 0.012)), -22)
     # les « areuh » du Bébé viennent de Gemini (pas d'ici) : on garde ceux qui sont dans web/sons/

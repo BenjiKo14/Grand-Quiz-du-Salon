@@ -500,6 +500,7 @@ window.Plateau = (function () {
     else if (parle) hC.set(G[0] + Math.sin(t * 3.1) * 0.04, G[1] + Math.sin(t * 4.3) * 0.05, G[2]);
     else hC.set(0.86, 1.38 + souffle * 0.015, 0.16);
     bouge(L, hC, dt, dur, am, PLI_L, 0.42, 0.44);
+    hC.set(-1, 0, 0).applyQuaternion(L.bas.quaternion).applyQuaternion(L.haut.quaternion); L.main.rotation.y = Math.PI * ease(hC.x / 0.45);   // le pouce vers la tête, même la main levée
     // le micro reste dans la main, tourné vers la bouche
     hostParts.mic.position.copy(hostParts.armMic.r.p).add(iC.set(0.04, 0.06, 0.03)); hostParts.mic.rotation.set(-0.35, 0, -0.18);
     if (fonduHote.op > 0.5) ombre(host.position.x, 0, host.position.z + 0.05, 1.7, 1.25);
@@ -747,7 +748,7 @@ window.Plateau = (function () {
           const piv = bebe ? os(sg * 0.26, 1.47, 0.05, guy) : os(sg * 0.4, 1.38, 0.05, guy); if (bebe) piv.scale.setScalar(0.62); const av = os(0, -0.27, 0, piv);
           mesh(geoAcc('bras'), toon(col, { brille: 0.12 }), 0, 0, 0, piv); mesh(geoAcc('avantBras'), toon(col, { brille: 0.12 }), 0, 0, 0, av);
           mesh(geoAcc('poignet'), toon(clair), 0, -0.17, 0, av); mesh(geoAcc('main'), toon(tn.peau), 0, -0.26, 0, av); mesh(geoAcc('pouce'), toon(tn.peau), -sg * 0.085, -0.22, 0.04, av).rotation.z = -sg * 0.7;
-          piv.userData.coude = av;
+          av.rotation.order = 'XZY'; piv.userData.coude = av;   // y = la main pivote autour du bras (voir pouce())
           return piv;
         });
         visage(hd, 1, 1, tn);
@@ -977,7 +978,10 @@ window.Plateau = (function () {
     return r;
   }
 
-  const droit = b => b.userData.coude.rotation.set(0, 0, 0);   // le bras tendu (coupe, tableau)
+  // Bras baissé, le pouce est du côté du corps ; bras levé, la main pivote d'un demi-tour pour que le pouce reste vers la TÊTE
+  // (demande du propriétaire). z : l'angle du bras sur le côté. Même règle pour Jean-Mi (animerHote).
+  const pouce = z => Math.PI * ease(-Math.cos(z) / 0.45);
+  const droit = b => b.userData.coude.rotation.set(0, pouce(b.rotation.z), 0);   // le bras tendu (coupe, tableau)
   function animerPodium(t) {
     if (!PD) return;
     const k = ease((reel - PD.t0) / 0.6);                 // le podium sort du sol
@@ -1003,7 +1007,7 @@ window.Plateau = (function () {
     // Le candidat tend le bras, reçoit la coupe, puis la brandit (ses bras : priorité sur le salut et les sauts).
     const th = 0.35 + a * 1.1 + b * 1.4 + (b >= 1 ? Math.sin(t * 5) * 0.07 : 0);
     c.bras[1].rotation.set(0, 0, th); droit(c.bras[1]);
-    if (b > 0) droit(c.bras[0]); if (b > 0) c.bras[0].rotation.z = -0.35 - b * (2.2 + Math.sin(t * 9) * 0.25);
+    if (b > 0) { c.bras[0].rotation.z = -0.35 - b * (2.2 + Math.sin(t * 9) * 0.25); droit(c.bras[0]); }
     const main = c.bebe ? vTmp.set(0.4 + 0.33 * Math.sin(th), 1.47 - 0.33 * Math.cos(th), 0.05) : vTmp.set(0.42 + 0.52 * Math.sin(th), 1.4 - 0.52 * Math.cos(th), 0.05);
     const S = 1.2;
     if (tc < 3.0) {
@@ -1152,7 +1156,7 @@ window.Plateau = (function () {
     const q = CAD.p, bras = c.bras[0];
     bras.rotation.set(q[0], 0, q[1]); bras.updateMatrix(); droit(bras);
     const main = vTmp.set(0, -0.55, 0).applyMatrix4(bras.matrix);
-    if (nom === 'calin') { droit(c.bras[1]); c.bras[1].rotation.set(-1.45, 0, -0.95); c.guy.rotation.z = Math.sin(t * 4) * 0.06; }   // les deux bras, et il se balance
+    if (nom === 'calin') { c.bras[1].rotation.set(-1.45, 0, -0.95); droit(c.bras[1]); c.guy.rotation.z = Math.sin(t * 4) * 0.06; }   // les deux bras, et il se balance
     return { pos: main.add(vTmp2.set(q[2], q[3], q[4])), rot: eTmp.set(q[5], 0, q[6]) };
   }
   function rattacher(g, parent, op) { if (g.parent !== parent) { parent.add(g); opacite(g, op); } }
@@ -1362,7 +1366,7 @@ window.Plateau = (function () {
     if (gagnant) { pose[0] = [0, -2.55 - lev, -0.2]; pose[1] = [0, 2.55 + lev, -0.2]; }
     else if (saute) { if (c.n % 3 === 2) { pose[0] = [-1.9 + Math.sin(t * 13) * 0.5, -0.25, -1.5]; pose[1] = [-1.9 - Math.sin(t * 13) * 0.5, 0.25, -1.5]; } else { pose[0] = [0, -2.6 - lev, -0.35]; pose[1] = [0, 2.6 - lev, -0.35]; } }
     else if (salut || fete) { pose[1] = [0, 2.35 + Math.sin(t * 8.5 + ph) * 0.2, 0]; pose[1][3] = Math.sin(t * 8.5 + ph - 0.9) * 0.5; }   // l'avant-bras suit le bras avec du retard
-    c.bras.forEach((b, i) => { const a = c.ang[i], p = pose[i]; a[0] += (p[0] - a[0]) * k; a[1] += (p[1] - a[1]) * k; a[2] += (p[2] - a[2]) * k; a[3] = (a[3] || 0) + ((p[3] || 0) - (a[3] || 0)) * k; b.rotation.set(a[0], 0, a[1]); b.userData.coude.rotation.set(a[2], 0, a[3]); });
+    c.bras.forEach((b, i) => { const a = c.ang[i], p = pose[i]; a[0] += (p[0] - a[0]) * k; a[1] += (p[1] - a[1]) * k; a[2] += (p[2] - a[2]) * k; a[3] = (a[3] || 0) + ((p[3] || 0) - (a[3] || 0)) * k; b.rotation.set(a[0], 0, a[1]); b.userData.coude.rotation.set(a[2], pouce(a[1]), a[3]); });
     // son ombre
     if (c.op > 0.5) { const p = c.g.position; if (!PD) { ombre(p.x, 0, p.z, 2.3, 1.9); } else ombre(p.x, c.mv ? 0 : c.hPod || 0, p.z - 0.75, 1.15 - y * 0.6, 0.95 - y * 0.5); }
   }

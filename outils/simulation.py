@@ -251,8 +251,8 @@ def partie(n_joueurs, manches, questions, banques, robots=()):
     x, n = e["prix"], len(jeu.joueurs)
     assert [len(g["ids"]) for g in x["etapes"]] == ([n - 3] if n > 3 else []) + [1] * min(n, 3), x["etapes"]
     assert [i for g in x["etapes"] for i in g["ids"]] == x["ordre"] and x["etapes"][-1]["rangs"] == [1]
-    assert all(g["debut"] < g["roulement"] < g["revele"] for g in x["etapes"]) and x["etapes"][-1]["revele"] < x["classement"]
-    assert all(g["debut"] < g["roulement"] < g["revele"] for g in x["etapes"]) and x["etapes"][-1]["revele"] < x["classement"]
+    assert all(g["debut"] < g["roulement"] <= g["revele"] for g in x["etapes"]) and x["etapes"][-1]["revele"] < x["classement"]
+    assert all(g["debut"] < g["roulement"] <= g["revele"] for g in x["etapes"]) and x["etapes"][-1]["revele"] < x["classement"]
     if n > server.PALIER_SALON:                # soirée : la file d'attente du podium = les 6 premiers, rangés par id (rien n'est révélé)
         assert e["scene"] == sorted(jeu.classement()[:server.SUR_SCENE]), e["scene"]
     trophees = [x["id"] for x in e["trophees"]["liste"]]

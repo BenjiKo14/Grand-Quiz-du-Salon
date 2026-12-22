@@ -284,7 +284,8 @@ def voix_tiree(cle, defaut, choix):
 P_LANCER = {"coulisse": 0.5, "candidat": 0.35, "jeanmi": 0.15}   # le premier jette son tableau : où il atterrit
 T_LANCER = 5.5             # de la fin de la médaille d'or à l'impact du tableau (~4,7 s), plus une marge
 
-T_ROULEMENT = 3.0          # remise des prix : roulement de tambour avant chaque nom (la cymbale tombe vers 3 s)
+T_ROULEMENT = 0.0          # remise des prix : le nom tombe DÈS la fin de l'annonce (demande du propriétaire : plus de tambour
+                           # de 3 s, c'était un blanc) ; la télé joue un coup de cymbale en même temps
 T_CLASSEMENT_PRIX = 6.0    # remise des prix : temps laissé pour lire le classement final (sans le son)
 T_LIRE_CLASSEMENT = 3.0    # … et après la fin de « Voici le classement final » (voix_finie)
 
@@ -789,6 +790,8 @@ class Jeu:
         return [self._etapes_prix(list(range(n)))[2]]
 
     def regler(self, d, sauver=True):
+        if self.phase_courante() != "lobby" and set(d) == {"explications"}:
+            return self._regler_regles(bool(d["explications"]), sauver)
         if self.phase_courante() != "lobby":
             return "On ne change pas les règles en pleine émission !"
         try:
@@ -809,12 +812,29 @@ class Jeu:
                        "explications": bool(d.get("explications", self.config.get("explications", True))),
                        "themes_off": off}
         self.plan = self._plan()
+        self._sauver_config(sauver)
+        return None
+
+    def _regler_regles(self, lire, sauver=True):
+        """« Jean-Mi lit les règles », le seul réglage qui change en cours de partie (menu ⚙ de la télé). Pendant la présentation
+        d'une manche : décoché, elle se termine sans la règle (la télé coupe la voix et envoie voix_finie) ; recoché, on
+        laisse de nouveau le temps de la lire."""
+        if lire == bool(self.config.get("explications", True)):
+            return None
+        self.config = dict(self.config, explications=lire)
+        if self.phase == "intro":
+            vote = self.vote if self.vote and self.vote.get("choisi") == self.type else None
+            fin = ((vote or {}).get("t_intro") or self.debut) + self._t_intro(self.type, self.impose) / _ACC
+            self.fin = max(self.fin, fin) if lire else min(self.fin, max(fin, self.horloge() + APRES_VOIX / _ACC))
+        self._sauver_config(sauver)
+        return None
+
+    def _sauver_config(self, sauver=True):
         if sauver and self.memoire:
             try:
                 FICHIER_CONFIG.write_text(json.dumps(self.config), encoding="utf-8")
             except OSError:
                 pass
-        return None
 
     def phase_courante(self):
         return getattr(self, "phase", "lobby")

@@ -236,7 +236,7 @@ Fait et testé en simulation (parties complètes sans erreur, jamais sur de vrai
     - Remise des prix à suspense (20 décembre 2026, demande du propriétaire : « on voit directement ») : tout le monde attend en
       rang devant le podium (`P.podium(ids, true)`, ordre des pupitres), pas de points sur les plaques ni sur les téléphones avant
       d'être révélé. Étapes calculées par `_etapes_prix` (server.py) : places 4+ ensemble à 5-6 joueurs (`prix.annonce.pied`,
-      `prix.pied.<n>`), sinon une par une ; chaque étape = annonce `prix.annonce.<place>`, roulement de tambour 3 s (`T_ROULEMENT`),
+      `prix.pied.<n>`), sinon une par une ; chaque étape = annonce `prix.annonce.<place>`, puis le nom TOUT DE SUITE (`T_ROULEMENT` = 0 depuis le 22 décembre, demande du propriétaire : les 3 s de tambour étaient un blanc ; un coup de cymbale à la place),
       nom révélé, le candidat rejoint sa place en sautillant (`P.monter`, `P.arrive`), médaille `prix.<place>` ; puis la coupe, puis
       le classement final avec les points (`prix.classement`). Testé à 3 et 6 joueurs dans Chromium headless (captures), pas en vrai.
     - Classement entre deux manches animé (validé par le propriétaire sur une démonstration, vitesse « rapide ») : on part des points
@@ -484,6 +484,10 @@ Demande du propriétaire : 3D et animations un peu meilleures, bouche de Jean-Mi
   pause entre deux manches et à l'écran final seulement (jamais pendant une question ni par-dessus Jean-Mi) : son `areuh_N` (web/sons,
   Gemini, pas refait par sons_jeu.py), onomatopée HTML `#areuh` accrochée à la bouche (`P.boucheBebe`, `P.areuh`), puis réplique
   `bebe` 3 fois sur 4. Pas en tribune ni sans 3D. ATTENTION : `P.bouche` existe déjà (ouverture de la bouche de Jean-Mi).
+- Pouces (demande du propriétaire) : main baissée, pouce côté corps ; main levée, pouce vers la TÊTE. `pouce(z)` fait pivoter la main
+  autour du bras (candidats, `droit`), même règle dans `animerHote` pour Jean-Mi.
+- « Jean-Mi lit les règles » se change en cours de partie (menu ⚙, `/api/config {explications}` seul → `_regler_regles`) : décoché
+  pendant une règle, `Son.taire('regle.')` puis voix_finie, on passe à la suite. Test : `outils/test_regles.py`.
 - Tribune resserrée (même jour, demande du propriétaire : « 20 centimètres, ça suffit ») : `TRIB.pas` = 0,8 d'un joueur au suivant ;
   la longueur des gradins suit le nombre de joueurs (`construireGradins(n)`), un seul rang jusqu'à 3, sinon deux rangs décalés.
 - Compatibilité télé : pas de `inset`, `roundRect`, `?.` ni `??` dans les pages (absents des navigateurs de télé de 2020-2021).

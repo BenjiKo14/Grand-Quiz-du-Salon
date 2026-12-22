@@ -471,6 +471,12 @@ const Son = (() => {
   // Pause du jeu : la réplique en cours et la file sont mises de côté, puis redites à la reprise (depuis le début de la
   // phrase) si leur écran est toujours là ; sinon un blanc jusqu'à la fin prévue de l'écran (voix_finie jamais envoyée).
   let gelees = [];
+  // Fait taire les répliques dont la clé commence par « prefixe » : celle en cours, celles qui attendent, celles mises de côté par la pause.
+  api.taire = prefixe => {
+    const garde = r => r.cle.indexOf(prefixe) !== 0;
+    attente = attente.filter(garde); gelees = gelees.filter(garde);
+    if (enCours && !garde(enCours.req)) { couper(); finVoix = maintenant(); }
+  };
   api.figer = oui => {
     api.sourdine(oui);
     if (oui) { gelees = (enCours ? [enCours.req] : []).concat(attente); attente = []; couper(); }
