@@ -118,9 +118,11 @@ CHRONO_PLACE = 25        # Chronologie express : par élément à sa place quand
 # Rapidité : points d'une bonne réponse, de la dernière seconde (min) à tout de suite (max). La courbe est au carré :
 # les premières secondes valent beaucoup plus que les suivantes (demande du propriétaire : bien récompenser la vitesse).
 # La Pesée, règles du propriétaire (22 décembre 2026), AVANT le ×2 de la finale : le plus proche 150 (300 s'il tombe pile) ;
-# un quart des joueurs, les plus loin, perd 50 (n_perdants) ; tous les autres : leur précision (precision_pesee) × 100.
-# Simulé de 3 à 20 joueurs : une finale rapporte en moyenne autant qu'une manche de QCM ; à 125 au lieu de 100, un peu trop.
-PESEE_PROCHE, PESEE_PILE, PESEE_LOIN, PESEE_PRECISION = 150, 300, -50, 100
+# un tiers des joueurs, les plus loin, perd des points (pertes_pesee) ; les autres gagnent leur précision (precision_pesee) × 100.
+# Simulé de 3 à 20 joueurs : une finale rapporte en moyenne autant qu'une manche de QCM.
+PESEE_PROCHE, PESEE_PILE, PESEE_PRECISION = 150, 300, 100
+PESEE_TARIFS = (25, 75)              # du moins loin des perdants au dernier ; un seul perdant : le tarif du dernier
+PESEE_PAS = 5                        # arrondi des pertes, et écart minimum entre deux places (10 une fois doublé)
 POINTS_RAPIDE = {"vf": (20, 180), "plusmoins": (20, 180)}
 POINTS_RAPIDE_DEFAUT = (20, 250)     # QCM, intrus, à la carte, lettre par lettre
 TEXTE_INTRUS = "Trois vont ensemble. Lequel est l'intrus\u00a0?"   # L'Intrus n'a pas de question : ce texte la remplace
@@ -606,9 +608,29 @@ def deja_valide(d):
             for t, l in d.items() if t in MANCHES and isinstance(l, list)}
 
 
-def n_perdants(n):
-    """La Pesée : combien de joueurs perdent des points (un quart, au moins un : 1 à 4 joueurs, 2 à 8, 5 à 20)."""
-    return max(1, n // 4)
+def pertes_pesee(lignes):
+    """La Pesée : {joueur: points perdus}. Un tiers des joueurs perd (n_defis), les plus loin. La place donne un tarif
+    (PESEE_TARIFS, à pas égaux), dont on perd la part manquée : tarif × (1 − précision). Le dernier perd toujours plus que
+    l'avant-dernier. Sans réponse : le tarif du dernier en entier, et ces places de perdants sont prises d'abord.
+    Ex æquo : la même perte ; s'ils sont trop nombreux, ils sont tous épargnés, sauf s'ils sont les seuls derniers."""
+    k, (bas, haut) = n_defis(len(lignes)), PESEE_TARIFS
+    tarifs = [haut] if k == 1 else [bas + (haut - bas) * i / (k - 1.0) for i in range(k)]
+    muets = [l for l in lignes if l["ecart"] is None]
+    avec = [l for l in lignes if l["ecart"] is not None]
+    ecarts = sorted({l["ecart"] for l in avec}, reverse=True)
+    reste, groupes = k - len(muets), []
+    for e in ecarts[:-1]:                              # du plus loin au moins loin ; jamais le plus proche
+        g = [l for l in avec if l["ecart"] == e]
+        if len(g) > reste and (muets or groupes):
+            break
+        places = tarifs[max(0, reste - len(g)):reste]
+        groupes.append((g, sum(places) / float(len(places))))
+        reste -= len(g)
+    perdu, avant = {l["id"]: haut for l in muets}, 0
+    for g, tarif in reversed(groupes):
+        avant = max(avant + PESEE_PAS, int(tarif * (1 - g[0]["precision"]) / PESEE_PAS + 0.5) * PESEE_PAS)
+        perdu.update((l["id"], avant) for l in g)
+    return perdu
 
 
 def precision_pesee(ecart, brut):
@@ -1887,28 +1909,15 @@ class Jeu:
             lignes = [{"id": j["id"], "reponse": j["reponse"],
                        "ecart": None if j["reponse"] is None else abs(j["reponse"] - verite),
                        "proche": False, "perd": False} for j in js]
-            avec = [l for l in lignes if l["ecart"] is not None]
-            sans = [l for l in lignes if l["ecart"] is None]
-            if avec:
-                ecarts = sorted({l["ecart"] for l in avec}, reverse=True)
-                for l in avec:
-                    l["proche"] = l["ecart"] == ecarts[-1]
-                # Ne pas répondre, c'est être le plus loin : ces places-là sont prises d'abord. Puis les plus loin, un écart
-                # après l'autre ; des ex æquo de trop sont tous épargnés, sauf s'ils sont les seuls derniers.
-                reste = n_perdants(len(lignes)) - len(sans)
-                for e in ecarts[:-1]:
-                    groupe = [l for l in avec if l["ecart"] == e]
-                    if len(groupe) > reste and (sans or e != ecarts[0]):
-                        break
-                    for l in groupe:
-                        l["perd"] = True
-                    reste -= len(groupe)
-            for l in sans:
-                l["perd"] = True
-            for l in lignes:                           # doublés en finale
+            mini = min((l["ecart"] for l in lignes if l["ecart"] is not None), default=None)
+            for l in lignes:
                 l["precision"] = None if l["ecart"] is None else round(precision_pesee(l["ecart"], self.q["brut"]), 3)
-                gains[l["id"]] = ((PESEE_PILE if l["ecart"] == 0 else PESEE_PROCHE) if l["proche"] else PESEE_LOIN if l["perd"]
-                                  else PESEE_PRECISION * l["precision"])
+                l["proche"] = l["ecart"] is not None and l["ecart"] == mini
+            perdu = pertes_pesee(lignes)
+            for l in lignes:                           # doublés en finale
+                l["perd"] = l["id"] in perdu
+                gains[l["id"]] = ((PESEE_PILE if l["ecart"] == 0 else PESEE_PROCHE) if l["proche"]
+                                  else -perdu[l["id"]] if l["perd"] else PESEE_PRECISION * l["precision"])
             res = {"verite": verite, "lignes": lignes,
                    "t_verite": self.horloge() + T_VERITE / _ACC, "t_verdict": self.horloge() + T_VERDICT / _ACC}
 

@@ -8,8 +8,8 @@ depuis l'ordinateur branché à la télé, les joueurs la rejoignent avec le QR 
 **Nouveau dans cette version :** plus de **8 600 questions** au lieu de 1 900, avec 13 nouveaux thèmes (l'espace, les contes,
 la mythologie, les années 80 et 90, les super-héros, la francophonie…) et 128 drapeaux de plus : même en jouant dix fois, on
 retombe rarement sur la même. En ligne aussi, la télé se souvient maintenant des questions déjà posées. **La Pesée** récompense
-selon la précision : le plus proche garde un gros avantage, un quart des joueurs (les plus loin) perd des points, et tous les
-autres marquent en proportion. Le plateau 3D est tout neuf, plus doux et plus léger ; les lèvres de Jean-Mi suivent sa voix. Les personnages sont
+selon la précision : le plus proche garde un gros avantage, plus on est loin, plus ça coûte, et le reste
+marque en proportion. Le plateau 3D est tout neuf, plus doux et plus léger ; les lèvres de Jean-Mi suivent sa voix. Les personnages sont
 plus variés, et l'un d'eux est un bébé assis sur son pupitre (areuh !). Les cartes de thèmes, invisibles sur la télé quand un
 joueur choisissait le thème, sont revenues. Vos réglages et la liste des questions déjà posées sont gardés.
 

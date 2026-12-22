@@ -255,9 +255,10 @@ Fait et testé en simulation (parties complètes sans erreur, jamais sur de vrai
     - Classement entre deux manches animé (validé par le propriétaire sur une démonstration, vitesse « rapide ») : on part des points
       d'avant la manche, les compteurs montent en 2,5 s et les lignes se doublent (`vueScores`, `T_COMPTE` dans ecran.html).
     - Équilibre voulu : chaque manche compte, la finale ne doit pas tout renverser. Pesée : 150 au plus proche, 300 pile dessus,
-      et depuis le 22 décembre 2026 (règles du propriétaire) : −50 au quart des joueurs les plus loin (`n_perdants`), précision × 100
-      pour tous les autres (`precision_pesee`, `PESEE_PRECISION`, affichée sur le téléphone ; test : `outils/test_pesee.py`), puis ×2
-      en finale. Simulé de 3 à 20 joueurs : moyenne d'une finale ≈ une manche de QCM ; elle change le gagnant une fois sur trois. Consignes complètes du Menteur à la première question seulement (`annonce.ecrireCourt`).
+      et depuis le 22 décembre 2026 (règles du propriétaire) : un tiers des joueurs perd (`pertes_pesee`) : la
+      place donne un tarif (25 à 75), on en perd la part manquée (1 − précision), le dernier toujours plus que l'avant-dernier
+      (mélange fixe + pourcentage choisi après simulation par un agent) ; précision × 100 pour tous les autres (`precision_pesee`, `PESEE_PRECISION`,
+      affichée sur le téléphone ; test : `outils/test_pesee.py`), puis ×2 en finale (tarifs à 9 : 50, 100, 150). Simulé de 3 à 20 joueurs : moyenne d'une finale ≈ une manche de QCM ; elle change le gagnant une fois sur trois. Consignes complètes du Menteur à la première question seulement (`annonce.ecrireCourt`).
     - Préréglages de l'accueil : Courte 4 manches × 4 questions, Normale 6 × 5, Longue 8 × 6 (environ 13, 22 et 33 min si on répond
       vite, d'après simulation.py). Les durées citées plus haut dans « État » datent d'avant ces changements.
     - Il confirme : pas de Blender, le plateau actuel lui plaît (« hyper drôle »).

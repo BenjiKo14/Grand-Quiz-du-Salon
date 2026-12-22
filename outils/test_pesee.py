@@ -1,8 +1,9 @@
 """Vérifie les points de La Pesée (22 décembre 2026).
 
 Usage : python3 outils/test_pesee.py
-Règles : le plus proche gagne 150 (300 pile dessus), un quart des joueurs (les plus loin) perd 50, tous les autres gagnent
-leur précision × 100 ; un meilleur écart ne rapporte jamais moins ; sans réponse = le plus loin ; le tout doublé en finale.
+Règles (doublées en finale) : le plus proche gagne 150 (300 pile dessus) ; un tiers des joueurs, les plus loin, perd un tarif
+de 25 à 75 selon sa place, multiplié par la part manquée (1 - précision), le dernier toujours plus que l'avant-dernier ; les
+autres gagnent leur précision × 100 ; sans réponse = le plus loin, tarif entier.
 """
 import io
 import os
@@ -36,20 +37,21 @@ def gains(brut, reponses, mult=1):
 
 def main():
     tour = {"q": "Quelle est la hauteur de la tour Eiffel ?", "answer": 330, "unit": "m"}
-    assert gains(tour, [320, 300, 200, 90]) == [150, 90, 60, -50]
-    assert gains(tour, [330, 329, 900, 5000]) == [300, 100, 0, -50], "pile = 300, plus du double = 0"
-    assert gains(tour, [320, 300, 200, 90], 2) == [300, 180, 120, -100], "doublés en finale"
-    assert gains(tour, [300, 100]) == [150, -50], "à deux : un premier, un dernier"
-    assert gains(tour, [320, 340, 200]) == [150, 150, -50], "ex æquo"
-    assert gains(tour, [320, 100, None]) == [150, 30, -50], "sans réponse = le plus loin"
-    huit = [330 - 10 * k for k in range(1, 9)]
-    assert gains(tour, huit) == [150, 90, 90, 90, 80, 80, -50, -50], "à 8 joueurs, deux perdent"
-    assert gains(tour, huit[:7] + [None]) == [150, 90, 90, 90, 80, 80, -50, -50], "un muet prend une des deux places"
-    assert gains(tour, huit[:5] + [None] * 3)[4:] == [80, -50, -50, -50], "tous les muets perdent, personne d'autre"
-    assert gains(tour, [320] + [300] * 3 + [200] * 3 + [100]) == [150, 90, 90, 90, 60, 60, 60, -50], "ex æquo de trop : épargnés"
-    assert gains(tour, [320] + [100] * 3) == [150, -50, -50, -50], "derniers ex æquo : tous"
-    assert [server.n_perdants(n) for n in (2, 4, 7, 8, 10, 12, 20)] == [1, 1, 1, 2, 2, 3, 5]
-    assert gains(tour, [None, None]) == [-50, -50] and gains(tour, [300, 300]) == [150, 150]
+    seine = {"q": "Quelle est la longueur de la Seine ?", "answer": 777, "unit": "km"}
+    neuf = [760, 800, 700, 900, 600, 500, 1100, 1200, 1500]
+    assert gains(seine, neuf, 2) == [300, 190, 180, 170, 150, 130, -20, -50, -140], "à 9, trois perdent"
+    assert gains(tour, [330, 329, 900, 5000], 2) == [600, 200, 0, -150], "pile = 600, plus du double = 0 %"
+    assert gains(tour, [320, 300, 200, 90], 2) == [300, 180, 120, -110], "à 4, un seul perd"
+    assert gains(tour, [300, 100], 2) == [300, -100], "à deux : un premier, un dernier"
+    assert gains(tour, [329, 328, 327, 326, 325, 324, 323, 322, 321], 2)[6:] == [-10, -20, -30], "tous très proches : presque rien"
+    assert gains(tour, [900, 5000, 6000, 7000, 8000, 9000, 10000, 11000, 12000], 2)[6:] == [-50, -100, -150], "tous très loin"
+    assert gains(tour, [320, 340, 200], 2)[:2] == [300, 300], "premiers ex æquo"
+    assert gains(seine, neuf[:8] + [None], 2)[5:] == [130, -20, -50, -150], "un muet prend la dernière place"
+    assert gains(seine, neuf[:5] + [None] * 4, 2)[4:] == [150] + [-150] * 4, "tous les muets perdent, personne d'autre"
+    assert gains(seine, neuf[:7] + [1500, 1500], 2)[6:] == [-20, -120, -120], "derniers ex æquo : la moyenne de leurs tarifs"
+    assert gains(tour, [320] + [300] * 4 + [200] * 3 + [100], 2)[4:] == [180, 120, 120, 120, -100], "ex æquo de trop : épargnés"
+    assert len(set(gains(tour, [320] + [100] * 3)[1:])) == 1 and gains(tour, [320] + [100] * 3)[1] < 0, "derniers ex æquo : tous"
+    assert gains(tour, [None, None], 2) == [-150, -150] and gains(tour, [300, 300], 2) == [300, 300]
     print("1. barème : ok")
 
     recente = {"q": "En quelle année la France a-t-elle gagné sa première Coupe du monde ?", "answer": 1998, "unit": ""}
@@ -59,15 +61,17 @@ def main():
     print("2. dates jugées à leur ancienneté : ok (20 ans d'écart : 1998 -> %d %%, 1173 -> %d %%)" % (100 * r, 100 * a))
 
     h = random.Random(4)
-    for _ in range(400):
-        q = h.choice(BANQUES["pesee"])
-        reps = [round(q["answer"] * h.uniform(0, 2.5), 1) for _ in range(h.randint(2, 8))]
-        g = gains(q, reps)
-        rang = sorted(zip([abs(x - q["answer"]) for x in reps], g))
-        assert all(x[1] >= y[1] for x, y in zip(rang, rang[1:])), (q, reps, g)
-        mieux = [x for x in g if x not in (150, 300, -50)]
-        assert rang[0][1] >= 150 and all(0 <= x <= 100 for x in mieux), (q, reps, g)
-    print("3. 400 questions tirées de la banque : plus près = jamais moins de points, le premier loin devant : ok")
+    for _ in range(600):
+        q, n = h.choice(BANQUES["pesee"]), h.randint(2, 20)
+        reps = [None if h.random() < 0.04 else round(q["answer"] * h.uniform(0, 2.5), 1) for _ in range(n)]
+        g = gains(q, reps, 2)
+        rang = sorted((abs(x - q["answer"]), y) for x, y in zip(reps, g) if x is not None)
+        assert all(a[1] >= b[1] and (a[1] > b[1] or a[0] == b[0] or a[1] >= 0) for a, b in zip(rang, rang[1:])), (q, reps, g)
+        assert not rang or rang[0][1] >= 300, (q, reps, g)
+        assert all(x == -150 for x, r in zip(g, reps) if r is None) and all(-150 <= x <= 200 or x in (300, 600) for x in g)
+        if len(set(reps)) == n and None not in reps and len({a for a, _ in rang}) == n:
+            assert sum(x < 0 for x in g) == server.n_defis(n), (q, reps, g)
+    print("3. 600 questions tirées de la banque : plus près = jamais moins de points, un tiers perd, le dernier toujours le plus : ok")
 
 
 if __name__ == "__main__":
