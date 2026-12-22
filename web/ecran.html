@@ -1565,8 +1565,8 @@ function lancerCoupe(v) {
   // Le tableau jeté (si le gagnant l'avait) : il retombe à retard + 3,1 s (plateau.js : T_JET + T_VOL) et Jean-Mi réagit
   // à l'instant même, en se coupant la parole (cadeau.* : priorité 4). Le classement attend la fin de sa réaction.
   // Fin de l'animation (plateau.js) : couronne posée à 4,1 s ; après un lancer, l'impact à 3,1 s puis la suite (tableau en
-  // coulisse, candidat K.-O. par terre, Jean-Mi à terre puis relevé). Le classement arrive à ce moment-là, sans attendre.
-  const FIN_GAG = { coulisse: 1.0, candidat: 2.2, jeanmi: 3.4 };
+  // coulisse, candidat K.-O. par terre, moumoute de Jean-Mi par terre). Le classement arrive à ce moment-là, sans attendre.
+  const FIN_GAG = { coulisse: 1.0, candidat: 2.2, jeanmi: 1.6 };
   vuePrix.coupe = 2; vuePrix.finCoupe = performance.now() + ((CALAGE_COUPE[v] || 0) + (lancer ? 3.1 + (FIN_GAG[lancer.issue] || 2) : 4.4)) * 1000;
   vuePrix.tImpact = performance.now() + ((CALAGE_COUPE[v] || 0) + 3.1) * 1000;   // sans 3D, le gag s'entend à ce moment-là
   if (!j1 || !P.podium || !avec3D) return;

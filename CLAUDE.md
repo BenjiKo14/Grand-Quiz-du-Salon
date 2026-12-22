@@ -153,7 +153,7 @@ questions par manche), options `--sans-navigateur --sans-memoire --sans-stats`.
     TOUT DE SUITE : priorité 4 (son.js : coupe toujours la parole, ici la fin de `prix.coupe`), demande du propriétaire
     (« il réagit 5 s après »). Le candidat assommé tombe à la renverse (demandé : en arrière) et reste par terre, étoiles
     comprises, jusqu'à `rangerTableau` (P.podium(null)). Jean-Mi touché reste DEBOUT (le propriétaire a essayé la chute et
-    préfère sans) : seule sa moumoute s'envole puis revient. Minutage serveur : T_LANCER (5,5 s après la médaille
+    préfère sans) : sa moumoute s'envole et RESTE par terre (il finit la partie chauve, jusqu'à `rangerTableau`). Minutage serveur : T_LANCER (5,5 s après la médaille
     d'or) + la voix + 0,2 s. Sans 3D : bruit + rires + réplique au même moment.
   - Fin de la remise des prix : le classement s'affiche DÈS la fin de l'animation de la coupe ou du lancer (`finCoupe`,
     `FIN_GAG`, `coupeFaite` dans majPrix), même si Jean-Mi parle encore ; plus jamais de gros plan ni de carton du gagnant

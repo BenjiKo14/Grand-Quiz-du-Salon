@@ -891,11 +891,8 @@ window.Plateau = (function () {
       if (!m.de) { host.updateMatrixWorld(true); m.de = mo.getWorldPosition(new THREE.Vector3()); scene.attach(mo); m.sol = new THREE.Vector3(m.de.x - 1.3, 0.25, m.de.z + 0.6); }
       if (tm < 0.9) {                                                            // elle s'envole en tournoyant…
         const e = tm / 0.9; mo.position.lerpVectors(m.de, m.sol, e); mo.position.y += Math.sin(e * Math.PI) * 1.4; mo.rotation.set(e * 6, e * 3, e * 9);
-      } else if (tm < 2.6) { mo.position.copy(m.sol); mo.rotation.set(Math.PI, 0, 0.3); }   // …atterrit à l'envers…
-      else if (tm < 3.2) {                                                       // …et lui revient sur la tête d'un bond
-        const e = (tm - 2.6) / 0.6; host.updateMatrixWorld(true); const h = hostParts.head.getWorldPosition(vTmp3);
-        mo.position.lerpVectors(m.sol, h, ease(e)); mo.position.y += Math.sin(e * Math.PI) * 1.2; mo.rotation.set(Math.PI * (1 - e), 0, 0.3 * (1 - e));
-      } else { CAD.moum = null; remettreMoumoute(); }
+      } else { mo.position.copy(m.sol); mo.rotation.set(Math.PI, 0, 0.3); }   // …atterrit à l'envers, et y RESTE (demande du
+                                                                                  // propriétaire) : Jean-Mi chauve jusqu'à rangerTableau
     }
   }
   function remettreMoumoute() { const mo = hostParts.moumoute; if (mo.parent !== hostParts.head) hostParts.head.add(mo); mo.position.set(0, 0, 0); mo.rotation.set(0, 0, 0); }
