@@ -65,7 +65,9 @@ document.getElementById('creer').onclick = async ev => {
   try {
     let deja = {};   // les questions déjà posées sur cette télé (voir garderMemoire dans ecran.html) : elles ne reviennent pas
     try { deja = JSON.parse(localStorage.getItem('quiz_deja') || '{}') || {}; } catch (e) {}
-    const r = await fetch('/api/salle', { method: 'POST', headers: Object.assign({ 'Content-Type': 'application/json' }, ancien ? { 'X-Quiz-Proprio': ancien } : {}), body: JSON.stringify({ deja: deja }) });
+    let off = [];    // les thèmes décochés sur cette télé (reglerThemes dans ecran.html) : une nouvelle salle les garde décochés
+    try { off = JSON.parse(localStorage.getItem('quiz_themes') || '[]') || []; } catch (e) {}
+    const r = await fetch('/api/salle', { method: 'POST', headers: Object.assign({ 'Content-Type': 'application/json' }, ancien ? { 'X-Quiz-Proprio': ancien } : {}), body: JSON.stringify({ deja: deja, themes_off: off }) });
     const d = await r.json();
     if (d.erreur) { msg.textContent = d.erreur; b.disabled = false; return; }
     try { localStorage.setItem('quiz_proprio', d.proprio); localStorage.setItem('quiz_salle', d.code); } catch (e) {}

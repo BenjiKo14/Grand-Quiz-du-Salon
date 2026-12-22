@@ -11,7 +11,9 @@ retombe rarement sur la même. En ligne aussi, la télé se souvient maintenant 
 selon la précision : le plus proche garde un gros avantage, plus on est loin, plus ça coûte, et le reste
 marque en proportion. Le plateau 3D est tout neuf, plus doux et plus léger ; les lèvres de Jean-Mi suivent sa voix. Les personnages sont
 plus variés, et l'un d'eux est un bébé assis sur son pupitre (areuh !). Les cartes de thèmes, invisibles sur la télé quand un
-joueur choisissait le thème, sont revenues. Vos réglages et la liste des questions déjà posées sont gardés.
+joueur choisissait le thème, sont revenues. Un **thème décoché** ne revient plus
+nulle part, dans aucune manche, et la télé retient votre choix en ligne. Les résultats du Menteur et de « Qui dans le
+salon ? » restent plus longtemps à l'écran. Vos réglages et la liste des questions déjà posées sont gardés.
 
 | Ordinateur | Fichier |
 |---|---|

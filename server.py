@@ -59,11 +59,11 @@ MANCHES = {
     # L'Intrus : quatre propositions sans question ; l'explication (« raison ») s'affiche à la révélation, Jean-Mi ne la lit pas.
     "intrus": dict(nom="L'Intrus", n=4, t=20, t_reveal=10,
                    regle="Quatre propositions, pas de question : trois ont un point commun, à vous de trouver l'intrus."),
-    "menteur": dict(nom="Le Menteur", n=3, t=35, t_ecrire=45, t_reveal=16,
+    "menteur": dict(nom="Le Menteur", n=3, t=25, t_ecrire=45, t_reveal=16,
                     regle="Inventez une fausse réponse, puis retrouvez la vraie. Des points pour la vérité "
                           "et pour chaque personne piégée."),
     # min_humains : on vote pour une vraie personne du salon ; les robots ne comptent pas (2 humains + des robots : non).
-    "qui": dict(nom="Qui dans le salon ?", n=4, t=20, t_reveal=11, min_joueurs=3, min_humains=3,
+    "qui": dict(nom="Qui dans le salon ?", n=4, t=15, t_reveal=11, min_joueurs=3, min_humains=3,
                 regle="Votez pour un joueur. Ceux qui votent comme la majorité marquent des points."),
     # Lettre par lettre : QCM dont le texte se dévoile une lettre à la fois (tous les E, puis tous les L…). Chaque question tire
     # au sort ce qui se dévoile : la question, les réponses, ou les deux (DEVOILE_MODES). Tout est lisible vers T_DEVOILE s.
@@ -456,6 +456,11 @@ def tiroir_juste(tape, q):
 
 def charger_banques():
     banques = {}
+    try:                                               # les autres thèmes de chaque question (voir familles)
+        en_plus = json.loads((DOSSIER_QUESTIONS / "themes.json").read_text(encoding="utf-8"))
+    except (OSError, ValueError) as e:
+        print("  ! themes.json illisible (%s) : chaque question garde son seul thème principal." % e)
+        en_plus = {}
     for type_ in MANCHES:
         if "banque" in MANCHES[type_]:                 # manche qui réutilise une autre banque
             continue
@@ -482,6 +487,9 @@ def charger_banques():
                 if cle not in vus:
                     vus.add(cle)
                     ok.append(q)
+                    plus = [f for f in en_plus.get(empreinte(q), ()) if f in NOMS_FAMILLES] if isinstance(q, dict) else None
+                    if plus:
+                        q["_plus"] = plus
         if len(ok) >= MANCHES[type_]["n"]:
             banques[type_] = ok
             print("  %-22s %4d questions" % (MANCHES[type_]["nom"], len(ok)))
@@ -560,13 +568,26 @@ def forme_theme(t):
 _FAMILLE_DE = {forme_theme(brut): nom for nom, bruts in FAMILLES for brut in bruts}
 
 
-def famille(q):
-    """La famille de thèmes d'une question de banque (pour le filtre de l'accueil)."""
+def familles(q):
+    """Toutes les familles de thèmes d'une question de banque, la principale d'abord. Demande du propriétaire (22 décembre
+    2026) : « quand je décoche, je n'en veux nulle part ». Napoléon en « Célébrités » est donc aussi en « Histoire » ; une
+    seule famille décochée suffit à écarter la question. Les autres familles (et la principale des questions sans thème)
+    viennent de questions/themes.json : {empreinte: [familles]}, écrit par des agents, à compléter pour toute question neuve."""
     if not isinstance(q, dict):
-        return FAMILLE_DEFAUT
+        return [FAMILLE_DEFAUT]
+    plus = q.get("_plus") or []
     if q.get("_bible"):
-        return "Bible"
-    return _FAMILLE_DE.get(forme_theme(q.get("theme")), FAMILLE_DEFAUT)
+        tete = ["Bible"]
+    elif q.get("theme"):
+        tete = [_FAMILLE_DE.get(forme_theme(q["theme"]), FAMILLE_DEFAUT)]
+    else:
+        tete = [] if plus else [FAMILLE_DEFAUT]
+    return tete + [f for f in plus if f not in tete]
+
+
+def famille(q):
+    """La famille principale (pour ranger, pas pour filtrer : voir familles)."""
+    return familles(q)[0]
 
 
 def banques_distinctes(banques):
@@ -575,14 +596,15 @@ def banques_distinctes(banques):
 
 
 def compter_familles(banques):
-    """[{nom, n}] : questions de chaque famille, toutes banques réunies (sauf « Qui dans le salon ? »), dans l'ordre
-    de NOMS_FAMILLES. Aucune réponse là-dedans : c'est envoyé dans /api/etat à l'accueil."""
+    """[{nom, n}] : questions de chaque famille (une question compte dans chacune des siennes), toutes banques réunies (sauf « Qui dans le salon ? »), dans l'ordre
+    de NOMS_FAMILLES ; une famille sans question n'est pas montrée. Aucune réponse là-dedans : c'est envoyé dans /api/etat à l'accueil."""
     n = dict.fromkeys(NOMS_FAMILLES, 0)
     for t, qs in banques_distinctes(banques).items():
         if t not in SANS_THEMES:
             for q in qs:
-                n[famille(q)] += 1
-    return [{"nom": nom, "n": n[nom]} for nom in NOMS_FAMILLES]
+                for f in familles(q):
+                    n[f] += 1
+    return [{"nom": nom, "n": n[nom]} for nom in NOMS_FAMILLES if n[nom]]
 
 
 def identite(q):
@@ -862,8 +884,9 @@ class Jeu:
         off = d.get("themes_off", self.config.get("themes_off", []))
         if not isinstance(off, (list, tuple)):
             return "Réglage illisible."
-        off = [nom for nom in NOMS_FAMILLES if nom in {str(x) for x in off}]    # noms inconnus ignorés, ordre fixe
-        if len(off) == len(NOMS_FAMILLES):
+        montrees = [f["nom"] for f in self._compte_familles()]
+        off = [nom for nom in montrees if nom in {str(x) for x in off}]    # noms inconnus ignorés, ordre fixe
+        if off and len(off) == len(montrees):
             return "Gardez au moins un thème."
         self.config = {"manches": max(1, min(MAXI_REGLAGE, m)), "questions": max(1, min(MAXI_REGLAGE, q)),
                        "explications": bool(d.get("explications", self.config.get("explications", True))),
@@ -901,7 +924,8 @@ class Jeu:
         """Les banques sans les questions des familles décochées (config « themes_off »), recalculées seulement quand le
         réglage change. Pour ne jamais casser une partie : une banque qui garde moins de MANCHES[type]["n"] questions
         (le seuil de charger_banques) est retirée, sa manche n'est donc plus jouable (_jouable, vote, manche imposée) ;
-        sauf le QCM Éclair et La Pesée (OBLIGATOIRES : première manche et finale), qui gardent alors toute leur banque
+        sauf le QCM Éclair et La Pesée (OBLIGATOIRES : première manche et finale), qui se contentent alors du thème
+        principal des questions, et si c'est encore trop peu gardent toute leur banque
         (le filtre est ignoré pour elles seules). Les manches qui empruntent la banque du QCM (carte, roi, lettres, duo)
         suivent le QCM filtré, et disparaissent si le QCM a dû ignorer le filtre (le choix de thème montrerait sinon des
         thèmes décochés)."""
@@ -913,7 +937,9 @@ class Jeu:
         if off:
             res = {}
             for t, qs in banques_distinctes(self.banques_toutes).items():
-                gardees = qs if t in SANS_THEMES else [q for q in qs if famille(q) not in off]
+                gardees = qs if t in SANS_THEMES else [q for q in qs if off.isdisjoint(familles(q))]
+                if t in OBLIGATOIRES and len(gardees) < MANCHES[t]["n"]:       # « Actualité » seule : ses questions touchent
+                    gardees = [q for q in qs if famille(q) not in off]         # presque toutes un autre thème aussi
                 if len(gardees) >= MANCHES[t]["n"]:
                     res[t] = gardees
                 elif t in OBLIGATOIRES:
@@ -926,14 +952,17 @@ class Jeu:
         self._filtre_ignore = ignore
         return res
 
+    def _compte_familles(self):
+        if "_familles" not in self.__dict__:
+            self._familles = compter_familles(self.banques_toutes)
+        return self._familles
+
     def bilan_themes(self):
         """Pour la fenêtre « Thèmes » de l'accueil : les familles (avec leur nombre de questions), les manches retirées
         faute de questions, et les manches obligatoires qui ont dû ignorer le filtre."""
         banques = self.banques
-        if "_familles" not in self.__dict__:
-            self._familles = compter_familles(self.banques_toutes)
         retirees = [MANCHES[t]["nom"] for t in MANCHES if t in self.banques_toutes and t not in banques]
-        return {"familles": self._familles, "retirees": retirees,
+        return {"familles": self._compte_familles(), "retirees": retirees,
                 "ignorees": [MANCHES[t]["nom"] for t in OBLIGATOIRES if t in self._filtre_ignore]}
 
     def _n(self, type_):
@@ -2454,8 +2483,7 @@ class Jeu:
             return self._delai_robot(r, MANCHES["menteur"]["t_ecrire"]), lambda: self._mensonge_robot()
         if ph != "question" or not s or not self.q:
             return None
-        # Menteur, Qui dans le salon ? : chrono allongé pour la lecture ; les robots gardent leur ancien rythme.
-        duree = min(MANCHES[self.type]["t"], {"menteur": 25, "qui": 15}.get(self.type, 999))
+        duree = MANCHES[self.type]["t"]
         delai = self._delai_robot(r, duree)
 
         # ── cas particuliers ──
@@ -2617,11 +2645,14 @@ def nom_grossier(nom):
 
 
 class Salle:
-    def __init__(self, code, proprio, t, deja=None):
+    def __init__(self, code, proprio, t, deja=None, themes_off=None):
         self.code, self.proprio = code, proprio
         # Rien sur le disque du serveur. Les questions déjà posées sont gardées par le navigateur de la télé (localStorage
         # « quiz_deja ») : il les envoie en créant la salle et les relit par la route « memoire » pendant la partie.
+        # Pareil pour les thèmes décochés (localStorage « quiz_themes ») : une nouvelle salle ne recoche pas tout.
         self.jeu = Jeu(BANQUES, memoire=False, deja=deja)
+        if themes_off:
+            self.jeu.regler({"themes_off": themes_off}, sauver=False)      # illisible : refusé, tout reste coché
         self.cree = self.vu = t
 
 
@@ -2639,7 +2670,7 @@ class Salles:
         for ip in [i for i, h in self.creations.items() if all(t - x >= CREATIONS_IP[1] for x in h)]:
             del self.creations[ip]
 
-    def creer(self, ip, ancien="", deja=None):
+    def creer(self, ip, ancien="", deja=None, themes_off=None):
         """Rend (code, jeton, erreur). ancien : le jeton que ce navigateur avait déjà ; sa salle est fermée.
         Le jeton est toujours neuf et tiré par le serveur : un jeton inventé par le client ne sert à rien."""
         t = time.time()
@@ -2658,7 +2689,7 @@ class Salles:
             while not code or code in self.salles:
                 code = "".join(secrets.choice(LETTRES_CODE) for _ in range(LONGUEUR_CODE))
             jeton = secrets.token_urlsafe(24)
-            self.salles[code] = Salle(code, jeton, t, deja)
+            self.salles[code] = Salle(code, jeton, t, deja, themes_off)
             self.creations[ip] = recentes + [t]
             return code, jeton, None
 
@@ -3010,7 +3041,7 @@ class Requete(BaseHTTPRequestHandler):
     def _post_en_ligne(self, u, d):
         jeton = self.headers.get(EN_TETE_PROPRIO, "") or str(d.get("proprio", "") or "")
         if u.path == "/api/salle":                  # créer une salle (et fermer celle que ce navigateur avait déjà)
-            code, nouveau, err = SALLES.creer(self._ip(), jeton, d.get("deja"))
+            code, nouveau, err = SALLES.creer(self._ip(), jeton, d.get("deja"), d.get("themes_off"))
             if err:
                 return self._json({"erreur": err}, 429 if "connexion" in err else 503)
             return self._json({"ok": True, "code": code, "proprio": nouveau})

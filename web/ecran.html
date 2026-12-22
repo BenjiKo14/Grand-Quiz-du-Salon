@@ -1040,7 +1040,7 @@ function majThemes() {
     cases.querySelectorAll('input').forEach(i => i.onchange = () => {
       const o = [...cases.querySelectorAll('input')].filter(x => !x.checked).map(x => x.dataset.nom);
       i.parentNode.classList.toggle('off', !i.checked);
-      envoyer('/api/config', { themes_off: o });
+      reglerThemes(o);
     });
   }
   cases.querySelectorAll('input').forEach(i => { i.checked = !off.includes(i.dataset.nom); i.parentNode.classList.toggle('off', !i.checked); });
@@ -1048,7 +1048,12 @@ function majThemes() {
     (th.retirees.length ? 'Pas assez de questions, manche retirée : ' + th.retirees.join(', ') + '. ' : '') +
     (th.ignorees.length ? 'Trop peu de questions, tous les thèmes restent pour : ' + th.ignorees.join(', ') + '.' : '');
 }
-document.getElementById('thTous').onclick = () => envoyer('/api/config', { themes_off: [] });
+// En ligne, la salle disparaît avec ses réglages : ce navigateur retient les thèmes décochés pour la suivante (accueil.html).
+function reglerThemes(off) {
+  if (PROPRIO) try { localStorage.setItem('quiz_themes', JSON.stringify(off)); } catch (e) {}
+  envoyer('/api/config', { themes_off: off });
+}
+document.getElementById('thTous').onclick = () => reglerThemes([]);
 document.getElementById('thFermer').onclick = () => document.getElementById('themes').classList.remove('ouvert');
 
 // ───────── vote et présentation des manches ─────────
