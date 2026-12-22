@@ -492,7 +492,15 @@ function dire(c, g, qui) {
   // Refusée parce que le présentateur parlait encore : elle sera redemandée tant que cet écran est là.
   if (!dite && Son.aVoix(id)) delete demandees[ici + '>' + id];
 }
-Son.surDebut = r => { parler(r.texte, r.qui); if (r.cle === 'prix.coupe') lancerCoupe(+r.id.split('.').pop() - 1); };
+Son.surDebut = r => {
+  parler(r.texte, r.qui); if (r.cle === 'prix.coupe') lancerCoupe(+r.id.split('.').pop() - 1);
+  // « On applaudit ! » : le public applaudit TOUJOURS, partout, un peu avant la fin de la phrase. Calé sur le début de la
+  // voix (et non sa fin) : une réplique coupée par la suivante ou par un changement d'écran n'avait pas d'applaudissements.
+  if (DEMANDE_APPLAUDIR.test(r.texte || '')) {
+    const d = Son.duree(r.id) || 0;
+    setTimeout(() => { if (etat && !etat.en_pause) applaudir(5); }, Math.max(0.3, d - 1.5) * 1000);
+  }
+};
 // Le public rit après les répliques qui s'y prêtent.
 const FAIT_RIRE = /^(ouverture\.(merci|bienvenue|presentation|programme)|lobby\.arrivee|commentaire|blague|intermede|impose|prix\.[2-6]|trophee|reveal\.(personne|certains)|menteur|qui\.|theme\.choisi|vote\.clos|final|pesee\.(verdict|reponses))/;
 // Rythmé par Jean-Mi : dès qu'il a fini LA réplique d'un écran (réaction à la réponse, meilleur score, chaton ou licorne,
@@ -515,7 +523,7 @@ function voixFinie(r) {
 }
 // Le public applaudit quand Jean-Mi le demande (« applaudissez », « bravo »…), pas avant.
 const DEMANDE_APPLAUDIR = /applaudi|tonnerre|bravo|chapeau|ovation/i;
-Son.surFin = r => { voixFinie(r); if (DEMANDE_APPLAUDIR.test(r.texte || '')) applaudir(5); const meuble = r.cle.indexOf('commentaire') === 0; if (FAIT_RIRE.test(r.cle) && Math.random() < (meuble ? 0.45 : 0.85)) Son.jouer('rires', r.cle.indexOf('ouverture') === 0 ? 0.75 : meuble ? 0.4 : 0.55); };
+Son.surFin = r => { voixFinie(r); const meuble = r.cle.indexOf('commentaire') === 0; if (FAIT_RIRE.test(r.cle) && Math.random() < (meuble ? 0.45 : 0.85)) Son.jouer('rires', r.cle.indexOf('ouverture') === 0 ? 0.75 : meuble ? 0.4 : 0.55); };
 // Pour ne pas laisser de blanc pendant que les joueurs réfléchissent : un commentaire tout fait,
 // seulement après quelques secondes de silence et s'il reste le temps de le dire.
 let nMeuble = 0;
@@ -1556,14 +1564,15 @@ function lancerCoupe(v) {
   const x = etat.prix, j1 = joueur(x.etapes[x.etapes.length - 1].ids[0]), lancer = avec3D && P.podium ? x.lancer : null;
   // Le tableau jeté (si le gagnant l'avait) : il retombe à retard + 3,1 s (plateau.js : T_JET + T_VOL) et Jean-Mi réagit
   // à l'instant même, en se coupant la parole (cadeau.* : priorité 4). Le classement attend la fin de sa réaction.
-  const dc = lancer ? Son.duree('cadeau.' + lancer.issue + '.' + (variante('cadeau.' + lancer.issue, etat.debut | 0) + 1)) || 4 : 0;
-  vuePrix.coupe = 2; vuePrix.finCoupe = performance.now() + ((CALAGE_COUPE[v] || 0) + (lancer ? 3.1 + dc + 0.6 : 5.5)) * 1000;
+  // Fin de l'animation (plateau.js) : couronne posée à 4,1 s ; après un lancer, l'impact à 3,1 s puis la suite (tableau en
+  // coulisse, candidat K.-O. par terre, Jean-Mi à terre puis relevé). Le classement arrive à ce moment-là, sans attendre.
+  const FIN_GAG = { coulisse: 1.0, candidat: 2.2, jeanmi: 3.4 };
+  vuePrix.coupe = 2; vuePrix.finCoupe = performance.now() + ((CALAGE_COUPE[v] || 0) + (lancer ? 3.1 + (FIN_GAG[lancer.issue] || 2) : 4.4)) * 1000;
   vuePrix.tImpact = performance.now() + ((CALAGE_COUPE[v] || 0) + 3.1) * 1000;   // sans 3D, le gag s'entend à ce moment-là
   if (!j1 || !P.podium || !avec3D) return;
   const retard = CALAGE_COUPE[v] || 0;
   P.coupe(j1.id, retard, lancer);   // horloge du plateau : pas de setTimeout, qui partirait en retard sur une machine lente
-  if (lancer) return;   // plan d'ensemble jusqu'au classement : on voit le gagnant, la coupe ET la victime du tableau
-  setTimeout(() => { if (etat.phase === 'prix' && vuePrix.cle !== 'classement') { P.plan('joueur:' + j1.id, false, 4); montrerCarton(j1, place(1), PRIX(1) + ' · ' + nb(j1.points) + ' pts'); } }, (retard + 3.5) * 1000);
+  // Plan d'ensemble jusqu'au classement, sans regros plan ni carton du gagnant (déjà vu à sa médaille) : demande du propriétaire.
 }
 // Le tableau jeté retombe (plateau.js) : fracas en coulisse, ou « bonk » sur une tête ; le public rit. La réplique de
 // Jean-Mi réagit à l'instant même (priorité 4 : il se coupe la parole) ; majPrix redemande la réplique si besoin.
@@ -1584,7 +1593,12 @@ function majPrix() {
   // Le classement attend la fin de la coupe (voix en retard sur une machine lente), mais jamais au point de ne plus
   // laisser 4 s pour le lire avant la fin de la phase.
   const coupeEnCours = vuePrix.coupe === 1 || (vuePrix.coupe === 2 && performance.now() < vuePrix.finCoupe);
-  const k = et.filter(e => t >= e.debut).length - 1, e = et[k], fini = t >= x.classement && (!coupeEnCours || t >= (etat.fin - etat.debut) * (etat.acc || 1) - 4);
+  // Dès que l'animation de la coupe (ou du lancer) est finie, le classement tout de suite (demande du propriétaire), même
+  // si Jean-Mi parle encore : sa réplique de classement suit. Une fois affiché, il RESTE : l'heure du jeu oscille un peu à chaque état reçu, et repasser par l'étape
+  // d'avant refaisait clignoter le carton du gagnant.
+  const coupeFaite = vuePrix.coupe === 2 && !coupeEnCours;
+  const k = et.filter(e => t >= e.debut).length - 1, e = et[k];
+  const fini = vuePrix.cle === 'classement' || coupeFaite || (t >= x.classement && (!coupeEnCours || t >= (etat.fin - etat.debut) * (etat.acc || 1) - 4));
   if (podium) {
     P.podium(x.ordre.slice().reverse(), true);
     // Chacun salue, content, au moment où sa médaille lui est remise (P.medaille rend true cette fois-là seulement).

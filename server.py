@@ -766,9 +766,9 @@ class Jeu:
                 if lancer:   # le tableau jeté retombe ~4,7 s après la médaille d'or (départ de la coupe, calage, vol) et Jean-Mi
                              # réagit aussitôt, en se coupant la parole : sa réaction, puis le classement
                     fin += T_LANCER + voix_tiree("cadeau." + lancer["issue"], 4, voix) + APRES_VOIX
-                else:        # après la médaille d'or, Jean-Mi apporte la coupe (marge : sa voix peut partir en retard, la
-                             # télé attend la fin de la coupe)
-                    fin += coupe + 4.5
+                else:        # après la médaille d'or, Jean-Mi apporte la coupe (marge : sa voix peut partir en retard ; la
+                             # télé passe au classement dès la coupe finie, sans attendre cette heure-là)
+                    fin += coupe + 2.5
             etapes.append({"ids": ids, "rangs": rangs, "debut": round(t, 2), "roulement": round(roulement, 2), "revele": round(revele, 2)})
             t = fin
         return etapes, round(t, 2), t + voix_tiree("prix.classement", 3, voix) + T_CLASSEMENT_PRIX
