@@ -212,6 +212,19 @@ const Son = (() => {
     return Math.max(0, Math.min(o.depart + (o.rattraper ? (maintenant() - demande) / 1000 : 0), duree - 1));
   }
   function partie(e, h, o) { e.debut = Date.now(); e.duree = h.duree; if (api.trace) api.trace('debut', e); }
+  // La bouche de Jean-Mi (plateau.js) : le volume de la voix tous les 1/30 s (0 = silence) et une idée de la forme des lèvres
+  // (0 = large, 1 = serrées), tirés du son décodé. Calculé une fois, au départ de la réplique.
+  function enveloppe(buf) {
+    const d = buf.getChannelData(0), pas = Math.floor(buf.sampleRate / 30), n = Math.ceil(d.length / pas), o = new Float32Array(n), f = new Float32Array(n);
+    for (let i = 0; i < n; i++) {
+      let s = 0, z = 0, k = 0, pr = 0;
+      for (let j = i * pas, fin = Math.min(d.length, j + pas); j < fin; j += 3) { const v = d[j]; s += v * v; if (v * pr < 0) z++; pr = v; k++; }
+      o[i] = Math.sqrt(s / Math.max(1, k)); f[i] = Math.min(1, z / Math.max(1, k) * 5);
+    }
+    const ref = o.slice().sort()[Math.floor(n * 0.92)] || 1;   // le haut de la voix ; sous 9 % de ce niveau, c'est un silence
+    for (let i = 0; i < n; i++) { const v = (o[i] / ref - 0.09) / 0.8; o[i] = v <= 0 ? 0 : Math.min(1, Math.pow(v, 0.7)); }
+    return t => { const x = t * 30, i = Math.floor(x); if (i < 0 || i >= n) return { o: 0, f: 0 }; const u = x - i; return { o: o[i] * (1 - u) + o[Math.min(n - 1, i + 1)] * u, f: f[i] }; };
+  }
   function lireTampon(buf, o, e, demande) {
     if (o.avant && !o.avant()) return null;
     // Contexte arrêté (navigateur qui bloque, onglet mis en veille) : rien ne sortirait et la fin n'arriverait jamais.
@@ -235,6 +248,7 @@ const Son = (() => {
     };
     s.onended = () => { if (fini) return; fini = true; e.fin = Date.now(); try { g.disconnect(); } catch (x) {} if (h.surFin) h.surFin(); };
     s.start(0, off);
+    if (o.genre === 'voix') { try { const v = enveloppe(buf); h.levres = () => v(h.position() - (ctx.outputLatency || 0)); } catch (x) {} }
     partie(e, h, o);
     return h;
   }
@@ -339,6 +353,13 @@ const Son = (() => {
     return enfiler(req);
   };
   api.parle = () => !!enCours || attente.length > 0;
+  // Pour la bouche : { o : ouverture, f : forme } tant que Jean-Mi se fait VRAIMENT entendre, sinon null (chargement, silence,
+  // voix off du générique : req.qui). Repli <audio> : pas de son décodé, un mouvement tout fait pendant la lecture.
+  api.levres = () => {
+    if (!enCours || !enCours.h || !enCours.entendue || enCours.req.qui) return null;
+    return enCours.h.levres ? enCours.h.levres() : api.levresTypes(enCours.h.position());
+  };
+  api.levresTypes = t => ({ o: Math.max(0, Math.min(1, Math.sin(t * 9.1) * 0.55 + Math.sin(t * 14.7 + 1) * 0.45 + 0.12)), f: 0.5 + 0.5 * Math.sin(t * 6.3) });
   api.silence = () => enCours || attente.length ? 0 : (maintenant() - finVoix) / 1000;   // secondes sans voix
   api.duree = id => voix[id] || 0;
   api.aVoix = id => api.actif && !!voix[id];

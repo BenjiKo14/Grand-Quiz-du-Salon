@@ -11,7 +11,7 @@
   body { background: #1a0b2e; color: #fff; font-family: "Trebuchet MS", "Segoe UI", system-ui, sans-serif; overflow: hidden; }
   #bandeau { position: fixed; top: 0; left: 0; right: 0; height: 6vh; display: flex; align-items: center; justify-content: center; gap: 2vw; font-size: 2.4vh; font-weight: bold; letter-spacing: .12em; text-transform: uppercase; color: #18c8b0; background: #120622; }
   #bandeau b { color: #ffd23f; }
-  #vue { position: fixed; inset: 6vh 0 15vh 0; display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 2vh 4vw; text-align: center; }
+  #vue { position: fixed; top: 6vh; right: 0; bottom: 15vh; left: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 2vh 4vw; text-align: center; }
   h1 { font-size: 7vh; margin: 0 0 2vh; color: #ffd23f; text-shadow: 0 .5vh 0 #b3166b; letter-spacing: .03em; text-transform: uppercase; }
   .petit { font-size: 2.6vh; color: #d9c8ff; }
   .bouton { font: inherit; font-weight: bold; font-size: 3.4vh; border: 0; border-radius: 99vh; padding: 1.6vh 4vh; background: #ff3d8b; color: #fff; cursor: pointer; box-shadow: 0 .6vh 0 #a3134f; margin-top: 3vh; }
@@ -162,7 +162,7 @@
   #menu.ouvert { display: flex; }
   #menu .croix { position: absolute; top: 1.2vh; right: 1.4vh; width: 4.4vh; height: 4.4vh; padding: 0; border-radius: 50%; background: none; color: #ffd23f; font-size: 3vh; text-align: center; line-height: 4.4vh; }
   #menu .croix:hover { background: #50298c; }
-  #enPause, #confirmer { position: fixed; inset: 0; z-index: 60; display: none; align-items: center; justify-content: center; background: rgba(10,2,22,.82); }
+  #enPause, #confirmer { position: fixed; top: 0; right: 0; bottom: 0; left: 0; z-index: 60; display: none; align-items: center; justify-content: center; background: rgba(10,2,22,.82); }
   #enPause.ouvert, #confirmer.ouvert { display: flex; }
   #enPause > div, #confirmer > div { background: #1d0838; border: .5vh solid #ffd23f; border-radius: 3vh; padding: 4vh 5vh; text-align: center; max-width: 70vw; }
   #enPause h2 { font-size: 7vh; margin: 0 0 1vh; color: #ffd23f; }
@@ -175,7 +175,7 @@
   #menu button.danger { background: #b3166b; }
   #erreur { position: fixed; top: 8vh; left: 50%; transform: translateX(-50%); background: #ff2d2d; padding: 1vh 3vh; border-radius: 99vh; font-weight: bold; font-size: 2.4vh; display: none; z-index: 5; }
   /* ── plateau 3D derrière l'interface ── */
-  #scene { position: fixed; inset: 0; z-index: 0; }
+  #scene { position: fixed; top: 0; right: 0; bottom: 0; left: 0; z-index: 0; }
   #scene canvas { display: block; }
   #bandeau, #vue, #animateur, #erreur { z-index: 2; }
   #vue { background: radial-gradient(ellipse at 50% 30%, #3a1d66, #1a0b2e 75%); transition: opacity .6s; box-shadow: inset 0 0 0 1vh #ffd23f, inset 0 0 0 1.6vh #b3166b; }
@@ -199,11 +199,11 @@
   .code-salle b { display: block; font-size: 5.5vh; line-height: 1.1; color: #ffd23f; letter-spacing: .25em; text-shadow: 0 .4vh 0 #b3166b; }
   /* écran en portrait (la télé ouverte sur un téléphone) : tout en une colonne qu'on fait défiler, rien ne déborde */
   @media (max-aspect-ratio: 4/5) {
-    body.plateau #vue.p-lobby { inset: 7vh 0 0 0; overflow-y: auto; align-items: stretch; padding: 1vh 4vw 32vh; }
+    body.plateau #vue.p-lobby { top: 7vh; right: 0; bottom: 0; left: 0; overflow-y: auto; align-items: stretch; padding: 1vh 4vw 32vh; }
     body.plateau .p-lobby h1 { display: none; }
     body.plateau .p-lobby .lobby { flex-direction: column; align-items: center; text-align: center; gap: 2vh; }
     body.plateau .p-lobby .lobby > div { width: 100%; display: flex; flex-direction: column; align-items: center; }
-    body.plateau .p-lobby .qr { width: min(60vw, 32vh); height: min(60vw, 32vh); }
+    body.plateau .p-lobby .qr { width: 32vh; height: 32vh; max-width: 60vw; max-height: 60vw; }
     body.plateau .p-lobby .adresse { font-size: 2.2vh; word-break: break-all; }
     body.plateau .p-lobby .liste { min-width: 0; width: 100%; }
     body.plateau .p-lobby .lobby > div:first-child { width: 100%; }
@@ -245,7 +245,7 @@
   .reglages .ligne button { flex: none; }
   .reglages button:disabled { background: #2a1245; color: #6b5a8f; cursor: default; }
   /* fenêtre « Thèmes » de l'accueil : une case par famille de thèmes, lisible de loin */
-  #themes { position: fixed; inset: 0; z-index: 60; display: none; align-items: center; justify-content: center; background: rgba(10,2,22,.82); }
+  #themes { position: fixed; top: 0; right: 0; bottom: 0; left: 0; z-index: 60; display: none; align-items: center; justify-content: center; background: rgba(10,2,22,.82); }
   #themes.ouvert { display: flex; }
   #themes > div { background: #1d0838; border: .5vh solid #ffd23f; border-radius: 3vh; padding: 3vh 4vh; max-width: 86vw; max-height: 88vh; overflow-y: auto; box-sizing: border-box; }
   #themes h2 { font-size: 3.6vh; margin: 0 0 .6vh; color: #ffd23f; text-align: center; }
@@ -492,7 +492,18 @@ function dire(c, g, qui) {
   // Refusée parce que le présentateur parlait encore : elle sera redemandée tant que cet écran est là.
   if (!dite && Son.aVoix(id)) delete demandees[ici + '>' + id];
 }
+// La bouche de Jean-Mi suit sa vraie voix. Réplique sans voix (son coupé, pas enregistrée) : elle bouge le temps de lire le sous-titre.
+let sansVoix = { t0: 0, d: 0 };
+// La petite tête dessinée (écrans de question, ou télé sans 3D) suit la même mesure : bouche fermée quand il se tait.
+let bouche2D = '';
+setInterval(() => {
+  if (document.body.classList.contains('plateau')) return;
+  const l = P.h.levres(), o = l ? Math.round(l.o * 6) / 6 : 0;
+  const d = o ? 'M' + (38 - o * 2) + ' 69 Q51 ' + (66 - o * 3) + ' ' + (64 + o * 2) + ' 69 Q51 ' + (74 + o * 18) + ' ' + (38 - o * 2) + ' 69Z' : 'M37 69 Q51 79 65 69 Q51 75 37 69Z';
+  if (d !== bouche2D) document.getElementById('bouche').setAttribute('d', bouche2D = d);
+}, 66);
 Son.surDebut = r => {
+  sansVoix = { t0: performance.now(), d: r.qui || Son.levres() ? 0 : Math.min(8, (r.texte || '').length / 15) };
   parler(r.texte, r.qui); if (r.cle === 'prix.coupe') lancerCoupe(+r.id.split('.').pop() - 1);
   // « On applaudit ! » : le public applaudit TOUJOURS, partout, un peu avant la fin de la phrase. Calé sur le début de la
   // voix (et non sa fin) : une réplique coupée par la suivante ou par un changement d'écran n'avait pas d'applaudissements.
@@ -637,6 +648,11 @@ function prechargerVoix() {
 // ───────── le plateau 3D, le son et le générique ─────────
 const P = window.Plateau || { ok: false, h: {} };
 const avec3D = !!(P.init && P.init(document.getElementById('scene')));
+P.h.levres = () => {
+  const l = Son.levres(); if (l) return l;
+  const t = (performance.now() - sansVoix.t0) / 1000;
+  return t < sansVoix.d && !(etat && etat.en_pause) ? Son.levresTypes(t) : null;
+};
 // Sans 3D, le générique se déroule quand même (voix, cartons) : les appels au plateau ne font rien.
 const Q = avec3D ? P : new Proxy({ h: {} }, { get: (o, k) => k in o ? o[k] : () => {} });
 const carton = document.getElementById('carton');
@@ -1952,7 +1968,6 @@ setInterval(() => {
   if (etat.phase === 'prix') majPrix();
   if (etat.phase === 'trophees') majTrophees();
   devoiler();
-  document.getElementById('bouche').setAttribute('d', Math.floor(Date.now() / 160) % 2 ? 'M36 68 Q51 84 66 68Z' : 'M38 70 Q51 76 64 70Z');
 }, 100);
 </script>
 </body>

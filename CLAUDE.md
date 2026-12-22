@@ -9,7 +9,9 @@ Le propriétaire du projet parle français, code en Python, et dicte souvent ses
 ## Contraintes fixées par le propriétaire
 - L'ordinateur sur place est un i5 SANS carte graphique et SANS internet. Rien ne doit dépendre d'internet
   pendant la partie.
-- Graphismes : le plateau three.js actuel est gardé tel quel (décision du 19 décembre 2026 : pas de Blender).
+- Graphismes : plateau three.js (pas de Blender), refait en « rendu doux » le 22 décembre 2026 (choix du propriétaire sur démo).
+  RÈGLE DU PROPRIÉTAIRE : le jeu sera en ligne et il n'y aura JAMAIS de carte graphique ; toujours raisonner ainsi (c'est le
+  navigateur qui dessine, le serveur ne calcule aucune 3D). Exigence : « méga optimisé », pour n'importe quel navigateur, même celui d'une télé. Voir « Plateau 3D, version 2 ».
 - Le jeu doit donner l'impression de participer à un show télé, pas de passer un examen.
 - Répliques du présentateur : JAMAIS de prénom de joueur, jamais de genre supposé (voix pré-enregistrées).
   Les prénoms s'affichent seulement à l'écran.
@@ -45,7 +47,7 @@ questions par manche), options `--sans-navigateur --sans-memoire --sans-stats`.
   passe par un lien (Mac : /var → /private/var) ou un nom court (Windows : RUNNER~1).
   Nouvelle version : `git tag v1.1 && git push origin v1.1` (ne jamais modifier une version publiée).
 - `web/ecran.html` : écran télé (vues HTML + orchestration du plateau 3D, sous-titres, générique).
-- `web/plateau.js` : plateau 3D provisoire en three.js (décor, présentateur, candidats, public, caméras).
+- `web/plateau.js` : plateau 3D en three.js (décor, présentateur, candidats, public, caméras). Voir « Plateau 3D, version 2 ».
 - `web/telephone.html` : page des joueurs. `web/avatars.js` : les 20 avatars (2D, `avatarSVG(i, couleur)`) et les récompenses
   de la remise des prix (`recompense(place, n)`). `web/repliques.js` : toutes les répliques.
 - `questions/*.json` : les banques ; tous les fichiers `type.json` et `type_xxx.json` sont fusionnés au chargement.
@@ -243,7 +245,6 @@ Fait et testé en simulation (parties complètes sans erreur, jamais sur de vrai
       −50 au plus loin, puis ×2 en finale. Consignes complètes du Menteur à la première question seulement (`annonce.ecrireCourt`).
     - Préréglages de l'accueil : Courte 4 manches × 4 questions, Normale 6 × 5, Longue 8 × 6 (environ 13, 22 et 33 min si on répond
       vite, d'après simulation.py). Les durées citées plus haut dans « État » datent d'avant ces changements.
-    - Rendu logiciel (sans carte graphique, mesuré dans Chrome SwiftShader) : environ 3 images/s, podium ou non. À vérifier sur l'i5.
     - Il confirme : pas de Blender, le plateau actuel lui plaît (« hyper drôle »).
   - Après avoir refait des voix : RELANCER server.py (les durées des étapes sont lues dans web/voix/index.json au démarrage).
   - `python outils/robots.py 4 --lancer` : joueurs robots par l'API, pour regarder seul l'écran télé. playwright-core n'est pas
@@ -451,6 +452,28 @@ Fait par un agent, testé par les tests unitaires et Chromium headless (planche 
   après sa demande (l'ancien code lançait la coupe à la demande, donc avant la voix).
   NB : la réplique citée par le propriétaire (« Ah, ça mérite une coupe, la voici ») n'existe pas mot pour mot : c'est `prix.coupe.1`.
 
+## Plateau 3D, version 2 (22 décembre 2026)
+Demande du propriétaire : 3D et animations un peu meilleures, bouche de Jean-Mi calée sur sa voix, et très léger. Il a choisi le
+« rendu doux » (A) contre un trait de dessin animé (B, abandonné). Même API qu'avant (P.plan, P.podium, P.coupe, P.cadeau…).
+- Règles pour rester léger (à garder) :
+  - `matiere()` est la seule matière éclairée : un shader court (une lumière, teinte d'ombre, liseré, reflet, paillettes). Pas de
+    lumière three.js, pas de MeshStandard/Toon, pas d'ombres calculées : `ombre()` pose des taches douces (un InstancedMesh).
+  - `souder(groupe)` fond toutes les pièces unies d'un groupe en UN objet ; ce qui bouge seul est un `os()` (tête, bras, coude).
+    Toute nouvelle pièce s'ajoute AVANT `souder`. Une pièce texturée reste à part.
+  - Public, confettis, ampoules, clignement et bouche sont animés dans les shaders. Halos peints dans le mur, sol et mur dessinés
+    en dernier (`renderOrder`).
+  - `regler()` baisse ou remonte la finesse du rendu (`NIVEAUX`) selon le temps mesuré entre deux images ; départ plus bas en
+    rendu logiciel et sur une télé (agent du navigateur), où l'on s'arrête aussi à 30 images/s (`Q.cale`) pour laisser le processeur au son. `P.qualite(v)` la fixe (tests), `P.infos()` donne objets et triangles.
+  - Mesuré dans Chrome SwiftShader (1280 × 720, 6 candidats) : 336 → 78 objets dessinés en plan large ; à finesse égale 6-7 → 12-14
+    images/s (sans lissage des bords) ; avec la finesse automatique, 30 images/s tenues sur le générique (le plafond). JAMAIS mesuré sur l'i5 ni une télé.
+- Visage (`visage()`) : uniforme `visage` = x paupières, y bouche, z regard, w lèvres serrées ; une pièce par tête.
+- Bouche : `Son.levres()` (son.js, `enveloppe` : volume du son décodé, calculé une fois par réplique) → `P.h.levres` (ecran.html) →
+  plateau. null = il se tait, bouche fermée et sourire. Voix off (`req.qui`) : jamais. Réplique sans voix : mouvement tout fait le
+  temps de lire le sous-titre (`sansVoix`). La petite tête 2D des écrans de question (`bouche2D`) suit la même mesure. `P.h.parle` ne sert plus que si `P.h.levres` manque. Test : `outils/test_bouche.js`.
+- Animations : bras articulés du présentateur (`viser` : la main va où on lui dit), gestes `GESTES`, ressorts (`ressort`),
+  candidats dans `animerCandidat` (regards, élan et réception des sauts, 3 styles). Les bras tendus (coupe, tableau) passent par `droit()`.
+- Compatibilité télé : pas de `inset`, `roundRect`, `?.` ni `??` dans les pages (absents des navigateurs de télé de 2020-2021).
+
 ## Son : comment ça marche
 - Le son est activé par défaut, mais les navigateurs ne le laissent démarrer qu'après un premier clic sur l'écran télé
   (n'importe où). Bouton ⚙ en haut à droite : couper / remettre le son (choix gardé dans le navigateur) et revenir à l'accueil.
@@ -525,7 +548,7 @@ Fait par un agent, testé par les tests unitaires et Chromium headless (planche 
 - Personne n'a encore écouté toute une partie : les tests vérifient les enchaînements, pas la qualité à l'oreille.
 
 ## Plus tard
-- PAS de Blender : le propriétaire garde le plateau et les animations three.js actuels.
+- PAS de Blender : tout reste en three.js (plateau v2).
 - Écouter les voix du 20 décembre en partie réelle.
 - Relecture humaine des banques, surtout plusmoins (relue presque entièrement de mémoire).
 - Réaliser d'autres idées de IDEES.md (le propriétaire a écarté « Le Sondage du salon » le 20 décembre 2026) ; reste les équipes.

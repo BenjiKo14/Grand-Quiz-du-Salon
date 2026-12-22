@@ -213,7 +213,7 @@ Détails et déploiement : [`outils/en-ligne.md`](outils/en-ligne.md). L'exécut
 
 C'est une version de travail, jouable de bout en bout.
 
-- Le plateau 3D est calculé en direct dans le navigateur. Sur un ordinateur sans carte graphique, il peut saccader.
+- Le plateau 3D est calculé en direct dans le navigateur. Il est conçu pour se passer de carte graphique : la finesse de l'image s'ajuste toute seule à la machine.
 - Le jeu a été essayé sur de vrais téléphones, mais surtout testé par des parties simulées.
 - Le mode d'emploi détaillé, avec le barème des points, est dans `LISEZMOI.txt`.
 
