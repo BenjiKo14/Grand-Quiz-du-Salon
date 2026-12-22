@@ -1555,8 +1555,8 @@ function lancerCoupe(v) {
   if (etat.phase !== 'prix' || vuePrix.coupe !== 1 || !etat.prix) return;
   const x = etat.prix, j1 = joueur(x.etapes[x.etapes.length - 1].ids[0]), lancer = avec3D && P.podium ? x.lancer : null;
   // Le tableau jeté (si le gagnant l'avait) : son vol, sa chute et la réaction de Jean-Mi passent avant le classement
-  // (le serveur compte T_LANCER = 3 s plus la voix cadeau.<issue>).
-  const gag = lancer ? 3 + (Son.duree('cadeau.' + lancer.issue + '.' + (variante('cadeau.' + lancer.issue, etat.debut | 0) + 1)) || 4) + 0.2 : 0;
+  // (le serveur compte T_LANCER = 0,5 s plus la voix cadeau.<issue>).
+  const gag = lancer ? 1 + (Son.duree('cadeau.' + lancer.issue + '.' + (variante('cadeau.' + lancer.issue, etat.debut | 0) + 1)) || 4) + 0.2 : 0;
   vuePrix.coupe = 2; vuePrix.finCoupe = performance.now() + ((CALAGE_COUPE[v] || 0) + 5.5 + gag) * 1000;
   if (!j1 || !P.podium || !avec3D) return;
   const retard = CALAGE_COUPE[v] || 0;
@@ -1604,6 +1604,12 @@ function majPrix() {
   // plusieurs secondes à démarrer (mesuré jusqu'à 7 s dans Chromium sans carte graphique).
   if (vuePrix.coupe === 1 && performance.now() - vuePrix.tCoupe > 1500 && !Son.parle()) lancerCoupe(0);
   if (podium && x.lancer && vuePrix.coupe === 2 && P.tableauPose()) dire('cadeau.' + x.lancer.issue, g);
+  // Sans 3D : pas de vol à voir, mais le gag s'entend (fracas ou « bonk », rires, réplique) dès la fin de la voix de la coupe
+  // (le serveur a compté ce temps : sinon, un blanc).
+  if (!podium && x.lancer && vuePrix.coupe === 2 && vuePrix.bruit !== g && performance.now() - vuePrix.tCoupe > 2000 && !Son.parle() && Son.silence() > 0.3) {
+    vuePrix.bruit = g; Son.bruit(x.lancer.issue === 'coulisse' ? 'verre' : 'bonk'); Son.jouer('rires', 0.8);
+    dire('cadeau.' + x.lancer.issue, g);
+  }
   // Un candidat seul révélé : la caméra cadre tout de suite sa place (il y entre en sautillant, à droite de l'image, le
   // carton de son nom à gauche ne le cache jamais), puis le gros plan habituel quand il y est.
   if (!fini && e && t >= e.revele && e.ids.length === 1 && !vuePrix.coupe) {

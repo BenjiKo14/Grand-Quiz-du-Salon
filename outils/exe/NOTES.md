@@ -9,7 +9,8 @@ depuis l'ordinateur branché à la télé, les joueurs la rejoignent avec le QR 
 soutenu : moins d'attente après les réponses, entre les manches et pendant la remise des prix, où les points s'affichent
 avec chaque nom. Jean-Mi a 85 nouvelles répliques. Les robots prennent leur temps au lieu de répondre juste après vous,
 et « Qui dans le salon ? » demande au moins trois vraies personnes. La jauge de la Pesée glisse en douceur, et le Tiroir
-à indices n'affiche plus les points. Vos réglages et la liste des questions déjà posées sont gardés.
+à indices n'affiche plus les points. La dernière place garde son tableau de licorne ou de chaton jusqu'au bout,
+et si elle finit première… attention à la coupe. Vos réglages et la liste des questions déjà posées sont gardés.
 
 | Ordinateur | Fichier |
 |---|---|

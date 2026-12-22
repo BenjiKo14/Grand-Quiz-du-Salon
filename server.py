@@ -281,7 +281,7 @@ def voix_tiree(cle, defaut, choix):
 
 
 P_LANCER = {"coulisse": 0.5, "candidat": 0.35, "jeanmi": 0.15}   # le premier jette son tableau : où il atterrit
-T_LANCER = 3.0             # le vol du tableau et sa chute, avant la réaction de Jean-Mi
+T_LANCER = 0.5             # le tableau retombe pendant la voix de la coupe : juste un souffle avant la réaction de Jean-Mi
 
 T_ROULEMENT = 3.0          # remise des prix : roulement de tambour avant chaque nom (la cymbale tombe vers 3 s)
 T_CLASSEMENT_PRIX = 6.0    # remise des prix : temps laissé pour lire le classement final
@@ -762,9 +762,10 @@ class Jeu:
             revele = roulement + T_ROULEMENT
             fin = revele + voix_tiree(medaille, 5, voix) + APRES_VOIX + max(0, len(ids) - 3) * T_LISTE_PRIX   # la liste rapide défile
             if rangs[0] == 1:
-                fin += voix_tiree("prix.coupe", 6, voix) + 4.5   # après la médaille d'or, Jean-Mi apporte la coupe (marge : sa
+                fin += voix_tiree("prix.coupe", 6, voix) + (2.0 if lancer else 4.5)   # après la médaille d'or, Jean-Mi apporte la coupe (marge : sa
                                                                  # voix peut partir en retard, la télé attend la fin de la coupe)
-                if lancer:                                       # le tableau jeté : vol, chute, et la réaction de Jean-Mi
+                if lancer:                                       # le tableau jeté : chute, et la réaction de Jean-Mi (la
+                                                                 # marge de la coupe est réduite : le gag l'absorbe)
                     fin += T_LANCER + voix_tiree("cadeau." + lancer["issue"], 4, voix) + APRES_VOIX
             etapes.append({"ids": ids, "rangs": rangs, "debut": round(t, 2), "roulement": round(roulement, 2), "revele": round(revele, 2)})
             t = fin
