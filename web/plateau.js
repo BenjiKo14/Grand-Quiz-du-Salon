@@ -867,9 +867,9 @@ window.Plateau = (function () {
       if (!etoilesG) {
         etoilesG = new THREE.Group();
         const forme = new THREE.Shape();
-        for (let k = 0; k < 10; k++) { const a = k * Math.PI / 5 + Math.PI / 2, r = k % 2 ? 0.035 : 0.085; forme[k ? 'lineTo' : 'moveTo'](Math.cos(a) * r, Math.sin(a) * r); }
+        for (let k = 0; k < 10; k++) { const a = k * Math.PI / 5 + Math.PI / 2, r = k % 2 ? 0.05 : 0.12; forme[k ? 'lineTo' : 'moveTo'](Math.cos(a) * r, Math.sin(a) * r); }
         const geo = new THREE.ShapeGeometry(forme), mat = new THREE.MeshBasicMaterial({ color: '#ffe14d', side: THREE.DoubleSide });
-        for (let k = 0; k < 5; k++) { const s = new THREE.Mesh(geo, mat); s.position.set(Math.cos(k * 1.257) * 0.32, 0, Math.sin(k * 1.257) * 0.32); etoilesG.add(s); }
+        for (let k = 0; k < 5; k++) { const s = new THREE.Mesh(geo, mat); s.position.set(Math.cos(k * 1.257) * 0.38, 0, Math.sin(k * 1.257) * 0.38); etoilesG.add(s); }
       }
       if (!c || e >= 1) {
         if (etoilesG.parent) etoilesG.parent.remove(etoilesG);
