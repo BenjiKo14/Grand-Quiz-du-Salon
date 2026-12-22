@@ -152,8 +152,8 @@ questions par manche), options `--sans-navigateur --sans-memoire --sans-stats`.
     joue le vol ; à l'impact (retard + 3,1 s), `P.surTableau` fait le bruit (`Son.bruit` synthétisé) et dit `cadeau.<issue>`
     TOUT DE SUITE : priorité 4 (son.js : coupe toujours la parole, ici la fin de `prix.coupe`), demande du propriétaire
     (« il réagit 5 s après »). Le candidat assommé tombe à la renverse (demandé : en arrière) et reste par terre, étoiles
-    comprises, jusqu'à `rangerTableau` (P.podium(null)) ; Jean-Mi touché tombe à la renverse, reste à terre (immobile :
-    `hotePodium`) tant que sa moumoute est par terre, puis se relève. Minutage serveur : T_LANCER (5,5 s après la médaille
+    comprises, jusqu'à `rangerTableau` (P.podium(null)). Jean-Mi touché reste DEBOUT (le propriétaire a essayé la chute et
+    préfère sans) : seule sa moumoute s'envole puis revient. Minutage serveur : T_LANCER (5,5 s après la médaille
     d'or) + la voix + 0,2 s. Sans 3D : bruit + rires + réplique au même moment.
   - Fin de la remise des prix : le classement s'affiche DÈS la fin de l'animation de la coupe ou du lancer (`finCoupe`,
     `FIN_GAG`, `coupeFaite` dans majPrix), même si Jean-Mi parle encore ; plus jamais de gros plan ni de carton du gagnant
