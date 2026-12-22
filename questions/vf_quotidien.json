@@ -35,7 +35,7 @@
 {"q": "Les boîtes noires des avions sont en réalité de couleur orange.", "vrai": true, "info": "La couleur vive aide à les retrouver après un accident.", "theme": "insolite"},
 {"q": "Les premiers Frisbee s'inspirent de moules à tarte que l'on se lançait.", "vrai": true, "info": "La Frisbie Pie Company fournissait ces moules aux étudiants.", "theme": "inventions"},
 {"q": "Le Monopoly s'inspire d'un jeu inventé par une femme.", "vrai": true, "info": "Elizabeth Magie avait créé « The Landlord's Game » en 1904.", "theme": "inventions"},
-{"q": "Les dés opposés d'un dé classique à six faces totalisent toujours sept.", "vrai": true, "info": "1 et 6, 2 et 5, 3 et 4.", "theme": "vie quotidienne"},
+{"q": "Les faces opposées d'un dé classique à six faces totalisent toujours sept.", "vrai": true, "info": "1 et 6, 2 et 5, 3 et 4.", "theme": "vie quotidienne"},
 {"q": "Au Scrabble français, la lettre W vaut 10 points.", "vrai": true, "info": "Le W vaut 10 points, comme le K, le X, le Y et le Z.", "theme": "vie quotidienne"},
 {"q": "Sur un clavier français AZERTY, la lettre A se trouve sous le Q.", "vrai": false, "info": "Le A est au-dessus : la rangée du haut commence par AZERTY.", "theme": "vie quotidienne"},
 {"q": "Le numéro d'urgence 112 fonctionne dans toute l'Union européenne.", "vrai": true, "info": "C'est le numéro d'urgence unique européen.", "theme": "vie quotidienne"},

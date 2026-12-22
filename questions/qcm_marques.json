@@ -27,7 +27,6 @@
 {"q": "Que fabriquait surtout Nokia à ses tout débuts, au XIXe siècle ?", "bonne": "Du papier", "fausses": ["Des montres", "Du verre", "Des vélos"], "theme": "marques et objets du quotidien", "niveau": "moyen"},
 {"q": "Que vendait Nintendo lors de sa fondation en 1889 ?", "bonne": "Des cartes à jouer", "fausses": ["Des éventails", "Des baguettes", "Des kimonos"], "theme": "marques et objets du quotidien", "niveau": "moyen"},
 {"q": "Quelle marque de voitures tire son nom d'une traduction latine de « écoute ! » ?", "bonne": "Audi", "fausses": ["Sony", "Canon", "Volvo"], "theme": "marques et objets du quotidien", "niveau": "moyen"},
-{"q": "Que signifie le nom « Volvo » en latin ?", "bonne": "Je roule", "fausses": ["Je vole", "Je veux", "Je tourne"], "theme": "marques et objets du quotidien", "niveau": "moyen"},
 {"q": "D'où vient le nom de la marque de jouets Lego ?", "bonne": "Du danois « joue bien »", "fausses": ["Du latin « je construis »", "De l'anglais « petite jambe »", "Du prénom de son fils"], "theme": "marques et objets du quotidien", "niveau": "moyen"},
 {"q": "Quel ingénieur suisse a inventé le Velcro après avoir observé des bardanes ?", "bonne": "George de Mestral", "fausses": ["Louis Chevrolet", "Auguste Piccard", "Henri Nestlé"], "theme": "marques et objets du quotidien", "niveau": "moyen"},
 {"q": "Quelle montagne figure sur l'emballage traditionnel du Toblerone ?", "bonne": "Le Cervin", "fausses": ["Le Mont-Blanc", "La Jungfrau", "L'Eiger"], "theme": "marques et objets du quotidien", "niveau": "moyen"},

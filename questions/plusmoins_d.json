@@ -28,7 +28,6 @@
 {"q": "Qui était le plus âgé ?", "a": "Joseph gardant les troupeaux", "b": "Jésus au temple", "bonne": "a", "info": "Joseph : 17 ans ; Jésus : 12 ans.", "theme": "bible", "ref": "Genèse 37.2 ; Luc 2.42"},
 {"q": "Au début, Job avait le plus de…", "a": "Chameaux", "b": "Brebis", "bonne": "b", "info": "7 000 brebis ; 3 000 chameaux.", "theme": "bible", "ref": "Job 1.3"},
 {"q": "Lequel est le plus grand nombre ?", "a": "Les renards de Samson", "b": "Ses victimes à la mâchoire", "bonne": "b", "info": "1 000 hommes ; 300 renards.", "theme": "bible", "ref": "Juges 15.4, 15"},
-{"q": "Quel livre a le plus de chapitres ?", "a": "Osée", "b": "Daniel", "bonne": "a", "info": "Osée : 14 ; Daniel : 12.", "theme": "bible", "ref": "Osée 14 ; Daniel 12"},
 {"q": "Quel livre a le plus de chapitres ?", "a": "Job", "b": "Ézéchiel", "bonne": "b", "info": "Ézéchiel : 48 ; Job : 42.", "theme": "bible", "ref": "Ézéchiel 48 ; Job 42"},
 {"q": "Quel livre a le plus de chapitres ?", "a": "1 Rois", "b": "2 Rois", "bonne": "b", "info": "2 Rois : 25 ; 1 Rois : 22.", "theme": "bible", "ref": "1 Rois 22 ; 2 Rois 25"},
 {"q": "Quelle lettre a le plus de chapitres ?", "a": "Galates", "b": "Philippiens", "bonne": "a", "info": "Galates : 6 ; Philippiens : 4.", "theme": "bible", "ref": "Galates 6 ; Philippiens 4"},

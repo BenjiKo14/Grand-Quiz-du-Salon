@@ -41,7 +41,6 @@
 {"q": "Dans « Le Père Noël est une ordure », pour quoi Pierre prend-il le gilet de Thérèse ?", "bonne": "Une serpillière", "fausses": ["Une couverture", "Une moquette", "Une nappe"], "theme": "cinéma", "niveau": "difficile"},
 {"q": "Quel acteur, surnommé « Bébel », a tourné « L'Homme de Rio » ?", "bonne": "Jean-Paul Belmondo", "fausses": ["Alain Delon", "Lino Ventura", "Jean Gabin"], "theme": "cinéma", "niveau": "facile"},
 {"q": "Quel comique a chanté « La Tactique du gendarme » et joué dans « Le Corniaud » ?", "bonne": "Bourvil", "fausses": ["Fernandel", "Darry Cowl", "Raymond Devos"], "theme": "cinéma", "niveau": "moyen"},
-{"q": "Dans quel film Fernandel traverse-t-il la France jusqu'à l'Allemagne avec Marguerite ?", "bonne": "La Vache et le Prisonnier", "fausses": ["La Cuisine au beurre", "Le Schpountz", "L'Auberge rouge"], "theme": "cinéma", "niveau": "moyen"},
 {"q": "Comment se nomme le curé joué par Fernandel, en lutte contre le maire Peppone ?", "bonne": "Don Camillo", "fausses": ["Don Pietro", "Père Brown", "Don Paolo"], "theme": "cinéma", "niveau": "facile"},
 {"q": "Quel réalisateur a signé « La Grande Vadrouille » et « Le Corniaud » ?", "bonne": "Gérard Oury", "fausses": ["Jean Girault", "Georges Lautner", "Édouard Molinaro"], "theme": "cinéma", "niveau": "moyen"},
 {"q": "Dans « Les Tontons flingueurs », quel acteur joue Fernand Naudin ?", "bonne": "Lino Ventura", "fausses": ["Bernard Blier", "Francis Blanche", "Jean Gabin"], "theme": "cinéma", "niveau": "moyen"},

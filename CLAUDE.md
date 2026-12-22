@@ -186,7 +186,20 @@ Fait et testé en simulation (parties complètes sans erreur, jamais sur de vrai
   (le dernier choisit le thème), Tous contre le roi, Plus ou moins, Chronologie express, Le Tiroir à indices (voir ci-dessous
   pour ces quatre), La Pesée (finale, points doublés). Vote des joueurs entre les manches ;
   en cas d'égalité, tirage au sort animé sur la télé (`vote.egalite`, `T_TIRAGE` dans server.py, `majTirage` dans ecran.html).
-- Près de 1 900 questions (dont plusmoins 305, chrono 139, tiroir 147 : écrites de mémoire par des agents le 20 décembre 2026,
+- Plus de 8 600 questions depuis le 22 décembre 2026 (demande du propriétaire : « même si on joue 10 fois, on a rarement les mêmes ») :
+  - 6 561 ajoutées le même jour (qcm 5033, vf 571, intrus 442, menteur 281, qui 473, plusmoins 747, chrono 388, tiroir 396, pesee 306 au total) :
+    77 lots écrits par des Sonnet, chacun rejoué À L'AVEUGLE par un autre (il répond sans voir la réponse ; désaccord, doute ou
+    problème = jetée), puis 12 relecteurs plus forts sur tout sauf « qui » (9 retirées ou corrigées). Pas de relecture humaine.
+  - Outil à réutiliser : `outils/lots_questions.py` (existantes, controler, aveugle, fusionner). Il refuse les doublons (mots communs +
+    même réponse), les réponses trop longues, et à la Pesée les nombres jusqu'à 15 (trouvés exactement : rien à estimer).
+  - 13 nouveaux thèmes bruts (espace, mythologie, monuments, francophonie, autos-trains-avions, années 80 et 90, super-héros, contes,
+    histoire du christianisme, fêtes, art, marques, métiers), rangés dans les `FAMILLES` existantes. 128 drapeaux de flag-icons (MIT).
+  - Actualité : `qcm_actu.json` et `qcm_actualite.json` (faits de 2026 vérifiés en ligne) vieilliront.
+- Mémoire des questions posées (même jour) : `Jeu.deja` = {banque: [empreintes]}, dans l'ordre. En local : deja_posees.json. En ligne,
+  la salle ne garde rien : la télé relit la route « memoire » (pilotage, jeton obligatoire) à chaque révélation (`garderMemoire`), la
+  garde dans localStorage `quiz_deja` et l'envoie en créant la salle suivante (`deja_valide`). Une autre télé = une mémoire neuve.
+  Banque ou thème épuisé : `_fraiches` oublie la moitié la plus ancienne, jamais tout. Test : `outils/test_memoire.py`.
+- Anciennes banques, avant cet ajout : près de 1 900 questions (dont plusmoins 305, chrono 139, tiroir 147 : écrites de mémoire par des agents le 20 décembre 2026,
   puis relues le même jour par un second agent chacune : 1 réponse fausse corrigée et 4 suppressions dans plusmoins, 34 entrées
   précisées dans chrono, 37 dans tiroir. Relecture surtout de mémoire : seulement 3, 10 et 30 faits vérifiés en ligne. Pas de
   relecture humaine. Restent fragiles : chiffres nutritionnels de plusmoins, quelques anecdotes du champ `info` du tiroir).

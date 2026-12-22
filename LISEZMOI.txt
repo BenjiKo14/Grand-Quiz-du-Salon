@@ -93,12 +93,12 @@ Le Hold-up
   ses points (au moins 100). Sinon, rien ne bouge.
 
 Les questions
-  Pres de 1 900 questions dans le dossier « questions ». Tous les fichiers d'un meme type
-  sont reunis : qcm.json + qcm_bible.json + qcm_plus.json + qcm_actu.json + qcm_images.json,
-  vf.json + vf_bible.json, etc.
+  Plus de 8 600 questions dans le dossier « questions ». Tous les fichiers d'un meme type
+  sont reunis : qcm.json + qcm_bible_at.json + qcm_cuisine_a.json, vf.json + vf_nature.json, etc.
   Pour ajouter des questions, creez un fichier du meme format (ex. qcm_famille.json).
   Un QCM peut avoir de 2 a 5 propositions et une image (rangee dans web/images).
-  Pour retirer un lot (ex. l'actualite quand elle aura vieilli), supprimez son fichier.
+  Pour retirer un lot (ex. l'actualite quand elle aura vieilli : qcm_actu.json et
+  qcm_actualite.json), supprimez son fichier.
   Le jeu retient les questions deja posees (deja_posees.json) pour ne pas les reposer
   d'une partie a l'autre ; supprimez ce fichier pour repartir de zero.
   Les questions ont ete ecrites et relues par des IA : des erreurs restent possibles.

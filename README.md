@@ -124,26 +124,27 @@ Pas assez de monde ? Sur l'écran d'accueil, **ajoutez des robots** (nul, moyen 
 
 ## Les questions
 
-Près de **1 900 questions** en français, réparties dans le dossier `questions/` :
+Plus de **8 600 questions** en français, réparties dans le dossier `questions/` :
 
 | Manche | Questions |
 |---|---|
-| QCM (28 thèmes, dont quelques questions avec image) | 631 |
-| Vrai ou Faux | 198 |
-| Qui dans le salon ? | 150 |
-| Plus ou moins | 305 |
-| Chronologie express | 139 |
-| Le Tiroir à indices | 147 |
-| La Pesée | 143 |
-| L'Intrus (sans question, avec l'explication) | 154 |
-| Le Menteur | 80 |
+| QCM (42 thèmes, dont 144 drapeaux) | 5 033 |
+| Vrai ou Faux | 571 |
+| Qui dans le salon ? | 473 |
+| Plus ou moins | 747 |
+| Chronologie express | 388 |
+| Le Tiroir à indices | 396 |
+| La Pesée | 306 |
+| L'Intrus (sans question, avec l'explication) | 442 |
+| Le Menteur | 281 |
 
 Les thèmes vont de la géographie aux jeux vidéo, en passant par la chanson française, la physique, les proverbes,
-la télé, l'actualité 2025-2026 et un thème Bible d'un niveau relevé : l'idée est qu'il y en ait pour tout le monde.
+la télé, l'espace, les contes, les années 80-90, l'actualité 2025-2026 et un thème Bible d'un niveau relevé : l'idée est qu'il y en ait pour tout le monde.
 
 - **Ajouter des questions** : tous les fichiers `type.json` et `type_quelquechose.json` sont réunis au chargement. Il suffit de créer, par exemple, `qcm_famille.json` au même format.
 - **Retirer un lot** : supprimer son fichier (par exemple `qcm_actu.json` quand l'actualité aura vieilli).
-- **Pas de redite** : le jeu retient les questions déjà posées d'une partie à l'autre.
+- **En ajouter beaucoup** : `outils/lots_questions.py` contrôle un lot (format, doublons), prépare sa relecture à l'aveugle et le fusionne.
+- **Pas de redite** : le jeu retient les questions déjà posées d'une partie à l'autre (en ligne, c'est le navigateur de la télé qui les retient).
 
 > Les questions ont été écrites puis vérifiées par des agents IA, sans relecture humaine complète :
 > des erreurs restent possibles, et les corrections sont les bienvenues.
@@ -222,4 +223,5 @@ C'est une version de travail, jouable de bout en bout.
 Le projet est distribué sous **licence MIT** : voir le fichier [LICENSE](LICENSE).
 
 Il embarque deux bibliothèques, elles aussi sous licence MIT : [three.js](https://threejs.org/) et
-[qrcode-generator](https://github.com/kazuhikoarase/qrcode-generator).
+[qrcode-generator](https://github.com/kazuhikoarase/qrcode-generator). La plupart des drapeaux viennent de
+[flag-icons](https://github.com/lipis/flag-icons), sous licence MIT aussi (`web/images/LICENCE-drapeaux.txt`).

@@ -69,7 +69,6 @@
 {"q": "Quel nom porte le roi de cœur dans le jeu de cartes français traditionnel ?", "bonne": "Charles", "fausses": ["David", "César", "Alexandre"], "theme": "Jeux de société et loisirs", "niveau": "difficile"},
 {"q": "Quel nom porte la dame de trèfle dans le jeu de cartes français traditionnel ?", "bonne": "Argine", "fausses": ["Judith", "Rachel", "Pallas"], "theme": "Jeux de société et loisirs", "niveau": "difficile"},
 {"q": "Au backgammon, combien de dames (pions) chaque joueur possède-t-il ?", "bonne": "15", "fausses": ["12", "16", "20"], "theme": "Jeux de société et loisirs", "niveau": "difficile"},
-{"q": "De quel pays vient l'awalé, joué avec des graines dans des trous ?", "bonne": "D'Afrique", "fausses": ["D'Océanie", "D'Amérique du Nord", "De Scandinavie"], "theme": "Jeux de société et loisirs", "niveau": "difficile"},
 {"q": "Aux échecs, quelle pièce n'est jamais retirée de l'échiquier pendant la partie ?", "bonne": "Le roi", "fausses": ["La dame", "La tour", "Le fou"], "theme": "Jeux de société et loisirs", "niveau": "facile"},
 {"q": "Au Cluedo, quel personnage militaire porte le nom d'un condiment ?", "bonne": "Le colonel Moutarde", "fausses": ["Le général Cornichon", "Le capitaine Poivre", "Le major Vinaigre"], "theme": "Jeux de société et loisirs", "niveau": "facile"},
 {"q": "Au poker, comment appelle-t-on trois cartes de même valeur ?", "bonne": "Un brelan", "fausses": ["Une paire", "Un carré", "Une quinte"], "theme": "Jeux de société et loisirs", "niveau": "moyen"},

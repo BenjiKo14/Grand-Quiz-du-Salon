@@ -12,7 +12,6 @@
 {"q": "Selon Jésus, sur quoi l'homme sage a-t-il bâti sa maison ?", "bonne": "Sur le roc", "fausses": ["Sur le sable", "Sur l'argile", "Sur pilotis"], "theme": "Bible", "niveau": "facile", "ref": "Matthieu 7.24"},
 {"q": "Que fit Jésus pendant la tempête, avant que ses disciples ne le réveillent ?", "bonne": "Il dormait", "fausses": ["Il priait", "Il ramait", "Il mangeait"], "theme": "Bible", "niveau": "facile", "ref": "Marc 4.38"},
 {"q": "Qui marcha sur l'eau pour aller vers Jésus ?", "bonne": "Pierre", "fausses": ["Jean", "André", "Thomas"], "theme": "Bible", "niveau": "facile", "ref": "Matthieu 14.29"},
-{"q": "Combien de jours Jésus passa-t-il au désert avant d'être tenté ?", "bonne": "Quarante", "fausses": ["Sept", "Douze", "Cinquante"], "theme": "Bible", "niveau": "facile", "ref": "Luc 4.2"},
 {"q": "Sous la forme de quel oiseau l'Esprit descendit-il au baptême de Jésus ?", "bonne": "Une colombe", "fausses": ["Un aigle", "Un moineau", "Une tourterelle noire"], "theme": "Bible", "niveau": "facile", "ref": "Matthieu 3.16"},
 {"q": "Quel était le métier de Matthieu quand Jésus l'appela ?", "bonne": "Collecteur d'impôts", "fausses": ["Pêcheur sur le lac", "Fabricant de tentes", "Berger de troupeaux"], "theme": "Bible", "niveau": "facile", "ref": "Matthieu 9.9"},
 {"q": "Au dernier repas, qui prit un linge et lava les pieds des disciples ?", "bonne": "Jésus", "fausses": ["Pierre", "Jean", "Judas"], "theme": "Bible", "niveau": "facile", "ref": "Jean 13.5"},

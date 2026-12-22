@@ -31,7 +31,6 @@
 {"q": "Quel slogan accompagne la marque Herta ?", "bonne": "Ne passons pas à côté des choses simples", "fausses": ["Le goût vrai de la campagne", "La nature dans votre assiette", "Le plaisir de se mettre à table"], "theme": "Télé et pub", "niveau": "moyen"},
 {"q": "Quelle marque automobile a lancé « Créateur d'automobiles » ?", "bonne": "Renault", "fausses": ["Peugeot", "Citroën", "Simca"], "theme": "Télé et pub", "niveau": "moyen"},
 {"q": "« Il est fou, Afflelou ! » : que vend cette enseigne ?", "bonne": "Des lunettes", "fausses": ["Des meubles", "Des matelas", "Des pneus"], "theme": "Télé et pub", "niveau": "moyen"},
-{"q": "Quelle enseigne de bricolage a pour mascotte un castor ?", "bonne": "Castorama", "fausses": ["Leroy Merlin", "Bricomarché", "Mr. Bricolage"], "theme": "Télé et pub", "niveau": "moyen"},
 {"q": "Quelle marque de riz a longtemps affiché le visage d'un oncle sur ses paquets ?", "bonne": "Uncle Ben's", "fausses": ["Taureau Ailé", "Lustucru", "Vivien Paille"], "theme": "Télé et pub", "niveau": "moyen"},
 {"q": "Quel peintre a réalisé le tableau utilisé par la marque La Laitière ?", "bonne": "Vermeer", "fausses": ["Rembrandt", "Rubens", "Millet"], "theme": "Télé et pub", "niveau": "moyen"},
 {"q": "Quelle marque de biscuits a pour emblème un petit écolier sur ses tablettes ?", "bonne": "LU", "fausses": ["Bahlsen", "Delacre", "St Michel"], "theme": "Télé et pub", "niveau": "moyen"},

@@ -46,7 +46,6 @@
 {"q": "Quel roi des Belges a abdiqué en 2013 au profit de son fils Philippe ?", "bonne": "Albert II", "fausses": ["Baudouin", "Léopold III", "Léopold II"], "theme": "francophonie", "niveau": "moyen"},
 {"q": "Quel navigateur français a fondé la ville de Québec en 1608 ?", "bonne": "Samuel de Champlain", "fausses": ["Jacques Cartier", "Cavelier de La Salle", "Louis de Frontenac"], "theme": "francophonie", "niveau": "moyen"},
 {"q": "Quel explorateur a remonté le Saint-Laurent dès 1534-1535 ?", "bonne": "Jacques Cartier", "fausses": ["Samuel de Champlain", "La Pérouse", "Bougainville"], "theme": "francophonie", "niveau": "moyen"},
-{"q": "Quel humaniste genevois a fondé la Croix-Rouge ?", "bonne": "Henry Dunant", "fausses": ["Jean-Jacques Rousseau", "Guillaume Dufour", "Auguste Piccard"], "theme": "francophonie", "niveau": "moyen"},
 {"q": "Quel héros suisse aurait visé une pomme sur la tête de son fils ?", "bonne": "Guillaume Tell", "fausses": ["Arnold de Winkelried", "Nicolas de Flue", "François Bonivard"], "theme": "francophonie", "niveau": "moyen"},
 {"q": "Quelle chaîne de montagnes s'étend entre la France et la Suisse ?", "bonne": "Le Jura", "fausses": ["Les Vosges", "Les Pyrénées", "Les Cévennes"], "theme": "francophonie", "niveau": "moyen"},
 {"q": "Quel pic suisse en pyramide a inspiré l'emballage du Toblerone ?", "bonne": "Le Cervin", "fausses": ["Le Mont Rose", "La Jungfrau", "L'Eiger"], "theme": "francophonie", "niveau": "moyen"},
