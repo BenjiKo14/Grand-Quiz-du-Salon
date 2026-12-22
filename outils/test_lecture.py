@@ -72,9 +72,28 @@ def valeur(jeu, jid=None):
     return jeu.q["bonne"]
 
 
+def tester_revelations(banques):
+    """Le Menteur et Qui dans le salon ? : Jean-Mi a fini de parler, mais on laisse le temps de lire qui a inventé quoi."""
+    for type_, n in (("menteur", 3), ("menteur", 6), ("menteur", 9), ("qui", 4), ("qui", 9)):
+        jeu, jetons, ids = preparer(banques, type_, n)
+        while horloge[0] < jeu.t_choix:
+            horloge[0] += 0.1
+        for t, jid in zip(jetons, ids):
+            jeu.repondre(t, valeur(jeu, jid))
+        avancer_jusqua(jeu, "reveal")
+        mini = 8.0 if type_ == "qui" else 4.0 + 1.5 * len(jeu.resultat["options"])
+        assert mini >= (8.0 if type_ == "qui" else 10.0) and mini <= server.MANCHES[type_]["t_reveal"], (type_, n, mini)
+        horloge[0] += 1.0
+        jeu.voix_finie("reveal", jeu.debut)
+        assert abs((jeu.fin - jeu.debut) * ACC - mini) < 1e-6, (type_, n, (jeu.fin - jeu.debut) * ACC, mini)
+
+
 def main():
     with redirect_stdout(io.StringIO()):
         banques = server.charger_banques()
+
+    tester_revelations(banques)
+    print("0. Menteur et Qui dans le salon ? : la révélation reste assez longtemps pour tout lire : ok")
 
     # 1. Durée de lecture selon la longueur
     assert server.t_lecture("") == server.T_LECTURE_MIN == server.t_lecture("x" * server.LECTURE_BASE)

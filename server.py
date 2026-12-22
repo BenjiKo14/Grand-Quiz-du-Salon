@@ -59,11 +59,11 @@ MANCHES = {
     # L'Intrus : quatre propositions sans question ; l'explication (« raison ») s'affiche à la révélation, Jean-Mi ne la lit pas.
     "intrus": dict(nom="L'Intrus", n=4, t=20, t_reveal=10,
                    regle="Quatre propositions, pas de question : trois ont un point commun, à vous de trouver l'intrus."),
-    "menteur": dict(nom="Le Menteur", n=3, t=25, t_ecrire=45, t_reveal=12,
+    "menteur": dict(nom="Le Menteur", n=3, t=35, t_ecrire=45, t_reveal=16,
                     regle="Inventez une fausse réponse, puis retrouvez la vraie. Des points pour la vérité "
                           "et pour chaque personne piégée."),
     # min_humains : on vote pour une vraie personne du salon ; les robots ne comptent pas (2 humains + des robots : non).
-    "qui": dict(nom="Qui dans le salon ?", n=4, t=15, t_reveal=8.5, min_joueurs=3, min_humains=3,
+    "qui": dict(nom="Qui dans le salon ?", n=4, t=20, t_reveal=11, min_joueurs=3, min_humains=3,
                 regle="Votez pour un joueur. Ceux qui votent comme la majorité marquent des points."),
     # Lettre par lettre : QCM dont le texte se dévoile une lettre à la fois (tous les E, puis tous les L…). Chaque question tire
     # au sort ce qui se dévoile : la question, les réponses, ou les deux (DEVOILE_MODES). Tout est lisible vers T_DEVOILE s.
@@ -160,7 +160,9 @@ RATTRAPAGE_MAX = 1.5     # … et on ne lui rend jamais plus de 1,5 s par rappor
 # phase (MINI_VOIX ; révélation : T_REVEAL_MIN, plus là où il y a beaucoup à lire). Sans son : les durées prévues.
 T_REVEAL_MIN = 4.0
 MINI_VOIX = {"vedette": 2.5, "intermede": 2.0, "intro": 1.5, "scores": 4.5, "annonce": 0.8, "holdup": 3.0, "theme": 0.0}   # scores : le décompte animé dure 4,1 s
-T_REVEAL_MIN_LIRE = {"menteur": 6.0, "chrono": 6.0, "tiroir": 6.5, "duo": 5.0, "intrus": 5.0}
+# Menteur et Qui dans le salon ? : allongés à la demande du propriétaire (22 décembre 2026, « plus de temps pour lire »).
+T_REVEAL_MIN_LIRE = {"menteur": 4.0, "qui": 8.0, "chrono": 6.0, "tiroir": 6.5, "duo": 5.0, "intrus": 5.0}
+T_LIRE_MENSONGE = 1.5    # Le Menteur : en plus, par proposition affichée (4 : 10 s en tout ; 6 : 13 s)
 APRES_VOIX = 0.2         # le blanc laissé après la fin d'une réplique avant d'enchaîner (propriétaire, 21 décembre 2026)
 T_REVEAL_APRES = APRES_VOIX
 T_COMPLET = 1.8          # tout le monde a répondu : on laisse ce délai avant d'enchaîner (2,5 avant le 21 décembre)
@@ -1150,6 +1152,8 @@ class Jeu:
                 mini = T_VERDICT + 1.5                 # le temps de lire les gains
             else:
                 mini = T_REVEAL_MIN_LIRE.get(self.type, T_REVEAL_MIN)
+                if self.type == "menteur":             # qui a inventé quoi, qui est tombé dedans : selon le nombre de lignes
+                    mini += T_LIRE_MENSONGE * len((self.resultat or {}).get("options") or ())
         elif phase == "holdup_verdict":                # la réplique du verdict, jamais avant le verdict lui-même
             if self.horloge() < ((self.holdup or {}).get("t_verdict") or 1e18):
                 return
@@ -2450,7 +2454,8 @@ class Jeu:
             return self._delai_robot(r, MANCHES["menteur"]["t_ecrire"]), lambda: self._mensonge_robot()
         if ph != "question" or not s or not self.q:
             return None
-        duree = MANCHES[self.type]["t"]
+        # Menteur, Qui dans le salon ? : chrono allongé pour la lecture ; les robots gardent leur ancien rythme.
+        duree = min(MANCHES[self.type]["t"], {"menteur": 25, "qui": 15}.get(self.type, 999))
         delai = self._delai_robot(r, duree)
 
         # ── cas particuliers ──

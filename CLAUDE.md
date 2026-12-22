@@ -131,6 +131,8 @@ questions par manche), options `--sans-navigateur --sans-memoire --sans-stats`.
     LA réplique de l'écran est finie (`voixFinie` dans ecran.html : réaction à la révélation sauf Pesée, vedette, intermède,
     classement, dernière réplique de la présentation de manche) ; `Jeu.voix_finie` abrège à +0,5 s, avec un minimum
     d'affichage (`T_REVEAL_MIN`, `T_REVEAL_MIN_LIRE`, `MINI_VOIX`). Sans son, les durées prévues restent.
+    22 décembre 2026, « plus de temps pour lire » : Menteur, vote 35 s, révélation au moins 4 s + 1,5 s par proposition
+    (`T_LIRE_MENSONGE`), 16 s sans son ; Qui dans le salon ?, vote 20 s, révélation au moins 8 s, 11 s sans son.
     Générique : `plan_presentations` tire la variante de chaque présentation et cale son début sur la durée de CETTE voix
     (`etat.ouverture`, lu par `majOuverture`). Le public applaudit quand une réplique le demande (`DEMANDE_APPLAUDIR`).
   - Pause : `Son.figer` coupe la réplique en cours et vide la file ; `dire()` ne fait rien en pause.
