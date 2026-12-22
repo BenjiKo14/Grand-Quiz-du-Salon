@@ -1,60 +1,70 @@
-// Les 20 avatars du jeu (un par joueur possible) : même ordre que les accessoires 3D de plateau.js (ACCESSOIRES).
-// Les 6 premiers gardent la couleur des 6 premières COULEURS de server.py ; chaque joueur a un avatar à lui (N_AVATARS = 20
-// = MAX_JOUEURS) et une couleur en plus (8 couleurs, qui se répètent au-delà de 8 joueurs).
+// Les 25 avatars du jeu (au moins un par joueur possible) : même ordre que les accessoires 3D de plateau.js (ACCESSOIRES).
+// L'avatar i a la couleur COULEURS[i % 8] de server.py ; chaque joueur a un avatar à lui (N_AVATARS = 25, MAX_JOUEURS = 20)
+// et une couleur en plus (8 couleurs, qui se répètent au-delà de 8 joueurs).
+// peau : couleur de peau (3D et 2D) : des gens de partout, de tous les âges. Les origines se lisent à la peau et aux cheveux,
+// JAMAIS à un trait forcé (mêmes yeux pour tout le monde, pas de costume folklorique).
 'use strict';
+const PEAU = { clair: '#ffd3b0', rose: '#ffd2b8', ambre: '#f6cb98', hale: '#e3a977', mat: '#c98a5b', brun: '#96603a', fonce: '#6f4229' };
 const AVATARS = [
-  { nom: 'Les Couettes', couleur: '#ff3d8b' },
-  { nom: 'La Casquette', couleur: '#18c8b0' },
-  { nom: 'Le Chapeau de fête', couleur: '#ffd23f' },
-  { nom: 'Le Chignon', couleur: '#5b8cff' },
-  { nom: 'La Crête', couleur: '#ff7a3d' },
-  { nom: 'La Couronne', couleur: '#a56bff' },
-  { nom: 'Le Haut-de-forme', couleur: '#7bd94e' },
-  { nom: 'Le Chapeau de paille', couleur: '#f2efe6' },
-  { nom: 'La Barbe', couleur: '#ff3d8b' },
-  { nom: 'Les Grosses Lunettes', couleur: '#18c8b0' },
-  { nom: 'Le Bonnet à pompon', couleur: '#ffd23f' },
-  { nom: 'L\'Afro', couleur: '#5b8cff' },
-  { nom: 'La Moustache', couleur: '#ff7a3d' },
-  { nom: 'Le Casque audio', couleur: '#a56bff' },
-  { nom: 'Les Antennes', couleur: '#7bd94e' },
-  { nom: 'La Frange', couleur: '#f2efe6' },
-  { nom: 'Les Oreilles de chat', couleur: '#ff3d8b' },
-  { nom: 'La Queue de cheval', couleur: '#18c8b0' },
-  { nom: 'Le Béret', couleur: '#ffd23f' },
-  { nom: 'La Toque', couleur: '#5b8cff' },
+  { nom: 'Les Couettes', couleur: '#ff3d8b', peau: PEAU.brun },
+  { nom: 'La Casquette', couleur: '#18c8b0', peau: PEAU.hale },
+  { nom: 'Le Chapeau de fête', couleur: '#ffd23f', peau: PEAU.ambre },
+  { nom: 'Le Chignon', couleur: '#5b8cff', peau: PEAU.rose },
+  { nom: 'La Crête', couleur: '#ff7a3d', peau: PEAU.clair },
+  { nom: 'La Couronne', couleur: '#a56bff', peau: PEAU.fonce },
+  { nom: 'Le Haut-de-forme', couleur: '#7bd94e', peau: PEAU.mat },
+  { nom: 'Le Chapeau de paille', couleur: '#f2efe6', peau: PEAU.clair },
+  { nom: 'La Barbe', couleur: '#ff3d8b', peau: PEAU.clair },
+  { nom: 'Les Grosses Lunettes', couleur: '#18c8b0', peau: PEAU.brun },
+  { nom: 'Le Bonnet à pompon', couleur: '#ffd23f', peau: PEAU.ambre },
+  { nom: 'L\'Afro', couleur: '#5b8cff', peau: PEAU.fonce },
+  { nom: 'La Moustache', couleur: '#ff7a3d', peau: PEAU.hale },
+  { nom: 'Le Casque audio', couleur: '#a56bff', peau: PEAU.ambre },
+  { nom: 'Les Antennes', couleur: '#7bd94e', peau: PEAU.mat },
+  { nom: 'La Frange', couleur: '#f2efe6', peau: PEAU.clair },
+  { nom: 'Les Oreilles de chat', couleur: '#ff3d8b', peau: PEAU.hale },
+  { nom: 'La Queue de cheval', couleur: '#18c8b0', peau: PEAU.rose },
+  { nom: 'Le Béret', couleur: '#ffd23f', peau: PEAU.fonce },
+  { nom: 'La Toque', couleur: '#5b8cff', peau: PEAU.ambre },
+  { nom: 'Le Bébé', couleur: '#ff7a3d', peau: PEAU.rose, yeux: '#3d8be8' },
+  { nom: 'Le Papi', couleur: '#a56bff', peau: PEAU.fonce },
+  { nom: 'La Mamie', couleur: '#7bd94e', peau: PEAU.ambre },
+  { nom: 'Les Tresses', couleur: '#f2efe6', peau: PEAU.brun },
+  { nom: 'Les Cheveux longs', couleur: '#ff3d8b', peau: PEAU.ambre },
 ];
+
+const AV_BEBE = 20;   // Le Bébé : assis SUR son pupitre (plateau.js), jamais assommé par le tableau (AVATAR_BEBE dans server.py)
 
 // Dessin 2D d'un avatar (téléphone, cartons de présentation). couleur : celle du joueur (sinon celle de l'avatar).
 // Repères : tête de centre (50, 50) et de rayon 27, yeux en (40, 50) et (60, 50), bouche vers y = 61-66.
 // avant : dessiné sous les yeux et la bouche ; apres : par-dessus (lunettes, moustache).
 const DECO_AVATARS = [
-  ['<circle cx="20" cy="30" r="13" fill="#6b3a1e"/><circle cx="80" cy="30" r="13" fill="#6b3a1e"/>'],
+  ['<path d="M22 47 Q20 20 50 20 Q80 20 78 47 Q70 33 50 34 Q30 33 22 47Z" fill="#2b1608"/><circle cx="20" cy="28" r="14" fill="#2b1608"/><circle cx="80" cy="28" r="14" fill="#2b1608"/><circle cx="28" cy="33" r="4" fill="#ffd23f"/><circle cx="72" cy="33" r="4" fill="#ffd23f"/>'],
   ['<path d="M24 34 Q50 2 76 34Z" fill="#16233f"/><path d="M50 30 L88 26 Q90 32 84 34 L50 36Z" fill="#16233f"/>'],
-  ['<path d="M50 -4 L66 30 L34 30Z" fill="#ff7a3d"/><circle cx="50" cy="-4" r="5" fill="#fff"/>'],
+  ['<path d="M22 47 Q20 20 50 20 Q80 20 78 47 Q70 33 50 34 Q30 33 22 47Z" fill="#17131c"/><path d="M50 -4 L66 30 L34 30Z" fill="#ff7a3d"/><circle cx="50" cy="-4" r="5" fill="#fff"/>'],
   ['<circle cx="50" cy="14" r="13" fill="#e8e8f0"/><path d="M24 44 Q50 10 76 44 Q50 30 24 44Z" fill="#e8e8f0"/><circle cx="39" cy="50" r="8" fill="none" stroke="#b3166b" stroke-width="2.5"/><circle cx="61" cy="50" r="8" fill="none" stroke="#b3166b" stroke-width="2.5"/>'],
   ['<path d="M38 28 L42 6 L48 24 L52 0 L56 24 L61 6 L64 28Z" fill="#e0202a"/>'],
-  ['<path d="M28 30 L28 10 L39 22 L50 6 L61 22 L72 10 L72 30Z" fill="#ffd23f" stroke="#b88a00" stroke-width="2"/>'],
+  ['<path d="M22 47 Q20 20 50 20 Q80 20 78 47 Q70 33 50 34 Q30 33 22 47Z" fill="#1d100a"/><path d="M28 30 L28 10 L39 22 L50 6 L61 22 L72 10 L72 30Z" fill="#ffd23f" stroke="#b88a00" stroke-width="2"/>'],
   // Le Haut-de-forme
-  ['<rect x="18" y="25" width="64" height="7" rx="3.5" fill="#1c1033"/><rect x="32" y="-8" width="36" height="35" rx="3" fill="#1c1033"/><rect x="32" y="16" width="36" height="7" fill="#e0202a"/>'],
+  ['<path d="M22 47 Q20 20 50 20 Q80 20 78 47 Q70 33 50 34 Q30 33 22 47Z" fill="#17131c"/><rect x="18" y="25" width="64" height="7" rx="3.5" fill="#1c1033"/><rect x="32" y="-8" width="36" height="35" rx="3" fill="#1c1033"/><rect x="32" y="16" width="36" height="7" fill="#e0202a"/>'],
   // Le Chapeau de paille
-  ['<ellipse cx="50" cy="28" rx="44" ry="8" fill="#e8c36a" stroke="#b8923a" stroke-width="1.5"/><path d="M31 28 Q31 6 50 6 Q69 6 69 28Z" fill="#e8c36a" stroke="#b8923a" stroke-width="1.5"/><rect x="31" y="20" width="38" height="6" fill="#ff3d8b"/>'],
+  ['<path d="M22 47 Q20 20 50 20 Q80 20 78 47 Q70 33 50 34 Q30 33 22 47Z" fill="#c4622d"/><ellipse cx="50" cy="28" rx="44" ry="8" fill="#e8c36a" stroke="#b8923a" stroke-width="1.5"/><path d="M31 28 Q31 6 50 6 Q69 6 69 28Z" fill="#e8c36a" stroke="#b8923a" stroke-width="1.5"/><rect x="31" y="20" width="38" height="6" fill="#ff3d8b"/>'],
   // La Barbe (sous la bouche, qui reste dessinée par-dessus)
   ['<path d="M23 50 Q24 92 50 94 Q76 92 77 50 Q70 66 50 66 Q30 66 23 50Z" fill="#6b3a1e"/><path d="M40 66 Q50 72 60 66 Q50 76 40 66Z" fill="#6b3a1e"/>'],
   // Les Grosses Lunettes (et une raie sur le côté)
-  ['<path d="M23 44 Q26 18 52 20 Q74 21 77 40 Q62 28 44 32 Q30 34 23 44Z" fill="#3a2413"/>',
+  ['<path d="M23 44 Q26 18 52 20 Q74 21 77 40 Q62 28 44 32 Q30 34 23 44Z" fill="#1d100a"/>',
     '<rect x="29" y="42" width="19" height="15" rx="4" fill="rgba(255,255,255,.25)" stroke="#16233f" stroke-width="4"/><rect x="52" y="42" width="19" height="15" rx="4" fill="rgba(255,255,255,.25)" stroke="#16233f" stroke-width="4"/><path d="M48 48 L52 48" stroke="#16233f" stroke-width="3"/>'],
   // Le Bonnet à pompon
-  ['<path d="M22 38 Q22 4 50 4 Q78 4 78 38Z" fill="#5b8cff"/><rect x="20" y="30" width="60" height="9" rx="4.5" fill="#fff"/><circle cx="50" cy="1" r="8" fill="#fff"/>'],
+  ['<path d="M21 34 Q14 58 24 68 Q30 60 28 36Z M79 34 Q86 58 76 68 Q70 60 72 36Z" fill="#17131c"/><path d="M22 38 Q22 4 50 4 Q78 4 78 38Z" fill="#5b8cff"/><rect x="20" y="30" width="60" height="9" rx="4.5" fill="#fff"/><circle cx="50" cy="1" r="8" fill="#fff"/>'],
   // L'Afro
   ['<path d="M50 -4 C10 -4 6 30 18 46 Q24 34 30 30 Q50 22 70 30 Q76 34 82 46 C94 30 90 -4 50 -4Z" fill="#2b1608"/>'],
   // La Moustache (et un chapeau melon)
   ['<ellipse cx="50" cy="29" rx="32" ry="5" fill="#3a2413"/><path d="M30 30 Q30 8 50 8 Q70 8 70 30Z" fill="#3a2413"/>',
     '<path d="M50 58 Q40 52 31 58 Q27 61 26 55 Q30 64 40 62 Q47 61 50 59 Q53 61 60 62 Q70 64 74 55 Q73 61 69 58 Q60 52 50 58Z" fill="#1c1033"/>'],
   // Le Casque audio
-  ['<path d="M20 50 Q18 14 50 14 Q82 14 80 50" fill="none" stroke="#ff3d8b" stroke-width="6"/><rect x="14" y="40" width="12" height="22" rx="5" fill="#16233f"/><rect x="74" y="40" width="12" height="22" rx="5" fill="#16233f"/>'],
+  ['<path d="M22 47 Q20 20 50 20 Q80 20 78 47 Q70 33 50 34 Q30 33 22 47Z" fill="#17131c"/><path d="M20 50 Q18 14 50 14 Q82 14 80 50" fill="none" stroke="#ff3d8b" stroke-width="6"/><rect x="14" y="40" width="12" height="22" rx="5" fill="#16233f"/><rect x="74" y="40" width="12" height="22" rx="5" fill="#16233f"/>'],
   // Les Antennes
-  ['<path d="M40 26 Q36 12 30 2 M60 26 Q64 12 70 2" fill="none" stroke="#16233f" stroke-width="3"/><circle cx="30" cy="0" r="7" fill="#7bd94e"/><circle cx="70" cy="0" r="7" fill="#7bd94e"/><path d="M27 34 Q50 16 73 34" fill="none" stroke="#ffd23f" stroke-width="6"/>'],
+  ['<path d="M22 47 Q20 20 50 20 Q80 20 78 47 Q70 33 50 34 Q30 33 22 47Z" fill="#2b1608"/><path d="M40 26 Q36 12 30 2 M60 26 Q64 12 70 2" fill="none" stroke="#16233f" stroke-width="3"/><circle cx="30" cy="0" r="7" fill="#7bd94e"/><circle cx="70" cy="0" r="7" fill="#7bd94e"/><path d="M27 34 Q50 16 73 34" fill="none" stroke="#ffd23f" stroke-width="6"/>'],
   // La Frange (carré blond)
   ['<path d="M18 74 Q14 14 50 14 Q86 14 82 74 L74 74 Q76 50 72 40 Q50 44 28 40 Q24 50 26 74Z" fill="#f2c94c"/>'],
   // Les Oreilles de chat
@@ -62,17 +72,32 @@ const DECO_AVATARS = [
   // La Queue de cheval (sur le côté)
   ['<path d="M70 18 Q96 4 98 34 Q90 22 76 28Z" fill="#c0392b"/><circle cx="72" cy="22" r="5" fill="#ffd23f"/><path d="M23 42 Q22 18 50 18 Q76 18 77 40 Q60 30 23 42Z" fill="#c0392b"/>'],
   // Le Béret
-  ['<ellipse cx="54" cy="24" rx="32" ry="11" fill="#e0202a" transform="rotate(-10 54 24)"/><rect x="52" y="8" width="4" height="7" fill="#e0202a"/>'],
+  ['<path d="M22 47 Q20 20 50 20 Q80 20 78 47 Q70 33 50 34 Q30 33 22 47Z" fill="#1d100a"/><ellipse cx="54" cy="24" rx="32" ry="11" fill="#e0202a" transform="rotate(-10 54 24)"/><rect x="52" y="8" width="4" height="7" fill="#e0202a"/>'],
   // La Toque
-  ['<rect x="30" y="14" width="40" height="16" rx="2" fill="#f5f5f5" stroke="#c9c9d6" stroke-width="1.5"/><circle cx="36" cy="4" r="12" fill="#f5f5f5"/><circle cx="64" cy="4" r="12" fill="#f5f5f5"/><circle cx="50" cy="-2" r="14" fill="#f5f5f5"/>'],
+  ['<path d="M22 47 Q20 20 50 20 Q80 20 78 47 Q70 33 50 34 Q30 33 22 47Z" fill="#17131c"/><rect x="30" y="14" width="40" height="16" rx="2" fill="#f5f5f5" stroke="#c9c9d6" stroke-width="1.5"/><circle cx="36" cy="4" r="12" fill="#f5f5f5"/><circle cx="64" cy="4" r="12" fill="#f5f5f5"/><circle cx="50" cy="-2" r="14" fill="#f5f5f5"/>'],
+  // Le Bébé (une houppette, un bavoir, une tétine)
+  ['<path d="M40 26 Q36 14 46 14 Q44 4 56 3 Q52 9 57 13 Q64 17 60 26Z" fill="#f7cf4d"/><path d="M32 76 Q50 84 68 76 Q70 101 50 102 Q30 101 32 76Z" fill="#fff"/><path d="M50 97 C42 91 42 86 46 86 Q49 86 50 89 Q51 86 54 86 C58 86 58 91 50 97Z" fill="#ff3d8b"/>',
+    '<ellipse cx="50" cy="65" rx="11" ry="7" fill="#7fd6ff"/><circle cx="50" cy="67" r="5" fill="none" stroke="#fff" stroke-width="2.5"/>'],
+  // Le Papi (crâne dégarni, cheveux, sourcils et moustache blancs)
+  ['<path d="M25 36 Q13 42 20 60 Q28 58 27 44Z M75 36 Q87 42 80 60 Q72 58 73 44Z" fill="#f4f2ee"/>',
+    '<path d="M33 41 Q40 36 46 41 M54 41 Q60 36 67 41" fill="none" stroke="#f4f2ee" stroke-width="4" stroke-linecap="round"/><path d="M50 57 Q38 53 32 63 Q41 66 50 61 Q59 66 68 63 Q62 53 50 57Z" fill="#f4f2ee"/>'],
+  // La Mamie (permanente grise, boucles d'oreilles en perle)
+  ['<path d="M21 52 Q10 44 18 34 Q14 20 30 18 Q36 6 50 10 Q64 6 70 18 Q86 20 82 34 Q90 44 79 52 Q78 40 70 35 Q60 38 50 34 Q40 38 30 35 Q22 40 21 52Z" fill="#c3c5d2"/><circle cx="22" cy="60" r="3.5" fill="#fff"/><circle cx="78" cy="60" r="3.5" fill="#fff"/>'],
+  // Les Tresses (et leurs perles)
+  ['<g stroke="#1d100a" stroke-width="9" stroke-linecap="round"><path d="M25 38 L15 74"/><path d="M75 38 L85 74"/></g><path d="M22 47 Q20 18 50 18 Q80 18 78 47 Q72 33 50 30 Q28 33 22 47Z" fill="#1d100a"/><path d="M50 18 L50 30 M37 20 L35 33 M63 20 L65 33" stroke="#96603a" stroke-width="1.5"/><circle cx="14" cy="80" r="5" fill="#ffd23f"/><circle cx="86" cy="80" r="5" fill="#ffd23f"/><circle cx="17" cy="67" r="4" fill="#ff3d8b"/><circle cx="83" cy="67" r="4" fill="#ff3d8b"/>'],
+  // Les Cheveux longs (noirs, raides, une barrette)
+  ['<path d="M18 92 Q12 14 50 14 Q88 14 82 92 L70 92 Q78 60 73 42 Q56 40 44 28 Q36 40 27 42 Q22 60 30 92Z" fill="#17131c"/><path d="M62 24 L74 31" stroke="#ff7a3d" stroke-width="5" stroke-linecap="round"/>'],
 ];
 function avatarSVG(i, couleur) {
   const a = AVATARS[i] || AVATARS[0], d = DECO_AVATARS[i] || DECO_AVATARS[0];
+  const fonce = a.peau === PEAU.fonce || a.peau === PEAU.brun, bebe = i === AV_BEBE;
   return '<svg viewBox="-5 -12 110 132" aria-hidden="true">' +
-    '<ellipse cx="50" cy="98" rx="30" ry="24" fill="' + (couleur || a.couleur) + '"/>' +
-    '<circle cx="50" cy="50" r="27" fill="#ffd9b8"/>' + d[0] +
-    '<circle cx="40" cy="50" r="3.6" fill="#16233f"/><circle cx="60" cy="50" r="3.6" fill="#16233f"/>' +
-    '<path d="M40 63 Q50 71 60 63" fill="none" stroke="#7a2b2b" stroke-width="3" stroke-linecap="round"/>' + (d[1] || '') + '</svg>';
+    '<ellipse cx="50" cy="98" rx="' + (bebe ? 25 : 30) + '" ry="24" fill="' + (couleur || a.couleur) + '"/>' +
+    '<circle cx="50" cy="50" r="27" fill="' + a.peau + '"/>' + d[0] +
+    (fonce || a.yeux ? '<circle cx="40" cy="50" r="5.6" fill="#fff"/><circle cx="60" cy="50" r="5.6" fill="#fff"/>' : '') +
+    '<circle cx="40" cy="50" r="3.6" fill="' + (a.yeux || '#16233f') + '"/><circle cx="60" cy="50" r="3.6" fill="' + (a.yeux || '#16233f') + '"/>' +
+    (a.yeux ? '<circle cx="40" cy="50" r="1.7" fill="#16233f"/><circle cx="60" cy="50" r="1.7" fill="#16233f"/>' : '') +
+    '<path d="M40 63 Q50 71 60 63" fill="none" stroke="' + (fonce ? '#2e0a10' : '#7a2b2b') + '" stroke-width="3" stroke-linecap="round"/>' + (d[1] || '') + '</svg>';
 }
 
 // Remise des prix (télé, téléphone, plateau 3D) : la récompense d'une place parmi n joueurs, de 1 à 6 :

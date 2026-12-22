@@ -48,7 +48,7 @@ questions par manche), options `--sans-navigateur --sans-memoire --sans-stats`.
   Nouvelle version : `git tag v1.1 && git push origin v1.1` (ne jamais modifier une version publiée).
 - `web/ecran.html` : écran télé (vues HTML + orchestration du plateau 3D, sous-titres, générique).
 - `web/plateau.js` : plateau 3D en three.js (décor, présentateur, candidats, public, caméras). Voir « Plateau 3D, version 2 ».
-- `web/telephone.html` : page des joueurs. `web/avatars.js` : les 20 avatars (2D, `avatarSVG(i, couleur)`) et les récompenses
+- `web/telephone.html` : page des joueurs. `web/avatars.js` : les 25 avatars (peau, 2D, `avatarSVG(i, couleur)`) et les récompenses
   de la remise des prix (`recompense(place, n)`). `web/repliques.js` : toutes les répliques.
 - `questions/*.json` : les banques ; tous les fichiers `type.json` et `type_xxx.json` sont fusionnés au chargement.
 - `web/son.js` : moteur sonore de l'écran télé (Web Audio, préchargement, voix avec priorités, musique de fond par phase, public).
@@ -384,7 +384,7 @@ Fait par un agent, testé par simulation, tests unitaires et Chromium headless (
   au-delà, la « soirée » : `etat.scene` = les `SUR_SCENE` = 6 premiers aux pupitres (figés entre deux manches par
   `_maj_scene`), les autres en tribune (petits avatars simplifiés, `majTribune` dans plateau.js). Tous les seuils sont
   envoyés dans `etat.seuils` (pas de nombre en dur dans les pages).
-- Couleur et avatar découplés : 8 `COULEURS`, 20 avatars (depuis podium-avatars, voir plus bas) : un avatar par joueur,
+- Couleur et avatar découplés : 8 `COULEURS`, 25 avatars (depuis podium-avatars, voir plus bas) : un avatar par joueur,
   la couleur en plus (`_avatar_libre`).
 - Égalités de points : départagées au temps de réponse cumulé (`stats.t_cumul`, sans réponse = tout le chrono) dans
   `classement()`, donc partout (roi, braqueurs, vote, prix).
@@ -436,9 +436,9 @@ Fait par un agent ; testé par `outils/test_stats.py` et `simulation.py` avec la
 
 ## Podium et avatars (branche podium-avatars, 20 décembre 2026, retours du propriétaire après une vraie partie sur sa télé)
 Fait par un agent, testé par les tests unitaires et Chromium headless (planche des avatars, remise des prix à 6 et 12), PAS en vrai.
-- 20 avatars = `MAX_JOUEURS` (`N_AVATARS` dans server.py, `AVATARS` + `DECO_AVATARS` dans avatars.js, `ACCESSOIRES` dans plateau.js,
+- 25 avatars (≥ `MAX_JOUEURS`, voir « Mixité et bébé » ; `N_AVATARS` dans server.py, `AVATARS` + `DECO_AVATARS` dans avatars.js, `ACCESSOIRES` dans plateau.js,
   même ordre partout) : chaque joueur a le sien (un avatar pris est refusé, le suivant libre est donné par défaut), la couleur
-  vient en plus (`COULEURS[i % 8]` si libre, sinon la moins utilisée). Téléphone : grille de 4 × 5. Les accessoires 3D partagent
+  vient en plus (`COULEURS[i % 8]` si libre, sinon la moins utilisée). Téléphone : grille de 5 × 5. Les accessoires 3D partagent
   leurs géométries (`geoAcc`) ; la tribune a aussi l'accessoire (réduit, matériaux partagés). `SOMMET` = hauteur de la couronne
   du vainqueur selon l'accessoire. Règle : rien ne descend devant les yeux (la casquette cachait les yeux, corrigée).
 - Remise des prix : `P.enAvant(ids)` (plateau.js) rend invisibles les autres candidats et la tribune (OP_CACHE, 21 décembre 2026 ; plus personne de caché pendant la coupe) (et le présentateur s'il passe
@@ -472,6 +472,16 @@ Demande du propriétaire : 3D et animations un peu meilleures, bouche de Jean-Mi
   temps de lire le sous-titre (`sansVoix`). La petite tête 2D des écrans de question (`bouche2D`) suit la même mesure. `P.h.parle` ne sert plus que si `P.h.levres` manque. Test : `outils/test_bouche.js`.
 - Animations : bras articulés du présentateur (`viser` : la main va où on lui dit), gestes `GESTES`, ressorts (`ressort`),
   candidats dans `animerCandidat` (regards, élan et réception des sauts, 3 styles). Les bras tendus (coupe, tableau) passent par `droit()`.
+- Mixité et bébé (22 décembre 2026, demande du propriétaire : des personnes asiatiques, africaines, des jeunes et des vieux, et un
+  bébé assis sur le comptoir) : chaque avatar a sa `peau` (`PEAU` dans avatars.js, lue par le 2D ET la 3D ; `teint()` dans plateau.js en
+  tire nez, joues, cou, lèvres). Règle : l'origine se lit à la peau et aux cheveux, jamais à un trait forcé ni à un costume.
+  5 avatars ajoutés à la fin : Le Bébé (20), Le Papi, La Mamie, Les Tresses, Les Cheveux longs.
+  Le Bébé (`AV_BEBE`, `AVATAR_BEBE` dans server.py) : même hauteur de tête que les autres, donc mêmes caméras ; assis sur son pupitre à
+  côté du buzzer (`installer`), en chaise haute sur le podium (`chaiseHaute`), jambes qui gigotent, tétine = pièce « sourire » du visage
+  (elle disparaît quand il rit). Le tableau jeté ne le vise jamais (`_lancer_cadeau`).
+  Choix du propriétaire : le bébé est blanc, aux yeux bleus (`yeux`), houppette blonde.
+- Tribune resserrée (même jour, demande du propriétaire : « 20 centimètres, ça suffit ») : `TRIB.pas` = 0,8 d'un joueur au suivant ;
+  la longueur des gradins suit le nombre de joueurs (`construireGradins(n)`), un seul rang jusqu'à 3, sinon deux rangs décalés.
 - Compatibilité télé : pas de `inset`, `roundRect`, `?.` ni `??` dans les pages (absents des navigateurs de télé de 2020-2021).
 
 ## Son : comment ça marche
