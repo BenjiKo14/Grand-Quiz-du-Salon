@@ -82,7 +82,7 @@ Les points
                         meme mauvaise reponse = 30 points chacun ; sinon rien. Seulement avec un nombre
                         PAIR de joueurs (robots compris), 4 au moins. Un robot y joue toujours en « fort ».
   La Pesee              estimer un nombre. En finale (points doubles) : 300 points au plus proche
-                        (600 si c'est pile) ; un tiers des joueurs, les plus loin, perd des points :
+                        (450 si c'est pile) ; un tiers des joueurs, les plus loin, perd des points :
                         jusqu'a 150 pour le dernier, un peu moins pour chacun des precedents
                         (a 9 joueurs : 150, 100, 50 au plus), et moins si on n'est pas si loin
                         (a 60 % de precision, on n'en perd que 40 %) ; tous les autres :

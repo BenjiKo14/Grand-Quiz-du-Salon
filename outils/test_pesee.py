@@ -1,7 +1,7 @@
 """Vérifie les points de La Pesée (22 décembre 2026).
 
 Usage : python3 outils/test_pesee.py
-Règles (doublées en finale) : le plus proche gagne 150 (300 pile dessus) ; un tiers des joueurs, les plus loin, perd un tarif
+Règles (doublées en finale) : le plus proche gagne 150 (225 pile dessus) ; un tiers des joueurs, les plus loin, perd un tarif
 de 25 à 75 selon sa place, multiplié par la part manquée (1 - précision), le dernier toujours plus que l'avant-dernier ; les
 autres gagnent leur précision × 100 ; sans réponse = le plus loin, tarif entier.
 """
@@ -40,7 +40,7 @@ def main():
     seine = {"q": "Quelle est la longueur de la Seine ?", "answer": 777, "unit": "km"}
     neuf = [760, 800, 700, 900, 600, 500, 1100, 1200, 1500]
     assert gains(seine, neuf, 2) == [300, 190, 180, 170, 150, 130, -20, -50, -140], "à 9, trois perdent"
-    assert gains(tour, [330, 329, 900, 5000], 2) == [600, 200, 0, -150], "pile = 600, plus du double = 0 %"
+    assert gains(tour, [330, 329, 900, 5000], 2) == [450, 200, 0, -150], "pile = 450, plus du double = 0 %"
     assert gains(tour, [320, 300, 200, 90], 2) == [300, 180, 120, -110], "à 4, un seul perd"
     assert gains(tour, [300, 100], 2) == [300, -100], "à deux : un premier, un dernier"
     assert gains(tour, [329, 328, 327, 326, 325, 324, 323, 322, 321], 2)[6:] == [-10, -20, -30], "tous très proches : presque rien"
@@ -68,7 +68,7 @@ def main():
         rang = sorted((abs(x - q["answer"]), y) for x, y in zip(reps, g) if x is not None)
         assert all(a[1] >= b[1] and (a[1] > b[1] or a[0] == b[0] or a[1] >= 0) for a, b in zip(rang, rang[1:])), (q, reps, g)
         assert not rang or rang[0][1] >= 300, (q, reps, g)
-        assert all(x == -150 for x, r in zip(g, reps) if r is None) and all(-150 <= x <= 200 or x in (300, 600) for x in g)
+        assert all(x == -150 for x, r in zip(g, reps) if r is None) and all(-150 <= x <= 200 or x in (300, 450) for x in g)
         if len(set(reps)) == n and None not in reps and len({a for a, _ in rang}) == n:
             assert sum(x < 0 for x in g) == server.n_defis(n), (q, reps, g)
     print("3. 600 questions tirées de la banque : plus près = jamais moins de points, un tiers perd, le dernier toujours le plus : ok")

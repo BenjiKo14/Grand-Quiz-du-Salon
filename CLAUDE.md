@@ -270,7 +270,7 @@ Fait et testé en simulation (parties complètes sans erreur, jamais sur de vrai
       le classement final avec les points (`prix.classement`). Testé à 3 et 6 joueurs dans Chromium headless (captures), pas en vrai.
     - Classement entre deux manches animé (validé par le propriétaire sur une démonstration, vitesse « rapide ») : on part des points
       d'avant la manche, les compteurs montent en 2,5 s et les lignes se doublent (`vueScores`, `T_COMPTE` dans ecran.html).
-    - Équilibre voulu : chaque manche compte, la finale ne doit pas tout renverser. Pesée : 150 au plus proche, 300 pile dessus,
+    - Équilibre voulu : chaque manche compte, la finale ne doit pas tout renverser. Pesée : 150 au plus proche, 225 pile dessus (300 et 450 à l'écran, + 150 demandé par le propriétaire),
       et depuis le 22 décembre 2026 (règles du propriétaire) : un tiers des joueurs perd (`pertes_pesee`) : la
       place donne un tarif (25 à 75), on en perd la part manquée (1 − précision), le dernier toujours plus que l'avant-dernier
       (mélange fixe + pourcentage choisi après simulation par un agent) ; précision × 100 pour tous les autres (`precision_pesee`, `PESEE_PRECISION`,

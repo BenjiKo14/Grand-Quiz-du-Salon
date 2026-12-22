@@ -117,10 +117,10 @@ T_THEME = 20             # le dernier choisit le thème du QCM à la carte (le r
 CHRONO_PLACE = 25        # Chronologie express : par élément à sa place quand l'ordre n'est pas entièrement juste
 # Rapidité : points d'une bonne réponse, de la dernière seconde (min) à tout de suite (max). La courbe est au carré :
 # les premières secondes valent beaucoup plus que les suivantes (demande du propriétaire : bien récompenser la vitesse).
-# La Pesée, règles du propriétaire (22 décembre 2026), AVANT le ×2 de la finale : le plus proche 150 (300 s'il tombe pile) ;
+# La Pesée, règles du propriétaire (22 décembre 2026), AVANT le ×2 de la finale : le plus proche 150 (225 s'il tombe pile : + 150 affichés) ;
 # un tiers des joueurs, les plus loin, perd des points (pertes_pesee) ; les autres gagnent leur précision (precision_pesee) × 100.
 # Simulé de 3 à 20 joueurs : une finale rapporte en moyenne autant qu'une manche de QCM.
-PESEE_PROCHE, PESEE_PILE, PESEE_PRECISION = 150, 300, 100
+PESEE_PROCHE, PESEE_PILE, PESEE_PRECISION = 150, 225, 100
 PESEE_TARIFS = (25, 75)              # du moins loin des perdants au dernier ; un seul perdant : le tarif du dernier
 PESEE_PAS = 5                        # arrondi des pertes, et écart minimum entre deux places (10 une fois doublé)
 POINTS_RAPIDE = {"vf": (20, 180), "plusmoins": (20, 180)}
