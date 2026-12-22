@@ -843,8 +843,8 @@ function majMode() {
   }
 }
 // Le tableau (licorne ou chaton) offert à la dernière place : le joueur le garde en main jusqu'à la fin (etat.cadeau).
-// Il le brandit quand il a marqué des points dans la manche, le serre contre lui sinon (au classement : la révélation des
-// réponses n'est pas sur le plateau 3D). Le premier le jette pour prendre la coupe (etat.prix.lancer, voir lancerCoupe) :
+// Il le brandit quand il a marqué des points dans la manche (et n'est plus dernier), le serre contre lui sinon (au classement
+// et au meilleur score de la manche : la révélation des réponses n'est pas sur le plateau 3D). Le premier le jette pour prendre la coupe (etat.prix.lancer, voir lancerCoupe) :
 // ensuite, plus de tableau.
 const T_IMAGE_CADEAU = 2.5;   // intermède : secondes de l'image en grand avant que Jean-Mi apporte le tableau sur le plateau
 function majTableau(mp) {
@@ -853,7 +853,9 @@ function majTableau(mp) {
   if (etat.phase !== 'intermede') P.remise(null);
   if (!cad || jete || !mp) return;
   if (etat.phase === 'vedette' && etat.vedette && etat.vedette.id === cad.id) une('tableau', () => P.cadeauHumeur('fier', 6));
-  if (etat.phase === 'scores') une('tableau', () => P.cadeauHumeur((etat.gains_manche || {})[cad.id] > 0 ? 'fier' : 'calin', 5));
+  // au classement : fier s'il a marqué des points et quitté la dernière place, sinon il serre son tableau contre lui
+  const dernier = etat.classement && etat.classement[etat.classement.length - 1] === cad.id;
+  if (etat.phase === 'scores') une('tableau', () => P.cadeauHumeur((etat.gains_manche || {})[cad.id] > 0 && !dernier ? 'fier' : 'calin', 5));
 }
 function majBandeau() {
   const m = etat.manche;

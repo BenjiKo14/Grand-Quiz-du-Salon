@@ -747,7 +747,7 @@ window.Plateau = (function () {
     id = id == null ? null : String(id);
     if (id && !CAD.g) construireTableau();
     if (id !== CAD.id) { CAD.id = id; CAD.vol = null; CAD.humeur = ''; CAD.p = null; }
-    if (url && url !== CAD.url) {
+    if (url && url !== CAD.url && CAD.g) {   // l'image ne se charge que dans un tableau construit
       CAD.url = url;
       const img = new Image();
       img.onload = () => CAD.tex.redraw((x, w, h) => { x.fillStyle = '#fff'; x.fillRect(0, 0, w, h); x.drawImage(img, 0, 0, w, h); });
