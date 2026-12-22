@@ -490,7 +490,16 @@ function parler(texte, qui) {
 
 // Dit une réplique du catalogue (repliques.js) : la voix si elle existe (web/voix/), sinon le sous-titre seul.
 // La variante est choisie parmi les moins entendues de la partie, pour ne pas se répéter.
-let demandees = {}, choisies = {}, usage = {};
+let demandees = {}, choisies = {}, usage = usageOuverture();
+// L'ouverture (la voix off, l'entrée de Jean-Mi, son accroche) change d'une partie à l'autre : cette télé retient ce qu'elle a déjà dit.
+function usageOuverture() {
+  const u = {};
+  try {
+    const d = JSON.parse(localStorage.getItem('quiz_ouverture') || '{}');
+    ['ouverture.voixoff', 'ouverture.merci', 'ouverture.bienvenue'].forEach(c => { if (Array.isArray(d[c]) && d[c].length === REPLIQUES[c].length) u[c] = d[c].map(x => +x || 0); });
+  } catch (e) {}
+  return u;
+}
 const cleEcran = () => cle;
 // 3 = à dire absolument, 1 = pour meubler (jamais si une autre réplique est en cours), 2 = le reste.
 const PRIORITES = [[/^cadeau\./, 4], [/^(ouverture|reveal|menteur|qui|pesee|scores|final|intro|regle|annonce|vedette|impose|blague|intermede|prix|trophee|pause|vote\.debut|vote\.double|vote\.clos|vote\.egalite|theme\.choisi|panne)/, 3], [/^(commentaire|question\.(?!presse|complet))/, 1]];
@@ -509,6 +518,9 @@ function tirage(c, k) {   // les k prochaines variantes de la réplique c (indic
 function utiliser(c, i) {   // la variante i de c vient d'être choisie : la suivante part en préchargement
   const n = (REPLIQUES[c] || [c]).length;
   (usage[c] = usage[c] || new Array(n).fill(0))[i]++;
+  if (/^ouverture\.(voixoff|merci|bienvenue)$/.test(c)) try {
+    const d = JSON.parse(localStorage.getItem('quiz_ouverture') || '{}'); d[c] = usage[c]; localStorage.setItem('quiz_ouverture', JSON.stringify(d));
+  } catch (e) {}
   if ((prochaines[c] || [])[0] === i) prochaines[c].shift();
   Son.precharger(tirage(c, 1).map(j => c + '.' + (j + 1)).filter(id => Son.duree(id) > 0).map(id => 'v:' + id), true);
 }
@@ -2011,7 +2023,7 @@ function afficher() {
   const v = VUES[etat.phase];
   majBandeau();
   // nouvelle partie (accueil, ou Rejouer : final -> ouverture sans repasser par l'accueil) : les répliques repartent de zéro
-  if (k !== cle) { if (etat.phase !== cle.split('/')[0]) { faits = {}; if (etat.phase === 'reveal' || etat.phase === 'holdup_verdict') garderMemoire(); if (etat.phase === 'lobby' || etat.phase === 'ouverture') { choisies = {}; usage = {}; demandees = {}; prochaines = {}; } } cle = k; vue.className = 'p-' + (etat.phase === 'pause' ? 'scores' : etat.phase); v[0](); } else if (v[1]) v[1]();
+  if (k !== cle) { if (etat.phase !== cle.split('/')[0]) { faits = {}; if (etat.phase === 'reveal' || etat.phase === 'holdup_verdict') garderMemoire(); if (etat.phase === 'lobby' || etat.phase === 'ouverture') { choisies = {}; usage = usageOuverture(); demandees = {}; prochaines = {}; } } cle = k; vue.className = 'p-' + (etat.phase === 'pause' ? 'scores' : etat.phase); v[0](); } else if (v[1]) v[1]();
   majLecture();
   majMode();
   ambiance();

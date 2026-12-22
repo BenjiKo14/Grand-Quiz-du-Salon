@@ -328,6 +328,9 @@ Fait et testé en simulation (parties complètes sans erreur, jamais sur de vrai
     (`PART_HOLDUP`, `MIN_HOLDUP`). Raté : rien. Le butin est reporté dans `points_debut_manche`. Aucune statistique sauf
     `stats["braquage"]` → prix spécial `casse`. Durée estimée : +60 s (`T_HOLDUP_ESTIME`).
   - Fusion : les quatre branches ajoutaient aux mêmes endroits (MANCHES, VOTABLES, identite, CONSIGNES, vueQuestion). Relu à la main.
+- Entrée de Jean-Mi variée (22 décembre 2026, demande du propriétaire) : 10 `ouverture.merci` (Achird, 5,6 s au plus) et 5 `ouverture.voixoff`
+  (Charon, 7,8 s au plus : le nom tombe à 8,2 s sur la fanfare). `usageOuverture` (ecran.html, localStorage `quiz_ouverture`) : la télé
+  retient les variantes déjà dites, d'une partie à l'autre, et prend les moins entendues.
 - Voix du 20 décembre 2026 : les 100 répliques des nouveautés (ouverture.bienvenue.2 à .11, roi, plusmoins, chrono, tiroir,
   hold-up, trophee.casse) enregistrées avec `essais_voix.py --jeu` (Achird) : 369 répliques, toutes avec voix.
   - Accroches `ouverture.bienvenue` : fenêtre de 7,4 s dans le générique (T3 → T4). Le propriétaire accepte qu'elles débordent un

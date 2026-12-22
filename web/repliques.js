@@ -11,9 +11,24 @@ const REPLIQUES = {
   'lobby.arrivee': ['Oh ! Du beau monde sur le plateau. Installez-vous, ça va peser lourd.', 'Bienvenue, bienvenue ! Choisissez bien votre tête, c\'est la seule chose que vous maîtrisez ce soir.', 'Une nouvelle star entre en scène ! On l\'applaudit.', 'Encore du talent brut. Enfin… brut, surtout.'],
 
   // ── générique ──
-  'ouverture.voixoff': ['Mesdames et messieurs… en direct de votre salon… la star du samedi soir…'],
+  // Toutes de la même longueur que la première : la suivante (« JEAN-MI… PAILLETTES ! ») tombe à 8,2 s, sur la fanfare. 7,8 s au plus.
+  'ouverture.voixoff': ['Mesdames et messieurs… en direct de votre salon… la star du samedi soir…',
+    'Attention, mesdames et messieurs… il a sorti sa plus belle moumoute… voici l\'unique…',
+    'Retenez votre souffle… cachez la télécommande… voici le roi du canapé…',
+    'Il arrive tout droit de la cuisine… sa veste brille plus que lui… voici le grand…',
+    'Vous l\'attendiez tous… ses voisins un peu moins… faites un triomphe à…'],
   'ouverture.nom': ['JEAN-MI… PAILLETTES !'],
-  'ouverture.merci': ['Merci, merci ! Arrêtez… Non, continuez.'],
+  // 5,5 s au plus (le générique est minuté dessus).
+  'ouverture.merci': ['Merci, merci ! Arrêtez… Non, continuez.',
+    'Bonsoir, bonsoir ! Ne vous levez pas… Ah, personne n\'allait se lever.',
+    'Chut, chut, chut ! Pas si fort… Un petit peu plus fort, quand même.',
+    'Assez, assez ! Mais… qui a dit assez ? On reprend !',
+    'Tout ça pour moi ? Il ne fallait pas… Si, si, il fallait.',
+    'Merci ! Je sais, je sais… Moi aussi, je m\'adore.',
+    'Stop, stop, je vais pleurer ! Bon… encore dix secondes.',
+    'Oh, quel accueil ! Vous m\'avez reconnu ? C\'est la moumoute.',
+    'Bonsoir ! Non, pas d\'autographes… Bon, un seul chacun.',
+    'Oh là là, c\'est trop ! C\'est beaucoup trop… Mais pourquoi vous arrêtez ?'],
   // Toutes de la même longueur que la première (7 s au plus) : le générique est minuté dessus.
   'ouverture.bienvenue': ['Bienvenue au Grand Quiz du Salon, le seul jeu télé qui se joue en chaussettes !',
     'Bienvenue au Grand Quiz du Salon, le seul jeu télé où le public est assis sur le canapé !',
