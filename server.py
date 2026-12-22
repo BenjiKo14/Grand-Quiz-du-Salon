@@ -158,6 +158,7 @@ T_REVEAL_MIN_LIRE = {"menteur": 6.0, "chrono": 6.0, "tiroir": 6.5, "duo": 5.0, "
 APRES_VOIX = 0.2         # le blanc laissé après la fin d'une réplique avant d'enchaîner (propriétaire, 21 décembre 2026)
 T_REVEAL_APRES = APRES_VOIX
 T_COMPLET = 1.8          # tout le monde a répondu : on laisse ce délai avant d'enchaîner (2,5 avant le 21 décembre)
+DEJA_MAX = 10000         # questions posées retenues par banque (bien plus que la plus grande banque)
 MIN_PAR_THEME = 8        # un thème n'est proposé que s'il a au moins autant de questions
 T_TIRAGE = 1.2           # égalité au vote : en plus, pour le tirage au sort animé (fini à 5,8 s ; vote.egalite : 5,9 s)
 T_SCORES = 10            # classement entre deux manches (12 avant le 21 décembre : « on attend un peu trop »)
@@ -515,22 +516,25 @@ def dans_la_bible(texte, brut, theme=None):
 # charger_banques (`_bible` : fichiers *_bible.json ou thème « Bible »). Sans thème (vf, pesee, menteur) ou thème inconnu :
 # FAMILLE_DEFAUT. Nouveau thème brut dans une banque : l'ajouter ici (outils/test_themes.py vérifie qu'aucun n'est oublié).
 FAMILLES = [
-    ("Bible", ("bible",)),
-    ("Histoire", ("histoire",)),
-    ("Géographie", ("géographie",)),
+    ("Bible", ("bible", "histoire du christianisme")),
+    ("Histoire", ("histoire", "mythologie et antiquité")),
+    ("Géographie", ("géographie", "monuments et voyages", "francophonie")),
     ("Drapeaux", ("drapeaux",)),
-    ("Sciences", ("sciences", "physique et maths", "corps humain")),
+    ("Sciences", ("sciences", "physique et maths", "corps humain", "espace et astronomie")),
     ("Nature et animaux", ("animaux", "nature", "nature et plantes")),
-    ("Cinéma et séries", ("cinéma", "séries", "disney, pixar et films d'animation")),
-    ("Télé, BD et culture pop", ("télé et pub", "télévision / culture populaire", "bd, mangas et dessins animés")),
+    ("Cinéma et séries", ("cinéma", "séries", "disney, pixar et films d'animation", "super-héros et fantasy")),
+    ("Télé, BD et culture pop", ("télé et pub", "télévision / culture populaire", "bd, mangas et dessins animés",
+                                "années 80 et 90")),
     ("Musique", ("musique", "chanson française")),
     ("Sport", ("sport",)),
     ("Jeux vidéo et jeux de société", ("jeux vidéo", "jeux de société et loisirs", "jeux et loisirs")),
     ("Célébrités", ("people et célébrités", "célébrités")),
     ("Cuisine", ("cuisine", "gastronomie", "cuisine et gastronomie")),
-    ("Langue, littérature et arts", ("langue française", "littérature", "proverbes et expressions", "art et peinture")),
-    ("Inventions et technologie", ("inventions", "internet et technologie")),
-    ("Vie quotidienne et insolite", ("vie quotidienne", "insolite", "marques et objets du quotidien", "métiers")),
+    ("Langue, littérature et arts", ("langue française", "littérature", "proverbes et expressions", "art et peinture",
+                                    "contes et livres d'enfance")),
+    ("Inventions et technologie", ("inventions", "internet et technologie", "autos, trains et avions")),
+    ("Vie quotidienne et insolite", ("vie quotidienne", "insolite", "marques et objets du quotidien", "métiers",
+                                     "fêtes et traditions")),
     ("Actualité", ("actualité",)),
 ]
 FAMILLE_DEFAUT = "Culture générale"
@@ -590,6 +594,14 @@ def empreinte(q):
     return hashlib.md5(identite(q).encode("utf-8")).hexdigest()[:10]
 
 
+def deja_valide(d):
+    """La mémoire des questions posées, relue du disque ou reçue de la télé : {banque: [empreintes]}, le reste est ignoré."""
+    if not isinstance(d, dict):
+        return {}
+    return {t: [e for e in l[-DEJA_MAX:] if isinstance(e, str) and re.fullmatch(r"[0-9a-f]{10}", e)]
+            for t, l in d.items() if t in MANCHES and isinstance(l, list)}
+
+
 ARTICLE_TETE = r"^(?:(?:Le|La|Les|Un|Une|Des|Du)\s+|L['’]\s*)"
 
 
@@ -625,14 +637,15 @@ def stats_neuves():
 
 
 class Jeu:
-    def __init__(self, banques, memoire=True):
+    def __init__(self, banques, memoire=True, deja=None):
+        """deja : les questions déjà posées, gardées par le navigateur de la télé (jeu en ligne, voir deja_valide)."""
         self.verrou = threading.Lock()
         self.banques_toutes = banques  # toutes les questions ; self.banques = celles des thèmes cochés (propriété plus bas)
         self.memoire = memoire
-        self.deja = {}                 # type -> empreintes des questions déjà posées (gardé d'une partie à l'autre)
+        self.deja = deja_valide(deja)  # type -> empreintes des questions déjà posées (gardé d'une partie à l'autre)
         if memoire:
             try:
-                self.deja = json.loads(FICHIER_DEJA.read_text(encoding="utf-8"))
+                self.deja = deja_valide(json.loads(FICHIER_DEJA.read_text(encoding="utf-8")))
             except (OSError, ValueError):
                 self.deja = {}
         self.config = dict(CONFIG_DEFAUT)
@@ -1360,29 +1373,41 @@ class Jeu:
             j.update(reponse=None, t_reponse=None)
         self._phase("theme", T_THEME)
 
-    def _tirer(self, type_):
-        cle = MANCHES[type_].get("banque", type_)      # les manches qui partagent une banque partagent la mémoire
-        banque = self.banques[type_]
-        if self.theme:
-            banque = self._par_theme().get(self.theme, banque)
+    def _fraiches(self, cle, banque):
+        """Les questions de `banque` pas encore posées. Quand elles l'ont toutes été, on oublie la moitié posée il y a le
+        plus longtemps (self.deja garde l'ordre) : la question d'hier ne revient jamais avant celle du mois dernier."""
         vues = set(self.deja.get(cle, []))
         restantes = [q for q in banque if empreinte(q) not in vues]
-        if not restantes:                              # tout a été posé : on repart de zéro
-            if not self.theme:
-                self.deja[cle] = []
-            restantes = banque
-        if not self.theme:                             # pas deux fois le même thème dans une manche
-            varies = [q for q in restantes if q.get("theme") not in self.themes_vus]
-            restantes = varies or restantes
-        q = random.choice(restantes)
-        if isinstance(q, dict) and q.get("theme"):
-            self.themes_vus.add(q["theme"])
+        if restantes or not banque:
+            return restantes
+        ici = {empreinte(q) for q in banque}
+        anciennes = [e for e in self.deja[cle] if e in ici]
+        oubliees = set(anciennes[:(len(anciennes) + 1) // 2])
+        self.deja[cle] = [e for e in self.deja[cle] if e not in oubliees]
+        return [q for q in banque if empreinte(q) in oubliees]
+
+    def _marquer(self, cle, q):
+        """Question posée : retenue d'une partie à l'autre (en local sur le disque, en ligne par la télé, voir « memoire »)."""
         self.deja.setdefault(cle, []).append(empreinte(q))
         if self.memoire:
             try:
                 FICHIER_DEJA.write_text(json.dumps(self.deja), encoding="utf-8")
             except OSError:
                 pass
+
+    def _tirer(self, type_):
+        cle = MANCHES[type_].get("banque", type_)      # les manches qui partagent une banque partagent la mémoire
+        banque = self.banques[type_]
+        if self.theme:
+            banque = self._par_theme().get(self.theme, banque)
+        restantes = self._fraiches(cle, banque)
+        if not self.theme:                             # pas deux fois le même thème dans une manche
+            varies = [q for q in restantes if q.get("theme") not in self.themes_vus]
+            restantes = varies or restantes
+        q = random.choice(restantes)
+        if isinstance(q, dict) and q.get("theme"):
+            self.themes_vus.add(q["theme"])
+        self._marquer(cle, q)
         return q
 
     def _question(self):
@@ -2180,15 +2205,9 @@ class Jeu:
 
     def _holdup_question(self, deja=()):
         """Une question de QCM sans image, à 4 propositions, pas déjà posée (ni dans un autre duel) ; marquée comme posée."""
-        banque = self._questions_holdup()
-        vues = set(self.deja.get("qcm", [])) | set(deja)
-        brut = random.choice([q for q in banque if empreinte(q) not in vues] or banque)
-        self.deja.setdefault("qcm", []).append(empreinte(brut))
-        if self.memoire:
-            try:
-                FICHIER_DEJA.write_text(json.dumps(self.deja), encoding="utf-8")
-            except OSError:
-                pass
+        banque = [q for q in self._questions_holdup() if empreinte(q) not in deja] or self._questions_holdup()
+        brut = random.choice(self._fraiches("qcm", banque))
+        self._marquer("qcm", brut)
         textes = [brut["bonne"]] + list(brut["fausses"])
         ordre = list(range(len(textes)))
         random.shuffle(ordre)
@@ -2526,7 +2545,8 @@ NOM_ILLISIBLE = 40
 EN_TETE_PROPRIO = "X-Quiz-Proprio"   # le jeton secret de l'animateur (créateur de la salle), jamais dans l'URL
 # Routes POST de l'API d'une salle (/api/s/CODE/<route>). Toute autre est inconnue (404).
 ROUTES_JOUEURS = ("rejoindre", "repondre")                 # ouvertes à tous les téléphones
-ROUTES_PILOTAGE = ("lancer", "config", "passer", "finir_manche", "pause", "voix_finie", "lobby", "retirer", "robot", "supprimer")
+ROUTES_PILOTAGE = ("lancer", "config", "passer", "finir_manche", "pause", "voix_finie", "lobby", "retirer", "robot", "supprimer",
+                   "memoire")
 ROUTES_LECTURE = ("etat", "flux")                          # routes GET : l'état (sondage) ou le flux poussé (SSE)
 # ↑ en ligne : jeton de l'animateur obligatoire. lancer, config (réglages), passer (générique, intro, pause), finir_manche,
 #   pause (mettre en pause / reprendre), voix_finie (la télé : Jean-Mi a fini la réplique de l'écran), lobby (retour à l'accueil / rejouer), retirer (un joueur), robot (ajouter / retirer), supprimer (fermer la salle).
@@ -2552,9 +2572,11 @@ def nom_grossier(nom):
 
 
 class Salle:
-    def __init__(self, code, proprio, t):
+    def __init__(self, code, proprio, t, deja=None):
         self.code, self.proprio = code, proprio
-        self.jeu = Jeu(BANQUES, memoire=False)       # mémoire des questions déjà posées : en RAM, propre à la salle
+        # Rien sur le disque du serveur. Les questions déjà posées sont gardées par le navigateur de la télé (localStorage
+        # « quiz_deja ») : il les envoie en créant la salle et les relit par la route « memoire » pendant la partie.
+        self.jeu = Jeu(BANQUES, memoire=False, deja=deja)
         self.cree = self.vu = t
 
 
@@ -2572,7 +2594,7 @@ class Salles:
         for ip in [i for i, h in self.creations.items() if all(t - x >= CREATIONS_IP[1] for x in h)]:
             del self.creations[ip]
 
-    def creer(self, ip, ancien=""):
+    def creer(self, ip, ancien="", deja=None):
         """Rend (code, jeton, erreur). ancien : le jeton que ce navigateur avait déjà ; sa salle est fermée.
         Le jeton est toujours neuf et tiré par le serveur : un jeton inventé par le client ne sert à rien."""
         t = time.time()
@@ -2591,7 +2613,7 @@ class Salles:
             while not code or code in self.salles:
                 code = "".join(secrets.choice(LETTRES_CODE) for _ in range(LONGUEUR_CODE))
             jeton = secrets.token_urlsafe(24)
-            self.salles[code] = Salle(code, jeton, t)
+            self.salles[code] = Salle(code, jeton, t, deja)
             self.creations[ip] = recentes + [t]
             return code, jeton, None
 
@@ -2893,7 +2915,8 @@ class Requete(BaseHTTPRequestHandler):
         self.wfile.write(corps)
 
     def _lire(self):
-        n = min(int(self.headers.get("Content-Length") or 0), 10000)
+        # Créer une salle : la télé envoie aussi les questions déjà posées chez elle (13 octets chacune).
+        n = min(int(self.headers.get("Content-Length") or 0), 400000 if self.path == "/api/salle" else 10000)
         d = json.loads(self.rfile.read(n) or b"{}")
         if not isinstance(d, dict):
             raise ValueError
@@ -2942,7 +2965,7 @@ class Requete(BaseHTTPRequestHandler):
     def _post_en_ligne(self, u, d):
         jeton = self.headers.get(EN_TETE_PROPRIO, "") or str(d.get("proprio", "") or "")
         if u.path == "/api/salle":                  # créer une salle (et fermer celle que ce navigateur avait déjà)
-            code, nouveau, err = SALLES.creer(self._ip(), jeton)
+            code, nouveau, err = SALLES.creer(self._ip(), jeton, d.get("deja"))
             if err:
                 return self._json({"erreur": err}, 429 if "connexion" in err else 503)
             return self._json({"ok": True, "code": code, "proprio": nouveau})
@@ -3001,6 +3024,8 @@ class Requete(BaseHTTPRequestHandler):
                 jeu.retirer(d.get("id"))
             elif action == "robot":
                 err, extra = jeu.api_robot(d)
+            elif action == "memoire":
+                extra = {"deja": jeu.deja}
             else:
                 return self._json({"erreur": "Inconnu."}, 404)
             reveiller(jeu)                         # les flux de ce jeu recalculent sans attendre le minuteur

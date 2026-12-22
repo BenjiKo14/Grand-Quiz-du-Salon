@@ -63,7 +63,9 @@ document.getElementById('creer').onclick = async ev => {
     new Audio('data:audio/wav;base64,UklGRnQAAABXQVZFZm10IBAAAAABAAEAQB8AAEAfAAABAAgAZGF0YVAAAACAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgA==').play().catch(() => {});
   } catch (e) {}
   try {
-    const r = await fetch('/api/salle', { method: 'POST', headers: Object.assign({ 'Content-Type': 'application/json' }, ancien ? { 'X-Quiz-Proprio': ancien } : {}), body: '{}' });
+    let deja = {};   // les questions déjà posées sur cette télé (voir garderMemoire dans ecran.html) : elles ne reviennent pas
+    try { deja = JSON.parse(localStorage.getItem('quiz_deja') || '{}') || {}; } catch (e) {}
+    const r = await fetch('/api/salle', { method: 'POST', headers: Object.assign({ 'Content-Type': 'application/json' }, ancien ? { 'X-Quiz-Proprio': ancien } : {}), body: JSON.stringify({ deja: deja }) });
     const d = await r.json();
     if (d.erreur) { msg.textContent = d.erreur; b.disabled = false; return; }
     try { localStorage.setItem('quiz_proprio', d.proprio); localStorage.setItem('quiz_salle', d.code); } catch (e) {}

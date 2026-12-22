@@ -459,6 +459,17 @@ async function envoyer(chemin, corps) {
   } catch (e) { montrerErreur('Serveur injoignable.'); }
   sonder();
 }
+// En ligne, le serveur oublie tout avec la salle : c'est CE navigateur qui retient les questions déjà posées, pour que la
+// prochaine salle n'en repose aucune (accueil.html les envoie en la créant). Appelé à chaque révélation : même une partie
+// arrêtée en route est retenue.
+async function garderMemoire() {
+  if (!PROPRIO) return;
+  try {
+    const r = await fetch(API + '/memoire', { method: 'POST', headers: { 'Content-Type': 'application/json', 'X-Quiz-Proprio': PROPRIO }, body: '{}' });
+    const d = await r.json();
+    if (d.deja) localStorage.setItem('quiz_deja', JSON.stringify(d.deja));
+  } catch (e) {}
+}
 function montrerErreur(m) { erreur.textContent = m; erreur.style.display = 'block'; clearTimeout(montrerErreur.t); montrerErreur.t = setTimeout(() => erreur.style.display = 'none', 3000); }
 function parler(texte, qui) {
   if (texte === derniereReplique) return;
@@ -1169,12 +1180,12 @@ function majTirage() {
 function vueTheme() {
   const t = etat.theme, d = joueur(t.decideur);
   const roi = etat.manche && etat.manche.type === 'roi';
-  vue.innerHTML = '<h1>' + (roi ? '👑 ' : '') + (d ? nomJ(d) : '?') + ' choisit le thème</h1><div class="petit">' + (roi ? 'Le privilège de la couronne : choisir le terrain du combat.' : 'Le privilège du dernier du classement.') + '</div><div class="cartes" id="themes" style="margin-top:4vh">' +
+  vue.innerHTML = '<h1>' + (roi ? '👑 ' : '') + (d ? nomJ(d) : '?') + ' choisit le thème</h1><div class="petit">' + (roi ? 'Le privilège de la couronne : choisir le terrain du combat.' : 'Le privilège du dernier du classement.') + '</div><div class="cartes" id="cartesTheme" style="margin-top:4vh">' +
     t.themes.map(x => '<div class="carte" data-t="' + esc(x) + '" style="width:26vw;padding:2.2vh 1vw"><h2 style="margin:0;font-size:3.4vh">' + esc(x) + '</h2></div>').join('') + '</div><div class="temps"><b id="barre"></b></div>';
   majTheme();
 }
 function majTheme() {
-  const t = etat.theme, d = joueur(t.decideur), c = document.getElementById('themes'); if (!c) return;
+  const t = etat.theme, d = joueur(t.decideur), c = document.getElementById('cartesTheme'); if (!c) return;
   c.classList.toggle('fini', !!t.choisi);
   c.querySelectorAll('.carte').forEach(e => e.classList.toggle('choisie', e.dataset.t === t.choisi));
   dire(t.choisi ? 'theme.choisi' : etat.manche && etat.manche.type === 'roi' ? 'theme.roi' : 'theme.attente', graine());
@@ -1970,7 +1981,7 @@ function afficher() {
   const v = VUES[etat.phase];
   majBandeau();
   // nouvelle partie (accueil, ou Rejouer : final -> ouverture sans repasser par l'accueil) : les répliques repartent de zéro
-  if (k !== cle) { if (etat.phase !== cle.split('/')[0]) { faits = {}; if (etat.phase === 'lobby' || etat.phase === 'ouverture') { choisies = {}; usage = {}; demandees = {}; prochaines = {}; } } cle = k; vue.className = 'p-' + (etat.phase === 'pause' ? 'scores' : etat.phase); v[0](); } else if (v[1]) v[1]();
+  if (k !== cle) { if (etat.phase !== cle.split('/')[0]) { faits = {}; if (etat.phase === 'reveal' || etat.phase === 'holdup_verdict') garderMemoire(); if (etat.phase === 'lobby' || etat.phase === 'ouverture') { choisies = {}; usage = {}; demandees = {}; prochaines = {}; } } cle = k; vue.className = 'p-' + (etat.phase === 'pause' ? 'scores' : etat.phase); v[0](); } else if (v[1]) v[1]();
   majLecture();
   majMode();
   ambiance();
