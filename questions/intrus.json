@@ -1,12 +1,12 @@
 [
  {
-  "bonne": "Sydney",
+  "bonne": "Toronto",
   "fausses": [
    "Canberra",
    "Ottawa",
    "Wellington"
   ],
-  "raison": "Sydney n'est pas une capitale : Canberra, Ottawa et Wellington, si.",
+  "raison": "Toronto n'est pas une capitale : Canberra, Ottawa et Wellington, si.",
   "theme": "géographie",
   "niveau": "facile"
  },
@@ -70,9 +70,9 @@
   "fausses": [
    "Chili",
    "Pérou",
-   "Bolivie"
+   "Argentine"
   ],
-  "raison": "Le Mexique est en Amérique du Nord : le Chili, le Pérou et la Bolivie sont en Amérique du Sud.",
+  "raison": "Le Mexique est en Amérique du Nord : le Chili, le Pérou et l'Argentine sont en Amérique du Sud.",
   "theme": "géographie",
   "niveau": "facile"
  },
@@ -421,10 +421,10 @@
   "bonne": "Grenouille",
   "fausses": [
    "Lézard",
-   "Tortue",
+   "Iguane",
    "Crocodile"
   ],
-  "raison": "La grenouille est un amphibien : le lézard, la tortue et le crocodile sont des reptiles.",
+  "raison": "La grenouille est un amphibien : le lézard, l'iguane et le crocodile sont des reptiles.",
   "theme": "animaux",
   "niveau": "facile"
  },
@@ -465,10 +465,10 @@
   "bonne": "Hyène",
   "fausses": [
    "Guépard",
-   "Lynx",
+   "Lion",
    "Panthère"
   ],
-  "raison": "La hyène n'est pas un félin : le guépard, le lynx et la panthère, si.",
+  "raison": "La hyène n'est pas un félin : le guépard, le lion et la panthère, si.",
   "theme": "animaux",
   "niveau": "moyen"
  },
@@ -696,7 +696,7 @@
   "bonne": "Star Wars",
   "fausses": [
    "E.T.",
-   "Les Dents de la mer",
+   "Rencontres du troisième type",
    "Jurassic Park"
   ],
   "raison": "Star Wars est de George Lucas : les trois autres films sont signés Steven Spielberg.",
@@ -872,10 +872,10 @@
   "bonne": "Golf",
   "fausses": [
    "Tennis",
-   "Badminton",
+   "Padel",
    "Squash"
   ],
-  "raison": "Le golf se joue avec des clubs : tennis, badminton et squash, avec une raquette.",
+  "raison": "Le golf se joue avec des clubs : le tennis, le padel et le squash, avec une raquette.",
   "theme": "sport",
   "niveau": "facile"
  },
@@ -884,7 +884,7 @@
   "fausses": [
    "Maillot jaune",
    "Maillot vert",
-   "Maillot à pois"
+   "Maillot blanc"
   ],
   "raison": "Le maillot rose est celui du Tour d'Italie : les trois autres sont ceux du Tour de France.",
   "theme": "sport",
@@ -917,9 +917,9 @@
   "fausses": [
    "Paris",
    "Londres",
-   "Tokyo"
+   "Rome"
   ],
-  "raison": "Genève n'a jamais accueilli les JO d'été : Paris, Londres et Tokyo, si.",
+  "raison": "Genève n'a jamais accueilli les JO d'été : Paris, Londres et Rome, si.",
   "theme": "sport",
   "niveau": "moyen"
  },
@@ -1103,10 +1103,10 @@
   "bonne": "Colisée",
   "fausses": [
    "Notre-Dame",
-   "Tour Eiffel",
+   "Sacré-Cœur",
    "Arc de Triomphe"
   ],
-  "raison": "Le Colisée est à Rome : Notre-Dame, la tour Eiffel et l'Arc de triomphe sont à Paris.",
+  "raison": "Le Colisée est à Rome : Notre-Dame, le Sacré-Cœur et l'Arc de triomphe sont à Paris.",
   "theme": "art et peinture",
   "niveau": "facile"
  },
@@ -1115,9 +1115,9 @@
   "fausses": [
    "Louvre",
    "Orsay",
-   "Pompidou"
+   "Orangerie"
   ],
-  "raison": "Le Prado est un musée de Madrid : le Louvre, Orsay et Pompidou sont à Paris.",
+  "raison": "Le Prado est un musée de Madrid : le Louvre, Orsay et l'Orangerie sont à Paris.",
   "theme": "art et peinture",
   "niveau": "moyen"
  },
@@ -1136,10 +1136,10 @@
   "bonne": "Parmesan",
   "fausses": [
    "Camembert",
-   "Roquefort",
+   "Brie",
    "Comté"
   ],
-  "raison": "Le parmesan est italien : camembert, roquefort et comté sont des fromages français.",
+  "raison": "Le parmesan est italien : le camembert, le brie et le comté sont des fromages français.",
   "theme": "cuisine et gastronomie",
   "niveau": "moyen"
  },
@@ -1375,13 +1375,13 @@
   "niveau": "facile"
  },
  {
-  "bonne": "Fourchette",
+  "bonne": "Nuage",
   "fausses": [
    "Chou-fleur",
    "Arc-en-ciel",
    "Tire-bouchon"
   ],
-  "raison": "Fourchette est un mot simple ; chou-fleur, arc-en-ciel et tire-bouchon sont des mots composés.",
+  "raison": "Nuage est un mot simple ; chou-fleur, arc-en-ciel et tire-bouchon sont des mots composés.",
   "theme": "langue française",
   "niveau": "moyen"
  },

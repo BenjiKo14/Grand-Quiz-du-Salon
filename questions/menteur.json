@@ -96,7 +96,7 @@
   ]
  },
  {
-  "q": "Le Post-it est né d'une invention ratée. Quelle sorte de colle avait été mise au point ?",
+  "q": "Le Post-it est né d'une colle ratée. Quelle sorte de colle était-ce ?",
   "vrai": "Une colle très peu collante",
   "leurres": [
    "Une colle trop liquide",
@@ -112,7 +112,7 @@
   ]
  },
  {
-  "q": "Le Velcro a été inspiré à George de Mestral par quoi, accroché au pelage de son chien ?",
+  "q": "L'idée du Velcro est venue à George de Mestral en regardant ce qui s'accrochait au pelage de son chien. Qu'est-ce que c'était ?",
   "vrai": "Les fruits de la bardane",
   "leurres": [
    "Des épines de châtaigne",
@@ -128,7 +128,7 @@
   ]
  },
  {
-  "q": "Le Frisbee doit son nom à une entreprise dont les produits servaient de modèle aux disques. Lesquels ?",
+  "q": "Le Frisbee doit son nom à une marque dont les étudiants américains s'amusaient à lancer les produits. Quels produits ?",
   "vrai": "Des moules à tarte",
   "leurres": [
    "Des couvercles de poêle",
@@ -384,7 +384,7 @@
   ]
  },
  {
-  "q": "La guerre de 1739 entre l'Angleterre et l'Espagne porte le nom de quoi ?",
+  "q": "Une guerre de 1739 entre l'Angleterre et l'Espagne porte un drôle de nom. On l'appelle la guerre de…",
   "vrai": "L'oreille de Jenkins",
   "leurres": [
    "Le nez de Walpole",
@@ -448,7 +448,7 @@
   ]
  },
  {
-  "q": "Les carrés du QR code ont été inspirés à son inventeur par quel jeu ?",
+  "q": "Quel jeu a inspiré les carrés du QR code à son inventeur ?",
   "vrai": "Le jeu de go",
   "leurres": [
    "Les échecs",
@@ -512,7 +512,7 @@
   ]
  },
  {
-  "q": "Le Bluetooth doit son nom à un roi viking surnommé comment ?",
+  "q": "Quel roi viking a donné son nom au Bluetooth ?",
   "vrai": "Harald à la dent bleue",
   "leurres": [
    "Harald Main-de-fer",
@@ -608,7 +608,7 @@
   ]
  },
  {
-  "q": "Le mot « pedigree » vient de la forme d'un quoi sur les arbres généalogiques ?",
+  "q": "Le mot « pedigree » vient d'un dessin des arbres généalogiques, qui ressemblait à…",
   "vrai": "Un pied de grue",
   "leurres": [
    "Une patte de lion",
@@ -624,7 +624,7 @@
   ]
  },
  {
-  "q": "Le mot « chandail » vient du nom des marchands de quoi aux Halles ?",
+  "q": "Le mot « chandail » vient du surnom de certains marchands des Halles, à Paris. Ils étaient marchands…",
   "vrai": "D'ail",
   "leurres": [
    "De laine",
@@ -656,7 +656,7 @@
   ]
  },
  {
-  "q": "Pourquoi les prétendants aux magistratures romaines ont-ils donné leur nom au « candidat » ?",
+  "q": "Pourquoi, dans la Rome antique, a-t-on appelé « candidats » ceux qui se présentaient à une élection ?",
   "vrai": "Ils portaient une toge blanche",
   "leurres": [
    "Ils offraient des chandelles",
@@ -912,7 +912,7 @@
   ]
  },
  {
-  "q": "Hors du sport, quoi a donné lieu à des médailles olympiques de 1912 à 1948 ?",
+  "q": "De 1912 à 1948, les Jeux olympiques remettaient aussi des médailles pour autre chose que du sport. Pour quoi ?",
   "vrai": "Les concours d'art",
   "leurres": [
    "Les concours de cuisine",
@@ -1168,7 +1168,7 @@
   ]
  },
  {
-  "q": "Isaac Newton a longtemps dirigé quelle institution, traquant les faux-monnayeurs ?",
+  "q": "Isaac Newton a longtemps dirigé une institution, où il traquait les faux-monnayeurs. Laquelle ?",
   "vrai": "La Monnaie royale",
   "leurres": [
    "La Banque d'Angleterre",
@@ -1216,7 +1216,7 @@
   ]
  },
  {
-  "q": "Peyo a inventé le mot « schtroumpf » en demandant de lui passer quoi à table ?",
+  "q": "Peyo a inventé le mot « schtroumpf » à table : il ne trouvait plus le nom de ce qu'il voulait qu'on lui passe. Qu'est-ce que c'était ?",
   "vrai": "Le sel",
   "leurres": [
    "Le beurre",

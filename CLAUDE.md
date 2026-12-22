@@ -116,6 +116,13 @@ questions par manche), options `--sans-navigateur --sans-memoire --sans-stats`.
     une empreinte disparue ou une question sans thème). « Culture générale », vide, n'est plus montrée. En ligne, la télé
     retient les thèmes décochés (localStorage `quiz_themes`, envoyés à `/api/salle`) : avant, toute nouvelle salle recochait tout.
     QCM Éclair et Pesée sous leur seuil : thème principal seul, puis toute la banque.
+- « Lecture des résultats » (22 décembre 2026, demande du propriétaire) : réglage `vitesse` (`VITESSES` : normale 0, lente +3 s,
+  tres_lente +6 s) sur toute révélation et le verdict du Hold-up, avec ou sans son ; chronos et points inchangés. Accueil et menu
+  ⚙ (`_regler_vitesse`, change la révélation en cours), retenu par la télé en ligne (localStorage `quiz_vitesse`). Test :
+  `outils/test_vitesse.py`. Une manche imposée avant le premier vote n'est pas annoncée « pas de vote » (`deja_vote`).
+  Menteur : pas de « quoi » / « qui » au milieu de l'énoncé (le joueur tape sa réponse sans voir de propositions).
+  Intrus : un seul intrus défendable. Vérifier aussi matière, pays, époque, animal ou non (retour : « Tour Eiffel » seule en métal
+  face au Colisée seul hors de Paris) ; 441 relues à l'aveugle sur ce critère, 42 corrigées.
 - Retours du 21 décembre 2026 (propriétaire, après une partie) :
   - « Qui dans le salon ? » : 3 HUMAINS au moins (`min_humains`, dans `_jouable`) ; les robots ne comptent pas.
   - Robots jamais pressés : plus de `_robots_presser`. `avancer` abrège (T_COMPLET) quand les humains ont répondu ET
@@ -196,7 +203,7 @@ Fait et testé en simulation (parties complètes sans erreur, jamais sur de vrai
   pour ces quatre), La Pesée (finale, points doublés). Vote des joueurs entre les manches ;
   en cas d'égalité, tirage au sort animé sur la télé (`vote.egalite`, `T_TIRAGE` dans server.py, `majTirage` dans ecran.html).
 - Plus de 8 600 questions depuis le 22 décembre 2026 (demande du propriétaire : « même si on joue 10 fois, on a rarement les mêmes ») :
-  - 6 561 ajoutées le même jour (qcm 5033, vf 571, intrus 442, menteur 281, qui 473, plusmoins 747, chrono 388, tiroir 396, pesee 306 au total) :
+  - 6 561 ajoutées le même jour (qcm 5033, vf 571, intrus 441, menteur 278, qui 473, plusmoins 747, chrono 388, tiroir 396, pesee 306 au total) :
     77 lots écrits par des Sonnet, chacun rejoué À L'AVEUGLE par un autre (il répond sans voir la réponse ; désaccord, doute ou
     problème = jetée), puis 12 relecteurs plus forts sur tout sauf « qui » (9 retirées ou corrigées). Pas de relecture humaine.
   - Outil à réutiliser : `outils/lots_questions.py` (existantes, controler, aveugle, fusionner). Il refuse les doublons (mots communs +

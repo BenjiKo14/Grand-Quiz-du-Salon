@@ -255,7 +255,11 @@ AVATAR_BEBE = 20           # Le Bébé (AV_BEBE dans avatars.js) : le tableau je
 # pour toutes les manches, exactement celui qui est affiché (rien d'autre ne le modifie).
 # explications : le présentateur lit la règle de chaque manche (à décocher quand tout le monde connaît le jeu).
 # themes_off : familles de thèmes décochées (NOMS_FAMILLES), voir FAMILLES ; vide = tous les thèmes.
-CONFIG_DEFAUT = {"manches": 6, "questions": 5, "explications": True, "themes_off": []}       # « Normale »
+# vitesse : le temps de lire les résultats après chaque question (demande du propriétaire, 22 décembre 2026) : des secondes en
+# plus sur toute révélation, avec ou sans son. Un nombre de secondes et pas un coefficient : +20 % de 4 s ne se verrait pas.
+# Ni les chronos ni les points ne changent. Réglable à l'accueil et en pleine partie (menu ⚙).
+VITESSES = {"normale": 0, "lente": 3, "tres_lente": 6}
+CONFIG_DEFAUT = {"manches": 6, "questions": 5, "explications": True, "themes_off": [], "vitesse": "normale"}       # « Normale »
 MAXI_REGLAGE = 12
 FICHIER_CONFIG = DONNEES / "config.json"
 N_MAX = int(os.environ.get("QUIZ_N_MAX", "0"))       # > 0 : limite le nombre de questions par manche (démo)
@@ -751,7 +755,8 @@ class Jeu:
         # lobby | ouverture | vote | intro | theme | annonce | ecrire | question | reveal | vedette | scores | intermede | prix | final
         self.phase = "lobby"
         self.annonce = None            # ce que le présentateur annonce avant de donner la main aux téléphones
-        self.impose = False            # manche choisie par le présentateur (sans vote)
+        self.impose = False            # manche choisie par le présentateur (sans vote), et annoncée comme telle
+        self.deja_vote = False         # les joueurs ont déjà voté pour une manche dans cette partie
         self.vedette = None            # meilleur score de la manche qui vient de finir
         self.intermede = None          # petite animation entre deux manches
         self.intermedes_faits = []
@@ -871,6 +876,10 @@ class Jeu:
     def regler(self, d, sauver=True):
         if self.phase_courante() != "lobby" and set(d) == {"explications"}:
             return self._regler_regles(bool(d["explications"]), sauver)
+        if d.get("vitesse", "normale") not in list(VITESSES):
+            return "Réglage illisible."
+        if self.phase_courante() != "lobby" and set(d) == {"vitesse"}:
+            return self._regler_vitesse(d["vitesse"], sauver)
         if self.phase_courante() != "lobby":
             return "On ne change pas les règles en pleine émission !"
         try:
@@ -890,13 +899,13 @@ class Jeu:
             return "Gardez au moins un thème."
         self.config = {"manches": max(1, min(MAXI_REGLAGE, m)), "questions": max(1, min(MAXI_REGLAGE, q)),
                        "explications": bool(d.get("explications", self.config.get("explications", True))),
-                       "themes_off": off}
+                       "themes_off": off, "vitesse": d.get("vitesse", self.config.get("vitesse", "normale"))}
         self.plan = self._plan()
         self._sauver_config(sauver)
         return None
 
     def _regler_regles(self, lire, sauver=True):
-        """« Jean-Mi lit les règles », le seul réglage qui change en cours de partie (menu ⚙ de la télé). Pendant la présentation
+        """« Jean-Mi lit les règles » : change aussi en cours de partie (menu ⚙ de la télé), comme la vitesse. Pendant la présentation
         d'une manche : décoché, elle se termine sans la règle (la télé coupe la voix et envoie voix_finie) ; recoché, on
         laisse de nouveau le temps de la lire."""
         if lire == bool(self.config.get("explications", True)):
@@ -906,6 +915,19 @@ class Jeu:
             vote = self.vote if self.vote and self.vote.get("choisi") == self.type else None
             fin = ((vote or {}).get("t_intro") or self.debut) + self._t_intro(self.type, self.impose) / _ACC
             self.fin = max(self.fin, fin) if lire else min(self.fin, max(fin, self.horloge() + APRES_VOIX / _ACC))
+        self._sauver_config(sauver)
+        return None
+
+    def _t_lire(self):
+        """Secondes ajoutées pour lire les résultats (voir VITESSES)."""
+        return VITESSES.get(self.config.get("vitesse"), 0)
+
+    def _regler_vitesse(self, vitesse, sauver=True):
+        """La vitesse changée en pleine partie (menu ⚙) : la révélation à l'écran s'allonge ou raccourcit tout de suite."""
+        avant = self._t_lire()
+        self.config = dict(self.config, vitesse=vitesse)
+        if self.phase in ("reveal", "holdup_verdict"):
+            self.fin += (self._t_lire() - avant) / _ACC
         self._sauver_config(sauver)
         return None
 
@@ -974,7 +996,7 @@ class Jeu:
         """Durée d'une manche si chaque chrono va au bout : présentation, questions, révélations, classement."""
         m = MANCHES[type_]
         # + 0,6 s par question et 1 s par manche : le délai des écrans, qui sondent le serveur toutes les 400 ms.
-        par_q = m["t"] + m.get("t_ecrire", 0) + m["t_reveal"] + self._t_annonce("annonce.question") + 0.8
+        par_q = m["t"] + m.get("t_ecrire", 0) + m["t_reveal"] + self._t_lire() + self._t_annonce("annonce.question") + 0.8
         par_q += self._lecture_moyenne(m.get("banque", type_)) if type_ in LECTURE else 0
         if type_ == "menteur":
             par_q += self._t_annonce("annonce.ecrire") + self._t_annonce("annonce.voter") - self._t_annonce("annonce.question") + 0.4
@@ -999,7 +1021,7 @@ class Jeu:
         fixe = duree_ouverture(nj) + self._secondes_manche("qcm") + self._secondes_manche("pesee") - T_SCORES + self._t_prix(nj)[-1] + 8 + 8 * (nj if nj <= PALIER_SALON else TROPHEES_MAX_GRAND)
         fixe += nv * (T_VOTE + T_RESULTAT_VOTE)         # le vote, puis son résultat avant la présentation
         fixe += (nv + 1) * (P_INTERMEDE * 12 + 8)       # les intermèdes, en moyenne, et la pause « Continuer »
-        fixe += T_HOLDUP_ESTIME + self._lecture_moyenne("qcm") if self.config["manches"] >= 4 and nj >= 3 else 0   # Le Hold-up
+        fixe += T_HOLDUP_ESTIME + self._t_lire() + self._lecture_moyenne("qcm") if self.config["manches"] >= 4 and nj >= 3 else 0   # Le Hold-up
         court = sum(votables[i % len(votables)] for i in range(nv))
         long_ = sum(votables[-1 - i % len(votables)] for i in range(nv)) + nv * T_TIRAGE   # au pire, égalité à chaque vote
         return int(round((fixe + court) / 60.0)), int(round((fixe + long_) / 60.0))
@@ -1196,7 +1218,8 @@ class Jeu:
             mini = MINI_VOIX[phase]
         else:
             return
-        self.fin = min(self.fin, max(self.horloge() + T_REVEAL_APRES / _ACC, self.debut + mini / _ACC))
+        plus = self._t_lire() if phase in ("reveal", "holdup_verdict") else 0
+        self.fin = min(self.fin, max(self.horloge() + (T_REVEAL_APRES + plus) / _ACC, self.debut + (mini + plus) / _ACC))
 
     def finir_manche(self):
         """Menu de l'écran télé : arrête la manche en cours (la question affichée ne compte pas) et montre le classement."""
@@ -1375,11 +1398,14 @@ class Jeu:
         v["dernier"] = dernier
         v["double_pour"] = v["voix"].get(dernier) if v.get("double") else None   # la télé l'écrit (sinon « 5 voix à 4 »)
         stats.vote(self)
+        self.deja_vote = True
         self._intro(v["choisi"])
 
     def _intro(self, type_, impose=False):
         self.type = type_
-        self.impose = impose
+        # « Pas de vote cette fois » n'a de sens que si on a déjà voté (propriétaire, 22 décembre 2026) : avant le premier vote,
+        # la manche choisie par Jean-Mi est présentée comme les autres.
+        self.impose = impose and self.deja_vote
         if impose:
             self.vote = None
         self.jouees.append(type_)
@@ -1397,7 +1423,7 @@ class Jeu:
         # Après un vote, l'écran montre d'abord le résultat (et le tirage au sort s'il y a égalité).
         vote = self.vote if self.vote and self.vote.get("choisi") == type_ else None
         tirage = T_TIRAGE if vote and vote.get("egalite") else 0
-        self._phase("intro", self._t_intro(type_, impose) + (T_RESULTAT_VOTE + tirage if vote else 0))
+        self._phase("intro", self._t_intro(type_, self.impose) + (T_RESULTAT_VOTE + tirage if vote else 0))
         if vote:
             vote["t_intro"] = self.debut + (T_RESULTAT_VOTE + 0.3 + tirage) / _ACC   # heure à laquelle la manche est présentée
         stats.manche_debut(self, impose)
@@ -2024,7 +2050,7 @@ class Jeu:
         res["rapides"] = self._rapides(js)
         self.resultat = res
         stats.question(self, empreinte(self.q["brut"]), m["t"], m.get("banque", self.type))   # avant _phase (self.debut)
-        self._phase("reveal", m["t_reveal"])
+        self._phase("reveal", m["t_reveal"] + self._t_lire())
 
     # ── ce que voient les écrans ──
     def etat(self, jeton, adresse):
@@ -2309,9 +2335,9 @@ class Jeu:
         reussi = any(d["succes"] for d in h["duels"])
         stats.holdup(self, T_HOLDUP_DUEL, _ACC)
         if len(h["duels"]) > 1:                        # plusieurs duels : bilanTiers est dit avant ; les lignes à lire
-            self._phase("holdup_verdict", T_HOLDUP_SUSPENSE + 5.0)
+            self._phase("holdup_verdict", T_HOLDUP_SUSPENSE + 5.0 + self._t_lire())
         else:                                          # un duel : la réplique du verdict finit la phase (voix_finie)
-            self._phase("holdup_verdict", T_HOLDUP_SUSPENSE + duree_voix("holdup.reussi" if reussi else "holdup.rate", 7) + 1.5)
+            self._phase("holdup_verdict", T_HOLDUP_SUSPENSE + duree_voix("holdup.reussi" if reussi else "holdup.rate", 7) + 1.5 + self._t_lire())
         h["t_verdict"] = self.debut + T_HOLDUP_SUSPENSE / _ACC
 
     def _avancer_holdup(self, t):
@@ -2645,14 +2671,16 @@ def nom_grossier(nom):
 
 
 class Salle:
-    def __init__(self, code, proprio, t, deja=None, themes_off=None):
+    def __init__(self, code, proprio, t, deja=None, themes_off=None, vitesse=None):
         self.code, self.proprio = code, proprio
         # Rien sur le disque du serveur. Les questions déjà posées sont gardées par le navigateur de la télé (localStorage
         # « quiz_deja ») : il les envoie en créant la salle et les relit par la route « memoire » pendant la partie.
-        # Pareil pour les thèmes décochés (localStorage « quiz_themes ») : une nouvelle salle ne recoche pas tout.
+        # Pareil pour les thèmes décochés et la vitesse (localStorage « quiz_themes », « quiz_vitesse »).
         self.jeu = Jeu(BANQUES, memoire=False, deja=deja)
         if themes_off:
             self.jeu.regler({"themes_off": themes_off}, sauver=False)      # illisible : refusé, tout reste coché
+        if vitesse:
+            self.jeu.regler({"vitesse": vitesse}, sauver=False)
         self.cree = self.vu = t
 
 
@@ -2670,7 +2698,7 @@ class Salles:
         for ip in [i for i, h in self.creations.items() if all(t - x >= CREATIONS_IP[1] for x in h)]:
             del self.creations[ip]
 
-    def creer(self, ip, ancien="", deja=None, themes_off=None):
+    def creer(self, ip, ancien="", deja=None, themes_off=None, vitesse=None):
         """Rend (code, jeton, erreur). ancien : le jeton que ce navigateur avait déjà ; sa salle est fermée.
         Le jeton est toujours neuf et tiré par le serveur : un jeton inventé par le client ne sert à rien."""
         t = time.time()
@@ -2689,7 +2717,7 @@ class Salles:
             while not code or code in self.salles:
                 code = "".join(secrets.choice(LETTRES_CODE) for _ in range(LONGUEUR_CODE))
             jeton = secrets.token_urlsafe(24)
-            self.salles[code] = Salle(code, jeton, t, deja, themes_off)
+            self.salles[code] = Salle(code, jeton, t, deja, themes_off, vitesse)
             self.creations[ip] = recentes + [t]
             return code, jeton, None
 
@@ -3041,7 +3069,7 @@ class Requete(BaseHTTPRequestHandler):
     def _post_en_ligne(self, u, d):
         jeton = self.headers.get(EN_TETE_PROPRIO, "") or str(d.get("proprio", "") or "")
         if u.path == "/api/salle":                  # créer une salle (et fermer celle que ce navigateur avait déjà)
-            code, nouveau, err = SALLES.creer(self._ip(), jeton, d.get("deja"), d.get("themes_off"))
+            code, nouveau, err = SALLES.creer(self._ip(), jeton, d.get("deja"), d.get("themes_off"), d.get("vitesse"))
             if err:
                 return self._json({"erreur": err}, 429 if "connexion" in err else 503)
             return self._json({"ok": True, "code": code, "proprio": nouveau})

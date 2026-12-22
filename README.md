@@ -95,6 +95,8 @@ la partie attend que tout le monde ait touché « Continuer » sur son télépho
 
 La durée se règle sur l'écran d'accueil : trois préréglages (Courte, Normale, Longue) ou, à la main,
 de 1 à 12 manches et de 1 à 12 questions par manche. La durée estimée s'affiche en direct.
+Le réglage « Résultats » (Normal, Lent, Très lent) laisse 3 ou 6 secondes de plus pour lire après chaque question ;
+il se change aussi pendant la partie, dans le menu ⚙.
 
 ## Les manches
 
@@ -135,8 +137,8 @@ Plus de **8 600 questions** en français, réparties dans le dossier `questions/
 | Chronologie express | 388 |
 | Le Tiroir à indices | 396 |
 | La Pesée | 306 |
-| L'Intrus (sans question, avec l'explication) | 442 |
-| Le Menteur | 281 |
+| L'Intrus (sans question, avec l'explication) | 441 |
+| Le Menteur | 278 |
 
 Les thèmes vont de la géographie aux jeux vidéo, en passant par la chanson française, la physique, les proverbes,
 la télé, l'espace, les contes, les années 80-90, l'actualité 2025-2026 et un thème Bible d'un niveau relevé : l'idée est qu'il y en ait pour tout le monde.

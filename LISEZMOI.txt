@@ -34,6 +34,8 @@ Duree de la partie (reglable sur l'ecran d'accueil, avant de lancer)
   Ces durees supposent des joueurs qui repondent vite ; la duree estimee s'affiche a l'ecran.
   On peut aussi regler a la main : de 1 a 12 manches, de 1 a 12 questions par manche
   (le meme nombre pour toutes les manches). Le reglage est garde d'une soiree a l'autre.
+  "Resultats" (accueil, ou menu Parametres pendant la partie) : Normal, Lent (3 secondes de
+  plus apres chaque question) ou Tres lent (6 secondes de plus), pour avoir le temps de lire.
   Case « Jean-Mi lit les regles » : a decocher quand tout le monde connait le jeu.
 
 Deroule d'une partie

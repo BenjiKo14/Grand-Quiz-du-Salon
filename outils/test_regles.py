@@ -2,7 +2,7 @@
 
 Usage : python outils/test_regles.py
 Cas : pendant la présentation d'une manche, décocher raccourcit la phase, recocher la rallonge ; ailleurs, seul le réglage change ;
-les autres réglages restent refusés en cours de partie.
+les autres réglages restent refusés en cours de partie. Et « pas de vote cette fois » n'est jamais dit avant un premier vote.
 """
 import io
 import os
@@ -41,6 +41,28 @@ def main():
     fin = jeu.fin
     jeu.regler({"explications": True})
     assert jeu.fin == fin and jeu.config["explications"] and jeu.config["manches"] == 4
+
+    # « Pas de vote, c'est moi qui choisis » : seulement si les joueurs ont déjà voté dans la partie.
+    jeu = server.Jeu(banques, memoire=False)
+    for i in range(3):
+        jeu.rejoindre("H%d" % i, "")
+    assert jeu.regler({"manches": 6, "questions": 1}) is None and jeu.lancer() is None
+    jeu.plan = ["qcm", "impose", "vote", "impose", "vote", "pesee"]
+    vus = {}
+    for _ in range(40000):
+        if jeu.phase == "intro" and jeu.i_manche not in vus:
+            vus[jeu.i_manche] = jeu.etat(None, "x")["manche"]["impose"]
+        if len(vus) == 6:
+            break
+        horloge[0] += 0.5
+        if jeu.phase == "pause":                                 # tout le monde touche « Continuer »
+            for jeton in list(jeu.jetons):
+                jeu.repondre(jeton, "ok")
+        jeu.avancer()
+    assert vus == {0: False, 1: False, 2: False, 3: True, 4: False, 5: False}, vus
+    jeu.retour_lobby()
+    assert jeu.lancer() is None and not jeu.deja_vote            # une nouvelle partie repart de zéro
+    print("Manche choisie par Jean-Mi : « pas de vote » n'est dit qu'après un premier vote.")
     print("Les règles : cochées ou décochées en pleine partie, la présentation suit.")
 
 

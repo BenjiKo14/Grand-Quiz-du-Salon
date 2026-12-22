@@ -13,7 +13,8 @@ marque en proportion. Le plateau 3D est tout neuf, plus doux et plus léger ; le
 plus variés, et l'un d'eux est un bébé assis sur son pupitre (areuh !). Les cartes de thèmes, invisibles sur la télé quand un
 joueur choisissait le thème, sont revenues. Un **thème décoché** ne revient plus
 nulle part, dans aucune manche, et la télé retient votre choix en ligne. Les résultats du Menteur et de « Qui dans le
-salon ? » restent plus longtemps à l'écran. Vos réglages et la liste des questions déjà posées sont gardés.
+salon ? » restent plus longtemps à l'écran. Et si ça va
+encore trop vite, le réglage **Résultats** (Normal, Lent, Très lent) ajoute quelques secondes après chaque question. Vos réglages et la liste des questions déjà posées sont gardés.
 
 | Ordinateur | Fichier |
 |---|---|
