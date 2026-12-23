@@ -87,7 +87,7 @@ MANCHES = {
                          "Sinon, des points pour chaque élément bien placé."),
     # Le Tiroir à indices : 4 indices qui sortent un par un (T_INDICE), une seule tentative tapée au téléphone.
     # t = 3 × 9 s entre les indices + 10 s après le dernier : la plus longue des manches par question.
-    "tiroir": dict(nom="Le Tiroir à indices", n=4, t=37, t_reveal=12.5, t_regle=13,
+    "tiroir": dict(nom="Le Tiroir à indices", n=4, t=37, t_reveal=14, t_regle=13,
                    regle="Quatre indices sortent un par un. Une seule tentative chacun : "
                          "plus tôt vous trouvez, plus ça rapporte."),
     # En duo : le classement figé au début de la manche forme les paires (1er avec dernier, 2e avec avant-dernier…).
@@ -161,7 +161,8 @@ RATTRAPAGE_MAX = 1.5     # … et on ne lui rend jamais plus de 1,5 s par rappor
 T_REVEAL_MIN = 4.0
 MINI_VOIX = {"vedette": 2.5, "intermede": 2.0, "intro": 1.5, "scores": 4.5, "annonce": 0.8, "holdup": 3.0, "theme": 0.0}   # scores : le décompte animé dure 4,1 s
 # Menteur et Qui dans le salon ? : allongés à la demande du propriétaire (22 décembre 2026, « plus de temps pour lire »).
-T_REVEAL_MIN_LIRE = {"menteur": 4.0, "qui": 8.0, "chrono": 6.0, "tiroir": 6.5, "duo": 5.0, "intrus": 5.0}
+# Tiroir : 10 s depuis que la révélation remontre les quatre indices (23 décembre 2026).
+T_REVEAL_MIN_LIRE = {"menteur": 4.0, "qui": 8.0, "chrono": 6.0, "tiroir": 10.0, "duo": 5.0, "intrus": 5.0}
 T_LIRE_MENSONGE = 1.5    # Le Menteur : en plus, par proposition affichée (4 : 10 s en tout ; 6 : 13 s)
 APRES_VOIX = 0.2         # le blanc laissé après la fin d'une réplique avant d'enchaîner (propriétaire, 21 décembre 2026)
 T_REVEAL_APRES = APRES_VOIX

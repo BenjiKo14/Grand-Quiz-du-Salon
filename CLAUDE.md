@@ -123,6 +123,8 @@ questions par manche), options `--sans-navigateur --sans-memoire --sans-stats`.
   Menteur : pas de « quoi » / « qui » au milieu de l'énoncé (le joueur tape sa réponse sans voir de propositions).
   Intrus : un seul intrus défendable. Vérifier aussi matière, pays, époque, animal ou non (retour : « Tour Eiffel » seule en métal
   face au Colisée seul hors de Paris) ; 441 relues à l'aveugle sur ce critère, 42 corrigées.
+- Tiroir (23 décembre 2026, demande du propriétaire) : la révélation remontre les quatre indices, en petit entre la réponse et ce que
+  chacun a tapé (télé : `indicesTiroir(true)`, `.indices.relire` ; téléphone : sous le résultat). 10 s au moins, 14 s sans son.
 - Retours du 21 décembre 2026 (propriétaire, après une partie) :
   - « Qui dans le salon ? » : 3 HUMAINS au moins (`min_humains`, dans `_jouable`) ; les robots ne comptent pas.
   - Robots jamais pressés : plus de `_robots_presser`. `avancer` abrège (T_COMPLET) quand les humains ont répondu ET

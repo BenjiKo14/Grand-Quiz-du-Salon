@@ -483,7 +483,8 @@ function vueReveal(moi) {
     const l = res.lignes.find(x => x.id === moi.id) || {};
     titre = l.juste ? 'Trouvé à l\'indice ' + l.indice + ' !' : l.texte ? 'Raté !' : 'Pas de réponse';
     vue.innerHTML = '<p>C\'était :</p><h1>' + esc(res.reponse) + '</h1>' + (l.texte ? '<p>Vous avez tapé « ' + esc(l.texte) + ' »</p>' : '') +
-      '<div class="carte ' + (g > 0 ? 'bon' : '') + '"><div class="gros">' + titre + '</div><div class="enorme">' + (g > 0 ? '+' + g : '0') + '</div><p>point' + (g > 1 ? 's' : '') + '</p></div>' + (res.info ? '<p>' + esc(res.info) + '</p>' : '');
+      '<div class="carte ' + (g > 0 ? 'bon' : '') + '"><div class="gros">' + titre + '</div><div class="enorme">' + (g > 0 ? '+' + g : '0') + '</div><p>point' + (g > 1 ? 's' : '') + '</p></div>' + (res.info ? '<p>' + esc(res.info) + '</p>' : '') +
+      (etat.tiroir ? '<p>Les indices :</p><div style="display:flex;flex-direction:column;gap:8px">' + indicesTel() + '</div>' : '');
     return;
   }
   vue.innerHTML = '<div class="carte ' + (g > 0 ? 'bon' : g < 0 ? 'mauvais' : '') + '"><div class="gros">' + titre + '</div><div class="enorme">' + (g > 0 ? '+' + g : g < 0 ? '−' + (-g) : '0') + '</div><p>point' + (Math.abs(g) > 1 ? 's' : '') + '</p></div>';

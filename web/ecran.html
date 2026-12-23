@@ -107,6 +107,10 @@
   .indices .ind.ferme { opacity: .35; font-weight: normal; color: #a892d6; }
   .indices .ind.ferme .no { background: #50298c; color: #d9c8ff; }
   .indices .ind.neuf { animation: pop .45s cubic-bezier(.3,1.6,.5,1); border-color: #ffd23f; }
+  /* à la révélation : les indices reviennent en petit, pour les relire avec les réponses de chacun */
+  .indices.relire { display: grid; grid-template-columns: 1fr 1fr; gap: .9vh 1.2vw; width: 88vw; margin-top: 1.4vh; }
+  .indices.relire .ind { font-size: 2.5vh; font-weight: normal; line-height: 1.2; min-height: 0; padding: .7vh 1.6vh; gap: 1.4vh; border-width: .25vh; }
+  .indices.relire .ind .no { width: 3.6vh; height: 3.6vh; font-size: 2.2vh; font-weight: bold; }
   .bareme { display: flex; gap: 1.2vh; justify-content: center; align-items: center; margin-top: 1.6vh; font-size: 2.6vh; font-weight: bold; color: #a892d6; }
   .bareme span { padding: .6vh 1.8vh; border-radius: 99vh; background: #2a1245; }
   .reponse-tiroir { font-size: 7vh; font-weight: bold; color: #ffd23f; text-shadow: 0 .6vh 0 #b3166b; text-transform: uppercase; margin: .5vh 0 1vh; animation: pop .5s cubic-bezier(.3,1.6,.5,1); }
@@ -120,6 +124,12 @@
   .tape.juste { border-color: #18c8b0; } .tape.juste b { color: #7bd94e; }
   .tape.faux b { color: #ff6b6b; }
   .tape.vide { opacity: .55; }
+  @media (max-aspect-ratio: 4/5) {   /* l'écran du jeu ouvert sur un téléphone : réponse, indices et réponses de chacun tiennent sans défiler */
+    .reponse-tiroir { font-size: 4.2vh; margin: 0 0 .4vh; } .p-reveal .tiroir-cat { font-size: 2.2vh; margin: 0; } .p-reveal .tiroir-cat ~ .info { font-size: 1.8vh; min-height: 0; }
+    .indices.relire { grid-template-columns: 1fr; gap: .5vh; margin-top: .8vh; } .indices.relire .ind { font-size: 1.75vh; padding: .35vh 1vh; gap: 1vh; } .indices.relire .ind .no { width: 2.6vh; height: 2.6vh; font-size: 1.7vh; }
+    .tapes { grid-template-columns: 1fr 1fr; gap: .5vh 1.5vw; margin-top: .8vh; } .tape { font-size: 1.8vh; line-height: 1.15; padding: .4vh .9vh; gap: .8vh; border-width: .25vh; border-radius: 1.4vh; }
+    .tape i { width: 1.5vh; height: 1.5vh; } .tape .txt em { font-size: 1.9vh; } .tape .txt small { font-size: 1.4vh; } .tape b { font-size: 1.8vh; }
+  }
   /* barres (Qui dans le salon) */
   .barres { width: 70vw; display: flex; flex-direction: column; gap: 1.2vh; }
   .barre { display: flex; align-items: center; gap: 2vh; font-size: 3.2vh; font-weight: bold; }
@@ -1300,9 +1310,9 @@ function vueRevealChrono() {
   else { Son.jouer('bonne', 0.6); applaudir(2); dire('reveal.chronoCertains', graine()); }
 }
 // ── Le Tiroir à indices : les indices sortent un par un, le barème baisse ; on voit qui a répondu, jamais quoi ──
-function indicesTiroir(tous) {
+function indicesTiroir(tous) {   // tous : à la révélation, les quatre en petit
   const t = etat.tiroir, n = tous ? t.total : t.n;
-  return '<div class="indices" id="indices">' + Array.from({ length: t.total }, (_, i) => i < n
+  return '<div class="indices' + (tous ? ' relire' : '') + '" id="indices">' + Array.from({ length: t.total }, (_, i) => i < n
     ? '<div class="ind" data-i="' + i + '"><span class="no">' + (i + 1) + '</span><span>' + esc(t.indices[i] || '') + '</span></div>'
     : '<div class="ind ferme" data-i="' + i + '"><span class="no">' + (i + 1) + '</span><span>Indice ' + (i + 1) + ' : encore dans le tiroir…</span></div>').join('') + '</div>';
 }
@@ -1341,7 +1351,7 @@ function majQuestionTiroir() {
 function vueRevealTiroir() {
   const res = etat.resultat, g = res.gains, l = res.lignes;
   const justes = l.filter(x => x.juste), premier = justes.some(x => x.indice === 1);
-  vue.innerHTML = '<div class="tiroir-cat">' + esc(res.categorie.charAt(0).toUpperCase() + res.categorie.slice(1)) + ', c\'était…</div><div class="reponse-tiroir">' + esc(res.reponse) + '</div><div class="info" style="margin-top:0">' + esc(res.info || '') + '</div>' +
+  vue.innerHTML = '<div class="tiroir-cat">' + esc(res.categorie.charAt(0).toUpperCase() + res.categorie.slice(1)) + ', c\'était…</div><div class="reponse-tiroir">' + esc(res.reponse) + '</div><div class="info" style="margin-top:0">' + esc(res.info || '') + '</div>' + (etat.tiroir ? indicesTiroir(true) : '') +
     (resume() ? '<div class="compte" style="margin-top:1.5vh"><b>' + justes.length + '</b> / ' + nJ() + ' ont trouvé' + (justes.length > 6 ? ' — les 6 plus rapides :' : '') + '</div>' : '') +
     '<div class="tapes">' + (resume() ? justes.slice().sort((a, b) => a.indice - b.indice).slice(0, 6) : l).map(x => { const j = joueur(x.id) || { nom: '?', couleur: '#888' };
       return '<div class="tape ' + (x.texte === null ? 'vide' : x.juste ? 'juste' : 'faux') + '"><i style="background:' + j.couleur + '"></i><div class="txt">' + nomJ(j) + ' ' +
