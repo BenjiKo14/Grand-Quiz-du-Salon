@@ -233,6 +233,16 @@ def repliques():
 
 # Indication de jeu par famille de répliques (le premier préfixe qui correspond gagne).
 STYLES_JEU = [
+    ('paillettes.mot.paillettes', 'One single word shouted suddenly, explosive, short, like a trap snapping shut'),
+    ('paillettes.mot.paillasson', 'One single word shouted suddenly, explosive, exactly like a false alarm, short'),
+    ('paillettes.mot.patisserie', 'One single word shouted suddenly, explosive, exactly like a false alarm, short'),
+    ('paillettes.mot.atchoum', 'A sudden, loud, comical sneeze'),
+    ('paillettes.mot.euh', 'Suddenly lost, hesitating, mumbling to himself, comic, quick'),
+    ('paillettes.mot', 'Counting out loud in a children\'s playground game, one very short crisp word, loud and clear, steady pitch, no trailing'),
+    ('paillettes.pris', 'Whipping around and catching a cheater red-handed, triumphant, barking the punishment, short'),
+    ('paillettes.personne', 'Suspicious, scanning the crowd slowly, muttering, a little disappointed to catch nobody'),
+    ('paillettes.arrive', 'Startled, a comical yelp as somebody touches his jacket, mock outrage'),
+    ('paillettes.place', 'Ringmaster placing the runners on the starting line, playful, conspiratorial on the last words'),
     ('regle', 'Explaining the rules of the round clearly and warmly, articulate, a little slower than usual so everyone understands, still playful'),
     ('annonce.ecrire', 'Giving a clear instruction to the players, like a ringmaster giving the signal, energetic and articulate'),
     ('annonce.voter', 'Calling a halt then giving a clear instruction to the players, energetic and articulate'),
@@ -326,6 +336,15 @@ def normaliser(chemin, cible=-20.0):
     return gain
 
 
+def serrer(chemin):
+    """Coupe les silences du début et de la fin : les mots du compte (Paillettes) doivent tomber à l'instant."""
+    tmp = chemin + '.tmp.mp3'
+    bord = 'silenceremove=start_periods=1:start_threshold=-42dB:start_silence=0.01'
+    subprocess.run(['ffmpeg', '-y', '-loglevel', 'error', '-i', chemin, '-af', bord + ',areverse,' + bord + ',areverse',
+                    '-codec:a', 'libmp3lame', '-q:a', '3', tmp], check=True)
+    os.replace(tmp, chemin)
+
+
 def voix_du_jeu(cle, seulement=None):
     """Génère dans web/voix/ toutes les répliques de web/repliques.js (ou seulement certaines clés),
     les met au même volume et écrit index.json : {identifiant: durée en secondes}."""
@@ -349,6 +368,8 @@ def voix_du_jeu(cle, seulement=None):
                 fichier = enregistrer(ident, synthese(cle, MODELE, voix, style, texte), dossier)
                 if not fichier.endswith('.mp3'):
                     sys.exit('Conversion MP3 impossible (ffmpeg absent ?) pour ' + ident)
+                if nom_cle.startswith('paillettes.mot.'):
+                    serrer(os.path.join(dossier, ident + '.mp3'))
                 textes[ident] = texte
                 print('généré     ', ident, '(' + voix + ')', flush=True)
                 time.sleep(1.2)

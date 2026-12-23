@@ -311,7 +311,7 @@ window.Plateau = (function () {
       g.restore();
       g.textAlign = 'center'; g.textBaseline = 'middle';
       g.fillStyle = '#ffd23f'; g.strokeStyle = '#2a1245'; g.lineWidth = 12; g.lineJoin = 'round';
-      fitText(g, title, w - 90, lines.length ? 92 : 140, DISPLAY);
+      fitText(g, title, w - 90, opts.geant ? 270 : lines.length ? 92 : 140, DISPLAY); if (opts.geant) g.lineWidth = 26;
       const ty = lines.length ? 130 : h / 2;
       g.strokeText(title, w / 2, ty); g.fillText(title, w / 2, ty);
       lines.forEach((l, i) => { g.fillStyle = '#fff'; fitText(g, l, w - 110, opts.size || 56, TEXT, 'bold'); g.fillText(l, w / 2, 270 + i * (opts.step || 78)); });
@@ -456,7 +456,7 @@ window.Plateau = (function () {
   function bouge(b, cible, dt, r, a, pli, L1, L2) { viser(b, L1, L2, ressort(b.r, cible, dt, r, a), pli); }
   function animerHote(t, dt) {
     const h = P.h, pd = PD ? hotePodium(dt) : REM ? hoteRemise() : null;   // podium, remise du tableau : c'est le plateau qui place le présentateur
-    if (!pd) { host.position.x += (h.x - host.position.x) * Math.min(1, dt * 12); host.position.z = 1.6; }
+    if (!pd) { host.position.x += (h.x - host.position.x) * Math.min(1, dt * 12); const hz = h.z === undefined ? 1.6 : h.z; host.position.z += (hz - host.position.z) * (Math.abs(hz - host.position.z) < 0.01 ? 1 : Math.min(1, dt * 12)); }
     if (HM.xPrec === null) HM.xPrec = host.position.x;
     const vx = dt > 0 ? (host.position.x - HM.xPrec) / dt : 0; HM.xPrec = host.position.x; HM.vx += (vx - HM.vx) * Math.min(1, dt * 6);
     const court = pd ? pd.marche : h.court, cible = pd ? pd.rot : h.court ? Math.PI / 2 : 0.5 + h.tourne;
@@ -494,6 +494,7 @@ window.Plateau = (function () {
     bouge(hostParts.armMic, hC, dt, 110, 17, PLI_M, 0.42, 0.44);
     const L = hostParts.armFree; let dur = 70, am = 10.5;
     if (pd && pd.porte >= 0) { const a = -2.3 - 0.45 * pd.porte; hC.set(0.72, 2.1 - Math.cos(a) * 0.85, -Math.sin(a) * 0.85); dur = 160; am = 22; }      // il porte la coupe bien haut, puis la tend
+    else if (h.cache) { hC.set(0.14, 2.86, 0.66); dur = 130; am = 20; }   // il se cache les yeux (Paillettes)
     else if (c > 0.02) { hC.set(0.5 - 0.15 * c + Math.sin(t * 9) * 0.09, 1.7 + 1.55 * c, 0.42); dur = 130; }
     else if (h.brasHaut || (pd && pd.haut)) hC.set(1.0 + Math.sin(t * 7) * 0.2, 2.85, 0.15);
     else if (court) hC.set(0.72, 1.55 - Math.cos(f) * 0.12, 0.1 + Math.sin(f) * 0.42);
@@ -816,7 +817,7 @@ window.Plateau = (function () {
   function sansOmbre(o) { o.traverse(m => { m.castShadow = false; m.userData.ombre = false; }); return o; }
 
   // Au pupitre, le bébé est assis dessus (à côté du buzzer) ; sur le podium, il a sa chaise haute.
-  function installer(c) { const la = c.bebe && !PD; c.guy.position.x = la ? -0.2 : 0; c.guy.position.z = la ? -0.1 : -0.75; }
+  function installer(c) { const la = c.bebe && !PD && !CR; c.guy.position.x = la ? -0.2 : 0; c.guy.position.z = la ? -0.1 : -0.75; }
   function chaiseHaute(c, parent) {
     const bois = toon('#f0c48a', { brille: 0.4 });
     mesh(geoAcc('siege'), toon(c.col, { brille: 0.5 }), 0, 1.195, 0.02, parent); mesh(geoAcc('dossier'), toon(c.col, { brille: 0.5 }), 0, 1.5, -0.39, parent);
@@ -1031,6 +1032,122 @@ window.Plateau = (function () {
     }
   }
 
+  // ───────── la course (Un, deux, trois… Paillettes !) ─────────
+  // Usage (depuis ecran.html) :
+  //   P.course([{id, couleur}])   tout le monde descend sur la ligne de départ, au fond ; Jean-Mi au premier plan, à gauche.
+  //                       À rappeler sans crainte. P.course(null) : chacun retrouve son pupitre ou la tribune.
+  //   P.coureur(id, p, marche, arrive)   à chaque image : où il en est (0 : départ, 1 : Jean-Mi), s'il avance, s'il est arrivé.
+  //   P.reculer(id)       pris ! Il s'envole en arrière jusqu'à sa nouvelle place (celle donnée ensuite par P.coureur).
+  //   P.auDessus(id)      où est sa tête sur la page ({ x, y } de 0 à 1, k : taille), pour l'étiquette de son nom.
+  // Les huit premiers sont les candidats des pupitres ; ceux de la tribune (plus de 8 joueurs) courent aussi, en version simple.
+  const COU = { z0: -7.4, z1: 2.3, x0: 0.5, x1: 2.0, l0: 14.5, l1: 10.2, hote: [-4.9, 4.0] };
+  let CR = null, lignesG = null;
+  const voie = (k, n, p) => { const e0 = Math.min(2.3, COU.l0 / n), e1 = Math.min(1.75, COU.l1 / n), d = k - (n - 1) / 2; return (COU.x0 + d * e0) * (1 - p) + (COU.x1 + d * e1) * p; };
+  function tracerVoies(liste) {
+    if (lignesG) { scene.remove(lignesG); lignesG.traverse(o => { if (o.geometry) o.geometry.dispose(); }); }
+    lignesG = new THREE.Group(); scene.add(lignesG);
+    const n = liste.length, pos = [], col = [], idx = [];
+    liste.forEach((j, k) => {   // un couloir à sa couleur, qui se resserre vers Jean-Mi
+      const c = coul(j.couleur), m = 0.44, a = (kk, p) => voie(k + kk, n, p), z0 = COU.z0 - 0.5, z1 = COU.z1 + 0.6, o = k * 4;
+      const larg = n === 1 ? 0.8 : 0;
+      [[a(-m, 0) - larg, z0], [a(m, 0) + larg, z0], [a(m, 1) + larg, z1], [a(-m, 1) - larg, z1]].forEach(q => { pos.push(q[0], 0.02, q[1]); col.push(c.r, c.g, c.b); });
+      idx.push(o, o + 2, o + 1, o, o + 3, o + 2);
+    });
+    const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.BufferAttribute(new Float32Array(pos), 3)); g.setAttribute('color', new THREE.BufferAttribute(new Float32Array(col), 3)); g.setIndex(idx);
+    const v = new THREE.Mesh(g, new THREE.MeshBasicMaterial({ vertexColors: true, transparent: true, opacity: 0.5, depthWrite: false, side: THREE.DoubleSide })); lignesG.add(v);
+    // l'arrivée : un damier ; le départ : un trait blanc
+    const damier = canvasTex(512, 64, (x, w, h) => { for (let i = 0; i < 32; i++) for (let q = 0; q < 4; q++) { x.fillStyle = (i + q) % 2 ? '#fff' : '#2a1245'; x.fillRect(i * w / 32, q * h / 4, w / 32, h / 4); } });
+    const L1 = Math.min(1.75, COU.l1 / n) * n + 0.4, L0 = Math.min(2.3, COU.l0 / n) * n + 0.3;
+    [[L1, 0.75, COU.x1, COU.z1 + 0.55, damier], [L0, 0.18, COU.x0, COU.z0 + 0.55, null]].forEach(q => {
+      const m = new THREE.Mesh(new THREE.PlaneGeometry(q[0], q[1]).rotateX(-Math.PI / 2), new THREE.MeshBasicMaterial(q[4] ? { map: q[4] } : { color: '#fff' })); m.position.set(q[2], 0.035, q[3]); lignesG.add(m);
+    });
+  }
+  function descendre(c, id) {   // quitte son pupitre (ou la tribune) : debout, deux pieds qui marchent
+    const petit = !c.guy;
+    c.cr = { p: 0, marche: false, arrive: false, vol: null, x: null, pas: hasard(+id || 1) * 6, elan: 0, base: petit ? { p: c.g.position.clone(), q: c.g.quaternion.clone(), s: c.g.scale.x } : null };
+    if (petit) { c.g.rotation.set(0, 0, 0); c.g.scale.setScalar(c.cr.base.s * 1.42); }
+    else { c.pod.visible = false; installer(c); c.g.rotation.set(0, 0, 0); }
+    if (!c.pieds) {
+      const hote = petit ? c.g : c.guy; c.pieds = [];
+      if (c.bebe) { const ch = new THREE.Group(); chaiseHaute(c, ch); souder(ch); hote.add(ch); c.pieds.push(ch); }   // le Bébé court… en chaise haute
+      else [-1, 1].forEach(s => {
+        const l = new THREE.Group(); l.position.set(s * (petit ? 0.12 : 0.17), petit ? 0.1 : 0.42, 0); hote.add(l);
+        if (!petit) mesh(new THREE.CylinderGeometry(0.09, 0.08, 0.4, 8), toon('#1c1033'), 0, -0.2, 0, l);
+        mesh(new THREE.SphereGeometry(petit ? 0.1 : 0.13, 10, 8), petit ? matTrib('#fff') : toon('#fff'), 0, petit ? -0.07 : -0.355, 0.07, l).scale.set(1, 0.5, 1.6);
+        if (!petit) souder(l); c.pieds.push(l);
+      });
+    }
+    c.pieds.forEach(x => { x.visible = true; });
+  }
+  function remonter(c) {
+    if (c.pieds) c.pieds.forEach(x => { x.visible = false; x.rotation.x = 0; });
+    if (!c.guy) { c.g.position.copy(c.cr.base.p); c.g.quaternion.copy(c.cr.base.q); c.g.scale.setScalar(c.cr.base.s); delete c.cr; return; }
+    delete c.cr; c.pod.visible = true; c.saute = 0; c.guy.rotation.set(0, 0, 0); c.guy.scale.set(1, 1, 1);
+    c.g.position.set(c.siege[0], 0, c.siege[1]); c.g.lookAt(2.5, 0, 16); installer(c);
+  }
+  const figurant = id => candidats[id] || tribune[id];
+  P.course = function (liste) {
+    if (!P.ok) return;
+    const sig = liste && liste.length ? liste.map(j => j.id + j.couleur).join('|') : '';
+    if (sig === (CR ? CR.sig : '')) return;
+    if (!sig) {
+      CR = null; if (lignesG) lignesG.visible = false;
+      Object.values(candidats).concat(Object.values(tribune)).forEach(c => { if (c.cr) remonter(c); });
+      if (gradins) gradins.visible = Object.keys(tribune).length > 0;
+      hostParts.desk.visible = true; delete P.h.z; P.h.cache = false; host.position.set(P.h.x, 0, 1.6);
+      return;
+    }
+    CR = { sig, ids: liste.map(j => String(j.id)) }; tracerVoies(liste);
+    hostParts.desk.visible = false; P.h.x = COU.hote[0]; P.h.z = COU.hote[1]; host.position.set(COU.hote[0], 0, COU.hote[1]);
+  };
+  P.placeHoteCourse = () => { if (CR) { P.h.x = COU.hote[0]; P.h.z = COU.hote[1]; } };
+  P.coureur = function (id, p, marche, arrive) {
+    const c = figurant(id); if (!CR || !c || !c.cr) return;
+    const q = c.cr; q.cible = p; q.marche = marche; if (arrive && !q.arrive) { q.arrive = true; c.saute = temps + 3; } if (!arrive) q.arrive = false;
+  };
+  P.reculer = function (id) { const c = figurant(id); if (CR && c && c.cr) c.cr.vol = { t0: reel, de: c.cr.p }; };
+  P.auDessus = function (id) {
+    const c = figurant(id); if (!P.ok || !actif || !c || !c.cr) return null;
+    const p = c.g.position, h = c.guy ? 2.25 + ((SOMMET[c.av] || 0.29) - 0.29) : 1.95 * c.cr.base.s, v = vTmp.set(p.x, h + (c.cr.haut || 0), c.guy ? p.z - 0.75 : p.z), d = v.distanceTo(camera.position); v.project(camera);
+    return { x: (v.x + 1) / 2, y: (1 - v.y) / 2, k: 1 / (d * Math.tan(camera.fov * Math.PI / 360)) };
+  };
+  // Les places de tout le monde, à chaque image. Celui qui avance sautille sur la pointe des pieds ; à l'arrêt, une vraie statue.
+  function animerCourse(t, dtr) {
+    if (gradins) gradins.visible = false;
+    const n = CR.ids.length;
+    CR.ids.forEach((id, k) => {
+      const c = figurant(id); if (!c) return;
+      if (!c.cr) descendre(c, id);
+      const q = c.cr, cible = q.cible || 0, v = q.vol, e = v ? Math.min(1, (reel - v.t0) / 0.75) : 1;
+      if (v) { q.p = v.de + (cible - v.de) * ease(e); q.haut = Math.sin(e * Math.PI) * 1.15; if (e >= 1) q.vol = null; }
+      else { q.p += (cible - q.p) * (1 - Math.exp(-dtr * 14)); q.haut = 0; }
+      q.elan += ((q.marche && !v ? 1 : 0) - q.elan) * Math.min(1, dtr * 14); if (q.marche) q.pas += dtr * 11;
+      const x = voie(k, n, q.p), z = COU.z0 + (COU.z1 - COU.z0) * q.p + (q.arrive ? 0.35 : 0);
+      c.g.position.set(x, q.haut, c.guy ? z + 0.75 : z);
+      if (!c.guy) {   // les petits de la tribune : ils se dandinent
+        const s = Math.sin(q.pas), y = q.elan * Math.abs(s) * 0.12 + (q.arrive ? Math.abs(Math.sin(t * 7 + k)) * 0.35 : 0);
+        c.g.position.y += y; c.g.rotation.set(v ? -0.5 * Math.sin(e * Math.PI) : q.elan * 0.12, 0, q.elan * s * 0.12);
+        c.pieds.forEach((l, i) => { l.position.y = 0.1 + q.elan * Math.max(0, i ? s : -s) * 0.12; l.position.z = q.elan * (i ? s : -s) * 0.12; });
+        const vi = c.g.userData.peau.material.uniforms.visage.value; vi.y += ((v || q.arrive ? 0.8 : 0) - vi.y) * Math.min(1, dtr * 12); if (q.marche) vi.x = clignement(t, k * 0.77);
+        ombre(x, 0, z, 0.95 - y * 0.6, 0.8 - y * 0.5);
+      }
+    });
+  }
+  const STATUES = [[[0, -1.5, -0.2], [0, 1.5, -0.2]], [[-1.45, -0.15, -0.2], [0.5, 0.2, -0.9]], [[0, -2.5, -0.5], [-0.3, 0.5, -1.4]], [[-0.4, -0.9, -1.7], [-0.4, 0.9, -1.7]]];   // figé en pleine action
+  function animerCoureur(c, t, dtr) {
+    const q = c.cr, s = Math.sin(q.pas), m = q.elan, v = q.vol, e = v ? Math.min(1, (reel - v.t0) / 0.75) : 0, k = 1 - Math.exp(-dtr * (q.marche ? 12 : 26));
+    c.guy.position.y = m * Math.abs(s) * 0.12; c.guy.rotation.set(v ? -0.55 * Math.sin(e * Math.PI) : 0.16 * m, 0, m * s * 0.07 * (c.bebe ? 2 : 1)); c.guy.scale.set(1, 1, 1);
+    if (!c.bebe) c.pieds.forEach((l, i) => { l.rotation.x = v ? -0.7 : m * (i ? s : -s) * 0.75 + (1 - m) * (c.n % 2 === i ? -0.35 : 0); });
+    c.jambettes.forEach((l, i) => { l.rotation.x = -0.05 - m * Math.max(0, i ? s : -s) * 0.6; });
+    const r = c.hd.rotation; r.x += ((v ? -0.25 : m * 0.05) - r.x) * k; r.y += ((q.marche ? -0.12 + Math.sin(q.pas * 0.35) * 0.25 : r.y) - r.y) * k; r.z += (m * s * 0.05 - r.z) * k;
+    const vi = c.hd.userData.peau.material.uniforms.visage.value; if (q.marche) vi.x = clignement(t, c.ph * 0.77); else if (vi.x < 0.5) vi.x = 0; vi.y += ((v ? 0.95 : 0) - vi.y) * k;
+    // les bras : à pas de loup, mains en avant ; à l'arrêt, une statue ; en vol, ils moulinent
+    const st = STATUES[c.n % STATUES.length];
+    const pose = v ? [[0, -2.4 + Math.sin(t * 22) * 0.6, -0.4], [0, 2.4 + Math.sin(t * 22) * 0.6, -0.4]] : q.marche ? [[-1.05 + s * 0.3, -0.22, -1.25], [-1.05 - s * 0.3, 0.22, -1.25]] : st;
+    c.bras.forEach((b, i) => { const a = c.ang[i], p = pose[i]; for (let h = 0; h < 3; h++) a[h] += (p[h] - a[h]) * k; a[3] = 0; b.rotation.set(a[0], 0, a[1]); b.userData.coude.rotation.set(a[2], pouce(a[1]), 0); });
+    ombre(c.g.position.x, 0, c.g.position.z - 0.75, 1.15 - q.haut * 0.3, 0.95 - q.haut * 0.25);
+  }
+
   // ───────── mise en avant (remise des prix) ─────────
   // P.enAvant(ids) : tant qu'un candidat (ou un groupe) est mis en avant sur le podium, les autres candidats et la tribune
   // disparaissent (fondu doux jusqu'à OP_CACHE : invisibles, demande du propriétaire, « à moitié » ne suffisait pas), et le
@@ -1175,7 +1292,7 @@ window.Plateau = (function () {
       return;
     }
     g.scale.setScalar(1);
-    let nom = PD ? 'podium' : 'pupitre';
+    let nom = PD || CR ? 'podium' : 'pupitre';
     if (CAD.humeur && CAD.fin > t) nom = CAD.humeur;
     if (c.saute > t || (fete && fete.id !== CAD.id)) nom = 'fier';            // il saute de joie, il salue à la fin : avec le tableau
     if (rem && !rem.pop && tr >= T_REM.donne && tr < T_REM.donne + 2.5) nom = 'calin';   // tout juste reçu : un câlin
@@ -1281,6 +1398,7 @@ window.Plateau = (function () {
     zoomEcran: { pos: [0, 6.4, -4.4], look: [0, 6.4, -11] },
     joueurs: { pos: [5.5, 3.6, 14.5], look: [5.2, 1.5, 2.4] },
     scores: { pos: [1.5, 4.2, 15.5], look: [3.2, 1.6, 2.4] },
+    course: { pos: [0.4, 6.7, 15.2], look: [0.4, 3.15, -1] },
     podium: { pos: [1.6, 3.5, 12.4], look: [1.6, 1.95, 3] },   // recalculé par P.podium selon le nombre de candidats
   };
   const cam = { pos: new THREE.Vector3(), look: new THREE.Vector3(), posG: new THREE.Vector3(), lookG: new THREE.Vector3(), posI: new THREE.Vector3(), lookI: new THREE.Vector3(), t0: 0, v: 2.6, nom: '' };
@@ -1336,7 +1454,7 @@ window.Plateau = (function () {
 
   // Un candidat : respiration, regards, coudes, sauts avec élan et réception. « joie » (0..1) monte et descend en douceur.
   function animerCandidat(c, id, t, dtr) {
-    const saute = c.saute > t, salut = c.salue > t, gagnant = fete && fete.id === id, ph = c.ph, k = 1 - Math.exp(-dtr * 11);
+    const debout = PD || CR, saute = c.saute > t, salut = c.salue > t, gagnant = fete && fete.id === id, ph = c.ph, k = 1 - Math.exp(-dtr * 11);
     c.joie += ((saute || gagnant ? 1 : salut || fete ? 0.6 : 0) - c.joie) * k;
     // saut : accroupi, envol, étirement, réception (trois styles selon le candidat, pour que la foule ne soit pas synchrone)
     let y = 0, sy = 1 + Math.sin(t * 2.1 + ph) * 0.012, rz = 0, ry = 0;
@@ -1346,21 +1464,21 @@ window.Plateau = (function () {
       else if (u < 0.82) { const e = (u - 0.22) / 0.6; y = 4 * e * (1 - e) * (0.42 + (c.n % 3) * 0.06); sy = 1 + 0.1 * Math.cos(e * Math.PI); if (c.n % 3 === 1) rz = Math.sin(e * Math.PI) * 0.14 * (Math.floor(t * 1.55 + c.n * 0.37) % 2 ? 1 : -1); }
       else sy = 1 - 0.13 * Math.sin((u - 0.82) / 0.18 * Math.PI);
     } else if (fete) { rz = Math.sin(t * 3.4 + ph) * 0.07; }
-    if (PD && !saute) y = 0; else if (!saute) y = Math.abs(Math.sin(t * 2 + ph)) * 0.02;
+    if (debout && !saute) y = 0; else if (!saute) y = Math.abs(Math.sin(t * 2 + ph)) * 0.02;
     c.guy.position.y = y; c.guy.rotation.z = rz; const sx = 1 / Math.sqrt(sy); c.guy.scale.set(sx, sy, sx);
     if (c.bebe) {                                         // assis : il s'écrase et se penche autour du pupitre, pas du sol ; ses jambes gigotent
-      if (!PD) { c.guy.position.y += 1.24 * (1 - sy * Math.cos(rz)); c.guy.position.x = -0.2 + 1.24 * Math.sin(rz); }
+      if (!debout) { c.guy.position.y += 1.24 * (1 - sy * Math.cos(rz)); c.guy.position.x = -0.2 + 1.24 * Math.sin(rz); }
       else c.guy.position.y *= 0.4;                       // la chaise haute sautille, pas plus
       const vif = 0.12 + 0.5 * c.joie; c.jambettes.forEach((l, i) => { l.rotation.x = -0.05 - Math.max(0, Math.sin(t * (2.6 + 8 * (c.joie > 0.3)) + ph + i * 2.6)) * vif; });
     }
     // la tête cherche du regard : la caméra, l'animateur, un voisin ; elle suit avec du ressort
     const q = Math.floor(t * 0.42 + ph * 3.1), o = hasard(q * 7 + c.n * 31), calme = 1 - c.joie;
-    hT.set((o < 0.25 ? 0.1 : -0.02) * calme - c.joie * 0.12, (PD ? 0.25 : 1) * calme * (o < 0.45 ? 0 : o < 0.75 ? -0.6 : 0.45), Math.sin(t * 1.3 + ph) * 0.05 + (saute ? Math.sin(t * 9 + ph) * 0.07 : 0));
+    hT.set((o < 0.25 ? 0.1 : -0.02) * calme - c.joie * 0.12, (debout ? 0.25 : 1) * calme * (o < 0.45 ? 0 : o < 0.75 ? -0.6 : 0.45), Math.sin(t * 1.3 + ph) * 0.05 + (saute ? Math.sin(t * 9 + ph) * 0.07 : 0));
     const r = ressort(c.r, hT, dtr, 70, 12); c.hd.rotation.set(r.x, r.y, r.z);
     const v = c.hd.userData.peau.material.uniforms.visage.value; v.x = clignement(t, ph * 0.77); v.y += ((c.joie > 0.35 ? 0.72 + 0.2 * Math.sin(t * 8 + ph) : 0) - v.y) * k; v.z = r.y * 0.012;
     if (c.areuh > t) { v.y = 0.35 + 0.6 * Math.abs(Math.sin((t - c.areuhT0) * 7)); c.hd.rotation.x = -0.16 + Math.sin((t - c.areuhT0) * 7) * 0.06; c.hd.rotation.y *= 0.3; }   // « areuh ! »
     // bras [x, z, coude] : mains posées sur le pupitre, le long du corps sur le podium, en l'air dans la joie
-    const pose = PD ? [[0, -0.16, -0.25], [0, 0.16, -0.25]] : [[-0.62, -0.16, -0.95], [-0.62, 0.16, -0.95]];
+    const pose = debout ? [[0, -0.16, -0.25], [0, 0.16, -0.25]] : [[-0.62, -0.16, -0.95], [-0.62, 0.16, -0.95]];
     if (c.bebe) { const tape = Math.sin(t * 5.2 + ph) * (Math.sin(t * 0.7 + ph) > 0.35 ? 0.45 : 0.05); pose[0] = [-0.85 + tape, -0.22, -0.35]; pose[1] = [-0.85 + tape, 0.22, -0.35]; }   // par moments, il tape sur ses genoux
     const lev = Math.sin(t * 9.7 + ph) * 0.16;
     if (gagnant) { pose[0] = [0, -2.55 - lev, -0.2]; pose[1] = [0, 2.55 + lev, -0.2]; }
@@ -1368,7 +1486,7 @@ window.Plateau = (function () {
     else if (salut || fete) { pose[1] = [0, 2.35 + Math.sin(t * 8.5 + ph) * 0.2, 0]; pose[1][3] = Math.sin(t * 8.5 + ph - 0.9) * 0.5; }   // l'avant-bras suit le bras avec du retard
     c.bras.forEach((b, i) => { const a = c.ang[i], p = pose[i]; a[0] += (p[0] - a[0]) * k; a[1] += (p[1] - a[1]) * k; a[2] += (p[2] - a[2]) * k; a[3] = (a[3] || 0) + ((p[3] || 0) - (a[3] || 0)) * k; b.rotation.set(a[0], 0, a[1]); b.userData.coude.rotation.set(a[2], pouce(a[1]), a[3]); });
     // son ombre
-    if (c.op > 0.5) { const p = c.g.position; if (!PD) { ombre(p.x, 0, p.z, 2.3, 1.9); } else ombre(p.x, c.mv ? 0 : c.hPod || 0, p.z - 0.75, 1.15 - y * 0.6, 0.95 - y * 0.5); }
+    if (c.op > 0.5) { const p = c.g.position; if (!debout) { ombre(p.x, 0, p.z, 2.3, 1.9); } else ombre(p.x, c.mv ? 0 : c.hPod || 0, p.z - 0.75, 1.15 - y * 0.6, 0.95 - y * 0.5); }
   }
   // La qualité se règle seule : on mesure le temps réel entre deux images et on baisse (ou remonte) la finesse du rendu 3D.
   // Le texte des questions n'est pas concerné : il est en HTML, toujours net.
@@ -1407,7 +1525,7 @@ window.Plateau = (function () {
       if (c.op !== cible || c.op < 1) { c.op = approche(c.op, cible, kf); opacite(c.g, c.op); }
       const am = c.aura.material; am.opacity += ((moi ? 0.5 : 0) - am.opacity) * 0.12; c.aura.visible = am.opacity > 0.01; am.rotation = t * 0.12;
       const ta = 6.4 + Math.sin(t * 3) * 0.3; c.aura.scale.set(ta, ta, 1);
-      if (c.op > 0) animerCandidat(c, id, t, dtr);
+      if (c.op > 0) { if (CR && c.cr && !c.cr.arrive) animerCoureur(c, t, dtr); else animerCandidat(c, id, t, dtr); }
     });
     fonduTrib.op = approche(fonduTrib.op, PD && avant ? OP_CACHE : 1, kf);
     if (fonduTrib.op < 1 || fonduTrib.vu < 1) Object.values(tribune).forEach(c => opacite(c.g, fonduTrib.op));
@@ -1417,8 +1535,9 @@ window.Plateau = (function () {
     if (fonduHote.op !== cibleH || fonduHote.op < 1) { fonduHote.op = approche(fonduHote.op, cibleH, kf); opacite(host, fonduHote.op); }
     // écran final : la tribune (sans bras) sautille de joie, chacun à son tour
     Object.values(tribune).forEach(c => { if (fete && c.saute <= t && Math.sin(t * 0.9 + c.ph * 2.3) > 0.6) c.saute = t + 0.8; });
-    Object.values(tribune).forEach(c => { const v = c.g.userData.peau.material.uniforms.visage.value; v.x = clignement(t, c.ph * 0.77); v.y += ((c.saute > t ? 0.8 : 0) - v.y) * Math.min(1, dt * 12);
+    if (!CR) Object.values(tribune).forEach(c => { const v = c.g.userData.peau.material.uniforms.visage.value; v.x = clignement(t, c.ph * 0.77); v.y += ((c.saute > t ? 0.8 : 0) - v.y) * Math.min(1, dt * 12);
       c.g.position.y = c.y + (c.saute > t ? Math.abs(Math.sin(t * 8 + c.ph)) * 0.4 : Math.abs(Math.sin(t * 2 + c.ph)) * 0.04); });
+    if (CR) animerCourse(t, dtr);
     animerTableau(t, dtr);   // avant la coupe : elle a la priorité sur les bras du gagnant
     animerPodium(t);
     animerSuites(t);

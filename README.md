@@ -113,6 +113,7 @@ il se change aussi pendant la partie, dans le menu ⚙.
 | **Plus ou moins** | Deux propositions face à face : « Lequel est le plus haut ? » Huit secondes, deux boutons. |
 | **Chronologie express** | Quatre éléments à remettre dans l'ordre sur son téléphone. Tout juste, c'est le gros lot ; sinon, quelques points par élément bien placé. |
 | **Le Tiroir à indices** | Une réponse à deviner, quatre indices qui sortent un par un, du plus obscur au plus évident. Une seule tentative chacun, tapée au clavier : plus on répond tôt, plus ça rapporte (de 250 à 100 points). |
+| **Un, deux, trois… Paillettes !** | Aucune question : le doigt appuyé sur le téléphone, on avance pendant que Jean-Mi compte. À « Paillettes ! », il se retourne : qui avance encore recule de trois pas. Et il triche en comptant. Trois traversées ; 300, 250 puis 220 points aux premiers arrivés, 200 aux suivants, et selon la distance pour les autres. |
 | **En duo** | La première place fait équipe avec la dernière, la deuxième avec l'avant-dernière… Chacun répond seul sur son téléphone : même bonne réponse, les deux marquent (au rythme du plus lent) ; même erreur, un petit lot de consolation ; sinon, rien. Avec un nombre pair de joueurs, quatre au moins. |
 | **La Pesée** | Estimer un nombre. Le plus proche gagne gros, les plus loin perdent des points, les autres marquent selon leur précision. |
 

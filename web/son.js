@@ -352,6 +352,11 @@ const Son = (() => {
     if (req.prio >= 2 && enCours.req.prio <= 1 && (!enCours.entendue || reste() > 1.2)) { couper(); lancer(req); return true; }
     return enfiler(req);
   };
+  // Un mot du compte (Un, deux, trois… Paillettes !) : il doit tomber à l'instant. Il coupe tout et n'attend rien, ni file ni priorité.
+  api.mot = function (req) {
+    if (!api.actif || !voix[req.id]) return false;
+    attente = []; couper(); lancer(Object.assign({ prio: 4, muetEcran: true }, req)); return true;
+  };
   api.parle = () => !!enCours || attente.length > 0;
   // Pour la bouche : { o : ouverture, f : forme } tant que Jean-Mi se fait VRAIMENT entendre, sinon null (chargement, silence,
   // voix off du générique : req.qui). Repli <audio> : pas de son décodé, un mouvement tout fait pendant la lecture.
@@ -383,11 +388,22 @@ const Son = (() => {
 
   // Deux petits bruits synthétisés (aucun fichier ne convient dans web/sons/) : « verre » (un cadre qui se brise en
   // coulisse : bruit blanc filtré, puis des éclats aigus) et « bonk » (un tableau sur une tête : un son qui tombe).
-  api.bruit = function (sorte, volume) {
+  // « compte » : une note de xylophone (hauteur : 0, 1, 2… de plus en plus aiguë) ; « demitour » : un coup de théâtre grave.
+  api.bruit = function (sorte, volume, hauteur) {
     if (!api.actif || !ctx) return;
     try {
       const t = ctx.currentTime, v = Math.min(1, volume == null ? 0.7 : volume), g = ctx.createGain();
       g.connect(sortie);
+      if (sorte === 'compte' || sorte === 'demitour') {
+        const grave = sorte === 'demitour', f0 = grave ? 196 : 392 * Math.pow(2, [0, 2, 4, 5, 7, 9, 11, 12][Math.min(7, hauteur || 0)] / 12);
+        (grave ? [1, 1.189, 1.414] : [1, 3.93]).forEach((k, i) => {
+          const o = ctx.createOscillator(), a = ctx.createGain(), d = grave ? 0.9 : i ? 0.12 : 0.45;
+          o.type = grave ? 'sawtooth' : 'sine'; o.frequency.value = f0 * k;
+          a.gain.setValueAtTime(grave ? 0.22 : i ? 0.25 : 1, t); a.gain.exponentialRampToValueAtTime(0.001, t + d);
+          o.connect(a); a.connect(g); o.start(t); o.stop(t + d + 0.02);
+        });
+        g.gain.value = v; return;
+      }
       if (sorte === 'bonk') {
         const o = ctx.createOscillator(); o.type = 'sine';
         o.frequency.setValueAtTime(520, t); o.frequency.exponentialRampToValueAtTime(110, t + 0.22);

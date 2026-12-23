@@ -435,6 +435,10 @@ def question(jeu, ident, chrono, banque):
             d["ecart_rel"] = d["ecart"] / abs(float(verite)) if verite else None
         elif t == "qui":
             d["resultat"] = "repondu"
+        elif t == "paillettes":                        # valeur : la distance parcourue (0 à 1) ; juste : arrivé avant la fin
+            l = next((x for x in res.get("lignes", []) if x["id"] == j["id"]), None) or {"p": 0, "rang": None, "pris": 0}
+            d["resultat"], d["valeur"], d["juste"] = "repondu", l["p"], int(bool(l["rang"]))
+            d["detail"] = json.dumps({"rang": l["rang"], "pris": l["pris"]})
         else:
             d["choix"], d["choix_texte"] = _choix_stable(jeu, j, brut)
             if t == "chrono":

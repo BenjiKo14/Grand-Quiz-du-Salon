@@ -95,6 +95,11 @@ MANCHES = {
     "duo": dict(nom="En duo", n=6, t=20, t_reveal=10, banque="qcm", min_joueurs=4, pair=True, t_regle=15,
                 regle="La première place fait équipe avec la dernière, la deuxième avec l'avant-dernière… "
                       "Même bonne réponse que votre duo, sans vous concerter : des points pour les deux. Même erreur : un petit lot."),
+    # Un, deux, trois… Paillettes ! : pas de question, une course (voir le bloc « Paillettes » de la classe Jeu). Les « questions »
+    # de questions/paillettes.json sont les noms des traversées. n_max : jamais plus de 3 traversées, quel que soit le réglage.
+    "paillettes": dict(nom="Un, deux, trois… Paillettes !", n=3, n_max=3, t=48, t_reveal=10, t_regle=15,
+                       regle="Gardez le doigt appuyé pour avancer pendant que Jean-Mi compte, le dos tourné. "
+                             "À « Paillettes ! », il se retourne : ceux qui bougent encore reculent de trois pas."),
     "pesee": dict(nom="La Pesée", n=4, t=30, t_reveal=16.5,
                   regle="Estimez un nombre. Le plus proche gagne gros, les plus loin perdent des points, les autres marquent selon leur précision."),
 }
@@ -107,6 +112,7 @@ VOTABLES += ["chrono"]   # Chronologie express
 VOTABLES.append("lettres")         # Lettre par lettre
 VOTABLES.append("tiroir")          # Le Tiroir à indices : dès 2 joueurs, jamais en finale
 VOTABLES.append("duo")             # En duo : nombre PAIR de joueurs, 4 au moins
+VOTABLES.append("paillettes")      # Un, deux, trois… Paillettes ! : la course, dès 2 joueurs
 MULT_FINALE = 2          # la dernière manche compte double ; les autres montent régulièrement de ×1 à ×2
 P_IMPOSE = 0.35          # chance qu'une manche du milieu soit imposée par le présentateur plutôt que votée
 P_INTERMEDE = 0.6        # chance d'un intermède (blague, licorne…) après un classement
@@ -186,8 +192,38 @@ TROPHEES.append(("casse", "Prix du casse du siècle"))   # Le Hold-up : un braqu
 # même MAUVAISE réponse = un petit lot de consolation (« au moins, vous êtes d'accord »), avant le multiplicateur ;
 # réponses différentes, ou une seule réponse : 0. Une bonne réponse commune paie toujours au moins DUO_ACCORD_FAUX + 10.
 DUO_ACCORD_FAUX = 30
+# Un, deux, trois… Paillettes ! (bloc « Paillettes » de la classe Jeu). Distances de 0 (départ) à 1 (Jean-Mi) ; durées en secondes de jeu.
+T_COURSE = 17.0          # doigt appuyé sans jamais lâcher, il faudrait ce temps pour toute la traversée
+RECUL_COURSE = 0.15      # pris en train de bouger : « trois pas en arrière »
+T_PLACE_COURSE = 3.0     # avant le premier compte : le temps de se placer, le pouce sur le bouton
+T_TOURNE = 0.7           # du début du mot « Paillettes ! » au moment où Jean-Mi commence à se retourner
+MARGE_COURSE = (0.55, 0.45, 0.35)   # … puis la tolérance avant qu'il ne voie ceux qui bougent (de traversée en traversée)
+T_RESEAU_COURSE = 0.25   # le verdict attend ce temps : un doigt levé à l'heure mais arrivé en retard (4G) est pardonné
+T_REGARD = (1.7, 3.2)    # combien de temps il regarde
+T_FIN_REGARD = 0.35      # un doigt posé juste avant qu'il se retourne n'est pas puni
+T_VUE_COURSE = 0.15      # les positions partent vers la télé au plus toutes les 0,15 s (elle prolonge le mouvement seule)
+POINTS_ARRIVEE = [300, 250, 220]     # les trois premiers arrivés ; les suivants POINTS_ARRIVE ; les autres selon la distance
+POINTS_ARRIVE, POINTS_DISTANCE = 200, 150
+# Ce que Jean-Mi peut dire en comptant : [(mot, secondes avant le mot suivant)…]. Le dernier mot est TOUJOURS « paillettes » et il
+# ne se retourne QUE sur celui-là : tout le reste est une feinte. Chaque mot est une réplique paillettes.mot.<mot> (repliques.js).
+COMPTES = {
+    "normal": [("un", 0.9), ("deux", 0.9), ("trois", 0.9)],
+    "vite": [("un", 0.42), ("deux", 0.42), ("trois", 0.42)],
+    "lent": [("un", 1.4), ("deux", 1.4), ("trois", 1.7)],
+    "suspense": [("un", 0.8), ("deux", 0.8), ("trois", 2.6)],
+    "quart": [("un", 0.8), ("deux", 0.9), ("deuxQuart", 1.2), ("deuxDemi", 1.2), ("trois", 0.8)],
+    "paillasson": [("un", 0.8), ("deux", 0.8), ("trois", 0.8), ("paillasson", 1.7), ("trois", 0.8)],
+    "patisserie": [("un", 0.8), ("deux", 0.8), ("trois", 0.8), ("patisserie", 1.8)],
+    "brutal": [("un", 0.9)],
+    "rebours": [("trois", 0.8), ("deux", 0.8), ("un", 1.0)],
+    "atchoum": [("un", 0.8), ("deux", 1.0), ("atchoum", 1.6), ("trois", 0.7)],
+    "perdu": [("un", 0.8), ("deux", 0.7), ("trois", 0.7), ("quatre", 0.7), ("cinq", 0.9), ("euh", 1.5)],
+    "deuxFois": [("un", 0.7), ("deux", 0.7), ("un", 0.7), ("deux", 0.7), ("trois", 0.8)],
+}
+COMPTES_DEBUT = ("normal", "lent")   # le tout premier compte de la manche : sans piège
 T_VERITE = 3             # Pesée : la jauge part vers la bonne réponse
 T_VERDICT = 9.5          # Pesée : annonce du plus proche / du plus loin (la jauge feinte entre les deux)
+ESSAI = sys.argv[sys.argv.index("--essai") + 1] if "--essai" in sys.argv[:-1] else ""   # essayer une manche (voir Jeu._plan)
 _ACC = float(os.environ.get("QUIZ_ACCELERE", "1"))   # > 1 pour accélérer (tests)
 
 # ───────────── Joueurs robots ─────────────
@@ -204,10 +240,14 @@ ROBOTS = {
     # pesee : La Pesée, erreur relative ; « x2 » = du simple au double ou à la moitié.
     # tiroir : Tiroir à indices, chances de trouver au 1er, 2e, 3e, 4e indice (le reste : jamais).
     # vise_premier : défis comme Le Hold-up, chance de viser la première place (sinon un autre joueur au hasard).
+    # course : Paillettes, chances à chaque compte d'être pris, puis de s'arrêter trop tôt ; délai avant d'avancer (min, max).
     # Par défaut, un robot participe à tout défi comme un humain (il braque, il peut être la cible, il joue le duel).
-    "fort": dict(sait=0.75, delai=(2, 6), lettres=(0.4, 0.6), pesee=0.10, tiroir=(0.15, 0.50, 0.20, 0.10), vise_premier=1.0),
-    "moyen": dict(sait=0.50, delai=(5, 12), lettres=(0.65, 0.85), pesee=0.35, tiroir=(0.05, 0.15, 0.45, 0.20), vise_premier=0.5),
-    "nul": dict(sait=0.25, delai=(10, None), lettres=(0.9, 1.3), pesee="x2", tiroir=(0.0, 0.0, 0.10, 0.45), vise_premier=0.0),
+    "fort": dict(sait=0.75, delai=(2, 6), lettres=(0.4, 0.6), pesee=0.10, tiroir=(0.15, 0.50, 0.20, 0.10), vise_premier=1.0,
+                 course=(0.05, 0.15, 0.2, 0.5)),
+    "moyen": dict(sait=0.50, delai=(5, 12), lettres=(0.65, 0.85), pesee=0.35, tiroir=(0.05, 0.15, 0.45, 0.20), vise_premier=0.5,
+                  course=(0.15, 0.35, 0.4, 1.0)),
+    "nul": dict(sait=0.25, delai=(10, None), lettres=(0.9, 1.3), pesee="x2", tiroir=(0.0, 0.0, 0.10, 0.45), vise_premier=0.0,
+                course=(0.30, 0.50, 0.8, 1.8)),
 }
 T_REF_ROBOT = 20          # durée de question pour laquelle les délais de ROBOTS sont donnés (le QCM)
 FIN_ROBOT = 0.92          # un robot répond au plus tard à 92 % du chrono
@@ -362,7 +402,7 @@ def _texte(x, maxi=200):
 
 
 def _valide(type_, q):
-    if type_ == "qui":
+    if type_ in ("qui", "paillettes"):
         return _texte(q) or (isinstance(q, dict) and _texte(q.get("q")))
     if type_ == "tiroir":
         return _valide_tiroir(q)
@@ -560,7 +600,7 @@ FAMILLES = [
 ]
 FAMILLE_DEFAUT = "Culture générale"
 NOMS_FAMILLES = [nom for nom, _ in FAMILLES] + [FAMILLE_DEFAUT]
-SANS_THEMES = ("qui",)        # « Qui dans le salon ? » parle des joueurs, pas d'un thème : jamais filtrée
+SANS_THEMES = ("qui", "paillettes")        # « Qui dans le salon ? » parle des joueurs, pas d'un thème : jamais filtrée
 OBLIGATOIRES = ("qcm", "pesee")   # première manche et finale : jamais retirées (voir Jeu.banques)
 
 
@@ -743,6 +783,7 @@ class Jeu:
         if oui and self.t_pause is None:
             if self.phase == "lobby":
                 return "La partie n'a pas commencé."
+            self._course_lacher_tous()                 # Paillettes : personne n'avance (ni ne se fait prendre) en revenant de pause
             self.t_pause = time.time()
         elif not oui and self.t_pause is not None:
             self.decale += time.time() - self.t_pause
@@ -778,6 +819,8 @@ class Jeu:
         self.holdup = None             # Le Hold-up en cours (braqueur, cible, question, réponses, verdict)
         self.holdup_apres = None       # Le Hold-up : indice de la manche après laquelle il tombe (tiré au lancement), ou None
         self.holdup_fait = False
+        self.course = None             # Paillettes : la traversée en cours (voir _course_debut)
+        self.heure_robot = None        # Paillettes : heure prévue de l'action du robot en train de jouer
         self.actions_robots = []       # robots : [heure prévue, id, action] à exécuter pendant la phase en cours
         self.debut = self.fin = 0.0
         self.t_choix = 0.0           # apparition des propositions (= debut, sauf pendant une question avec lecture)
@@ -798,6 +841,11 @@ class Jeu:
 
     # ── réglages de la partie ──
     def _plan(self, tirage=False):
+        """ESSAI : « python server.py --essai paillettes » commence la partie par cette manche, pour l'essayer tout de suite."""
+        plan = self._plan_normal(tirage)
+        return [ESSAI] + plan[1:] if ESSAI in MANCHES else plan
+
+    def _plan_normal(self, tirage):
         if self.config["manches"] <= 1:
             return ["qcm"]
         milieu = ["vote"] * (self.config["manches"] - 2)
@@ -825,7 +873,7 @@ class Jeu:
                 + (duree_voix("regle." + type_, MANCHES[type_].get("t_regle", 9)) if self.config.get("explications", True) else 0) + 3)
 
     def _t_annonce(self, cle):
-        return duree_voix(cle, 6 if cle in ("annonce.ecrire", "annonce.voter") else 2.5) + 1.0
+        return duree_voix(cle, 6 if cle in ("annonce.ecrire", "annonce.voter", "paillettes.place") else 2.5) + 1.0
 
     def _t_vedette(self):
         return duree_voix("vedette", 7) + 1.5
@@ -989,7 +1037,7 @@ class Jeu:
                 "ignorees": [MANCHES[t]["nom"] for t in OBLIGATOIRES if t in self._filtre_ignore]}
 
     def _n(self, type_):
-        n = self.config["questions"]
+        n = min(self.config["questions"], MANCHES[type_].get("n_max", MAXI_REGLAGE))
         n = min(n, len(self.banques.get(type_, [])) or n)
         return min(n, N_MAX) if N_MAX > 0 else n
 
@@ -997,7 +1045,7 @@ class Jeu:
         """Durée d'une manche si chaque chrono va au bout : présentation, questions, révélations, classement."""
         m = MANCHES[type_]
         # + 0,6 s par question et 1 s par manche : le délai des écrans, qui sondent le serveur toutes les 400 ms.
-        par_q = m["t"] + m.get("t_ecrire", 0) + m["t_reveal"] + self._t_lire() + self._t_annonce("annonce.question") + 0.8
+        par_q = m["t"] + m.get("t_ecrire", 0) + m["t_reveal"] + self._t_lire() + self._t_annonce("paillettes.place" if type_ == "paillettes" else "annonce.question") + 0.8
         par_q += self._lecture_moyenne(m.get("banque", type_)) if type_ in LECTURE else 0
         if type_ == "menteur":
             par_q += self._t_annonce("annonce.ecrire") + self._t_annonce("annonce.voter") - self._t_annonce("annonce.question") + 0.4
@@ -1449,6 +1497,8 @@ class Jeu:
         if genre == "question":
             n = self.n_questions()
             cle = "annonce.premiere" if self.i_q == 0 else "annonce.derniere" if self.i_q == n - 1 else cle
+        if self.type == "paillettes":                  # pas de question : tout le monde se place sur la ligne
+            cle = "paillettes.place"
         self.annonce = {"genre": genre, "cle": cle}
         self._phase("annonce", self._t_annonce(cle))
 
@@ -1556,6 +1606,11 @@ class Jeu:
             self.saisie = {"type": "ordre", "options": [{"id": k, "texte": brut["ordre"][i]} for k, i in enumerate(ordre)]}
             q["bonne"] = [ordre.index(i) for i in range(4)]       # les id dans le bon ordre
             q["detail"] = list(brut["detail"])
+        elif self.type == "paillettes":
+            self.saisie = {"type": "course"}
+            self.q = q
+            self._phase("question", m["t"])
+            return self._course_debut()
         elif self.type == "pesee":
             q["unite"] = brut.get("unit", "") or ""
             self.saisie = {"type": "nombre", "unite": q["unite"]}
@@ -1693,6 +1748,8 @@ class Jeu:
             return err
         if self.type == "tiroir":
             return self._repondre_tiroir(j, valeur)
+        if self.type == "paillettes":
+            return self._repondre_course(j, valeur, t_rep if self.heure_robot is None else self.heure_robot)
         if self.saisie["type"] == "nombre":
             try:
                 v = float(str(valeur).replace(" ", "").replace("\u202f", "").replace(",", "."))
@@ -1721,6 +1778,161 @@ class Jeu:
             j["reponse"] = v
         j["t_reponse"] = t_rep
         return None
+
+    # ── Un, deux, trois… Paillettes ! ──
+    # Une « question » = une traversée. Chacun tient son doigt appuyé pour avancer (« appui »), le lève pour s'arrêter
+    # (« lache »). Jean-Mi compte le dos tourné (COMPTES), puis se retourne sur le mot « Paillettes ! » : le verdict tombe à
+    # t_verdict, et ceux qui bougeaient encore à cet instant reculent de RECUL_COURSE. Poser le doigt pendant qu'il regarde : pris aussi.
+    # Rien de ce qui va arriver n'est envoyé aux écrans (les mots partent un par un, à leur heure) : l'état ne trahit pas la suite.
+    # Les heures des doigts sont celles du téléphone (t_rep, bornées par RATTRAPAGE_MAX) : le réseau ne fait pas prendre.
+    def _course_debut(self):
+        self.course = {"joueurs": {i: {"p": 0.0, "depuis": None, "lache": 0.0, "pris": 0, "t_pris": None, "compte_pris": None,
+                                       "rang": None, "t": None} for i in self.joueurs},
+                       "compte": None, "juge": False, "vus": [], "arrives": 0, "vue": None, "t_vue": 0.0}
+        self._course_compter(self.t_choix + T_PLACE_COURSE / _ACC)
+        self._course_vue(force=True)
+
+    def _course_compter(self, t0):
+        """Un nouveau compte commence à t0 : ses mots, le demi-tour, le verdict, puis la fin du regard."""
+        s, avant = self.course, self.course["compte"]
+        if self.i_q == 0 and not avant:
+            genre = random.choice(COMPTES_DEBUT)
+        else:                                          # jamais deux fois le même tant qu'il en reste
+            restants = [c for c in COMPTES if c not in s["vus"]] or [c for c in COMPTES if c != s["vus"][-1]]
+            genre = random.choice(restants)
+        s["vus"].append(genre)
+        t, mots = t0 + 0.3 / _ACC, []
+        for mot, attente in COMPTES[genre] + [("paillettes", 0)]:
+            mots.append((t, mot))
+            t += attente * random.uniform(0.9, 1.15) / _ACC
+        fin_mot = mots[-1][0] + T_TOURNE / _ACC
+        verdict = fin_mot + MARGE_COURSE[min(self.i_q, len(MARGE_COURSE) - 1)] / _ACC
+        s["compte"] = {"n": avant["n"] + 1 if avant else 1, "t0": t0, "genre": genre, "mots": mots, "t_tourne": fin_mot,
+                       "t_verdict": verdict, "t_fin": verdict + random.uniform(*T_REGARD) / _ACC}
+        s["juge"] = False
+        self._course_robots()
+
+    def _course_place(self, x, t):
+        """Où en est un joueur à l'heure t."""
+        return x["p"] if x["depuis"] is None else min(1.0, x["p"] + max(0.0, t - x["depuis"]) * _ACC / T_COURSE)
+
+    def _course_arreter(self, x, t):
+        x["p"], x["depuis"], x["lache"] = self._course_place(x, t), None, t
+
+    def _course_lacher_tous(self):
+        if self.course and self.phase == "question" and self.type == "paillettes":
+            t = self.horloge()
+            for x in self.course["joueurs"].values():
+                if x["depuis"] is not None:
+                    self._course_arreter(x, t)
+            self._course_vue(force=True)
+
+    def _course_prendre(self, x, t):
+        """Vu en train de bouger : trois pas en arrière, et il faudra reposer le doigt."""
+        self._course_arreter(x, t)
+        x["p"] = max(0.0, x["p"] - RECUL_COURSE)
+        x["pris"] += 1
+        x["t_pris"], x["compte_pris"] = t, self.course["compte"]["n"]
+
+    def _repondre_course(self, j, valeur, t):
+        s = self.course
+        x = s["joueurs"].get(j["id"]) if s else None
+        if x is None:
+            return "Trop tard !"
+        if valeur not in ("appui", "lache"):
+            return "Choix inconnu."
+        c = s["compte"]
+        if valeur == "lache":
+            if x["depuis"] is not None:
+                self._course_arreter(x, max(t, x["depuis"]))
+        elif x["rang"] is None and x["depuis"] is None:
+            j["reponse"] = "appui"                     # il joue (sinon : « distrait » dans les prix de fin de partie)
+            if x["compte_pris"] == c["n"] and t < c["t_fin"] - T_FIN_REGARD / _ACC:
+                pass                                   # déjà pris pendant ce regard : on ne le punit pas deux fois
+            elif c["t_verdict"] <= t < c["t_fin"] - T_FIN_REGARD / _ACC:
+                self._course_prendre(x, t)
+            else:
+                x["depuis"] = max(t, x["lache"], c["t0"])
+        self._course_vue()
+        return None
+
+    def _course_arrivees(self, t):
+        """Ceux qui ont touché Jean-Mi avant t, dans l'ordre exact."""
+        s = self.course
+        ligne = []
+        for i, x in s["joueurs"].items():
+            if x["depuis"] is not None and self._course_place(x, t) >= 1.0:
+                ligne.append((x["depuis"] + (1.0 - x["p"]) * T_COURSE / _ACC, i))
+        for ta, i in sorted(ligne):
+            x = s["joueurs"][i]
+            s["arrives"] += 1
+            x.update(p=1.0, depuis=None, lache=ta, rang=s["arrives"], t=round((ta - self.t_choix) * _ACC - T_PLACE_COURSE, 1))
+            if i in self.joueurs:
+                self.joueurs[i]["t_reponse"] = ta
+        return bool(ligne)
+
+    def _avancer_course(self, t):
+        s, neuf = self.course, False
+        while True:
+            c = s["compte"]
+            neuf |= self._course_arrivees(t if s["juge"] else min(t, c["t_verdict"]))
+            if not s["juge"] and t >= c["t_verdict"] + T_RESEAU_COURSE / _ACC:
+                for x in s["joueurs"].values():        # encore en mouvement quand il a regardé
+                    if x["rang"] is None and x["compte_pris"] != c["n"] and (x["depuis"] is not None and x["depuis"] < c["t_fin"] - T_FIN_REGARD / _ACC
+                                                                            or x["lache"] > c["t_verdict"]):
+                        self._course_prendre(x, c["t_verdict"])
+                s["juge"] = neuf = True
+            elif s["juge"] and t >= c["t_fin"]:
+                self._course_compter(c["t_fin"])
+                neuf = True
+            else:
+                break
+        self._course_vue(force=neuf)
+        humains = [s["joueurs"][j["id"]] for j in self.joueurs.values() if not j["robot"] and j["id"] in s["joueurs"]]
+        if all(x["rang"] for x in s["joueurs"].values()) or (humains and all(x["rang"] for x in humains)):
+            self.fin = min(self.fin, t + T_COMPLET / _ACC)
+
+    def _course_vue(self, force=False):
+        """Les positions envoyées à la télé : [place, avance depuis (ou None), fois pris, rang]. Elles ne changent que quand un doigt se
+        pose ou se lève, et partent groupées (T_VUE_COURSE) : à 20 joueurs, sinon, l'état complet partirait à chaque doigt."""
+        s, t = self.course, self.horloge()
+        if force or t - s["t_vue"] >= T_VUE_COURSE:
+            vue = {i: [round(x["p"], 4), x["depuis"], x["pris"], x["rang"]] for i, x in s["joueurs"].items()}
+            if vue != s["vue"]:
+                s["vue"], s["t_vue"] = vue, t
+
+    def _course_robots(self):
+        """Les robots prévoient ce compte : quand ils partent, quand ils s'arrêtent (trop tôt, à temps, ou trop tard)."""
+        s, c = self.course, self.course["compte"]
+        for i, x in s["joueurs"].items():
+            j = self.joueurs.get(i)
+            if not j or not j["robot"] or x["rang"]:
+                continue
+            p_pris, p_tot, lo, hi = ROBOTS[j["robot"]]["course"]
+            dernier, avant = c["mots"][-1][0], c["mots"][-2][0]
+            if random.random() < p_pris:
+                stop = c["t_verdict"] + random.uniform(0.3, 0.7) / _ACC
+            elif random.random() < p_tot:
+                stop = random.uniform(avant, dernier)
+            else:
+                stop = random.uniform(dernier + 0.2 / _ACC, c["t_verdict"] - 0.1 / _ACC)
+            part = c["t0"] + random.uniform(lo, hi) / _ACC
+            if part < stop:
+                self.actions_robots += [[part, i, lambda: "appui"], [stop, i, lambda: "lache"]]
+
+    def _etat_course(self, jid):
+        """Ce qui est déjà arrivé, jamais la suite : les mots déjà dits, s'il se retourne, s'il regarde."""
+        s, t = self.course, self.horloge()
+        c = s["compte"]
+        e = {"n": c["n"], "t0": c["t0"], "mots": [[h, m] for h, m in c["mots"] if h <= t], "tourne": t >= c["t_tourne"],
+             "regarde": t >= c["t_verdict"], "depart": self.t_choix + T_PLACE_COURSE / _ACC, "duree": T_COURSE, "recul": RECUL_COURSE}
+        if jid is None:                                # la télé : toutes les positions
+            e["joueurs"] = s["vue"]
+        elif jid in s["joueurs"]:                      # un téléphone : seulement la sienne
+            x = s["joueurs"][jid]
+            e["moi"] = {"p": round(x["p"], 4), "depuis": x["depuis"], "pris": x["pris"], "rang": x["rang"],
+                        "puni": x["compte_pris"] == c["n"]}
+        return e
 
     # ── Chronologie express ──
     def _repondre_chrono(self, j, valeur):
@@ -1849,6 +2061,11 @@ class Jeu:
             # Tous les humains ont répondu ET plus aucun robot ne réfléchit : on abrège. Les robots gardent leur rythme
             # (demande du propriétaire, 21 décembre 2026 : ils ne doivent pas répondre juste après les humains) ; un robot
             # qui ne joue pas (plan None) ne retient rien. (Tous contre le roi : la question s'abrège dans _repondre_roi.)
+            if self.phase == "question" and self.type == "paillettes":
+                self._avancer_course(min(t, self.fin))
+                if t >= self.fin:
+                    self._reveler()
+                return
             humains = [j for j in self.joueurs.values() if not j["robot"]]
             if ((self.phase != "question" or self.type != "roi") and not self.actions_robots
                     and all(j["reponse"] is not None for j in humains)):
@@ -1964,6 +2181,18 @@ class Jeu:
             res = {"reponse": brut["reponse"], "info": brut.get("info", ""), "categorie": brut["categorie"],
                    "lignes": [dict(id=j["id"], **(reps.get(j["id"]) or {"texte": None, "indice": None, "juste": False})) for j in js]}
 
+        elif self.type == "paillettes":
+            s = self.course["joueurs"]
+            lignes = []
+            for j in js:
+                x = s.get(j["id"]) or {"p": 0.0, "depuis": None, "pris": 0, "rang": None, "t": None}
+                p = self._course_place(x, self.fin)
+                gains[j["id"]] = ((POINTS_ARRIVEE + [POINTS_ARRIVE] * MAX_JOUEURS)[x["rang"] - 1] if x["rang"]
+                                  else POINTS_DISTANCE * p)
+                lignes.append({"id": j["id"], "p": round(p, 3), "rang": x["rang"], "t": x["t"], "pris": x["pris"]})
+            lignes.sort(key=lambda l: (l["rang"] or 99, -l["p"]))
+            res = {"lignes": lignes}
+
         elif self.type == "pesee":
             verite = self.q["brut"]["answer"]
             lignes = [{"id": j["id"], "reponse": j["reponse"],
@@ -2018,7 +2247,7 @@ class Jeu:
             if j["reponse"] is None:
                 s["muet"] += 1
                 continue
-            if j["t_reponse"] and self.type != "menteur":
+            if j["t_reponse"] and self.type not in ("menteur", "paillettes"):
                 s["t_total"] += max(0.0, j["t_reponse"] - self.t_choix) * _ACC
                 s["t_n"] += 1
             if self.type in ("qcm", "intrus", "carte", "vf", "menteur", "roi", "plusmoins", "lettres", "duo"):
@@ -2127,6 +2356,8 @@ class Jeu:
         if self.type == "tiroir" and self.q and "t0" in self.q and self.phase in ("question", "reveal"):
             e["tiroir"] = self._etat_tiroir()            # jamais la réponse, ni qui a juste, avant la révélation
         jid = self.jetons.get(jeton)
+        if self.type == "paillettes" and self.course and self.phase == "question":
+            e["course"] = self._etat_course(jid)
         if jid in self.joueurs:
             j = self.joueurs[jid]
             e["moi"] = {"id": jid, "reponse": j["reponse"] if en_jeu else None,
@@ -2469,7 +2700,9 @@ class Jeu:
                 continue
             v = action()
             if v is not None:
+                self.heure_robot = heure
                 self._repondre(j, v)
+                self.heure_robot = None
 
     def _delai_robot(self, r, duree):
         """Temps de réponse naturel (secondes de jeu) pour une question de « duree » secondes : les délais de ROBOTS valent
@@ -2509,6 +2742,8 @@ class Jeu:
         if ph == "ecrire" and self.type == "menteur":
             return self._delai_robot(r, MANCHES["menteur"]["t_ecrire"]), lambda: self._mensonge_robot()
         if ph != "question" or not s or not self.q:
+            return None
+        if self.type == "paillettes":                  # plusieurs actions par question : voir _course_robots, compte par compte
             return None
         duree = MANCHES[self.type]["t"]
         delai = self._delai_robot(r, duree)
@@ -3147,6 +3382,9 @@ def main():
     print("=" * 56)
     print("  LE GRAND QUIZ DU SALON" + ("  (en ligne)" if EN_LIGNE else ""))
     BANQUES = charger_banques()
+    if ESSAI:
+        print("  Essai       : la partie commence par « %s »" % MANCHES[ESSAI]["nom"] if ESSAI in MANCHES else
+              "  ! --essai %s : manche inconnue (%s)" % (ESSAI, ", ".join(MANCHES)))
     base_stats = stats.configurer(stats.chemin_par_defaut(DONNEES, EN_LIGNE))
     if EN_LIGNE:
         PORT = int(os.environ.get("PORT") or PORT)       # Railway fournit PORT

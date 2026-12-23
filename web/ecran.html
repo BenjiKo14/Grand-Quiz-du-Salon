@@ -227,6 +227,23 @@
   #bandeau, #vue, #animateur, #erreur { z-index: 2; }
   #vue { background: radial-gradient(ellipse at 50% 30%, #3a1d66, #1a0b2e 75%); transition: opacity .6s; box-shadow: inset 0 0 0 1vh #ffd23f, inset 0 0 0 1.6vh #b3166b; }
   body.plateau #vue { background: none; box-shadow: none; }
+  /* Un, deux, trois… Paillettes ! : le plateau en 3D ; par-dessus, les noms, le titre de la traversée et le chrono */
+  .co-tete { position: fixed; top: 9vh; left: 3vh; display: flex; align-items: center; gap: 1.6vh; background: rgba(18,6,34,.8); border-radius: 99vh; padding: 1vh 2.6vh; font-size: 2.7vh; font-weight: bold; }
+  .co-tete b { color: #ffd23f; } .co-tete .temps { width: 20vh; height: 1.6vh; margin: 0; flex: none; }
+  body.plateau #vue.p-annonce { justify-content: flex-end; padding-bottom: 5vh; } body.plateau .p-annonce .petit { display: none; }
+  .co-nom { position: fixed; left: 0; top: 0; background: var(--c); color: #1a0b2e; font-weight: bold; white-space: nowrap; border-radius: 99vh; padding: .15em .7em; font-size: 2.3vh; box-shadow: 0 .3vh .8vh rgba(0,0,0,.45); will-change: transform; }
+  .co-nom em { font-style: normal; display: none; position: absolute; left: 50%; bottom: 105%; transform: translateX(-50%); font-size: 1.7em; color: #fff; text-shadow: 0 0 .3em #e0202a, 0 .08em 0 #e0202a, 0 0 .15em #000; }
+  .co-nom.pris { background: #e0202a; color: #fff; z-index: 5; } .co-nom.pris em { display: block; animation: pop .35s cubic-bezier(.3,1.6,.5,1); }
+  .co-nom.arrive { background: #ffd23f; box-shadow: 0 0 0 .3vh #fff, 0 0 2vh #ffd23f; }
+  #coRouge { position: fixed; top: 0; right: 0; bottom: 0; left: 0; pointer-events: none; opacity: 0; transition: opacity .12s; background: radial-gradient(ellipse at 50% 45%, rgba(224,10,40,0) 45%, rgba(224,10,40,.62) 100%); }
+  #coRouge.vu { opacity: 1; }
+  .co-pistes { position: relative; width: 84vw; display: flex; flex-direction: column; gap: .6vh; margin-top: 1vh; }   /* sans 3D : des couloirs à plat */
+  .co-pistes .piste { position: relative; flex: 1; min-height: 3vh; background: linear-gradient(90deg, #2a1245, #50298c); border-radius: 99vh; border-right: 1.2vh dashed #fff; }
+  .co-pistes .co-av { position: absolute; top: 0; height: 100%; aspect-ratio: 1; } .co-pistes .co-av svg { height: 100%; width: 100%; }
+  .co-mot { font-size: 9vh; font-weight: bold; color: #ffd23f; min-height: 11vh; text-transform: uppercase; } .co-mot.rouge { color: #ff5b6b; }
+  .co-bilan { align-self: flex-end; display: grid; grid-auto-flow: column; gap: .8vh 1.6vh; background: rgba(18,6,34,.86); border-radius: 3vh; padding: 2vh 2.4vh; }
+  .co-bilan .puce { font-size: 2.6vh; padding: .7vh 2vh; } .co-bilan.serre .puce { font-size: 2.1vh; padding: .45vh 1.5vh; }
+  .co-bilan .puce small { color: #d9c8ff; font-weight: normal; font-size: .82em; }
   body.plateau #bandeau { background: rgba(18,6,34,.55); }
   body.plateau #animateur { background: linear-gradient(transparent, rgba(10,3,25,.9)); border-top: 0; justify-content: center; }
   body.plateau #tete { display: none; }
@@ -533,7 +550,7 @@ function usageOuverture() {
 }
 const cleEcran = () => cle;
 // 3 = à dire absolument, 1 = pour meubler (jamais si une autre réplique est en cours), 2 = le reste.
-const PRIORITES = [[/^cadeau\./, 4], [/^(ouverture|reveal|menteur|qui|pesee|scores|final|intro|regle|annonce|vedette|impose|blague|intermede|prix|trophee|pause|vote\.debut|vote\.double|vote\.clos|vote\.egalite|theme\.choisi|panne)/, 3], [/^(commentaire|question\.(?!presse|complet))/, 1]];
+const PRIORITES = [[/^paillettes\.(pris|arrive)/, 4], [/^cadeau\./, 4], [/^(ouverture|reveal|menteur|qui|pesee|scores|final|intro|regle|annonce|vedette|impose|blague|intermede|prix|trophee|pause|vote\.debut|vote\.double|vote\.clos|vote\.egalite|theme\.choisi|panne)/, 3], [/^(commentaire|question\.(?!presse|complet))/, 1]];
 // La variante est choisie parmi les moins entendues. Le tirage est fait D'AVANCE (`prochaines`) : c'est la variante qui sera dite
 // que l'on précharge (préchargement ciblé, voir prechargerVoix plus bas).
 let prochaines = {};
@@ -581,6 +598,7 @@ setInterval(() => {
   if (d !== bouche2D) document.getElementById('bouche').setAttribute('d', bouche2D = d);
 }, 66);
 Son.surDebut = r => {
+  if (r.muetEcran) { sansVoix.d = 0; return parler(''); }   // un mot du compte : l'écran géant l'affiche déjà
   sansVoix = { t0: performance.now(), d: r.qui || Son.levres() ? 0 : Math.min(8, (r.texte || '').length / 15) };
   parler(r.texte, r.qui); if (r.cle === 'prix.coupe') lancerCoupe(+r.id.split('.').pop() - 1);
   // « On applaudit ! » : le public applaudit TOUJOURS, partout, un peu avant la fin de la phrase. Calé sur le début de la
@@ -883,7 +901,7 @@ function ambiance() {
   }
   generiqueFini = false;
   if (p === 'holdup_cible' || p === 'holdup_duel') return Son.musique('tension');   // Le Hold-up
-  Son.musique(p === 'lobby' ? 'attente' : p === 'final' || p === 'prix' || p === 'trophees' ? 'victoire' : ['annonce', 'question', 'ecrire', 'reveal'].includes(p) ? (type === 'pesee' ? 'tension' : 'reflexion') : 'entracte', { volume: p === 'lobby' ? 0.8 : 1 });
+  Son.musique(p === 'lobby' ? 'attente' : p === 'final' || p === 'prix' || p === 'trophees' ? 'victoire' : ['annonce', 'question', 'ecrire', 'reveal'].includes(p) ? (type === 'pesee' || type === 'paillettes' ? 'tension' : 'reflexion') : 'entracte', { volume: p === 'lobby' ? 0.8 : type === 'paillettes' && p === 'question' ? 0.45 : 1 });
 }
 function montrerCarton(j, etiquette, sous) {
   if (!j) { carton.style.display = 'none'; carton.dataset.id = ''; return; }
@@ -957,10 +975,12 @@ function couper(texte, max) {   // découpe un texte en lignes pour l'écran du 
 }
 // Vrai tant que l'écran montre le résultat du vote (et le tirage au sort), avant de présenter la manche.
 function votePasFini() { const v = etat.vote; return !!(v && v.choisi && maintenant() < (v.t_intro || etat.debut + (etat.fin - etat.debut) * 0.33)); }
+const enCourse = () => !!(etat.manche && etat.manche.type === 'paillettes' && ['annonce', 'question', 'reveal'].includes(etat.phase));
 function modePlateau() {
   if (!avec3D) return false;
   if (['lobby', 'ouverture', 'vedette', 'scores', 'pause', 'prix', 'trophees', 'final'].includes(etat.phase)) return true;
   // la licorne et le chaton s'affichent d'abord en grand, sans le plateau ; puis Jean-Mi apporte le tableau en 3D (P.remise)
+  if (enCourse()) return true;
   if (etat.phase === 'intermede') return !etat.intermede.image || tempsJeu() >= T_IMAGE_CADEAU;
   return etat.phase === 'intro' && !votePasFini();
 }
@@ -989,6 +1009,7 @@ function majMode() {
   if (etat.phase === 'lobby') { P.plan('lobby'); etat.joueurs.forEach(j => une('salut' + j.id + '.' + j.avatar, () => P.salue(j.id, 2.5))); }
   if (etat.phase === 'scores' || etat.phase === 'pause') P.plan('scores', etat.phase === 'pause');   // pause : coupe franche (retour de Jean-Mi après l'intermède)
   if (etat.phase === 'vedette') { const g = etat.vedette.id; P.plan('joueur:' + g, false, 4); une('ved', () => { P.saute(g, 5); P.confettisSur(g); }); }
+  majPlateauCourse();
   majTableau(mp);
   if (etat.phase === 'intermede' && mp) {
     const x = etat.intermede;
@@ -1067,7 +1088,7 @@ function majBandeau() {
   else if (etat.phase === 'intermede') bandeau.innerHTML = 'Le Grand Quiz du Salon · <b>entracte</b>';
   else if (etat.phase === 'vote' || (etat.phase === 'intro' && votePasFini())) bandeau.innerHTML = 'Manche ' + etat.vote.numero + ' / ' + etat.manches_prevues + ' · <b>le vote</b>';
   else if (m) bandeau.innerHTML = 'Manche ' + m.numero + ' / ' + m.total + ' · <b>' + esc(m.nom) + (m.theme ? ' — ' + esc(m.theme) : '') + '</b>' +
-    (['question', 'ecrire', 'reveal'].includes(etat.phase) ? ' · question ' + m.i_q + ' / ' + m.n_q : '') + (m.mult > 1 ? ' · <b>points ×' + nb(m.mult) + '</b>' : '');
+    (['question', 'ecrire', 'reveal'].includes(etat.phase) ? (m.type === 'paillettes' ? ' · traversée ' : ' · question ') + m.i_q + ' / ' + m.n_q : '') + (m.mult > 1 ? ' · <b>points ×' + nb(m.mult) + '</b>' : '');
 }
 
 // ───────── salle d'attente ─────────
@@ -1228,7 +1249,7 @@ function majIntro() {
 // ───────── annonces : avant chaque question, Jean-Mi prévient de ce qui arrive ─────────
 function vueAnnonce() {
   const a = etat.annonce, m = etat.manche;
-  const titre = a.genre === 'ecrire' ? '✍️ À vous de mentir !' : a.genre === 'voter' ? '🔎 Trouvez la vérité !' : 'Question ' + m.i_q + ' <small>/ ' + m.n_q + '</small>';
+  const titre = m.type === 'paillettes' ? 'Traversée ' + m.i_q + ' <small>/ ' + m.n_q + '</small>' : a.genre === 'ecrire' ? '✍️ À vous de mentir !' : a.genre === 'voter' ? '🔎 Trouvez la vérité !' : 'Question ' + m.i_q + ' <small>/ ' + m.n_q + '</small>';
   const sous = a.genre === 'ecrire' ? 'Écrivez une fausse réponse sur votre téléphone' : a.genre === 'voter' ? 'Touchez la réponse que vous croyez vraie' : CONSIGNES[m.type] || '';
   vue.innerHTML = '<div class="petit" style="font-size:3.4vh">' + esc(m.nom) + (m.theme ? ' — ' + esc(m.theme) : '') + '</div><div class="annonce-titre">' + titre + '</div><div class="consigne">' + esc(sous) + '</div>' +
     (m.type === 'duo' && etat.duo ? duosHTML('') : '') +
@@ -1243,6 +1264,7 @@ const CONSIGNES = { qcm: 'Touchez la bonne réponse sur votre téléphone', cart
 CONSIGNES.chrono = 'Remettez les éléments dans l\'ordre sur votre téléphone';
 CONSIGNES.duo = 'Touchez la même bonne réponse que votre duo, sans vous concerter';
 CONSIGNES.lettres = 'Touchez la bonne réponse sur votre téléphone, sans attendre toutes les lettres';
+CONSIGNES.paillettes = 'Doigt appuyé : vous avancez. « Paillettes ! » : lâchez tout !';
 const DEVOILE_TITRE = { question: 'La question se dévoile…', reponses: 'Les réponses se dévoilent…', tout: 'Tout se dévoile : question et réponses !' };
 // ── Lettre par lettre : les lettres (sans accent ni casse) apparaissent une à une, partout à la fois (saisie.devoile) ──
 const baseLettre = c => c.normalize('NFD').replace(/[̀-ͯ]/g, '').toUpperCase();
@@ -1456,6 +1478,7 @@ function vueQuestion() {
   if (type === 'duo' && etat.duo) return vueQuestionDuo();
   if (type === 'chrono') return vueQuestionChrono();
   if (type === 'tiroir' && etat.tiroir) return vueQuestionTiroir();
+  if (type === 'paillettes') return vueCourse();
   let corps = '';
   if (type === 'plusmoins') corps = faceAFace(false);
   else if (s.type === 'choix' && !s.joueurs) corps = tuiles(false);
@@ -1502,6 +1525,7 @@ let nReponses = '';
 function majQuestion() {
   if (etat.phase === 'question' && etat.manche.type === 'roi') return majQuestionRoi();
   if (etat.phase === 'question' && etat.manche.type === 'tiroir') return majQuestionTiroir();
+  if (etat.phase === 'question' && etat.manche.type === 'paillettes') return majCourse();
   if (etat.phase === 'question' && etat.manche.type === 'duo') return majQuestionDuo();
   const r = document.getElementById('rang'); if (!r) return;
   r.innerHTML = rangReponses();
@@ -1515,6 +1539,95 @@ function majQuestion() {
   meubler(choix ? ['commentaire', 'commentaire.choix', 'commentaire'] : ['commentaire'], reste.length <= 2 ? t - 6 : t);   // (la relance arrive à 6 s)
 }
 
+// ───────── Un, deux, trois… Paillettes ! ─────────
+// Le serveur envoie, pour chaque joueur, [place, avance depuis (heure, ou null), fois pris, rang] : la télé prolonge le mouvement
+// à chaque image. Les mots du compte arrivent un par un, à leur heure : rien, dans l'état, ne dit quand Jean-Mi se retournera.
+const CO = { cle: '', mots: 0, compte: 0, pris: {}, vus: {}, rangs: {}, regarde: false, tourne: false, muet: 0 };
+const placeCourse = (x, t) => x[1] === null ? x[0] : Math.min(1, x[0] + Math.max(0, t - x[1]) * (etat.acc || 1) / etat.course.duree);
+const ordreCourse = () => (etat.scene || []).map(joueur).filter(Boolean).concat(etat.joueurs.filter(j => (etat.scene || []).indexOf(j.id) < 0)).sort((a, b) => a.id - b.id);
+const motCourse = m => (REPLIQUES['paillettes.mot.' + m] || [m])[0];
+function ecranCourse(texte, sous, rouge) {   // l'écran géant du plateau (ou, sans 3D, le gros mot en haut)
+  if (avec3D) P.ecran(texte.toUpperCase(), sous ? [sous] : [], Object.assign({ size: 60, geant: !sous }, rouge ? { top: '#e0102a', bottom: '#4a0012' } : {}));
+  const m = document.getElementById('coMot'); if (m) { m.textContent = texte; m.classList.toggle('rouge', !!rouge); }
+}
+function majPlateauCourse() {   // appelé par majMode : installe la course sur le plateau, ou la range
+  if (!P.course) return;
+  if (!enCourse()) { if (CO.plateau) { CO.plateau = false; P.course(null); P.ecran('LE GRAND QUIZ', ['DU SALON']); } return; }
+  CO.plateau = true;
+  P.course(ordreCourse().map(j => ({ id: j.id, couleur: j.couleur }))); P.placeHoteCourse(); P.plan('course', false, 3.2);
+  const c = etat.phase === 'question' && etat.course;
+  P.h.cache = !!(c && !c.tourne); P.h.tourne = c && c.tourne ? 2.75 : -0.25; P.h.parle = false;
+  if (etat.phase === 'annonce') une('coEcran' + etat.manche.i_q, () => { ecranCourse('Un, deux, trois…', 'Traversée ' + etat.manche.i_q + ' sur ' + etat.manche.n_q); etat.joueurs.forEach(j => P.coureur(j.id, 0, false, false)); });
+}
+function vueCourse() {
+  const js = ordreCourse(), q = etat.manche;
+  Object.assign(CO, { cle, mots: 0, compte: 0, pris: {}, vus: {}, rangs: {}, regarde: false, tourne: false });
+  vue.innerHTML = '<div id="coRouge"></div><div class="co-tete"><span>Traversée ' + q.i_q + '/' + q.n_q + ' : <b>' + esc(etat.question.texte) + '</b></span><div class="temps"><b id="barre"></b></div></div>' +
+    (avec3D ? js.map(j => '<div class="co-nom" data-j="' + j.id + '" style="--c:' + j.couleur + ';visibility:hidden">' + nomJ(j) + '<em>−3 pas !</em></div>').join('')
+      : '<div class="co-mot" id="coMot"></div><div class="co-pistes" style="height:' + Math.min(56, js.length * 9) + 'vh">' + js.map(j => '<div class="piste"><div class="co-av" data-a="' + j.id + '">' + avatarSVG(j.avatar, j.couleur) + '</div></div>').join('') + '</div>');
+  vue.querySelectorAll('.co-nom').forEach(e => { CO.vus[e.dataset.j] = e; }); vue.querySelectorAll('.co-av').forEach(e => { CO.vus['a' + e.dataset.a] = e; });
+  ecranCourse('En place !', 'Le doigt sur le bouton…');
+  majCourse(); if (!vueCourse.tourne) { vueCourse.tourne = true; requestAnimationFrame(imageCourse); }
+}
+// Ce qui vient de se passer : un mot, le demi-tour, les pris, les arrivés. Rappelé à chaque état reçu.
+function majCourse() {
+  const c = etat.course; if (!c || CO.cle !== cle) return;
+  if (c.n !== CO.compte) {
+    CO.compte = c.n; CO.mots = 0; CO.regarde = CO.tourne = false; CO.pers = false;
+    document.getElementById('coRouge').classList.remove('vu');
+    if (c.n > 1) ecranCourse('Avancez !');
+  }
+  if (c.mots.length > CO.mots) {
+    CO.mots = c.mots.length; const m = c.mots[CO.mots - 1][1], fin = m === 'paillettes', id = 'paillettes.mot.' + m + '.1';
+    ecranCourse(motCourse(m), '', fin);
+    if (!Son.mot({ id, cle: 'paillettes.mot', texte: motCourse(m) })) {   // pas encore de voix : une note par mot, et la bouche bouge
+      if (fin) Son.jouer('cymbale', 0.9); else Son.bruit('compte', 0.8, CO.mots - 1);
+      sansVoix = { t0: performance.now(), d: fin ? 0.8 : 0.5 }; parler('');
+    }
+  }
+  if (c.tourne && !CO.tourne) { CO.tourne = true; Son.bruit('demitour', 0.7); P.h.cache = false; P.h.tourne = 2.75; }
+  if (c.regarde && !CO.regarde) { CO.regarde = true; CO.tRegard = performance.now(); document.getElementById('coRouge').classList.add('vu'); ecranCourse('Plus un geste !', '', true); }
+  let pris = 0;
+  Object.keys(c.joueurs || {}).forEach(id => {
+    const x = c.joueurs[id], e = CO.vus[id];
+    if (x[2] > (CO.pris[id] || 0)) {
+      if (CO.pris[id] !== undefined) { pris++; P.reculer(id); if (e) { e.classList.add('pris'); setTimeout(() => e.classList.remove('pris'), 1700); } }
+    }
+    CO.pris[id] = x[2];
+    if (x[3] && !CO.rangs[id]) {
+      CO.rangs[id] = x[3];
+      if (e) { e.classList.add('arrive'); e.firstChild.textContent = (x[3] < 4 ? ['🥇', '🥈', '🥉'][x[3] - 1] : x[3] + '.') + ' ' + e.firstChild.textContent; }
+      Son.jouer('bonne', 0.6); if (x[3] === 1) { applaudir(2); if (avec3D) P.confettis(2, 3.2, 2.4); dire('paillettes.arrive', graine()); }
+    }
+  });
+  if (pris) { Son.bruit('bonk', 0.8); setTimeout(() => Son.jouer('rires', 0.5), 250); CO.pers = true; dire('paillettes.pris', c.n); }
+  else if (CO.regarde && !CO.pers && performance.now() - CO.tRegard > 700) { CO.pers = true; if (c.n % 2 === 0) dire('paillettes.personne', c.n); }
+}
+function imageCourse() {
+  if (!etat || etat.phase !== 'question' || !etat.course || CO.cle !== cle) { vueCourse.tourne = false; return; }
+  requestAnimationFrame(imageCourse);
+  const t = maintenant(), js = etat.course.joueurs || {}, H = innerHeight, n = Object.keys(js).length;
+  Object.keys(js).forEach(id => {
+    const x = js[id], p = placeCourse(x, t), marche = x[1] !== null && t > x[1] && p < 1;
+    if (!avec3D) { const a = CO.vus['a' + id]; if (a) a.style.left = 'calc((100% - 6vh) * ' + p.toFixed(4) + ')'; return; }
+    P.coureur(id, p, marche, !!x[3]);
+    const e = CO.vus[id], o = P.auDessus(id); if (!e || !o) return;
+    // l'étiquette : un peu plus petite au loin et quand on est nombreux
+    const k = Math.max(0.62, Math.min(1.15, o.k * 7.5)) * (n > 12 ? 0.72 : n > 8 ? 0.85 : 1);
+    e.style.visibility = ''; e.style.zIndex = Math.round(p * 100);
+    e.style.transform = 'translate(' + (o.x * innerWidth).toFixed(1) + 'px,' + (o.y * H).toFixed(1) + 'px) translate(-50%,-100%) scale(' + k.toFixed(3) + ')';
+  });
+}
+function vueRevealCourse() {
+  const l = etat.resultat.lignes.filter(x => joueur(x.id)), n = l.length, arr = l.filter(x => x.rang), col = n > 10 ? 2 : 1;
+  vue.innerHTML = '<div class="co-bilan' + (n > 7 ? ' serre' : '') + '" style="grid-template-rows:repeat(' + Math.ceil(n / col) + ',auto)">' + l.map((x, i) =>
+    puce(joueur(x.id), '<small>' + (x.rang ? 'au bout en ' + nb(x.t) + ' s' : Math.round(x.p * 100) + ' % du chemin') + (x.pris ? ' · ' + x.pris + ' recul' + (x.pris > 1 ? 's' : '') : '') + '</small><span class="droite">' + (signe(etat.resultat.gains[x.id]) || '0') + '</span>').replace('</i>', '</i>' + (x.rang && x.rang < 4 ? ['🥇', '🥈', '🥉'][x.rang - 1] : i + 1 + '.') + ' ')).join('') + '</div>';
+  if (avec3D) { l.forEach(x => P.coureur(x.id, x.p, false, !!x.rang)); P.h.cache = false; }
+  ecranCourse('Terminé !', arr.length ? arr.length + ' sur ' + n + ' à l\'arrivée' : 'Personne à l\'arrivée');
+  if (!arr.length) { Son.jouer('deception', 0.6); dire('reveal.paillettesPersonne', graine()); }
+  else { applaudir(4); arr.forEach(x => P.saute && P.saute(x.id, 6)); dire(arr.length === n ? 'reveal.paillettesTous' : 'reveal.paillettesCertains', graine()); }
+}
+
 // ───────── révélations ─────────
 function vueReveal() {
   const type = etat.manche.type;
@@ -1524,6 +1637,7 @@ function vueReveal() {
   if (type === 'plusmoins') return vueRevealPlusMoins();
   if (type === 'chrono') return vueRevealChrono();
   if (type === 'tiroir') return vueRevealTiroir();
+  if (type === 'paillettes') return vueRevealCourse();
   if (type === 'duo' && etat.resultat.duos) return vueRevealDuo();
   const res = etat.resultat;
   vue.innerHTML = imageQ(true) + '<div class="q moyen">' + esc(etat.question.texte) + '</div>' + tuiles(true) + '<div class="info">' + esc(res.info || '') + '</div><div class="rang">' + rangGains() + '</div>';

@@ -370,6 +370,8 @@ def grand_groupe(banques, n, type_):
                     v = random.choice([3, 50, 1200])
                 elif s["type"] == "texte":
                     v = "Mensonge %s" % t[:4] if not s.get("tiroir") else jeu.q["brut"]["reponse"]
+                elif s["type"] == "course":          # Paillettes : le doigt se pose ou se lève, au hasard
+                    v = random.choice(["appui", "lache"])
                 elif s["type"] == "ordre":
                     v = random.sample([o["id"] for o in s["options"]], 4)
                 else:

@@ -97,6 +97,8 @@ def main():
                     v = random.choice(DEVINETTES)
                 elif s["type"] == "texte":
                     v = MENSONGES[i][:s.get("max", 40)]
+                elif s["type"] == "course":          # Paillettes : le doigt se pose ou se lève, au hasard
+                    v = random.choice(["appui", "lache"])
                 elif s["type"] == "ordre":            # Chronologie express : un ordre complet, au petit bonheur
                     v = random.sample([o["id"] for o in s["options"]], len(s["options"]))
                 else:

@@ -337,6 +337,8 @@ def main():
                     jeu.repondre(t, 42)
                 elif jeu.saisie["type"] == "texte":
                     jeu.repondre(t, "Une idée")
+                elif jeu.saisie["type"] == "course":          # Paillettes : le doigt se pose ou se lève, au hasard
+                    jeu.repondre(t, random.choice(["appui", "lache"]))
                 elif jeu.saisie["type"] == "ordre":
                     jeu.repondre(t, [o["id"] for o in jeu.saisie["options"]])
                 else:

@@ -76,6 +76,11 @@ Les points
   Le Tiroir a indices   une reponse a deviner, 4 indices qui sortent un par un ; une seule tentative,
                         tapee au clavier (accents, majuscules et petites fautes de frappe pardonnes) :
                         250 points au premier indice, puis 200, 150 et 100.
+  Un, deux, trois...    aucune question : doigt appuye sur le telephone, on avance pendant que Jean-Mi
+  Paillettes !          compte ; a « Paillettes ! », il se retourne, et qui avance encore recule de
+                        trois pas. Attention, il fait des feintes. 3 traversees de 48 secondes :
+                        300, 250 et 220 points aux trois premiers arrives, 200 aux suivants ; sinon
+                        jusqu'a 150 points selon la distance parcourue.
   En duo                le 1er fait equipe avec le dernier, le 2e avec l'avant-dernier... (classement
                         fige au debut de la manche). QCM, chacun repond seul sur son telephone :
                         meme bonne reponse = de 40 a 250 points chacun, selon la rapidite du plus lent ;

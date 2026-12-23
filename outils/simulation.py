@@ -60,7 +60,7 @@ def partie(n_joueurs, manches, questions, banques, robots=()):
             # (humains répondus, plus aucun robot qui réfléchit), la phase finit vite.
             ph = jeu.phase
             libre = None
-            if ph in ("vote", "ecrire") or (ph == "question" and jeu.type != "roi"):
+            if ph in ("vote", "ecrire") or (ph == "question" and jeu.type not in ("roi", "paillettes")):
                 libre = all(j["reponse"] is not None for j in humains) and not jeu.actions_robots and server.T_COMPLET
             elif ph == "holdup_duel":                       # tous les duels ont joué
                 libre = all(i in jeu.holdup["reponses"] for i in jeu._holdup_joueurs()) and server.T_COMPLET
@@ -162,6 +162,8 @@ def partie(n_joueurs, manches, questions, banques, robots=()):
                 elif s["type"] == "texte":
                     v = "Mensonge %d" % k
                     assert s["forme"] and s["max"] >= 12
+                elif s["type"] == "course":          # Paillettes : le doigt se pose ou se lève, au hasard
+                    v = random.choice(["appui", "lache"])
                 elif s["type"] == "ordre":        # Chronologie express : parfois le bon ordre, sinon au hasard
                     v = list(jeu.q["bonne"]) if random.random() < 0.3 else random.sample([o["id"] for o in s["options"]], 4)
                 else:

@@ -88,6 +88,18 @@
   .choix.arrive button:nth-child(2) { animation-delay: .08s; } .choix.arrive button:nth-child(3) { animation-delay: .16s; }
   .choix.arrive button:nth-child(4) { animation-delay: .24s; } .choix.arrive button:nth-child(5) { animation-delay: .32s; }
   @keyframes arrive { from { transform: translateY(24px) scale(.85); opacity: 0; } }
+  /* Un, deux, trois… Paillettes ! : tout l'écran est un bouton qu'on tient appuyé. Rien ne se sélectionne, rien ne défile. */
+  #course { position: fixed; top: 56px; right: 0; bottom: 0; left: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 14px; padding: 18px; background: #24603a; text-align: center;
+    touch-action: none; -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; -webkit-tap-highlight-color: transparent; cursor: pointer; }
+  #course * { pointer-events: none; }
+  #course .rond { width: min(62vw, 44vh); height: min(62vw, 44vh); border-radius: 50%; display: grid; place-items: center; background: #2fbf5b; box-shadow: 0 14px 0 #14753a; font-size: 30px; font-weight: bold; color: #fff; line-height: 1.15; padding: 12px; }
+  #course.appui { background: #1f8f45; } #course.appui .rond { transform: translateY(11px); box-shadow: 0 3px 0 #14753a; background: #45e07a; color: #06302a; }
+  #course.rouge { background: #a30d22; } #course.rouge .rond { background: #ff3348; box-shadow: 0 14px 0 #5e0612; color: #fff; }
+  #course.pris { background: #3a0610; animation: secoue .4s; } #course.pris .rond { background: #7a1524; box-shadow: none; }
+  #course.attente { background: #2a1245; } #course.attente .rond { background: #50298c; box-shadow: 0 14px 0 #1c0a33; }
+  #course.fini { background: #ffd23f; } #course.fini .rond { background: #fff; color: #1a0b2e; box-shadow: none; } #course.fini p { color: #1a0b2e; }
+  #course .fait { width: 86%; height: 16px; border-radius: 99px; background: rgba(0,0,0,.35); overflow: hidden; } #course .fait b { display: block; height: 100%; width: 0; background: #ffd23f; }
+  @keyframes secoue { 25% { transform: translateX(-12px); } 50% { transform: translateX(10px); } 75% { transform: translateX(-6px); } }
   #enPause { position: fixed; top: 0; right: 0; bottom: 0; left: 0; z-index: 50; display: none; flex-direction: column; align-items: center; justify-content: center; gap: 10px;
     background: #12062a; text-align: center; padding: 16px; }
   #enPause.ouvert { display: flex; }
@@ -253,6 +265,7 @@ function vueAnnonce() {
   const a = etat.annonce || {}, m = etat.manche || {};
   if (a.genre === 'ecrire') vue.innerHTML = '<h1>Préparez-vous à mentir !</h1><p class="gros" style="font-size:22px">Vous allez écrire une fausse réponse</p>';
   else if (a.genre === 'voter') vue.innerHTML = '<h1>Maintenant, trouvez la vérité !</h1><p class="gros" style="font-size:22px">Les réponses arrivent</p>';
+  else if (m.type === 'paillettes') vue.innerHTML = '<h1>Traversée ' + m.i_q + ' sur ' + m.n_q + '</h1><p class="gros" style="font-size:22px">Préparez votre pouce : il faudra rester appuyé pour avancer</p>';
   else vue.innerHTML = '<h1>Question ' + m.i_q + ' sur ' + m.n_q + '</h1><p class="gros" style="font-size:22px">La question arrive…</p>' + bandeauCamp() + bandeauDuo();
 }
 function vueVedette(moi) {
@@ -421,7 +434,50 @@ function majTiroir() {
   if (+l.dataset.n !== t.n) { l.dataset.n = t.n; l.innerHTML = indicesTel(); if (navigator.vibrate) try { navigator.vibrate(60); } catch (e) {} }
   const b = document.getElementById('baremeTel'); if (b) b.textContent = baremeTel();
 }
+// ── Un, deux, trois… Paillettes ! : doigt posé = on avance, doigt levé = on s'arrête ──
+// L'heure de chaque geste est celle que CE téléphone voit (horloge du serveur, latence comprise) : le serveur en tient compte.
+// Les gestes partent l'un après l'autre, dans l'ordre ; un « lâché » perdu est renvoyé.
+let doigt = false, filCourse = Promise.resolve(), prisVu = 0;
+function gesteCourse(v) {
+  const q = etat.manche.numero + '.' + etat.manche.i_q, ecoule = Math.max(0, maintenant() - (etat.t_choix || etat.debut));
+  filCourse = filCourse.then(async () => {
+    if (!etat || etat.phase !== 'question' || q !== etat.manche.numero + '.' + etat.manche.i_q) return;
+    for (let k = 0; k < 3; k++) { const d = await envoyer('/api/repondre', { jeton, valeur: v, ecoule }); if (!d.erreur || !/Connexion/.test(d.erreur)) return; }
+  });
+}
+function poserDoigt() { if (doigt || !document.getElementById('course') || etat.en_pause) return; doigt = true; gesteCourse('appui'); majCourse(); }
+function leverDoigt() { if (!doigt) return; doigt = false; if (document.getElementById('course')) { gesteCourse('lache'); majCourse(); } }
+['pointerup', 'pointercancel', 'blur'].forEach(e => window.addEventListener(e, leverDoigt));
+document.addEventListener('visibilitychange', () => { if (document.hidden) leverDoigt(); });   // appel, verrouillage : on s'arrête
+function vueCourse() {
+  doigt = false; prisVu = ((etat.course || {}).moi || {}).pris || 0;
+  vue.innerHTML = '<div id="course"><p class="gros" id="coTitre"></p><div class="rond" id="coRond"></div><div class="fait"><b id="coFait"></b></div><p id="coBas"></p></div>';
+  const c = document.getElementById('course');
+  c.addEventListener('pointerdown', e => { e.preventDefault(); poserDoigt(); });
+  c.addEventListener('touchstart', e => e.preventDefault(), { passive: false });   // ni loupe, ni sélection, ni menu d'appui long
+  c.addEventListener('contextmenu', e => e.preventDefault());
+  majCourse();
+}
+function majCourse() {
+  const el = document.getElementById('course'), c = etat && etat.course, m = c && c.moi; if (!el || !m) return;
+  const t = maintenant(), avant = t < c.depart, p = m.depuis === null ? m.p : Math.min(1, m.p + Math.max(0, t - m.depuis) * (etat.acc || 1) / c.duree);
+  if (m.pris > prisVu) { prisVu = m.pris; if (navigator.vibrate) try { navigator.vibrate([120, 60, 120]); } catch (e) {} }
+  const x = m.rang ? ['fini', 'Vous y êtes !', rangTxt(m.rang), 'Regardez la télé, les autres rament encore.']
+    : m.puni && (c.regarde || doigt) ? ['pris', 'Pris !', '3 pas en arrière', doigt ? 'Levez le doigt, puis reposez-le.' : 'On ne bouge plus…']
+    : c.regarde ? ['rouge', 'Il regarde !', 'Ne touchez à rien', 'Attendez qu\'il recommence à compter.']
+    : avant ? [doigt ? 'attente appui' : 'attente', 'À vos marques…', 'Gardez le doigt ici pour avancer', 'Au mot « Paillettes ! », lâchez tout.']
+    : doigt ? ['appui', 'Vous avancez…', 'Chut…', 'Au mot « Paillettes ! », lâchez tout.']
+    : ['', 'Allez-y !', 'Appuyez et restez appuyé', 'Écoutez bien Jean-Mi, il fait des feintes.'];
+  const sig = x.join('|'); if (el.dataset.sig !== sig) { el.dataset.sig = sig; el.className = x[0]; ['coTitre', 'coRond', 'coBas'].forEach((id, i) => { document.getElementById(id).textContent = x[i + 1]; }); }
+  document.getElementById('coFait').style.width = (p * 100).toFixed(1) + '%';
+}
+function vueRevealCourse(moi) {
+  const l = etat.resultat.lignes.find(x => x.id === moi.id) || { p: 0, pris: 0 }, g = etat.moi.gain;
+  vue.innerHTML = '<div class="carte ' + (g > 0 ? 'bon' : '') + '"><div class="gros">' + (l.rang ? 'Arrivée : ' + rangTxt(l.rang) + ' !' : Math.round(l.p * 100) + ' % du chemin') + '</div><div class="enorme">' + (g > 0 ? '+' + g : '0') + '</div><p>point' + (g > 1 ? 's' : '') + '</p></div>' +
+    '<p>' + (l.pris ? 'Trois pas en arrière : ' + l.pris + ' fois.' : 'Pas un seul pas en arrière. Chapeau !') + '</p>';
+}
 function vueQuestion() {
+  if (etat.manche.type === 'paillettes') return vueCourse();
   const s = etat.saisie, u = s.unite, rep = etat.moi.reponse;
   if (enLecture()) return vueLecture(etat.manche.type === 'roi' && etat.moi.camp ? teteRoi(etat.moi) : etat.manche.type === 'duo' ? bandeauDuo() : '', etat.question.texte);
   if (etat.manche.type === 'roi' && etat.moi.camp) return vueQuestionRoi();
@@ -472,6 +528,7 @@ function vueQuestion() {
 function vueReveal(moi) {
   const res = etat.resultat, g = etat.moi.gain, type = etat.manche.type;
   if (type === 'chrono') return vueRevealChrono();
+  if (type === 'paillettes') return vueRevealCourse(moi);
   if (type === 'duo' && res.duos) return vueRevealDuo();
   if (type === 'pesee' && maintenant() < res.t_verdict) { vue.innerHTML = '<h1>Suspense…</h1><p>Regardez la télé !</p>'; return; }
   let titre = g > 0 ? 'Bien joué !' : g < 0 ? 'Aïe…' : 'Raté !';
@@ -576,13 +633,15 @@ function afficher() {
   document.getElementById('mesPoints').textContent = moi && !['lobby', 'ouverture'].includes(etat.phase) ? nb(moi.points) + ' pts' +
     (etat.joueurs.length > 8 && etat.moi.rang && etat.phase !== 'prix' ? ' · ' + rangTxt(etat.moi.rang) + '/' + etat.joueurs.length : '') : '';
   const verdict = etat.phase === 'reveal' && etat.resultat && etat.resultat.t_verdict && maintenant() >= etat.resultat.t_verdict;
-  const k = [moi ? moi.id : 'x', etat.phase, m ? m.numero + '.' + m.i_q : '', enLecture(), etat.phase === 'lobby' ? etat.joueurs.map(j => j.avatar).join(',') : '', etat.moi ? etat.moi.reponse : '', verdict,
+  const k = [moi ? moi.id : 'x', etat.phase, m ? m.numero + '.' + m.i_q : '', enLecture(), etat.phase === 'lobby' ? etat.joueurs.map(j => j.avatar).join(',') : '', etat.moi && !(m && m.type === 'paillettes' && etat.phase === 'question') ? etat.moi.reponse : '', verdict,   // (la course : l'écran ne doit pas être refait sous le doigt)
+   
     etat.theme ? etat.theme.choisi : '', etat.vote ? etat.vote.numero : '', tirageEnCours(), etat.annonce ? etat.annonce.genre : '',
     etat.intermede ? etat.intermede.genre + '.' + etat.intermede.id : '', etat.vedette ? etat.vedette.id : '', prixRevele(moi), m ? m.impose : '', etat.phase === 'trophees' ? !!monTrophee(moi) : '', etat.phase === 'pause' ? etat.joueurs.map(j => +j.a_repondu).join('') : '',
     etat.moi && etat.moi.camp ? [etat.moi.camp, etat.moi.peut, etat.moi.pourquoi, etat.moi.info, etat.moi.camp_choix].join(',') : '',
     etat.duo && etat.phase === 'question' ? partenairesDuo().map(j => +j.a_repondu).join('') : '',
     etat.holdup ? [etat.holdup.cible, etat.holdup.moi_reponse, !!etat.holdup.question, etat.holdup.verdict && maintenant() >= etat.holdup.verdict.t_verdict,
       duelsHU().map(d => d.cible).join('-'), etat.holdup.options.length].join(',') : ''].join('/');
+  if (etat.phase === 'question' && etat.course) majCourse();
   if (k === cle) return; cle = k;
   if (!['question', 'ecrire'].includes(etat.phase)) modifier = false;
   if (!moi) return vueRejoindre();
@@ -598,7 +657,7 @@ function recevoir(e) {
   if (e.ferme) { fermerFlux(); location.href = '/?fermee=' + SALLE; return; }    // salle fermée par l'animateur (ou 2 h sans action)
   etat = e;
   decalage = etat.maintenant - Date.now() / 1000;
-  document.getElementById('enPause').classList.toggle('ouvert', !!etat.en_pause);   // le jeu est en pause (menu ⚙ de la télé)
+  document.getElementById('enPause').classList.toggle('ouvert', !!etat.en_pause); if (etat.en_pause) doigt = false;   // le jeu est en pause (menu ⚙ de la télé)
   afficher();
 }
 // Flux poussé (server.py, /flux, Server-Sent Events) : l'état arrive dès qu'il change, le même objet que /etat.
@@ -643,6 +702,7 @@ ouvrirFlux(); sonder();
 setInterval(() => {
   if (etat && (etat.phase === 'prix' || etat.phase === 'trophees' || etat.t_choix)) afficher();   // t_choix : fin de la lecture à l'heure
   if (etat && etat.phase === 'question' && etat.tiroir) majTiroir();
+  if (etat && etat.phase === 'question' && etat.course) majCourse();
   devoiler();
   const c =document.getElementById('chrono');
   if (c && etat && ['question', 'ecrire', 'holdup_duel'].includes(etat.phase)) c.textContent = 'Encore ' + Math.max(0, Math.ceil(etat.fin - maintenant())) + ' s';

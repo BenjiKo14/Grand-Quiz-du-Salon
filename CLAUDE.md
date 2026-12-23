@@ -205,9 +205,26 @@ questions par manche), options `--sans-navigateur --sans-memoire --sans-stats`.
     ligne, en bas (la ligne du titre passait sous le bandeau).
 - `IDEES.md` : catalogue d'idées (22 manches, 16 rebondissements, 4 finales) ; réalisés : Tous contre le roi, Plus ou moins, Chronologie express, Le Tiroir à indices, Le Hold-up. En duo (hors catalogue).
 
+## Un, deux, trois… Paillettes ! (clé "paillettes", 23 décembre 2026)
+Demande du propriétaire, idée 9 d'une liste de 26 donnée en conversation. **Sur `dev` seulement : il l'essaie en local avant toute
+mise en ligne.** Pour l'essayer tout de suite : `python server.py --essai paillettes` (`ESSAI`, marche pour toute clé de MANCHES :
+la partie commence par cette manche ; absent, rien ne change).
+- Saisie `{"type": "course"}`, valeurs « appui » / « lache » (`_repondre_course`) : la seule où l'on répond plusieurs fois. Trois
+  traversées au plus (`n_max`), 48 s. `questions/paillettes.json` ne contient que des noms de traversées.
+- Serveur : `self.course` = `compte` (n, genre, mots datés, t_tourne, t_verdict, t_fin) + `joueurs` {p, depuis, pris, rang…}. On
+  n'envoie que des évènements : `[p, depuis, pris, rang]`, et télé et téléphone prolongent (`placeCourse`). Les mots partent un par un,
+  à leur heure ; **ni le genre du compte ni l'heure du demi-tour ne sont jamais dans l'état** (test 6 de test_paillettes.py).
+- Équité : l'heure d'un geste est celle du téléphone (`ecoule`, bornée comme ailleurs), le verdict tombe `T_RESEAU_COURSE` après
+  la tolérance `MARGE_COURSE` (0,55 / 0,45 / 0,35 s selon la traversée). Pris une seule fois par regard. Pause = tout le monde s'arrête.
+- `COMPTES` : les façons de compter ; « paillettes » est ajouté à la fin, toujours. Un nouveau mot = sa réplique `paillettes.mot.X`.
+- 3D : `P.course(liste)`, `P.coureur`, `P.reculer`, `P.auDessus` (plateau.js), rangés par `P.course(null)`. Sans 3D : des couloirs.
+- Téléphone : `#course` est un bouton tenu ; `afficher()` ignore `moi.reponse` pour ce type, sinon l'écran serait refait sous le doigt.
+- Mots du compte : `Son.mot` (coupe tout, sans sous-titre) ; sans voix, une note (`Son.bruit('compte')`). **Voix à enregistrer :
+  voir `VOIX_A_ENREGISTRER.md`.** Jamais essayé sur de vrais téléphones.
+
 ## État
 Fait et testé en simulation (parties complètes sans erreur, jamais sur de vrais téléphones ni sur l'i5) :
-- 11 manches : QCM Éclair, Vrai ou Faux Express, L'Intrus, Le Menteur, Qui dans le salon ?, QCM à la carte
+- 14 manches (avec Lettre par lettre, En duo et Un, deux, trois… Paillettes !, décrites à part) : QCM Éclair, Vrai ou Faux Express, L'Intrus, Le Menteur, Qui dans le salon ?, QCM à la carte
   (le dernier choisit le thème), Tous contre le roi, Plus ou moins, Chronologie express, Le Tiroir à indices (voir ci-dessous
   pour ces quatre), La Pesée (finale, points doublés). Vote des joueurs entre les manches ;
   en cas d'égalité, tirage au sort animé sur la télé (`vote.egalite`, `T_TIRAGE` dans server.py, `majTirage` dans ecran.html).
