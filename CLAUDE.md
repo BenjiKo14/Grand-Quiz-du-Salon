@@ -219,8 +219,10 @@ la partie commence par cette manche ; absent, rien ne change).
 - `COMPTES` : les façons de compter ; « paillettes » est ajouté à la fin, toujours. Un nouveau mot = sa réplique `paillettes.mot.X`.
 - 3D : `P.course(liste)`, `P.coureur`, `P.reculer`, `P.auDessus` (plateau.js), rangés par `P.course(null)`. Sans 3D : des couloirs.
 - Téléphone : `#course` est un bouton tenu ; `afficher()` ignore `moi.reponse` pour ce type, sinon l'écran serait refait sous le doigt.
-- Mots du compte : `Son.mot` (coupe tout, sans sous-titre) ; sans voix, une note (`Son.bruit('compte')`). **Voix à enregistrer :
-  voir `VOIX_A_ENREGISTRER.md`.** Jamais essayé sur de vrais téléphones.
+- Mots du compte : `Son.mot` (coupe tout, sans sous-titre) ; sans voix, une note (`Son.bruit('compte')`). **Voix faites**
+  (24 décembre). Un mot dit seul par la synthèse sort trop long ou sur un autre ton : `un` à `cinq` viennent d'UNE prise (« Un ! Deux !
+  Trois ! Quatre ! Cinq ! »), `paillettes` / `paillasson` / `patisserie` d'une autre, puis découpés. Pour en refaire un, refaire toute
+  sa prise. Dans le compte rapide, 0,42 s entre deux mots. Jamais essayé sur de vrais téléphones.
 
 ## État
 Fait et testé en simulation (parties complètes sans erreur, jamais sur de vrais téléphones ni sur l'i5) :

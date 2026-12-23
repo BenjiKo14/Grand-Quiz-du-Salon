@@ -113,7 +113,7 @@ const REPLIQUES = {
   'roi.horsJeuEquipe': ['Aïe, l\'équipe s\'est trompée ! La couronne peut réfléchir tranquillement.',
     'Mauvaise pioche chez les révoltés ! La première place a tout le temps qu\'il faut.'],
   // Le Tiroir à indices : pour meubler (muettes tant qu'elles n'ont pas de voix), puis à la sortie du dernier indice.
-  // Un, deux, trois… Paillettes ! Les mots du compte : un seul par clip, dit net et sans blanc au début (voir VOIX_A_ENREGISTRER.md).
+  // Un, deux, trois… Paillettes ! Les mots du compte : un seul par clip, dit net et sans blanc au début (voir CLAUDE.md).
   // Jean-Mi ne se retourne QUE sur « Paillettes ! » : les autres mots sont des feintes (COMPTES, server.py). L'écran géant les affiche.
   'paillettes.mot.un': ['Un…'],
   'paillettes.mot.deux': ['Deux…'],
