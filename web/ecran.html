@@ -893,7 +893,8 @@ function majOuverture() {
   let c = null;
   if (t < T1) {
     Q.plan && Q.plan('large', t < 0.3); h.x = -17; Q.ecran && Q.ecran('LE GRAND QUIZ', ['DU SALON']);
-    dire('ouverture.voixoff', 0, VOIX_OFF);
+    // Dite juste avant le nom, comme d'un seul souffle (le nom, lui, reste sur la fanfare à T1), quelle que soit sa longueur.
+    if (t >= Math.max(0, T1 - 0.5 - (Son.duree('ouverture.voixoff.' + (variante('ouverture.voixoff', 0) + 1)) || T1))) dire('ouverture.voixoff', 0, VOIX_OFF);
   } else if (t < T2) {
     Q.plan('entree'); const k = Math.min(1, (t - T1) / 2.6);
     une('a', () => applaudir(7));

@@ -99,7 +99,10 @@ CLES_MINUTE = ['lobby.vide', 'lobby.arrivee', 'ouverture.voixoff', 'ouverture.no
                'ouverture.candidats', 'ouverture.presentation', 'ouverture.programme',
                'ouverture.prets', 'ouverture.sans3d', 'intro.qcm']
 VOIX_MINUTE = {
-    'ouverture.voixoff': (VOIX_ANNONCE, VOIX_OFF),
+    # Même énergie que le cri du nom, sinon on croit entendre deux hommes ; dire le texte AVEC le nom, puis couper avant.
+    'ouverture.voixoff': (VOIX_ANNONCE, 'Deep French TV announcer shouting the introduction of the star like a boxing ring '
+                                        'announcer: loud, projected, full of energy and excitement from the very first word, '
+                                        'drawn out, triumphant, then shouting the name of the star at the climax'),
     'ouverture.nom': (VOIX_ANNONCE, 'Deep French TV announcer shouting the name of the star '
                                     'at the climax of the introduction, drawn out, triumphant'),
 }

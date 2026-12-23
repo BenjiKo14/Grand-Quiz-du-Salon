@@ -17,6 +17,7 @@ const REPLIQUES = {
     'Retenez votre souffle… cachez la télécommande… voici le roi du canapé…',
     'Il arrive tout droit de la cuisine… sa veste brille plus que lui… voici le grand…',
     'Vous l\'attendiez tous… ses voisins un peu moins… faites un triomphe à…'],
+  // LE cri préféré du propriétaire : ne jamais le refaire (chaque prise sort différente). Voir CLAUDE.md, « Voix off ».
   'ouverture.nom': ['JEAN-MI… PAILLETTES !'],
   // 5,5 s au plus (le générique est minuté dessus).
   'ouverture.merci': ['Merci, merci ! Arrêtez… Non, continuez.',

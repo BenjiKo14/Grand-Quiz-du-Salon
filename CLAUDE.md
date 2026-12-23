@@ -236,7 +236,7 @@ Fait et testé en simulation (parties complètes sans erreur, jamais sur de vrai
   chronos complets du serveur et donne une fourchette (manches votées courtes ou longues) ; vérifié par une partie
   chronométrée sans réponses (20,3 min mesurées en Normale).
 - QCM : de 2 à 5 propositions (`fausses` : 1 à 4), image facultative (`"image": "fichier"`, rangé dans `web/images/`, affiché
-  sur la télé seulement). `questions/qcm_images.json` : 16 drapeaux dessinés en SVG et 11 questions à 2, 3 ou 5 propositions.
+  sur la télé et, depuis le 23 décembre 2026, sur les téléphones : `imageQ`). `questions/qcm_images.json` : 16 drapeaux dessinés en SVG et 11 questions à 2, 3 ou 5 propositions.
 - Menu ⚙ de la télé : son, « Finir la manche maintenant » (`/api/finir_manche`), retour à l'accueil.
 - La partie se lance uniquement depuis l'écran de l'ordinateur (plus de bouton sur les téléphones).
 - Rythme guidé (19 décembre 2026, demande du propriétaire : « on ne doit lire que les questions ») :
@@ -331,7 +331,11 @@ Fait et testé en simulation (parties complètes sans erreur, jamais sur de vrai
     `stats["braquage"]` → prix spécial `casse`. Durée estimée : +60 s (`T_HOLDUP_ESTIME`).
   - Fusion : les quatre branches ajoutaient aux mêmes endroits (MANCHES, VOTABLES, identite, CONSIGNES, vueQuestion). Relu à la main.
 - Entrée de Jean-Mi variée (22 décembre 2026, demande du propriétaire) : 10 `ouverture.merci` (Achird, 5,6 s au plus) et 5 `ouverture.voixoff`
-  (Charon, 7,8 s au plus : le nom tombe à 8,2 s sur la fanfare). `usageOuverture` (ecran.html, localStorage `quiz_ouverture`) : la télé
+  (Charon, 7,8 s au plus : le nom tombe à 8,2 s sur la fanfare ; la voix off part donc à 8,2 s moins sa durée).
+  Voix off (23 décembre, choix du propriétaire à l'oreille) : `ouverture.nom.1` (Charon, 19 décembre) est LE cri qu'il aime, ne jamais
+  le régénérer. Les intros « graves et solennelles » sonnaient comme un autre homme : elles sont maintenant criées comme lui, tirées de
+  prises du texte complet (nom compris) coupées avant le nom, choisies pour leur hauteur (180 à 205 Hz) et leur timbre proches du cri.
+  `usageOuverture` (ecran.html, localStorage `quiz_ouverture`) : la télé
   retient les variantes déjà dites, d'une partie à l'autre, et prend les moins entendues.
 - Voix du 20 décembre 2026 : les 100 répliques des nouveautés (ouverture.bienvenue.2 à .11, roi, plusmoins, chrono, tiroir,
   hold-up, trophee.casse) enregistrées avec `essais_voix.py --jeu` (Achird) : 369 répliques, toutes avec voix.
