@@ -46,6 +46,7 @@
   .aff small { font-size: 18px; color: #50298c; }
   .pave { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
   .pave button { padding: 14px 0; font-size: 28px; border-radius: 18px; background: #50298c; box-shadow: 0 5px 0 #2a1245; }
+  .qimg { display: block; height: 18vh; max-width: 86%; margin: 0 auto; border: 3px solid #fff; border-radius: 12px; background: #fff; object-fit: contain; }   /* drapeau : hauteur fixe, rien ne saute au chargement */
   .image { max-width: 70%; max-height: 38vh; margin: 0 auto; border-radius: 18px; }
   #err { color: #ff8a8a; font-weight: bold; min-height: 22px; }
   .camp { border-radius: 16px; padding: 10px 12px; font-size: 17px; font-weight: bold; line-height: 1.3; }
@@ -233,7 +234,7 @@ function vueQuestionDuo() {
   if (rep !== null) { const o = s.options.find(x => x.id === rep), fini = p.length && p.every(j => j.a_repondu);
     vue.innerHTML = '<h1>C\'est noté !</h1>' + bandeauDuo() + '<div class="carte"><p>Ta réponse</p><div class="gros">' + esc(o ? o.texte : '') + '</div></div>' +
       '<p class="gros" style="font-size:20px">' + (fini ? 'Ton duo a répondu aussi. Verdict à la révélation…' : 'Ton duo réfléchit encore…') + '</p>'; return; }
-  vue.innerHTML = bandeauDuo() + '<p class="gros" style="font-size:20px">' + esc(etat.question.texte).replace(/ ([?!:;»])/g, '\u00a0$1') + '</p>' + boutons(s.options, null, true) + '<p id="chrono"></p>';
+  vue.innerHTML = bandeauDuo() + imageQ() + '<p class="gros" style="font-size:20px">' + esc(etat.question.texte).replace(/ ([?!:;»])/g, '\u00a0$1') + '</p>' + boutons(s.options, null, true) + '<p id="chrono"></p>';
   brancher(true);
 }
 const TITRES_DUO = { juste: 'D\'accord, et c\'est juste ! ✅', faux: 'D\'accord… mais faux ! 🤝', desaccord: 'Pas d\'accord !', muet: 'Il manquait une réponse' };
@@ -330,9 +331,10 @@ function teteRoi(moi) {
 // refuse toute réponse. Les boutons arrivent ensuite (classe « arrive »), et tAffiche part de là (voir afficher).
 function enLecture() { return !!(etat && etat.t_choix && ['question', 'holdup_duel'].includes(etat.phase) && maintenant() < etat.t_choix); }
 let lectureVue = '';   // la question dont on vient d'afficher la lecture (pour animer l'arrivée des boutons)
+function imageQ() { const i = etat.question && etat.question.image; return i ? '<img class="qimg" src="/web/images/' + encodeURIComponent(i) + '" alt="">' : ''; }   // le drapeau de la question, comme sur la télé
 function vueLecture(tete, texte) {
   lectureVue = cle;
-  vue.innerHTML = (tete || '') + '<p class="lisez">Lisez bien…</p><p class="lecture-q">' + esc(texte).replace(/ ([?!:;»])/g, '\u00a0$1') + '</p><p>Les propositions arrivent.</p>';
+  vue.innerHTML = (tete || '') + imageQ() + '<p class="lisez">Lisez bien…</p><p class="lecture-q">' + esc(texte).replace(/ ([?!:;»])/g, '\u00a0$1') + '</p><p>Les propositions arrivent.</p>';
 }
 function arriver() {   // juste après la lecture : les boutons apparaissent avec une petite animation
   if (!lectureVue) return;
@@ -352,7 +354,7 @@ function vueQuestionRoi() {
       '<div class="choix">' + s.options.map((o, i) => '<button disabled style="--c:' + TUILES[i % TUILES.length][0] + ';--t:' + TUILES[i % TUILES.length][1] + '"><span>' + 'ABCDEF'[i % 6] + '</span><div class="txt">' + esc(o.texte) + '</div></button>').join('') + '</div><p>Regardez la télé.</p>';
     return;
   }
-  vue.innerHTML = tete + (moi.info ? '<div class="indice">' + esc(moi.info) + '</div>' : '') + '<p class="gros" style="font-size:20px">' + esc(etat.question.texte) + '</p>' + boutons(s.options, null, true) + '<p id="chrono"></p>';
+  vue.innerHTML = tete + (moi.info ? '<div class="indice">' + esc(moi.info) + '</div>' : '') + imageQ() + '<p class="gros" style="font-size:20px">' + esc(etat.question.texte) + '</p>' + boutons(s.options, null, true) + '<p id="chrono"></p>';
   brancher(true);
 }
 // Chronologie express : on touche les éléments un par un dans l'ordre choisi ; chacun prend son numéro et se range.
@@ -431,7 +433,7 @@ function vueQuestion() {
       vue.innerHTML = '<h1>C\'est noté !</h1><div class="carte"><div class="gros">' + esc(o ? o.texte : '') + '</div></div><p>Regardez la télé.</p>'; marquerDevoile('.rien', '.carte .gros'); return; }
     // Plus ou moins : deux très gros boutons, A en haut, B en bas, qui portent le texte des propositions
     const duo = etat.manche.type === 'plusmoins', bt = boutons(s.options, etat.moi.interdit, !s.joueurs);
-    vue.innerHTML = '<p class="gros" style="font-size:' + (duo ? 24 : 20) + 'px">' + esc(etat.question.texte).replace(/ ([?!:;»])/g, '\u00a0$1') + '</p>' + (duo ? bt.replace('<div class="choix">', '<div class="choix duo">') : bt) + '<p id="chrono"></p>';
+    vue.innerHTML = imageQ() + '<p class="gros" style="font-size:' + (duo ? 24 : 20) + 'px">' + esc(etat.question.texte).replace(/ ([?!:;»])/g, '\u00a0$1') + '</p>' + (duo ? bt.replace('<div class="choix">', '<div class="choix duo">') : bt) + '<p id="chrono"></p>';
     marquerDevoile('p.gros', '.choix button .txt');
     return brancher(true);
   }
