@@ -48,7 +48,6 @@
 {"q": "Vers quoi des milliers de gens se ruèrent-ils en Californie vers 1849 ?", "bonne": "L'or", "fausses": ["L'argent", "Le pétrole", "Les diamants"], "theme": "histoire", "niveau": "facile"},
 {"q": "À quel pays les États-Unis ont-ils acheté l'Alaska en 1867 ?", "bonne": "La Russie", "fausses": ["Le Canada", "Le Danemark", "La Norvège"], "theme": "histoire", "niveau": "moyen"},
 {"q": "Quel Vénézuélien surnommé « le Libertador » a libéré plusieurs pays andins ?", "bonne": "Simón Bolívar", "fausses": ["José de San Martín", "Bernardo O'Higgins", "Antonio de Sucre"], "theme": "histoire", "niveau": "moyen"},
-{"q": "En quelle année le canal de Suez a-t-il été inauguré ?", "bonne": "1869", "fausses": ["1889", "1914", "1845"], "theme": "histoire", "niveau": "difficile"},
 {"q": "Quel événement de 1666 a ravagé une grande partie de Londres ?", "bonne": "Un grand incendie", "fausses": ["Un grand séisme", "Une grande crue", "Une grande tornade"], "theme": "histoire", "niveau": "moyen"},
 {"q": "Quel amiral anglais fut tué à la victoire de Trafalgar en 1805 ?", "bonne": "Nelson", "fausses": ["Wellington", "Drake", "Collingwood"], "theme": "histoire", "niveau": "moyen"},
 {"q": "Contre quel obstacle le Titanic a-t-il sombré ?", "bonne": "Un iceberg", "fausses": ["Un récif", "Une mine", "Un cargo"], "theme": "histoire", "niveau": "facile"},

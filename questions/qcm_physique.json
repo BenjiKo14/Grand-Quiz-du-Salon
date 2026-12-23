@@ -53,7 +53,6 @@
 {"q": "Pourquoi voit-on l'éclair avant d'entendre le tonnerre ?", "bonne": "La lumière va plus vite", "fausses": ["Le tonnerre part plus tard", "L'oreille est plus lente", "Le vent freine l'éclair"], "theme": "Physique et maths", "niveau": "moyen"},
 {"q": "Quelle unité mesure la résistance électrique ?", "bonne": "L'ohm", "fausses": ["Le volt", "L'ampère", "Le farad"], "theme": "Physique et maths", "niveau": "moyen"},
 {"q": "Combien d'arêtes possède un cube ?", "bonne": "12", "fausses": ["8", "6", "10"], "theme": "Physique et maths", "niveau": "moyen"},
-{"q": "Combien de faces possède un icosaèdre régulier ?", "bonne": "20", "fausses": ["12", "16", "24"], "theme": "Physique et maths", "niveau": "difficile"},
 {"q": "À quelle température les thermomètres Celsius et Fahrenheit affichent-ils le même nombre ?", "bonne": "-40", "fausses": ["-32", "0", "-18"], "theme": "Physique et maths", "niveau": "difficile"},
 {"q": "Quel mathématicien a écrit dans une marge une énigme démontrée seulement en 1994 ?", "bonne": "Pierre de Fermat", "fausses": ["Carl Gauss", "Leonhard Euler", "Blaise Pascal"], "theme": "Physique et maths", "niveau": "difficile"},
 {"q": "Comment appelle-t-on le nombre formé d'un 1 suivi de cent zéros ?", "bonne": "Un gogol", "fausses": ["Un googolplex", "Un centillion", "Un décillion"], "theme": "Physique et maths", "niveau": "difficile"},

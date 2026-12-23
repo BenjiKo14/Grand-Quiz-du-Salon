@@ -760,16 +760,6 @@
   "theme": "Physique et maths"
  },
  {
-  "q": "Quelle est la vitesse du son dans l'air, environ ?",
-  "bonne": "340 m/s",
-  "fausses": [
-   "34 m/s",
-   "3 400 m/s",
-   "340 km/s"
-  ],
-  "theme": "Physique et maths"
- },
- {
   "q": "Quelle particule de l'atome porte une charge négative ?",
   "bonne": "L'électron",
   "fausses": [

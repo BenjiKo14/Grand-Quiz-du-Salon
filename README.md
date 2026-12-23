@@ -130,7 +130,7 @@ Plus de **8 600 questions** en français, réparties dans le dossier `questions/
 
 | Manche | Questions |
 |---|---|
-| QCM (42 thèmes, dont 144 drapeaux) | 5 033 |
+| QCM (42 thèmes, dont 144 drapeaux) | 5 027 |
 | Vrai ou Faux | 571 |
 | Qui dans le salon ? | 473 |
 | Plus ou moins | 747 |

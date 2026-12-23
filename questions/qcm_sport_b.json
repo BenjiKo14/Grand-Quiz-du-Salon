@@ -54,7 +54,6 @@
 {"q": "Au billard, comment s'appelle le long bâton avec lequel on frappe les boules ?", "bonne": "La queue", "fausses": ["La crosse", "La canne", "La perche"], "theme": "sport", "niveau": "facile"},
 {"q": "Dans un jeu de pétanque, comment appelle-t-on la petite boule à viser ?", "bonne": "Le cochonnet", "fausses": ["Le palet", "Le bouchon de liège", "La quille"], "theme": "sport", "niveau": "facile"},
 {"q": "Au bowling, combien de quilles sont dressées au début d'un tour ?", "bonne": "10", "fausses": ["9", "12", "8"], "theme": "sport", "niveau": "moyen"},
-{"q": "Combien de trous compte un parcours de golf complet ?", "bonne": "18", "fausses": ["9", "21", "24"], "theme": "sport", "niveau": "moyen"},
 {"q": "En boxe, comment appelle-t-on la mise hors de combat d'un adversaire ?", "bonne": "Le K.-O.", "fausses": ["Le break", "Le clinch", "L'uppercut"], "theme": "sport", "niveau": "moyen"},
 {"q": "En judo, quel mot japonais désigne le point qui met fin au combat ?", "bonne": "Ippon", "fausses": ["Tatami", "Kimono", "Dojo"], "theme": "sport", "niveau": "moyen"},
 {"q": "En judo, comment s'appelle le tapis sur lequel on combat ?", "bonne": "Le tatami", "fausses": ["Le kimono", "Le dojo", "Le ring"], "theme": "sport", "niveau": "moyen"},

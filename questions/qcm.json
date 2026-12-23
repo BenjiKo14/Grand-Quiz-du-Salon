@@ -290,16 +290,6 @@
   "theme": "histoire"
  },
  {
-  "q": "En quelle année l'homme a-t-il marché sur la Lune pour la première fois ?",
-  "bonne": "1969",
-  "fausses": [
-   "1957",
-   "1961",
-   "1975"
-  ],
-  "theme": "histoire"
- },
- {
   "q": "Quel navigateur a atteint l'Amérique en 1492 ?",
   "bonne": "Christophe Colomb",
   "fausses": [
@@ -876,16 +866,6 @@
    "Le jars",
    "Le dindon",
    "Le canard"
-  ],
-  "theme": "animaux"
- },
- {
-  "q": "Combien de cœurs possède une pieuvre ?",
-  "bonne": "3",
-  "fausses": [
-   "1",
-   "2",
-   "4"
   ],
   "theme": "animaux"
  },
