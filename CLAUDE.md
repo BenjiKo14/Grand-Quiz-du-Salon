@@ -123,6 +123,10 @@ questions par manche), options `--sans-navigateur --sans-memoire --sans-stats`.
   Menteur : pas de « quoi » / « qui » au milieu de l'énoncé (le joueur tape sa réponse sans voir de propositions).
   Intrus : un seul intrus défendable. Vérifier aussi matière, pays, époque, animal ou non (retour : « Tour Eiffel » seule en métal
   face au Colisée seul hors de Paris) ; 441 relues à l'aveugle sur ce critère, 42 corrigées.
+- La Pesée, échelle de la télé (23 décembre 2026, demande du propriétaire) : `echellePesee` coupe la barre (trou « // », trois au plus)
+  quand un écart écrase tout le reste, et garde un minimum entre deux valeurs voisines : l'ordre est respecté, pas les distances.
+  `etagerPesee` monte une étiquette seulement si elle en touche une autre ; même réponse = une étiquette, tous les noms. Noms et
+  valeurs de tous jusqu'à 12 joueurs. La vue de la télé sur un téléphone n'est PAS une priorité pour le propriétaire.
 - Tiroir (23 décembre 2026, demande du propriétaire) : la révélation remontre les quatre indices, en petit entre la réponse et ce que
   chacun a tapé (télé : `indicesTiroir(true)`, `.indices.relire` ; téléphone : sous le résultat). 10 s au moins, 14 s sans son.
 - Retours du 21 décembre 2026 (propriétaire, après une partie) :

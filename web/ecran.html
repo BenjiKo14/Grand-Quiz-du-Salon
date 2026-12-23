@@ -137,18 +137,25 @@
   .barre div { height: 5vh; border-radius: 99vh; min-width: 1vh; transition: width .8s; }
   .barre.elu { color: #ffd23f; }
   /* jauge (La Pesée) */
-  .jauge { position: relative; width: 84vw; height: 36vh; margin-top: 1vh; }
-  .axe { position: absolute; left: 0; right: 0; top: 62%; height: 1.6vh; border-radius: 99vh; background: linear-gradient(90deg, #18c8b0, #ffd23f, #ff3d8b); }
-  .rep { position: absolute; top: 62%; transform: translate(-50%, -160%) scale(0); transition: transform .5s cubic-bezier(.3,1.6,.5,1), opacity .4s; text-align: center; white-space: nowrap; }
+  .jauge { position: relative; width: 84vw; height: 38vh; margin-top: 1vh; }
+  .axe { position: absolute; left: 0; right: 0; top: 74%; height: 1.6vh; border-radius: 99vh; background: linear-gradient(90deg, #18c8b0, #ffd23f, #ff3d8b); }
+  .coupure { position: absolute; top: calc(74% + .8vh); width: 4vw; height: 4.4vh; transform: translate(-50%, -50%); }   /* l'échelle est coupée : un trou dans la barre, bordé de deux traits penchés */
+  .coupure::before, .coupure::after { content: ""; position: absolute; top: 0; bottom: 0; width: .5vh; border-radius: 99vh; background: #fff; transform: rotate(20deg); }
+  .coupure::before { left: 0; } .coupure::after { right: 0; }
+  .rep { position: absolute; top: 74%; transform: translate(-50%, -160%) scale(0); transition: transform .5s cubic-bezier(.3,1.6,.5,1), opacity .4s; text-align: center; white-space: nowrap; }
+  .rep .noms { display: flex; flex-wrap: wrap; gap: .4vh; justify-content: center; max-width: 40vh; margin: 0 auto; }   /* même réponse : une seule étiquette, tous les noms */
   .rep .nom { font-size: 2.4vh; font-weight: bold; padding: .5vh 1.4vh; border-radius: 99vh; color: #1a0b2e; }
-  .rep .val { font-size: 2.6vh; font-weight: bold; margin-top: .4vh; }
-  .rep::after { content: ""; display: block; width: .5vh; margin: .4vh auto 0; background: currentColor; height: var(--tige, 2vh); }
-  .voir-rep .rep { transform: translate(-50%, -100%) scale(1); }
+  .rep .val { display: table; margin: .3vh auto 0; padding: 0 .8vh; border-radius: 1vh; background: #1f0f38; font-size: 2.6vh; font-weight: bold; }
+  .tige { position: absolute; bottom: 26%; width: .5vh; margin-left: -.25vh; height: var(--tige, 2vh); transform: scaleY(0); transform-origin: bottom; transition: transform .4s; }   /* dessinées avant les étiquettes : elles passent derrière */
+  .voir-rep .tige { transform: none; }
+  .jauge.serre .rep { display: flex; align-items: center; gap: .4vh; } .jauge.serre .rep .noms { max-width: none; flex-wrap: nowrap; }   /* beaucoup de monde au même endroit : nom et valeur sur une ligne */
+  .jauge.serre .rep .nom { font-size: 1.8vh; padding: .2vh .9vh; } .jauge.serre .rep .val { font-size: 1.9vh; margin: 0; padding: 0 .5vh; }
+  .voir-rep .rep { transform: translate(-50%, calc(-100% - var(--tige, 2vh))) scale(1); }
   .rep.proche .nom { outline: .6vh solid #7bd94e; }
-  .rep.perd { animation: tremble .35s 4; }
+  .rep.perd { animation: trembleRep .35s 4; }
   .rep.perd .nom { outline: .6vh solid #ff2d2d; }
-  .voir-verdict .rep:not(.proche):not(.perd) { opacity: .45; }
-  @keyframes tremble { 25% { margin-left: -1vh; } 75% { margin-left: 1vh; } }
+  .voir-verdict .rep:not(.proche):not(.perd) { opacity: .8; }
+  @keyframes trembleRep { 25% { margin-left: -1vh; } 75% { margin-left: 1vh; } }
   .aiguille { position: absolute; top: 40%; bottom: 0; left: 0; width: 1vh; margin-left: -.5vh; background: #fff; border-radius: 99vh; opacity: 0; box-shadow: 0 0 3vh #fff; }
   .voir-verite .aiguille { opacity: 1; transition: opacity .3s; }   /* la position est animée par feintePesee() */
   .verite { position: absolute; top: 102%; left: var(--x); transform: translateX(-50%) scale(0); font-size: 5vh; font-weight: bold; color: #ffd23f; white-space: nowrap; transition: transform .4s cubic-bezier(.3,1.6,.5,1); }
@@ -1533,22 +1540,64 @@ function vuePesee() {
   const res = etat.resultat, u = etat.question.unite;
   const lignes = res.lignes.filter(l => l.reponse !== null);
   const muets = res.lignes.filter(l => l.reponse === null).map(l => l.id);
-  const vals = lignes.map(l => l.reponse).concat([res.verite]);
-  let lo = Math.min(...vals), hi = Math.max(...vals);
-  if (hi === lo) { hi += 1; lo -= 1; }
-  const marge = (hi - lo) * 0.08; lo -= marge; hi += marge;
-  const x = v => ((v - lo) / (hi - lo) * 100).toFixed(2) + '%';
-  pesee = { pts: feintePesee(lignes.map(l => (l.reponse - lo) / (hi - lo) * 100), (res.verite - lo) / (hi - lo) * 100, graine()), raf: 0 };
-  const tri = lignes.slice().sort((a, b) => a.reponse - b.reponse);
+  const ech = echellePesee(lignes.map(l => l.reponse).concat([res.verite])), x = v => ech.x(v).toFixed(2) + '%';
+  pesee = { pts: feintePesee(lignes.map(l => ech.x(l.reponse)), ech.x(res.verite), graine()), raf: 0 };
+  const groupes = {}, points = [];   // une étiquette par valeur (en grand salon, les réponses ni proches ni perdantes : un simple point)
+  lignes.forEach(l => { if (nJ() > seuil('colonnes') && !l.proche && !l.perd) points.push(l); else (groupes[l.reponse] = groupes[l.reponse] || []).push(l); });
+  const tri = Object.values(groupes).sort((a, b) => a[0].reponse - b[0].reponse), qui = l => joueur(l.id) || { nom: '?', couleur: '#888' };
+  const trous = ech.coupures.map(c => 'linear-gradient(90deg, #000 ' + (c - 2.2) + '%, transparent ' + (c - 2.2) + '% ' + (c + 2.2) + '%, #000 ' + (c + 2.2) + '%)').join(',');
+  const masque = trous ? ' style="-webkit-mask-image:' + trous + ';mask-image:' + trous + ';-webkit-mask-composite:source-in;mask-composite:intersect"' : '';
   vue.innerHTML = '<div class="q moyen" style="margin-bottom:0">' + esc(etat.question.texte) + '</div>' +
-    '<div class="jauge" id="jauge" style="--x:' + x(res.verite) + '"><div class="axe"></div>' +
-    tri.map((l, i) => { const j = joueur(l.id) || { nom: '?', couleur: '#888' };
-      if (resume() && !l.proche && !l.perd) return '<div class="rep" style="left:' + x(l.reponse) + ';color:' + j.couleur + ';--tige:1vh"><div class="nom" style="background:' + j.couleur + ';padding:.6vh;border-radius:50%" title="' + esc(j.nom) + '"></div></div>';
-      return '<div class="rep' + (l.proche ? ' est-proche' : '') + (l.perd ? ' est-perd' : '') + '" style="left:' + x(l.reponse) + ';color:' + j.couleur + ';--tige:' + (2 + (i % 3) * 7) + 'vh"><div class="nom" style="background:' + j.couleur + '">' + nomJ(j) + '</div><div class="val">' + avecUnite(l.reponse, u) + '</div></div>'; }).join('') +
-    '<div class="aiguille"></div><div class="verite">' + avecUnite(res.verite, u) + ' !</div></div>' +
+    '<div class="jauge" id="jauge" style="--x:' + x(res.verite) + '"><div class="axe"' + masque + '></div>' +
+    ech.coupures.map(c => '<div class="coupure" style="left:' + c + '%"></div>').join('') +
+    '<div class="aiguille"></div>' +   // derrière les étiquettes : elle ne cache aucun nom
+    tri.map((g, i) => '<div class="tige" data-g="' + i + '" style="left:' + x(g[0].reponse) + ';background:' + qui(g[0]).couleur + '"></div>').join('') +
+    points.map(l => '<div class="rep point" style="left:' + x(l.reponse) + ';--tige:1vh"><div class="nom" style="background:' + qui(l).couleur + ';padding:.6vh;border-radius:50%" title="' + esc(qui(l).nom) + '"></div></div>').join('') +
+    tri.map((g, i) => '<div class="rep' + (g[0].proche ? ' est-proche' : '') + (g[0].perd ? ' est-perd' : '') + '" data-g="' + i + '" data-x="' + ech.x(g[0].reponse) + '" style="left:' + x(g[0].reponse) + '"><div class="noms">' +
+      g.map(l => '<div class="nom" style="background:' + qui(l).couleur + '">' + nomJ(qui(l)) + '</div>').join('') + '</div><div class="val">' + avecUnite(g[0].reponse, u) + '</div></div>').join('') +
+    '<div class="verite">' + avecUnite(res.verite, u) + ' !</div></div>' +
     '<div class="rang" id="gains" style="margin-top:9vh;visibility:hidden">' + rangGains() + (muets.length ? '<span class="petit">Sans réponse : ' + (resume() ? muets.length + ' joueur' + (muets.length > 1 ? 's' : '') : esc(noms(muets))) + '</span>' : '') + '</div>';
+  etagerPesee();
   Son.jouer('roulement', 0.7);   // trois secondes de tambour, la cymbale tombe quand la jauge part
   majPesee();
+}
+// L'échelle de la jauge (23 décembre 2026, demande du propriétaire) : proportionnelle, sauf quand un ou deux écarts écrasent tout
+// le reste (1201, 1202, 1203… et 2015) : ceux-là sont coupés, avec un trou dans la barre, et les réponses proches s'étalent.
+// Deux valeurs voisines gardent toujours un minimum d'espace. L'ordre des réponses, lui, est toujours respecté.
+function echellePesee(valeurs) {
+  const v = [...new Set(valeurs)].sort((a, b) => a - b), n = v.length - 1, MARGE = 7;
+  if (n < 1) return { x: () => 50, coupures: [] };
+  const ecarts = v.slice(1).map((y, i) => y - v[i]), tri = ecarts.slice().sort((a, b) => a - b);
+  let seuilCoupe = Infinity;
+  for (let k = n - 1, somme; k >= 1 && n - k <= 3; k--) {   // le moins de coupures possible, trois au plus
+    somme = tri.slice(0, k).reduce((a, b) => a + b, 0);
+    if (tri[k] > 3 * somme && n - k <= k + 1) { seuilCoupe = tri[k]; break; }
+  }
+  const coupe = ecarts.map(e => e >= seuilCoupe), nc = coupe.filter(Boolean).length, large = [0, 20, 16, 13][nc];
+  const reste = 100 - 2 * MARGE - nc * large, mini = Math.min(4.5, 0.8 * reste / (n - nc));
+  const fixe = coupe.slice(), l = ecarts.map((e, i) => coupe[i] ? large : 0);
+  for (let encore = true; encore;) {                        // les écarts trop petits prennent le minimum, les autres se partagent le reste
+    encore = false;
+    const place = 100 - 2 * MARGE - l.reduce((a, y, i) => a + (fixe[i] ? y : 0), 0), somme = ecarts.reduce((a, e, i) => a + (fixe[i] ? 0 : e), 0);
+    ecarts.forEach((e, i) => { if (!fixe[i]) l[i] = e / somme * place; });
+    ecarts.forEach((e, i) => { if (!fixe[i] && l[i] < mini) { l[i] = mini; fixe[i] = encore = true; } });
+  }
+  const pos = [MARGE]; l.forEach((y, i) => pos.push(pos[i] + y));
+  return { x: y => pos[v.indexOf(y)], coupures: coupe.map((c, i) => c ? +((pos[i] + pos[i + 1]) / 2).toFixed(2) : null).filter(c => c !== null) };
+}
+// Chaque étiquette se pose le plus bas possible sans en toucher une autre ; si cela monte trop haut, on passe en petit.
+function etagerPesee() {
+  const jauge = document.getElementById('jauge'), vh = innerHeight / 100, haut = jauge.clientHeight * 0.74;
+  const poser = () => { const mis = []; let sommet = 0;
+    jauge.querySelectorAll('.rep[data-g]').forEach(e => { const L = jauge.clientWidth, w = e.offsetWidth / 2 + 0.4 * vh, bord = w - innerWidth * 0.03;
+      const c = Math.max(bord, Math.min(L - bord, parseFloat(e.dataset.x) / 100 * L)), h =   // une étiquette large ne sort pas du cadre
+        e.offsetHeight + 0.6 * vh;
+      const pres = mis.filter(m => Math.abs(m.c - c) < m.w + w), libre = y => pres.every(m => y >= m.y + m.h || y + h <= m.y);
+      const y = [1.6 * vh].concat(pres.map(m => m.y + m.h)).sort((a, b) => a - b).find(libre);
+      mis.push({ c, w, h, y }); sommet = Math.max(sommet, y + h);
+      e.style.left = c + 'px'; e.style.setProperty('--tige', y + 'px'); jauge.querySelector('.tige[data-g="' + e.dataset.g + '"]').style.setProperty('--tige', y + 'px'); });
+    return sommet; };
+  if (poser() > haut) { jauge.classList.add('serre'); poser(); }
 }
 // La jauge glisse vers la bonne réponse comme un balancier qui se pose (21 décembre 2026 : plus de tremblement ni
 // d'à-coups) : elle dépasse un peu, revient un peu, encore un tout petit peu, et s'arrête. Parfois elle arrive directement.
