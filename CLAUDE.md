@@ -123,6 +123,9 @@ questions par manche), options `--sans-navigateur --sans-memoire --sans-stats`.
   Menteur : pas de « quoi » / « qui » au milieu de l'énoncé (le joueur tape sa réponse sans voir de propositions).
   Intrus : un seul intrus défendable. Vérifier aussi matière, pays, époque, animal ou non (retour : « Tour Eiffel » seule en métal
   face au Colisée seul hors de Paris) ; 441 relues à l'aveugle sur ce critère, 42 corrigées.
+- Rejoindre à tout moment (23 décembre 2026, demande du propriétaire) : `#codeSalle` en haut à droite de la télé, dans toutes les phases
+  (en local, sans code : l'adresse) ; un clic dessus, ou sur le QR code de l'accueil, ouvre le QR code en plein écran (`ouvrirQr`),
+  fermé par un clic, Échap ou le lancement de la partie. `majCoin` décale puis rapetisse le titre du bandeau s'il touche le code.
 - La Pesée, échelle de la télé (23 décembre 2026, demande du propriétaire) : `echellePesee` coupe la barre (trou « // », trois au plus)
   quand un écart écrase tout le reste, et garde un minimum entre deux valeurs voisines : l'ordre est respecté, pas les distances.
   `etagerPesee` monte une étiquette seulement si elle en touche une autre ; même réponse = une étiquette, tous les noms. Noms et

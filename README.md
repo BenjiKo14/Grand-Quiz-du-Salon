@@ -212,6 +212,9 @@ On clique sur « Créer une salle » depuis l'ordinateur de la télé, qui affic
 les joueurs rejoignent en wifi ou en 4G. Seul le navigateur qui a créé la salle peut la piloter ou la fermer.
 Détails et déploiement : [`outils/en-ligne.md`](outils/en-ligne.md). L'exécutable, lui, joue toujours en local.
 
+Le code reste affiché en haut à droite pendant toute la partie. Un clic dessus, ou sur le QR code de l'accueil,
+affiche le QR code en plein écran : pratique pour scanner de loin, ou pour revenir en jeu.
+
 ## État du projet
 
 C'est une version de travail, jouable de bout en bout.
