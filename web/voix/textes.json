@@ -562,5 +562,14 @@
  "reveal.paillettesCertains.1": "La traversée est finie ! Certains ont les pieds légers, d'autres ont les pieds… nombreux.",
  "reveal.paillettesCertains.2": "Et voilà le résultat ! Bravo aux pieds de velours, courage aux éléphants.",
  "regle.paillettes.1": "Gardez le doigt appuyé pour avancer pendant que je compte, le dos tourné. À « Paillettes ! », je me retourne : si vous bougez encore, trois pas en arrière !",
- "regle.paillettes.2": "Je compte, vous appuyez, vous avancez. Je dis « Paillettes ! », vous lâchez tout ! Sinon, trois pas en arrière. Et attention, je fais des feintes."
+ "regle.paillettes.2": "Je compte, vous appuyez, vous avancez. Je dis « Paillettes ! », vous lâchez tout ! Sinon, trois pas en arrière. Et attention, je fais des feintes.",
+ "intro.autre.1": "Ou l'autre ? Je vous montre une réponse. L'autre, je la garde pour moi. C'est mon côté mystérieux.",
+ "intro.autre.2": "Ou l'autre ? Une réponse devant vous, une réponse cachée. Et moi, au milieu, magnifique.",
+ "intro.autre.3": "Une réponse visible, une réponse cachée ! Un peu comme mes cheveux : on ne sait jamais ce qu'il y a dessous.",
+ "autre.montre.1": "Et l'autre, c'était…",
+ "autre.montre.2": "L'autre, la voilà…",
+ "autre.montre.3": "Voyons ce que cachait l'autre…",
+ "autre.montre.4": "Et derrière l'autre, il y avait…",
+ "regle.autre.1": "Vous ne voyez qu'une seule réponse. Si elle est bonne, touchez-la. Sinon, touchez « L'autre » !",
+ "regle.autre.2": "Deux réponses, mais une seule se montre. C'est elle… ou c'est l'autre ? Touchez, et vite !"
 }

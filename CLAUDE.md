@@ -214,7 +214,9 @@ seulement, pas en ligne.** À essayer : `python server.py --essai autre`.
 - Options : id 0 = la proposition visible, id 1 = « L'autre ». Le texte caché (`q["cachee"]`) n'est dans AUCUN état avant la révélation.
 - Révélation en deux temps : `t_montre` (la carte se retourne), `t_verdict` (la bonne réponse, les gains). La voix ne raccourcit qu'après.
   Le téléphone cache aussi le nouveau score jusque-là (`suspense()`, vaut aussi pour La Pesée).
-- Temps de lecture comme le QCM (LECTURE), points comme le Vrai ou Faux. Test : `outils/test_autre.py`. Voix : `VOIX_A_ENREGISTRER.md`.
+- Temps de lecture comme le QCM (LECTURE), points comme le Vrai ou Faux. Test : `outils/test_autre.py`. Voix
+  faites (24 décembre) : `autre.montre` doit rester sous 1,8 s, sinon elle déborde sur la carte qui se retourne.
+  Elle est en priorité 4 (PRIORITES, ecran.html) : elle coupe « tout le monde a répondu », sinon elle arrivait après la carte.
 
 ## Un, deux, trois… Paillettes ! (clé "paillettes", 23 décembre 2026)
 Demande du propriétaire, idée 9 d'une liste de 26 donnée en conversation. **Sur `dev` seulement : il l'essaie en local avant toute
