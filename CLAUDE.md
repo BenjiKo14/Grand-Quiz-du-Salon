@@ -213,8 +213,8 @@ On compare les FAMILLES (toutes celles de la question), jamais le champ `theme` 
 Toute nouvelle façon de tirer une question doit passer par `_varier`. Test : `outils/test_variete.py`.
 
 ## Ou l'autre ? (clé "autre", 24 décembre 2026)
-Idée du propriétaire : « une fourmi ou "l'autre", qui est une valeur cachée, montrée quand tout le monde a voté ». **Sur `dev`
-seulement, pas en ligne.** À essayer : `python server.py --essai autre`.
+Idée du propriétaire : « une fourmi ou "l'autre", qui est une valeur cachée, montrée quand tout le monde a voté ». En ligne depuis le
+24 décembre 2026. À essayer : `python server.py --essai autre`.
 - Banque du QCM (mémoire partagée) : la bonne réponse et UNE fausse, tirées au sort, puis le côté caché tiré au sort (une chance sur
   deux) : une question de QCM a donc six formes. `va_avec_autre` écarte les énoncés du genre « Lequel de ces… » (champ `tri` de MANCHES,
   `emprunter`), 41 sur 5 027.
@@ -226,8 +226,8 @@ seulement, pas en ligne.** À essayer : `python server.py --essai autre`.
   Elle est en priorité 4 (PRIORITES, ecran.html) : elle coupe « tout le monde a répondu », sinon elle arrivait après la carte.
 
 ## Un, deux, trois… Paillettes ! (clé "paillettes", 23 décembre 2026)
-Demande du propriétaire, idée 9 d'une liste de 26 donnée en conversation. **Sur `dev` seulement : il l'essaie en local avant toute
-mise en ligne.**
+Demande du propriétaire, idée 9 d'une liste de 26 donnée en conversation. En ligne depuis le 24 décembre 2026,
+après son essai en local.
 - **Une SURPRISE, plus une manche** (24 décembre, après son essai : « ça doit presque être un happening ») : une seule traversée, une fois
   par partie au plus et pas à toutes (`P_SURPRISE` = 0,4), entre deux manches, jamais là où tombe le Hold-up (`_tirer_surprise`,
   `surprise_apres`). `_surprise_debut` range la manche finie dans `self.surprise`, emprunte ses phases (intro → annonce → question → reveal), et
