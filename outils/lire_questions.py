@@ -11,6 +11,8 @@ import json
 import os
 import subprocess
 import sys
+import time
+import urllib.error
 import urllib.request
 from contextlib import redirect_stdout
 
@@ -43,7 +45,14 @@ def textes():
 def dire(texte, chemin):
     corps = json.dumps({'model': 'gradium/phonon-40m-fr', 'voice': VOIX, 'input': texte, 'response_format': 'wav'}).encode('utf-8')
     req = urllib.request.Request(URL, corps, {'Content-Type': 'application/json'})
-    wav = urllib.request.urlopen(req, timeout=120).read()
+    for essai in range(60):
+        try:
+            wav = urllib.request.urlopen(req, timeout=120).read()
+            break
+        except urllib.error.HTTPError as e:            # 429 : il est occupé par une autre demande
+            if e.code != 429 or essai == 59:
+                raise
+            time.sleep(1)
     part = chemin + '.part.mp3'
     subprocess.run(['ffmpeg', '-y', '-loglevel', 'error', '-i', '-', '-af', FILTRE, '-ac', '1', '-ar', '24000',
                     '-codec:a', 'libmp3lame', '-b:a', '40k', part], input=wav, check=True)
