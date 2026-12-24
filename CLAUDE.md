@@ -246,14 +246,17 @@ la partie commence par cette manche ; absent, rien ne change).
 
 ## Questions lues à voix haute : Clari-Minette, en régie (24 décembre 2026)
 Réglage `lecture`, DÉCOCHÉ par défaut (accueil et menu ⚙, retenu en ligne : localStorage `quiz_lecture`). Jean-Mi ne lit toujours pas.
-- Voix « Ninon » de Phonon (Gradium, licence CC BY-NC 4.0 : jeu gratuit seulement, à citer), une seule pour les questions et pour
-  Clari-Minette. Pas d'émotions possibles : on joue sur le texte et la ponctuation. `outils/lire_questions.py` fait
+- Questions : voix « Ninon » de Phonon (Gradium, licence CC BY-NC 4.0 : jeu gratuit seulement, à citer), sans émotions possibles.
+  Sketchs et au revoir : voix Google `fr-fr-podcaster-7` (`VOIX_CLARI`, essais_voix.py), choisie par le propriétaire parmi les plus
+  proches de Ninon ; ne pas en changer. `outils/lire_questions.py` fait
   `web/voix/lues/<empreinte du texte>.mp3` et `index.json` ; une question corrigée est à relire (relancer le script).
   Phonon sert aussi à Jarvis et ne traite qu'une demande à la fois : lancer une copie (`PHONON_URL`).
 - Serveur : `LUES` (vide : la case n'est pas montrée), `LISIBLES`, `_lue` (figé au début de la question), `_t_question` : la question
   reste seule le temps de la voix + `APRES_LUE`, puis le chrono part. Le Menteur : lue pendant que l'on écrit. Le Hold-up : pas lu.
 - Générique : `plan_regie()` et `majRegie` (ecran.html) ; décor et personnage : `P.regie` (plateau.js), construit seulement si besoin.
-  `regie.coupe` s'arrête au milieu d'un mot exprès. Pendant une lecture, sa tête (`#teteClari`) remplace celle de Jean-Mi.
+  Six sketchs : la variante n des cinq clés `regie.*` va ensemble (`N_REGIE`, `regies`, localStorage `quiz_regie` : pas deux fois le
+  même tant qu'il en reste). `regie.coupe` s'arrête au milieu d'un mot, ou change de voix (`REGIE_DEFORME`), exprès : monté à la main,
+  ne pas la régénérer telle quelle. Écran final : `adieu()` (`adieu.merci` puis `adieu.clari`, mêmes numéros). Pendant une lecture, sa tête (`#teteClari`) remplace celle de Jean-Mi.
 - Présentation des candidats (même jour) : une tête par seconde (`T_TETE`) et une ou deux blagues sur tout le monde, jamais sur une
   personne ; plus de 8 joueurs : aucune présentation. Test : `outils/test_questions_lues.py`.
 

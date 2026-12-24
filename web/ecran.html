@@ -555,7 +555,7 @@ async function garderMemoire() {
 function montrerErreur(m) { erreur.textContent = m; erreur.style.display = 'block'; clearTimeout(montrerErreur.t); montrerErreur.t = setTimeout(() => erreur.style.display = 'none', 3000); }
 function parler(texte, qui) {
   if (texte === derniereReplique) return;
-  derniereReplique = texte; dit.textContent = texte;
+  derniereReplique = texte; dit.textContent = (texte || '').replace(/Clari-Minette/g, 'Clari\u2011Minette');   // jamais coupé au trait d'union
   document.getElementById('quiParle').textContent = qui || 'Jean-Mi Paillettes';
   document.getElementById('bulle').style.visibility = texte ? 'visible' : 'hidden';
 }
