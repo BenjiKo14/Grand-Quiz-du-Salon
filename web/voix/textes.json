@@ -287,8 +287,8 @@
  "pesee.personne.1": "Personne n'a répondu ?! Je vais finir par jouer tout seul.",
  "scores.avantFinale.1": "Dernier classement avant la finale. Les points vont compter double : tout peut basculer !",
  "scores.fin.1": "Et voilà le classement final !",
- "final.1": "Et la victoire est là ! Félicitations ! Pour les autres… il reste la vaisselle. On remet ça ?",
- "final.2": "Quel triomphe ! Les perdants, la cuisine est par là. On rejoue ?",
+ "antenne.1": "Merci à tous d'avoir participé ! C'était le Grand Quiz du Salon, en direct de votre canapé. Ici Jean-Mi… je rends l'antenne !",
+ "antenne.2": "Voilà, c'est fini ! Bravo pour cette victoire, et merci à tous nos candidats. Les autres, on ne vous oubliera pas. Enfin, si. Ici Jean-Mi, à vous les studios !",
  "commentaire.1": "Oulah… celle-là, elle n'est pas facile.",
  "commentaire.2": "Moi, j'aurais répondu au pif. Mais moi, j'ai les réponses.",
  "commentaire.3": "Je vois de la fumée sortir des oreilles. C'est bon signe.",
@@ -638,5 +638,7 @@
  "coupe.fairplay.3": "La coupe pour la dernière place ! J'ai une poussière dans l'œil. Dans les deux yeux.",
  "paillettes.surprise.1": "Stop ! On arrête tout ! Surprise !",
  "paillettes.surprise.2": "Attendez, attendez… C'est quoi, cette alarme ? Oh non. Oh si !",
- "paillettes.surprise.3": "Personne ne bouge ! Enfin… si, justement."
+ "paillettes.surprise.3": "Personne ne bouge ! Enfin… si, justement.",
+ "antenne.3": "Merci d'avoir joué avec nous ! Prenez soin de vous, et de ma moumoute. C'était Jean-Mi, en direct du salon. À vous, les studios !",
+ "antenne.4": "Mesdames et messieurs, merci, merci, et encore merci ! Surtout à moi. Ici Jean-Mi, je rends l'antenne… et la veste, elle est louée !"
 }

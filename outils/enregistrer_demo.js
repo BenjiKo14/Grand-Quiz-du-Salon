@@ -23,7 +23,7 @@ const { chromium, devices } = require('playwright');
   let fin = 0, tours = 0;
   while (tours++ < 3000) {
     const e = await etat(), m = e.manche || {}, now = Date.now();
-    if (e.phase === 'final') { if (!fin) fin = now; if (now - fin > 9000) break; }
+    if (e.phase === 'final') { if (!fin) fin = now; if (now - fin > 32000) break; }
     for (let i = 0; i < joueurs.length; i++) {
       const k = [i, e.phase, m.numero, m.i_q, e.vote ? e.vote.numero : ''].join('-');
       if (!du[k]) du[k] = now + 2200 + Math.random() * (e.phase === 'ecrire' ? 7000 : 4500) + (i === 0 ? 1200 : 0);

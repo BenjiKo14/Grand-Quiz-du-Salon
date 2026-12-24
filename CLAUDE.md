@@ -263,7 +263,7 @@ Réglage `lecture`, DÉCOCHÉ par défaut (accueil et menu ⚙, retenu en ligne 
 - Générique : `plan_regie()` et `majRegie` (ecran.html) ; décor et personnage : `P.regie` (plateau.js), construit seulement si besoin.
   Six sketchs : la variante n des cinq clés `regie.*` va ensemble (`N_REGIE`, `regies`, localStorage `quiz_regie` : pas deux fois le
   même tant qu'il en reste). `regie.coupe` s'arrête au milieu d'un mot, ou change de voix (`REGIE_DEFORME`), exprès : monté à la main,
-  ne pas la régénérer telle quelle. Écran final : `adieu()` (`adieu.merci` puis `adieu.clari`, mêmes numéros). Pendant une lecture, sa tête (`#teteClari`) remplace celle de Jean-Mi.
+  ne pas la régénérer telle quelle. Écran final : `adieu()` : dès la fin des prix spéciaux, `adieu.merci` puis `adieu.clari` (mêmes numéros, seulement si questions lues), puis `antenne` : il remercie tout le monde et rend l'antenne (demande du propriétaire, 25 décembre). Pendant une lecture, sa tête (`#teteClari`) remplace celle de Jean-Mi.
 - Présentation des candidats (même jour) : une tête par seconde (`T_TETE`) et une ou deux blagues sur tout le monde, jamais sur une
   personne ; plus de 8 joueurs : aucune présentation. Test : `outils/test_questions_lues.py`.
 

@@ -16,6 +16,7 @@ function partie(avatars, nPauses, parleJusqua) {   // joue un accueil de 3 minut
     requestAnimationFrame: f => attente.push([h.t + 30, f]), setTimeout: (f, d) => attente.push([h.t + d, f]), setInterval: f => { c.tic = f; },
     P: { boucheDe: () => ({ x: 0.5, y: 0.5, k: 0.1 }), crier: (id, d) => cris.push({ id, t: h.t, d, phase: phase.nom, n: phase.n }) },
     Son: { actif: true, parle: () => h.t < phase.t0 + parleJusqua, silence: () => 9, jouer: () => 1.5 },
+    maintenant: () => h.t, finAntenne: 0,
     dire: r => dits.push({ r, t: h.t, phase: phase.nom, n: phase.n }),
   };
   vm.createContext(c); vm.runInContext(code, c);

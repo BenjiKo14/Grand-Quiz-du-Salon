@@ -308,7 +308,7 @@ STYLES_JEU = [
     ('theme', 'Teasing, mischievous, enjoying the suspense'),
     ('scores.fin', 'Jubilant, triumphant announcement'),
     ('scores', 'Sports commentator recapping the ranking, lively and teasing'),
-    ('final', 'Jubilant, shouting over the crowd, then mischievous teasing of the losers'),
+    ('antenne', 'Signing off at the very end of the live show: warm, grateful, grand and emotional, then a cheeky wink, big finish on the last words'),
     ('lobby', 'Warm, welcoming, cheeky, greeting guests as they arrive'),
     ('panne', 'Embarrassed, apologetic, quiet'),
 ]

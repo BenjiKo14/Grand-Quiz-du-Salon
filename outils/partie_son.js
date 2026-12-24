@@ -51,7 +51,7 @@ const fs = require('fs'), path = require('path');
       vues[vue] = 1; fs.mkdirSync(process.env.IMAGES, { recursive: true });
       await tv.screenshot({ path: path.join(process.env.IMAGES, vue + '.jpg'), type: 'jpeg', quality: 70 });
     }
-    if (e.phase === 'final') { fin = fin || now; if (now - fin > 12000) break; }
+    if (e.phase === 'final') { fin = fin || now; if (now - fin > 32000) break; }
     for (let i = 0; i < tels.length; i++) {
       if (!['vote', 'theme', 'ecrire', 'question', 'pause'].includes(e.phase) || (e.phase === 'vote' && process.env.SANS_VOTE)) continue;   // SANS_VOTE : égalité garantie
       const k = i + '>' + ecran;

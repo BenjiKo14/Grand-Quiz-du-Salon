@@ -82,7 +82,7 @@ const REPLIQUES = {
     'Alors ? C\'est qui, la star ?',
     'Mauvais bouton ! Enfin… bon bouton.',
     'On ne dit pas ça à l\'antenne.'],
-  // L'écran final : Jean-Mi la remercie, elle répond (mêmes numéros).
+  // Début de l'écran final : Jean-Mi la remercie, elle répond (mêmes numéros), puis il rend l'antenne (`antenne`).
   'adieu.merci': ['Et un immense merci à Clari-Minette, en régie, qui a lu toutes les questions sans jamais se plaindre !',
     'Merci à Clari-Minette, qui nous a accompagnés pendant toute l\'émission ! Une voix en or.',
     'On applaudit bien fort Clari-Minette, sans qui cette émission serait restée muette !',
@@ -277,7 +277,11 @@ const REPLIQUES = {
     'Voici le classement ! Les places peuvent encore changer, alors gardez le sourire, et les chips à portée de main.', 'Regardons ça de près. Un classement, ça se lit avec le coeur. Et surtout avec beaucoup de mauvaise foi !', 'Souvenez-vous : plus on avance dans l\'émission, plus les manches rapportent de points. Donc rien n\'est joué, tout peut encore basculer !', 'Voilà les comptes ! Certains sont aux anges, d\'autres font semblant de ne pas regarder. J\'adore cette ambiance.'],
   'scores.avantFinale': ['Dernier classement avant la finale. Les points vont compter double : tout peut basculer !'],
   'scores.fin': ['Et voilà le classement final !'],
-  'final': ['Et la victoire est là ! Félicitations ! Pour les autres… il reste la vaisselle. On remet ça ?', 'Quel triomphe ! Les perdants, la cuisine est par là. On rejoue ?'],
+// Les derniers mots de l'émission : Jean-Mi remercie tout le monde et rend l'antenne (après l'au revoir de Clari-Minette).
+  'antenne': ['Merci à tous d\'avoir participé ! C\'était le Grand Quiz du Salon, en direct de votre canapé. Ici Jean-Mi… je rends l\'antenne !',
+    'Voilà, c\'est fini ! Bravo pour cette victoire, et merci à tous nos candidats. Les autres, on ne vous oubliera pas. Enfin, si. Ici Jean-Mi, à vous les studios !',
+    'Merci d\'avoir joué avec nous ! Prenez soin de vous, et de ma moumoute. C\'était Jean-Mi, en direct du salon. À vous, les studios !',
+    'Mesdames et messieurs, merci, merci, et encore merci ! Surtout à moi. Ici Jean-Mi, je rends l\'antenne… et la veste, elle est louée !'],
   // ── commentaires pour meubler pendant que les joueurs réfléchissent ──
   // Ils ne lisent pas la question et n'affirment rien sur l'état du jeu : ils sont valables à tout moment.
   'commentaire': ['Oulah… celle-là, elle n\'est pas facile.', 'Moi, j\'aurais répondu au pif. Mais moi, j\'ai les réponses.', 'Je vois de la fumée sortir des oreilles. C\'est bon signe.',
