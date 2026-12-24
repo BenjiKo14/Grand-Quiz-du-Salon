@@ -784,7 +784,7 @@ window.Plateau = (function () {
     if (!P.ok) return;
     const sig = liste.map(j => j.id + ':' + j.avatar + j.couleur + (j.tribune ? 't' : '')).join('|');
     if (sig !== signature) {
-      signature = sig;
+      signature = sig; rangerGag();
       majTribune(liste.filter(j => j.tribune));
       liste = liste.filter(j => !j.tribune);
       Object.values(candidats).forEach(c => scene.remove(c.g));
@@ -966,12 +966,12 @@ window.Plateau = (function () {
   }
 
   function placerPodium() {
-    PD.rangs = {};
+    PD.rangs = {}; let nbScene = 0;
     const rang = Object.keys(candidats).filter(id => PD.ids.some(i => String(i) === id)), m = rang.length;   // le rang d'attente
     PD.ids.forEach((id, k) => {
       const c = candidats[id]; if (!c) return;
-      PD.rangs[id] = k + 1;
-      const marche = k < 3, x = marche ? POD.x + POD.DX[k] : POD.x + 3.15 + (k - 3) * 1.25, z = marche ? POD.z : POD.z + 0.3;
+      PD.rangs[id] = ++nbScene;                          // la dernière place d'une soirée (12e…) se met à la suite des 6 premières
+      const marche = k < 3, x = marche ? POD.x + POD.DX[k] : POD.x + 3.15 + (nbScene - 4) * 1.25, z = marche ? POD.z : POD.z + 0.3;
       c.fin = { x, z, h: marche ? POD.H[k] : 0, marche }; delete c.mv;
       c.pod.visible = false; installer(c);
       c.hPod = 0; c.g.rotation.set(0, 0, 0);
@@ -1011,7 +1011,7 @@ window.Plateau = (function () {
         delete c.hPod; delete c.mv; c.guy.rotation.y = 0; c.pod.visible = true; c.jambes.visible = c.plaque.visible = false;
         c.g.position.set(c.siege[0], 0, c.siege[1]); c.g.lookAt(2.5, 0, 16);
       });
-      PD = null; avant = null; Object.values(candidats).forEach(installer); rangerTableau(); recadrer();
+      rangerGag(); PD = null; avant = null; Object.values(candidats).forEach(installer); rangerTableau(); recadrer();
     }
     if (!sig) { fete = null; return; }
     if (!podG) construirePodium();
@@ -1055,10 +1055,10 @@ window.Plateau = (function () {
     return true;
   };
 
-  P.coupe = function (id, retard, lancer) {   // retard (s) : la séquence démarre un peu plus tard (calée sur la voix)
+  P.coupe = function (id, retard, lancer, gag) {   // retard (s) : la séquence démarre un peu plus tard (calée sur la voix)
     if (!P.ok || !PD || PD.coupe || !candidats[id]) return;
     // lancer : le gagnant tient le tableau et le jette avant de prendre la coupe (voir animerTableau)
-    PD.coupe = { id, t0: performance.now() / 1000 + (retard || 0), dep: [host.position.x, host.position.z], lance: false, lancer: lancer || null };
+    PD.coupe = { id, t0: performance.now() / 1000 + (retard || 0), dep: [host.position.x, host.position.z], lance: false, lancer: lancer || null, gag: gag || null };
   };
 
   // Place du présentateur pendant le podium. Rend { marche, rot, porte (-1 ou 0..1 : il tend la coupe), haut }.
@@ -1100,15 +1100,16 @@ window.Plateau = (function () {
       if (m.g.parent !== c.guy) c.guy.add(m.g);
       const e = (reel - m.t0) / 0.7, f = ease(e), s = e < 1 ? 0.5 + 0.5 * f + Math.sin(Math.max(0, e) * Math.PI) * 0.3 : 1;
       m.g.position.y = (1 - f) * 0.95 + 1.3 * (1 - s) + (c.assis ? 0.3 : 0); m.g.position.z = c.assis ? -0.06 : 0; m.g.scale.setScalar(s);
+      if (c.couche) m.g.position.set(0, -0.5, 0.12);      // à quatre pattes : elle pend à son cou, plus bas
     });
     const q = PD.coupe, c = q && candidats[q.id]; if (!c || reel < q.t0) return;
     const tc = reel - q.t0, a = ease((tc - 2.2) / 0.5), b = ease((tc - 3.0) / 0.5);
+    if (q.gag && tc >= T_GAG) return animerGag(q, c, tc - T_GAG, t);   // le Chat la jette, le Chien l'offre
     // Le candidat tend le bras, reçoit la coupe, puis la brandit (ses bras : priorité sur le salut et les sauts).
     const th = 0.35 + a * 1.1 + b * 1.4 + (b >= 1 ? Math.sin(t * 5) * 0.07 : 0);
     c.bras[1].rotation.set(0, 0, th); droit(c.bras[1]);
     if (b > 0) { c.bras[0].rotation.z = -0.35 - b * (2.2 + Math.sin(t * 9) * 0.25); droit(c.bras[0]); }
-    const main = c.animal ? vTmp.set(0.5 + 0.3 * Math.sin(th), 1.6 - 0.3 * Math.cos(th), 0.17) : c.assis ? vTmp.set(0.4 + 0.33 * Math.sin(th), 1.47 - 0.33 * Math.cos(th), 0.05) : vTmp.set(0.42 + 0.52 * Math.sin(th), 1.4 - 0.52 * Math.cos(th), 0.05);
-    const S = 1.2;
+    const main = mainCoupe(c, th, vTmp), S = S_COUPE;
     if (tc < 3.0) {
       if (coupeG.parent !== scene) scene.add(coupeG);
       const dep = mainHote(vTmp2); dep.y += 0.14;
@@ -1123,11 +1124,123 @@ window.Plateau = (function () {
       if (!q.lance) { q.lance = true; P.confettis(c.g.position.x, c.g.position.y + 3.6, c.g.position.z - 0.75); c.saute = Math.max(c.saute, temps + 1.5); }
     }
     if (tc >= 3.5) {
-      if (couronneG.parent !== c.hd) c.hd.add(couronneG);
-      const e = ease((tc - 3.5) / 0.6), haut = SOMMET[c.av] || 0.29;
-      couronneG.position.set(0, haut + (1 - e) * 0.7, 0); couronneG.rotation.set(0, (1 - e) * 7, 0.12 * e);
-      couronneG.scale.setScalar((c.av === 5 ? 0.85 : 1) * (0.3 + 0.7 * e + Math.sin(e * Math.PI) * 0.25));
+      couronner(c, ease((tc - 3.5) / 0.6));
     }
+  }
+  function couronner(c, e) {
+    if (couronneG.parent !== c.hd) c.hd.add(couronneG);
+    couronneG.position.set(0, (SOMMET[c.av] || 0.29) + (1 - e) * 0.7, 0); couronneG.rotation.set(0, (1 - e) * 7, 0.12 * e);
+    couronneG.scale.setScalar((c.av === 5 ? 0.85 : 1) * (0.3 + 0.7 * e + Math.sin(e * Math.PI) * 0.25));
+  }
+  // Où est la coupe dans la main d'un candidat dont le bras droit est levé de th (repère c.guy).
+  const S_COUPE = 1.2;
+  const mainCoupe = (c, th, v) => c.animal ? v.set(0.5 + 0.3 * Math.sin(th), 1.6 - 0.3 * Math.cos(th), 0.17) : c.assis ? v.set(0.4 + 0.33 * Math.sin(th), 1.47 - 0.33 * Math.cos(th), 0.05) : v.set(0.42 + 0.52 * Math.sin(th), 1.4 - 0.52 * Math.cos(th), 0.05);
+
+  // ───────── ce que le Chat et le Chien font de la coupe (demande du propriétaire) ─────────
+  // P.coupe(id, retard, lancer, gag), gag = etat.prix.gag :
+  //   {genre: 'jette', issue: 'public'|'candidat'|'jeanmi', cible}   le Chat regarde la coupe, détourne la tête et la jette ; elle
+  //                       tombe dans le public, sur un candidat (K.-O. comme avec le tableau) ou sur la moumoute. Il se lèche la patte.
+  //   {genre: 'fairplay', cible}   le Chien saute de sa niche, porte la coupe dans sa gueule à la dernière place, puis retourne chez lui.
+  // P.surGag(quoi) : 'geste' (il la jette, il l'offre), puis 'fin' (elle est tombée, elle est donnée) : bruits et réplique (ecran.html).
+  // P.tempsGag() : secondes entre le début de P.coupe et 'fin'. Tout se déduit de l'heure : un plateau refait en route s'y retrouve.
+  const T_GAG = 4.6, T_JETTE = 1.7, T_VOL_COUPE = 1.1;
+  P.surGag = null;
+  const dire1 = (G, quoi, tard) => { if (G.dit[quoi]) return; G.dit[quoi] = true; if (!tard && P.surGag) P.surGag(quoi); };
+  function trajetChien(q) {   // [x, z] : sa niche, le sol devant le podium, près de la dernière place ; et les heures de chaque moment
+    const c = candidats[q.id], d = candidats[q.gag.cible], f = c.fin, g = d && d.fin || { x: POD.x + 3.5, z: POD.z, h: 0 }, s = g.x < f.x ? -1 : 1;
+    const A = [f.x, f.z], B = [f.x + s * 0.7, POD.z + 1.85], C = [g.x - s * 0.95, g.z + (g.marche ? 1.25 : 0.85)], cours = 0.35 + Math.hypot(C[0] - B[0], C[1] - B[1]) * 0.16;
+    const t1 = 0.55, t2 = t1 + 0.7, t3 = t2 + cours, t4 = t3 + 0.6, t5 = t4 + 1.7, t6 = t5 + cours, t7 = t6 + 0.7;
+    return { A, B, C, s, haut: f.h + 1.24, t1, t2, t3, t4, t5, t6, t7 };
+  }
+  P.tempsGag = () => { const q = PD && PD.coupe; return !q || !q.gag || !candidats[q.id] || !candidats[q.id].fin ? 0 : T_GAG + (q.gag.genre === 'jette' ? T_JETTE + T_VOL_COUPE : trajetChien(q).t4); };
+  function tenir(c, th, t) {   // il brandit la coupe de la main droite
+    c.bras[1].rotation.set(0, 0, th); droit(c.bras[1]);
+    if (coupeG.parent !== c.guy) c.guy.add(coupeG);
+    mainCoupe(c, th, coupeG.position); coupeG.rotation.set(0, 0, -0.28); coupeG.scale.setScalar(S_COUPE);
+  }
+  function animerGag(q, c, tg, t) {
+    const G = q.G || (q.G = { dit: {}, tard: tg > 6 });
+    if (couronneG.parent !== c.hd) couronner(c, 1);
+    if (q.gag.genre === 'jette') gagChat(q, G, c, tg, t); else gagChien(q, G, c, tg, t);
+  }
+  function gagChat(q, G, c, tg, t) {
+    const r = c.hd.rotation, v = c.hd.userData.peau.material.uniforms.visage.value;
+    if (tg < T_JETTE && !G.de) {                          // il la baisse, la regarde… bof… et l'envoie promener sans même regarder
+      const bas = ease(tg / 0.5), elan = ease((tg - (T_JETTE - 0.45)) / 0.3), jet = ease((tg - (T_JETTE - 0.15)) / 0.15);
+      tenir(c, 2.85 - bas * 0.95 - elan * 0.5 + jet * 1.5, t); c.bras[0].rotation.set(-0.1, 0, -0.04);
+      const bof = ease((tg - 0.85) / 0.35); r.x = -0.05 - 0.22 * bof; r.y = 0.6 * bas * (1 - bof) - 0.75 * bof; v.x = 0.35 + 0.5 * bof; v.y = 0; c.joie = 0;
+      return;
+    }
+    if (!G.de) {
+      dire1(G, 'geste', G.tard); c.guy.updateWorldMatrix(true, false); G.de = c.guy.localToWorld(mainCoupe(c, 2.9, new THREE.Vector3()));
+      if (coupeG.parent !== scene) scene.add(coupeG); opacite(coupeG, 1); G.cam = camera.position.clone();
+    }
+    if (tg < T_JETTE + 5) { c.joie = 0; c.saute = 0; c.leche = temps + 0.3; }                                          // … et il se lèche la patte
+    const cible = q.gag.issue === 'candidat' && candidats[q.gag.cible], e = (tg - T_JETTE) / T_VOL_COUPE, but = vTmp2;
+    if (q.gag.issue === 'jeanmi') { host.updateMatrixWorld(true); hostParts.head.getWorldPosition(but); but.y += 0.45; }
+    else if (cible) { cible.hd.updateWorldMatrix(true, false); cible.hd.getWorldPosition(but); but.y += 0.35; }
+    else but.set(G.cam.x + 1.1, G.cam.y - 1.9, G.cam.z + 0.4);                                                        // dans le public : vers nous, puis sous la caméra
+    if (!G.chute) {
+      if (e < 1) {
+        coupeG.position.lerpVectors(G.de, but, e); coupeG.position.y += Math.sin(e * Math.PI) * (q.gag.issue === 'public' ? 1.5 : 2.2);
+        coupeG.rotation.set(e * 5, e * 2, -0.28 - e * 11); coupeG.scale.setScalar(S_COUPE); return;
+      }
+      G.chute = but.clone(); G.tp = G.tard ? reel - 9 : reel;
+      if (cible) CAD.bonk = { id: String(q.gag.cible), t0: G.tp };
+      if (q.gag.issue === 'jeanmi') CAD.moum = { t0: G.tp };
+      dire1(G, 'fin', G.tard);
+    }
+    if (q.gag.issue === 'public') { coupeG.visible = false; return; }
+    const f = Math.min(1, (reel - G.tp) / 0.7);           // elle rebondit et finit couchée par terre, à côté
+    coupeG.position.set(G.chute.x + 0.75 * f, 0.36 + (G.chute.y - 0.36) * (1 - f) + Math.sin(f * Math.PI) * 0.6, G.chute.z + 0.6 * f);
+    coupeG.rotation.set(0, 0.5 * f, -0.28 - Math.PI * 3.5 - (Math.PI / 2 - 0.28 - Math.PI * 0.5) * f); coupeG.scale.setScalar(S_COUPE);
+  }
+  // Le Chien quitte sa niche (elle reste où elle est, avec sa plaque) : son corps à quatre pattes prend le relais, puis il se rassoit.
+  function quitterNiche(c, G) {
+    c.guy.position.y = 0; c.guy.rotation.set(0, 0, 0); c.guy.scale.set(1, 1, 1); c.g.updateMatrixWorld(true);
+    G.decor = [c.jambes, c.plaque]; G.decor.forEach(o => scene.attach(o)); quatreDe(c); coucher(c, true); G.c = c;
+  }
+  function rentrer(G) {
+    const c = G.c; if (!G.decor || !c) return;
+    c.guy.add(c.jambes); c.g.add(c.plaque); G.decor.forEach(o => { o.position.set(0, 0, 0); o.rotation.set(0, 0, 0); o.scale.set(1, 1, 1); }); G.decor = null;
+    coucher(c, false); c.guy.rotation.set(0, 0, 0); if (c.fin) poser(c, c.fin.x, c.fin.z, c.fin.h, c.fin.marche);
+  }
+  // Plateau refait ou podium rangé pendant (ou après) la scène.
+  function rangerGag() {
+    const q = PD && PD.coupe; if (coupeG) coupeG.visible = true; if (!q || !q.G) return;
+    rentrer(q.G); q.G = null;
+  }
+  function gagChien(q, G, c, tg, t) {
+    const D = G.D || (G.D = trajetChien(q)), d = candidats[q.gag.cible], ici = (x, y, z, cap) => { c.g.position.set(x, y, z + 0.75); c.guy.rotation.y = cap; };
+    const entre = (a, b, e) => [a[0] + (b[0] - a[0]) * e, a[1] + (b[1] - a[1]) * e], cap = (a, b) => Math.atan2(b[0] - a[0], b[1] - a[1]);
+    if (tg < D.t1) { tenir(c, 2.85 - ease(tg / D.t1) * 1.5, t); c.hd.rotation.y = D.s * 0.6 * ease(tg / 0.3); return; }     // il repère la dernière place
+    if (tg < D.t7) {
+      if (!G.decor) quitterNiche(c, G);
+      c.saute = 0; c.guy.position.y = 0; c.guy.rotation.z = 0; c.guy.scale.set(1, 1, 1); c.hd.rotation.set(-0.12, 0, 0);
+      const trot = Math.sin(t * 17), bond = (a, b, y0, y1, e, k) => { const p = entre(a, b, e); ici(p[0], y0 + (y1 - y0) * ease(e) + Math.sin(e * Math.PI) * 0.7, p[1], k); animerPattes(c, 0.9, 1); };
+      const court = (a, b, e) => { const p = entre(a, b, e); ici(p[0], Math.abs(trot) * 0.1, p[1], cap(a, b)); animerPattes(c, trot, 1); };
+      if (tg < D.t2) bond(D.A, D.B, D.haut, 0, (tg - D.t1) / (D.t2 - D.t1), D.s * 0.5);                                       // hop, par terre
+      else if (tg < D.t3) court(D.B, D.C, (tg - D.t2) / (D.t3 - D.t2));
+      else if (tg < D.t4 + 0.2) { ici(D.C[0], 0, D.C[1], D.s * 1.75); animerPattes(c, 0, 1); c.hd.rotation.x = -0.35; }        // il la tend
+      else if (tg < D.t5) { ici(D.C[0], Math.abs(Math.sin(t * 9)) * 0.28, D.C[1], D.s * 0.7); animerPattes(c, Math.sin(t * 9), 0.6); }   // tout content
+      else if (tg < D.t6) court(D.C, D.B, (tg - D.t5) / (D.t6 - D.t5));
+      else bond(D.B, D.A, 0, D.haut, (tg - D.t6) / (D.t7 - D.t6), 0);
+    } else if (G.decor) rentrer(G);
+    if (tg < D.t3) {                                      // la coupe dans la gueule, couchée
+      if (coupeG.parent !== c.hd) c.hd.add(coupeG);
+      coupeG.position.set(0.22, -0.2, 0.44); coupeG.rotation.set(0, 0, DEMI); coupeG.scale.setScalar(0.95); return;
+    }
+    dire1(G, 'geste', G.tard);
+    if (!d) { coupeG.visible = false; return dire1(G, 'fin', G.tard); }
+    const e = ease((tg - D.t3) / (D.t4 - D.t3)), th = 1.2 + 1.65 * e + (e >= 1 ? Math.sin(t * 5) * 0.07 : 0);
+    if (e < 1) {                                          // de la gueule du Chien à la main de la dernière place
+      if (!G.de) { c.hd.updateWorldMatrix(true, false); G.de = c.hd.localToWorld(new THREE.Vector3(0, -0.2, 0.5)); if (coupeG.parent !== scene) scene.attach(coupeG); }
+      d.bras[1].rotation.set(0, 0, th); droit(d.bras[1]); d.guy.updateWorldMatrix(true, false);
+      coupeG.position.lerpVectors(G.de, d.guy.localToWorld(mainCoupe(d, th, vTmp)), e); coupeG.position.y += Math.sin(e * Math.PI) * 0.35;
+      coupeG.rotation.set(0, 0, DEMI * (1 - e) - 0.28 * e); coupeG.scale.setScalar(0.95 + (S_COUPE - 0.95) * e); return;
+    }
+    if (!G.dit.fin) { if (!G.tard) { P.confettis(d.g.position.x, d.g.position.y + 3.4, d.g.position.z - 0.75); d.saute = temps + 3; } dire1(G, 'fin', G.tard); }
+    tenir(d, th, t);
   }
 
   // ───────── la course (Un, deux, trois… Paillettes !) ─────────
@@ -1168,7 +1281,7 @@ window.Plateau = (function () {
     if (!c.pieds) {
       const hote = petit ? c.g : c.guy; c.pieds = [];
       if (c.assis) {                                      // le Bébé rampe, le Chat et le Chien trottent : un corps à quatre pattes prend la place du corps assis
-        c.quatre = quatrePattes(c.assis, c.col, petit ? matTrib : x => toon(x, { brille: 0.12 }), hote); if (petit) c.quatre.g.scale.setScalar(0.694); c.pieds.push(c.quatre.g);
+        c.pieds.push(quatreDe(c).g);
       }
       else [-1, 1].forEach(s => {
         const l = new THREE.Group(); l.position.set(s * (petit ? 0.12 : 0.17), petit ? 0.1 : 0.42, 0); hote.add(l);
@@ -1179,9 +1292,15 @@ window.Plateau = (function () {
     }
     c.pieds.forEach(x => { x.visible = true; }); coucher(c, true);
   }
+  function quatreDe(c) {
+    if (c.quatre) return c.quatre;
+    const petit = !c.guy; c.quatre = quatrePattes(c.assis, c.col, petit ? matTrib : x => toon(x, { brille: 0.12 }), petit ? c.g : c.guy);
+    if (petit) c.quatre.g.scale.setScalar(0.694); return c.quatre;
+  }
   // Le corps assis s'efface derrière le corps à quatre pattes (et l'inverse) ; la tête descend à sa place.
   function coucher(c, oui) {
     if (!c.quatre) return;
+    c.couche = oui; c.quatre.g.visible = oui;
     const h = c.hd || c.tete4, t = c.quatre.tete, e = c.hd ? 1 : 0.694;
     (c.hd ? [c.tronc, ...c.bras, ...c.jambettes] : [c.corps4]).forEach(x => { x.visible = !oui; });
     if (oui) h.position.set(0, t[0] * e, t[1] * e); else h.position.set(0, c.hd ? 1.85 : 0.98, 0);
@@ -1578,7 +1697,7 @@ window.Plateau = (function () {
     } else if (fete) { rz = Math.sin(t * 3.4 + ph) * 0.07; }
     if (debout && !saute) y = 0; else if (!saute) y = Math.abs(Math.sin(t * 2 + ph)) * 0.02;
     c.guy.position.y = y; c.guy.rotation.z = rz; const sx = 1 / Math.sqrt(sy); c.guy.scale.set(sx, sy, sx);
-    if (c.quatre && CR) { animerPattes(c, Math.sin(t * 9), 0.5 * c.joie); c.biais = 0; }                                    // arrivé : il bondit à quatre pattes
+    if (c.couche) { animerPattes(c, Math.sin(t * 9), 0.5 * c.joie); c.biais = 0; }                                    // arrivé : il bondit à quatre pattes
     else if (c.assis) {                                    // assis : il s'écrase et se penche autour du pupitre, pas du sol ; ses jambes gigotent
       if (!debout) { c.guy.position.y += 1.24 * (1 - sy * Math.cos(rz)); c.guy.position.x = -0.2 + 1.24 * Math.sin(rz); }
       else c.guy.position.y *= 0.4;                       // la chaise haute sautille, pas plus
@@ -1602,7 +1721,7 @@ window.Plateau = (function () {
     if (c.assis) { const tape = Math.sin(t * 5.2 + ph) * (Math.sin(t * 0.7 + ph) > 0.35 ? 0.45 : 0.05); pose[0] = [-0.85 + tape, -0.22, -0.35]; pose[1] = [-0.85 + tape, 0.22, -0.35]; }   // par moments, il tape sur ses genoux
     if (c.animal) {
       pose[0] = [-0.1, -0.04, 0]; pose[1] = [-0.1, 0.04, 0];
-      const toilette = c.assis === 'chat' && calme > 0.9 && !(c.cri > t) && (t + ph * 5) % 17 < 3;                         // de temps en temps, il se lèche la patte
+      const toilette = c.assis === 'chat' && !(c.cri > t) && (c.leche > t || (calme > 0.9 && (t + ph * 5) % 17 < 3));                         // de temps en temps, il se lèche la patte
       if (toilette) { pose[1] = [-1.95 + Math.sin(t * 8) * 0.18, -0.35, -0.75]; c.hd.rotation.x = 0.22 + Math.sin(t * 8) * 0.07; c.hd.rotation.y = 0.2; v.x = Math.max(v.x, 0.8); }
     }
     const lev = Math.sin(t * 9.7 + ph) * 0.16;
@@ -1611,7 +1730,7 @@ window.Plateau = (function () {
     else if (salut || fete) { pose[1] = [0, 2.35 + Math.sin(t * 8.5 + ph) * 0.2, 0]; pose[1][3] = Math.sin(t * 8.5 + ph - 0.9) * 0.5; }   // l'avant-bras suit le bras avec du retard
     c.bras.forEach((b, i) => { const a = c.ang[i], p = pose[i]; a[0] += (p[0] - a[0]) * k; a[1] += (p[1] - a[1]) * k; a[2] += (p[2] - a[2]) * k; a[3] = (a[3] || 0) + ((p[3] || 0) - (a[3] || 0)) * k; b.rotation.set(a[0], 0, a[1]); b.userData.coude.rotation.set(a[2], pouce(a[1]), a[3]); });
     // son ombre
-    if (c.op > 0.5) { const p = c.g.position; if (!debout) { ombre(p.x, 0, p.z, 2.3, 1.9); } else ombre(p.x, c.mv ? 0 : c.hPod || 0, p.z - 0.75, 1.15 - y * 0.6, 0.95 - y * 0.5); }
+    if (c.op > 0.5) { const p = c.g.position; if (!debout) { ombre(p.x, 0, p.z, 2.3, 1.9); } else ombre(p.x, c.mv || (PD && c.couche) ? 0 : c.hPod || 0, p.z - 0.75, 1.15 - y * 0.6, 0.95 - y * 0.5); }
   }
   // La qualité se règle seule : on mesure le temps réel entre deux images et on baisse (ou remonte) la finesse du rendu 3D.
   // Le texte des questions n'est pas concerné : il est en HTML, toujours net.

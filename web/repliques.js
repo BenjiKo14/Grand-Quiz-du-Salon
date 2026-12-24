@@ -409,6 +409,14 @@ const REPLIQUES = {
   'cadeau.coulisse': ['Aïe ! Le cadre était d\'époque…', 'Et hop, par-dessus l\'épaule ! Quelqu\'un ramassera.', 'La gloire fait oublier les vieux amis. Adieu, petit tableau !'],
   'cadeau.candidat': ['Oh ! Dommage collatéral ! On applaudit le courage.', 'Aïe, en pleine tête ! Le pied du podium, c\'est dangereux.', 'Bonk ! Ça, c\'est une victoire qui fait mal… aux autres.'],
   'cadeau.jeanmi': ['Ma moumoute ! On ne touche pas à la moumoute !', 'Aïe ! Sur le présentateur ! Je porterai plainte… après la pub.'],
+  // Le Chat a gagné : il jette la coupe (dans le public, sur un candidat, sur Jean-Mi). Le Chien a gagné : il l'offre à la dernière place.
+  'coupe.public': ['Il l\'a… jetée ? Dans le public ! La plus belle coupe de la télé !', 'Et voilà. On lui offre la gloire, et le chat s\'en moque complètement.',
+    'Le public l\'a rattrapée ! Au moins, elle fait plaisir à quelqu\'un.'],
+  'coupe.candidat': ['Bonk ! La coupe en pleine tête ! Et le chat se lèche la patte, tranquille.', 'Aïe ! Ce chat ne l\'a pas fait exprès… Si. Il l\'a fait exprès.',
+    'Oh, le choc ! Arriver au bout du quiz… et prendre la coupe sur la tête !'],
+  'coupe.jeanmi': ['Aïe ! Je lui donne une coupe, et il ruine la mienne !', 'Ma moumoute ! Avec ma propre coupe ! Ce chat me déteste.'],
+  'coupe.fairplay': ['Oh… Il offre la coupe à la dernière place ! Ça, mesdames et messieurs, c\'est du fair-play !', 'Bien joué, bon jeu, sans rancune ! Le chien est vraiment le meilleur ami du candidat.',
+    'La coupe pour la dernière place ! J\'ai une poussière dans l\'œil. Dans les deux yeux.'],
   'prix.classement': ['Et voici le classement final !', 'Le classement final, avec tous les points. Bravo à tous !'],
 
   // ── prix spéciaux de fin de partie (trophee.<clé> : voir TROPHEES dans server.py) ──

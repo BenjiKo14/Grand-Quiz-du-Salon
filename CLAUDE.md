@@ -571,7 +571,12 @@ Demande du propriétaire : 3D et animations un peu meilleures, bouche de Jean-Mi
   comme le Bébé (`ASSIS`, `c.assis` = 'bebe' | 'chat' | 'chien', `c.animal`), foulard à la couleur du joueur, `museau()` à la place du nez et
   de la bouche, queue qui bouge, chat blasé (paupières à moitié baissées) qui se lèche la patte. Podium (`siegeHaut`) : arbre à chat,
   toit de la niche. Course « Paillettes » : le Bébé RAMPE, le Chat et le Chien trottent (`quatrePattes`, `coucher`), même en version simple
-  depuis la tribune. Jamais assommés par le tableau jeté.
+  depuis la tribune. Jamais assommés par le tableau jeté, et ils ne le reçoivent jamais, même derniers (`_apres_scores`).
+- **S'ils gagnent, la coupe finit autrement** (`_gag_coupe` → `etat.prix.gag`, `P.coupe(id, retard, lancer, gag)`, `animerGag` ;
+  répliques `coupe.<issue>`, durées `T_GAG_COUPE`). Le Chat s'en moque et la jette : public, candidat au pied du podium (K.-O.) ou
+  moumoute, avec les chances du tableau (`P_JETER`). Le Chien, fair-play, la porte dans sa gueule à la dernière place, qui la garde
+  jusqu'au bout ; en soirée, la dernière place est ajoutée à la scène pour la recevoir. `P.surGag('geste' | 'fin')` : sons et réplique.
+  Pour la voir tout de suite : `python server.py --essai podium-chat` (ou `podium-chien`), n'importe quels joueurs. Test : `outils/test_coupe.py`.
 - Cris du Bébé, du Chat et du Chien (`majMascottes`, ecran.html) : UN SEUL TOUR DE PAROLE POUR TOUS (« pas tout le monde en même temps, trop
   relou »). Au plus une intervention par pause, jamais à deux pauses de suite (2 à 3 par partie, qu'ils soient un ou trois), jamais le même
   deux fois de suite ; accueil et écran final : 45 s au moins entre deux. Jean-Mi réagit une fois sur deux (`bebe`, `chat`, `chien`, et
