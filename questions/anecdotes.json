@@ -1,0 +1,4420 @@
+[
+ {
+  "id": 1,
+  "questions": [
+   "En 1932, l'armée australienne a mené (et perdu) une « guerre » contre quel animal ?",
+   "En 1932, en Australie, l'armée a mené une « guerre » contre quel animal... et l'a perdue ?"
+  ],
+  "reponse": "Les émeus",
+  "jeanmi": "Mais comment une armée peut-elle perdre contre des oiseaux ?",
+  "clari": "Les soldats avaient deux mitrailleuses et dix mille cartouches. Les émeus se sont éparpillés, une mitrailleuse s'est enrayée, et l'armée est rentrée chez elle.",
+  "intro": null,
+  "sources": [
+   "https://en.wikipedia.org/wiki/Emu_War",
+   "https://www.scientificamerican.com/blog/running-ponies/the-great-emu-war-in-which-some-large-flightless-birds-unwittingly-foiled-the-australian-army/"
+  ]
+ },
+ {
+  "id": 2,
+  "questions": [
+   "Quel animal australien produit des crottes en forme de cubes ?",
+   "Quel animal produit des crottes en forme de cubes ?"
+  ],
+  "reponse": "Le wombat",
+  "jeanmi": "Des cubes ? Clari-Minette, il me faut une explication !",
+  "clari": "C'est son intestin qui les moule. Les chercheurs qui l'ont expliqué ont même reçu un prix Ig Nobel, celui des études les plus farfelues.",
+  "intro": null,
+  "sources": [
+   "https://www.utas.edu.au/news/2019/9/16/923-kudos-for-cracking-cubed-poo-code/",
+   "https://qbios.gatech.edu/node/312"
+  ]
+ },
+ {
+  "id": 3,
+  "questions": [
+   "Quel animal a le cou le plus long ?"
+  ],
+  "reponse": "La girafe",
+  "jeanmi": "",
+  "clari": "Et pour la petite anecdote… Ce cou immense ne compte que sept vertèbres. Exactement comme le nôtre !",
+  "intro": 0,
+  "sources": [
+   "https://www.snopes.com/fact-check/giraffes-neck-bones-humans/"
+  ]
+ },
+ {
+  "id": 4,
+  "questions": [
+   "D'où vient la couleur rose du flamant ?"
+  ],
+  "reponse": "De sa nourriture",
+  "jeanmi": "",
+  "clari": "Petite anecdote au passage… Le flamant rose naît gris. Il rosit peu à peu, grâce aux pigments des algues et des crevettes qu'il mange.",
+  "intro": 1,
+  "sources": [
+   "https://www.livescience.com/32968-why-are-flamingos-pink.html"
+  ]
+ },
+ {
+  "id": 5,
+  "questions": [
+   "Le manchot Nils Olav a été élevé à des grades militaires par la Garde du roi de Norvège. Où vit-il ?"
+  ],
+  "reponse": "Au zoo d'Édimbourg",
+  "jeanmi": "Un manchot gradé ? Mais d'où vient cette idée ?",
+  "clari": "D'une vieille amitié ! Le premier manchot royal du zoo était un cadeau d'une famille norvégienne, en 1913. En 1972, la Garde du roi en a adopté un, et il monte en grade.",
+  "intro": null,
+  "sources": [
+   "https://en.wikipedia.org/wiki/Nils_Olav",
+   "https://www.edinburghzoo.org.uk/news/sir-nils-olav-promoted-edinburgh-zoo"
+  ]
+ },
+ {
+  "id": 6,
+  "questions": [
+   "Quel animal marin possède trois cœurs ?"
+  ],
+  "reponse": "La pieuvre",
+  "jeanmi": "Trois cœurs ! Et il s'en sert vraiment ?",
+  "clari": "Oui, mais le plus gros peut s'arrêter un instant quand elle nage. C'est peut-être pour ça que la pieuvre préfère souvent marcher !",
+  "intro": null,
+  "sources": [
+   "https://www.livescience.com/how-many-hearts-does-an-octopus-have",
+   "https://scienceblog.com/t-octopus-three-hearts-jet-swimming-systemic-heart-stops/"
+  ]
+ },
+ {
+  "id": 7,
+  "questions": [
+   "Quel marsupial a des empreintes digitales presque impossibles à distinguer de celles des humains ?"
+  ],
+  "reponse": "Le koala",
+  "jeanmi": "",
+  "clari": "Allez, une petite anecdote ! Le koala dort jusqu'à vingt heures par jour. Ses feuilles d'eucalyptus nourrissent si peu qu'il économise tout.",
+  "intro": 2,
+  "sources": [
+   "https://www.nationalgeographic.com/animals/mammals/k/koala/",
+   "https://www.discoverwildlife.com/mammals/koala-bear"
+  ]
+ },
+ {
+  "id": 8,
+  "questions": [
+   "Pourquoi les loutres de mer se tiennent-elles parfois la patte pendant leur sommeil ?"
+  ],
+  "reponse": "Pour ne pas se séparer",
+  "jeanmi": "",
+  "clari": "Et pour briller en société… La loutre de mer a une poche de peau sous la patte. Elle y range sa nourriture, et parfois son caillou préféré pour casser les coquillages.",
+  "intro": 3,
+  "sources": [
+   "https://en.wikipedia.org/wiki/Tool_use_by_sea_otters",
+   "https://www.nps.gov/places/sea-otter.htm"
+  ]
+ },
+ {
+  "id": 9,
+  "questions": [
+   "Quel oiseau australien peut imiter le bruit d'une tronçonneuse ?"
+  ],
+  "reponse": "L'oiseau-lyre",
+  "jeanmi": "",
+  "clari": "Le saviez-vous ? Dans un documentaire célèbre, on entend aussi des oiseaux-lyres imiter un appareil photo et une alarme de voiture ! Le mâle, lui, chante surtout pour séduire.",
+  "intro": 4,
+  "sources": [
+   "https://theconversation.com/lyrebirds-mimicking-chainsaws-fact-or-lie-22529",
+   "https://www.sciencenews.org/article/lyrebird-mimic-entire-flock-deception-male-mating-call"
+  ]
+ },
+ {
+  "id": 10,
+  "questions": [
+   "Quel perroquet néo-zélandais, nocturne, ne sait pas voler ?"
+  ],
+  "reponse": "Le kakapo",
+  "jeanmi": "",
+  "clari": "Tiens, j'ai une anecdote là-dessus ! Pour appeler sa belle, le kakapo pousse un grondement si grave qu'on l'entend à plusieurs kilomètres.",
+  "intro": 5,
+  "sources": [
+   "https://teara.govt.nz/en/large-forest-birds/page-5?setlang=mi",
+   "https://www.doc.govt.nz/nature/native-animals/birds/birds-a-z/kakapo/behaviour/"
+  ]
+ },
+ {
+  "id": 11,
+  "questions": [
+   "Que cultivent les fourmis coupe-feuille avec les morceaux de feuilles qu'elles rapportent ?"
+  ],
+  "reponse": "Des champignons",
+  "jeanmi": "Des fourmis agricultrices ? Depuis longtemps ?",
+  "clari": "Leurs ancêtres s'y sont mis il y a une cinquantaine de millions d'années ! Quand l'homme a planté son premier champ, elles avaient déjà une sacrée avance.",
+  "intro": null,
+  "sources": [
+   "https://pubmed.ncbi.nlm.nih.gov/11409051/",
+   "https://www.smithsonianmag.com/science-nature/how-ant-became-worlds-best-fungus-farmers-180962871/"
+  ]
+ },
+ {
+  "id": 12,
+  "questions": [
+   "Quel goût les chats sont-ils incapables de percevoir ?"
+  ],
+  "reponse": "Le sucré",
+  "jeanmi": "",
+  "clari": "Jean-Mi, j'ai une petite anecdote ! C'est écrit dans ses gènes ! Celui qui sert à sentir le sucre ne fonctionne plus chez le chat. Et chez le lion et le tigre, c'est pareil !",
+  "intro": 6,
+  "sources": [
+   "https://en.wikipedia.org/wiki/Cat",
+   "https://www.npr.org/transcripts/4766556",
+   "https://www.scientificamerican.com/article/strange-but-true-cats-cannot-taste-sweets/"
+  ]
+ },
+ {
+  "id": 13,
+  "questions": [
+   "En hiver arctique, les yeux dorés du renne changent de couleur. Ils deviennent…"
+  ],
+  "reponse": "Bleus",
+  "jeanmi": "",
+  "clari": "Ah, celle-là, j'ai une anecdote ! Quand il devient bleu, le fond de l'œil laisse moins de lumière ressortir. Le renne en profite mieux, et il se repère dans la longue nuit polaire.",
+  "intro": 7,
+  "sources": [
+   "https://pubmed.ncbi.nlm.nih.gov/24174115/",
+   "https://www.sciencenews.org/blog/wild-things/reindeer-eyes-change-color-winter-darkness"
+  ]
+ },
+ {
+  "id": 14,
+  "questions": [
+   "Pour avaler leur repas, les grenouilles s'aident d'une partie du corps inattendue. Laquelle ?"
+  ],
+  "reponse": "Leurs yeux",
+  "jeanmi": "",
+  "clari": "Une anecdote pour la route… En avalant, la grenouille ferme les yeux et les enfonce dans sa tête. Ils poussent la nourriture vers la gorge !",
+  "intro": 8,
+  "sources": [
+   "https://www.floridamuseum.ufl.edu/science/a-hard-pillbug-to-swallow/",
+   "https://www.discovermagazine.com/frogs-use-their-eyes-to-push-food-down-while-swallowing-1818"
+  ]
+ },
+ {
+  "id": 15,
+  "questions": [
+   "En 1966, qui a retrouvé la Coupe du monde de football, volée en Angleterre ?"
+  ],
+  "reponse": "Un chien",
+  "jeanmi": "Et cette coupe, on la voit encore aujourd'hui ?",
+  "clari": "Hélas, non ! On l'a volée une deuxième fois, au Brésil, en 1983, et on ne l'a jamais retrouvée. Celle que l'on remet aujourd'hui est un autre trophée !",
+  "intro": null,
+  "sources": [
+   "https://en.wikipedia.org/wiki/FIFA_World_Cup_Trophy",
+   "https://inside.fifa.com/news/pickles-and-the-stolen-world-cup-2771152",
+   "https://www.mentalfloss.com/animals/dogs/dog-who-saved-world-cup-england"
+  ]
+ },
+ {
+  "id": 16,
+  "questions": [
+   "Au Japon, la petite gare de Kishi a nommé en 2007 un chef de gare très spécial. De quel animal s'agissait-il ?"
+  ],
+  "reponse": "Un chat",
+  "jeanmi": "Un chat chef de gare ? Et ça servait à quelque chose ?",
+  "clari": "À sauver la ligne ! Ce petit train de campagne manquait d'argent, et il risquait de fermer. Les touristes sont venus voir Tama et sa casquette, et le train roule toujours !",
+  "intro": null,
+  "sources": [
+   "https://en.wikipedia.org/wiki/Tama_(cat)",
+   "https://japantoday.com/category/national/nitama-officially-named-successor-to-departed-tama-stationmaster-cat"
+  ]
+ },
+ {
+  "id": 17,
+  "questions": [
+   "Au Royaume-Uni, le 10 Downing Street emploie officiellement un « Chief Mouser ». De quel animal s'agit-il ?"
+  ],
+  "reponse": "Un chat",
+  "jeanmi": "",
+  "clari": "Attendez, le plus beau, c'est la suite ! Le titre veut dire « souricier en chef » ! Il y avait déjà un chat auprès du gouvernement anglais sous le roi Henri VIII, il y a environ cinq cents ans.",
+  "intro": 9,
+  "sources": [
+   "https://en.wikipedia.org/wiki/Chief_Mouser_to_the_Cabinet_Office",
+   "https://www.khaleejtimes.com/world/europe/politicians-come-and-go-larry-the-cat-welcomes-7th-prime-minister-3",
+   "https://www.lbc.co.uk/article/larry-cat-six-prime-ministers-how-old-5HjdbwZ_2/"
+  ]
+ },
+ {
+  "id": 18,
+  "questions": [
+   "En 1926, on envoie au président américain Calvin Coolidge un animal à cuisiner. Il en fait son animal de compagnie. Lequel ?"
+  ],
+  "reponse": "Un raton laveur",
+  "jeanmi": "",
+  "clari": "À raconter au prochain repas de famille… C'était pour le repas de Thanksgiving, la grande fête américaine où l'on mange de la dinde. Le raton laveur y a échappé, et il s'est appelé Rebecca !",
+  "intro": 10,
+  "sources": [
+   "https://en.wikipedia.org/wiki/Rebecca_(raccoon)",
+   "https://whitehousehistory.org/raccoons-at-the-white-house"
+  ]
+ },
+ {
+  "id": 19,
+  "questions": [
+   "À l'université de Cambridge, Lord Byron n'avait pas le droit d'avoir un chien. Quel animal a-t-il pris à la place ?"
+  ],
+  "reponse": "Un ours",
+  "jeanmi": "Un ours à l'université ? Et personne n'a rien dit ?",
+  "clari": "Le règlement interdisait les chiens, pas les ours ! Et Byron disait même vouloir l'inscrire au concours des professeurs.",
+  "intro": null,
+  "sources": [
+   "https://www.cam.ac.uk/research/news/lord-byron-and-the-bears-beneath-cambridge",
+   "https://wordsworth.org.uk/blog/2015/04/21/bears-badgers-and-boatswain-lord-byron-and-his-animals/"
+  ]
+ },
+ {
+  "id": 20,
+  "questions": [
+   "Quel animal Charles X reçut-il en cadeau d'Égypte, qui marcha de Marseille à Paris en 1827 ?"
+  ],
+  "reponse": "Une girafe",
+  "jeanmi": "",
+  "clari": "Et maintenant, la minute anecdote ! À Paris, la girafe rendit tout le monde fou. Les dames se coiffaient même « à la girafe », avec un chignon très haut !",
+  "intro": 11,
+  "sources": [
+   "https://collections.vam.ac.uk/item/O287276/zarafa-the-giraffe-furnishing-fabric-unknown",
+   "https://en.wikipedia.org/wiki/Zarafa_(giraffe)"
+  ]
+ },
+ {
+  "id": 21,
+  "questions": [
+   "En 1783, quel animal accompagnait le mouton et le coq, premiers passagers d'une montgolfière ?"
+  ],
+  "reponse": "Un canard",
+  "jeanmi": "Et ils sont bien redescendus, ces trois-là ?",
+  "clari": "Oui, bien vivants, après huit minutes de vol ! Et Louis XVI les a traités en héros : il leur a offert une place dans sa ménagerie, à Versailles.",
+  "intro": null,
+  "sources": [
+   "https://en.chateauversailles.fr/discover/history/key-dates/first-hot-air-balloon-flight",
+   "https://thisisversaillesmadame.blogspot.com/2019/01/up-up-and-away-hot-air-balloons-at.html"
+  ]
+ },
+ {
+  "id": 22,
+  "questions": [
+   "Quel est l'animal terrestre le plus haut du monde ?"
+  ],
+  "reponse": "La girafe",
+  "jeanmi": "",
+  "clari": "Et pour la petite anecdote… Dans la nature, la girafe dort très peu, parfois une demi-heure par jour seulement. Et elle se repose le plus souvent debout !",
+  "intro": 0,
+  "sources": [
+   "https://savegiraffesnow.org/how-long-do-giraffes-sleep/",
+   "https://pubmed.ncbi.nlm.nih.gov/8795798/"
+  ]
+ },
+ {
+  "id": 23,
+  "questions": [
+   "Quel est le plus grand animal connu vivant aujourd'hui sur Terre ?"
+  ],
+  "reponse": "La baleine bleue",
+  "jeanmi": "",
+  "clari": "Petite anecdote au passage… Le cœur d'une baleine bleue peut peser près de 180 kilos. C'est plus lourd que deux adultes !",
+  "intro": 1,
+  "sources": [
+   "https://rom.on.ca/en/node/16897",
+   "https://www.guinnessworldrecords.com/world-records/largest-heart"
+  ]
+ },
+ {
+  "id": 24,
+  "questions": [
+   "Quel oiseau détient la plus grande envergure ?"
+  ],
+  "reponse": "L'albatros hurleur",
+  "jeanmi": "",
+  "clari": "Allez, une petite anecdote ! L'albatros peut planer des heures presque sans battre des ailes. Il se laisse porter par le vent.",
+  "intro": 2,
+  "sources": [
+   "https://www.audubon.org/magazine/these-masters-of-sky-can-fly-hours-or-days-while-barely-flapping",
+   "https://www.nationalgeographic.com/animals/article/how-giant-birds-can-fly-nearly-10-000-miles-in-one-go"
+  ]
+ },
+ {
+  "id": 25,
+  "questions": [
+   "L'un des plus grands êtres vivants connus couvre environ 9 km² dans l'Oregon. De quoi s'agit-il ?"
+  ],
+  "reponse": "Un champignon",
+  "jeanmi": "",
+  "clari": "Et pour briller en société… On estime que ce champignon a plus de deux mille ans. Il pousse surtout sous terre, bien caché.",
+  "intro": 3,
+  "sources": [
+   "https://www.scientificamerican.com/article/strange-but-true-largest-organism-is-fungus/",
+   "https://www.opb.org/television/programs/oregon-field-guide/article/oregon-humongous-fungus/"
+  ]
+ },
+ {
+  "id": 26,
+  "questions": [
+   "Pour faire sa cour, le manchot Adélie offre à sa belle…"
+  ],
+  "reponse": "Un caillou",
+  "jeanmi": "",
+  "clari": "Le saviez-vous ? Les cailloux sont si précieux que certains manchots vont les voler dans le nid du voisin !",
+  "intro": 4,
+  "sources": [
+   "https://antarcticsun.usap.gov/science/4684",
+   "https://polarjournal.net/adelie-penguins-the-stone-thieves/"
+  ]
+ },
+ {
+  "id": 27,
+  "questions": [
+   "De quelle couleur est la peau de l'ours polaire sous sa fourrure ?",
+   "De quelle couleur est en réalité la peau de l'ours polaire sous son pelage ?"
+  ],
+  "reponse": "Noire",
+  "jeanmi": "",
+  "clari": "Tiens, j'ai une anecdote là-dessus ! Sa fourrure aussi fait illusion : ses poils ne sont pas blancs, mais transparents.",
+  "intro": 5,
+  "sources": [
+   "https://oceanconservancy.org/blog/2020/02/20/polar-bears-white-fur/"
+  ]
+ },
+ {
+  "id": 28,
+  "questions": [
+   "En Amazonie, des papillons vont chercher du sel à une drôle de source. Laquelle ?"
+  ],
+  "reponse": "Les larmes de tortues",
+  "jeanmi": "",
+  "clari": "Jean-Mi, j'ai une petite anecdote ! Les larmes de tortue leur apportent du sodium, très rare en Amazonie. Et la tortue, elle, laisse faire.",
+  "intro": 6,
+  "sources": [
+   "https://www.livescience.com/63092-butterflies-drink-turtle-tears.html",
+   "https://a-z-animals.com/articles/butterflies-drink-turtle-tears/"
+  ]
+ },
+ {
+  "id": 29,
+  "questions": [
+   "Quand le pic-vert range sa très longue langue, autour de quoi s'enroule-t-elle ?"
+  ],
+  "reponse": "Son crâne",
+  "jeanmi": "",
+  "clari": "Ah, celle-là, j'ai une anecdote ! Cette langue mesure environ dix centimètres. Et le pic-vert s'en sert surtout au sol, pour aller chercher les fourmis au fond de leur fourmilière !",
+  "intro": 7,
+  "sources": [
+   "https://www.waldwissen.net/fr/habitat-forestier/faune-forestiere/oiseaux/le-pic-vert",
+   "https://luberon.fr/luberon/parc-naturel-regional/faune/annu+pic-vert-dans-le-luberon+2301.html"
+  ]
+ },
+ {
+  "id": 30,
+  "questions": [
+   "Chez quel poisson est-ce le mâle qui porte les œufs dans une poche ventrale ?"
+  ],
+  "reponse": "L'hippocampe",
+  "jeanmi": "",
+  "clari": "Une anecdote pour la route… Une zone de notre cerveau s'appelle aussi l'hippocampe, parce que sa forme rappelle celle du petit animal.",
+  "intro": 8,
+  "sources": [
+   "https://www.frontiersin.org/articles/10.3389/fnana.2025.1582837/full",
+   "https://www.pubmed.gov/35927101/"
+  ]
+ },
+ {
+  "id": 31,
+  "questions": [
+   "Le Post-it est né d'une colle ratée. Quelle sorte de colle était-ce ?"
+  ],
+  "reponse": "Une colle très peu collante",
+  "jeanmi": "Une colle ratée, et ça devient un succès ? Comment ?",
+  "clari": "Grâce à une chorale ! Un collègue de l'inventeur perdait sans cesse les marque-pages de son recueil de chants. Il a pensé à cette colle.",
+  "intro": null,
+  "sources": [
+   "https://www.wfae.org/2014-07-26/an-idea-that-stuck-how-a-hymnal-bookmark-helped-inspire-the-post-it-note",
+   "https://en.wikipedia.org/wiki/Spencer_Silver"
+  ]
+ },
+ {
+  "id": 32,
+  "questions": [
+   "L'idée du four à micro-ondes est venue à un ingénieur quand quelque chose a fondu dans sa poche. Qu'est-ce que c'était ?"
+  ],
+  "reponse": "Une barre chocolatée",
+  "jeanmi": "Et il a su tout de suite que c'était une bonne idée ?",
+  "clari": "Il a essayé avec du maïs, et il a fait du pop-corn ! Mais les premiers fours mesuraient 1,80 mètre et pesaient 340 kilos.",
+  "intro": null,
+  "sources": [
+   "https://spectrum.ieee.org/a-brief-history-of-the-microwave-oven",
+   "https://lemelson.mit.edu/resources/percy-spencer"
+  ]
+ },
+ {
+  "id": 33,
+  "questions": [
+   "L'idée du Velcro est venue à George de Mestral en regardant ce qui s'accrochait au pelage de son chien. Qu'est-ce que c'était ?",
+   "Quel inventeur suisse a eu l'idée du Velcro en observant des fruits de bardane accrochés à son chien ?"
+  ],
+  "reponse": "Les fruits de la bardane",
+  "jeanmi": "",
+  "clari": "Attendez, le plus beau, c'est la suite ! « Velcro », c'est tout simplement le début de « velours » et le début de « crochet ».",
+  "intro": 9,
+  "sources": [
+   "https://www.futura-sciences.com/sciences/definitions/matiere-velcro-8741/",
+   "https://en.wikipedia.org/wiki/George_de_Mestral"
+  ]
+ },
+ {
+  "id": 34,
+  "questions": [
+   "Le Frisbee doit son nom à une marque dont les étudiants américains s'amusaient à lancer les produits. Quels produits ?"
+  ],
+  "reponse": "Des moules à tarte",
+  "jeanmi": "",
+  "clari": "À raconter au prochain repas de famille… La marque de tartes s'appelait Frisbie ! Les étudiants criaient son nom en lançant les moules. Le fabricant du disque a gardé le nom, en changeant juste l'orthographe.",
+  "intro": 10,
+  "sources": [
+   "https://en.wikipedia.org/wiki/Frisbee",
+   "https://en.wikipedia.org/wiki/Ed_Headrick",
+   "https://discgolf.com/store-home/products/steady-ed-headrick-memorial-disc-golf-driver-and-putter-set/"
+  ]
+ },
+ {
+  "id": 35,
+  "questions": [
+   "Le Kleenex a d'abord été commercialisé en 1924 pour faire quoi ?"
+  ],
+  "reponse": "Retirer le maquillage",
+  "jeanmi": "Et qui a pensé à se moucher dedans ?",
+  "clari": "Les clients ! Ils écrivaient à la marque qu'ils s'en servaient pour leur rhume. Alors la marque a changé sa publicité.",
+  "intro": null,
+  "sources": [
+   "https://kleenex.com/en-ca/about-us/our-history",
+   "https://en.wikipedia.org/wiki/Kleenex"
+  ]
+ },
+ {
+  "id": 36,
+  "questions": [
+   "Ernő Rubik a conçu son cube pour aider ses étudiants à comprendre quoi ?",
+   "En quelle année le Rubik's Cube a-t-il été inventé par Ernő Rubik ?"
+  ],
+  "reponse": "La géométrie dans l'espace",
+  "jeanmi": "Et lui, il réussissait son cube, au moins ?",
+  "clari": "Pas tout de suite ! La première fois, il lui a fallu environ un mois pour le remettre en ordre.",
+  "intro": null,
+  "sources": [
+   "https://qz.com/935952/it-took-the-inventor-of-the-rubiks-cube-a-month-to-solve-his-own-puzzle"
+  ]
+ },
+ {
+  "id": 37,
+  "questions": [
+   "Quel jeu a inspiré les carrés du QR code à son inventeur ?"
+  ],
+  "reponse": "Le jeu de go",
+  "jeanmi": "",
+  "clari": "Et maintenant, la minute anecdote ! Le QR code a été créé en 1994 pour suivre des pièces de voiture dans les usines. Rien à voir avec les menus de restaurant !",
+  "intro": 11,
+  "sources": [
+   "https://spectrum.ieee.org/how-a-board-game-and-skyscrapers-inspired-the-development-of-the-qr-code",
+   "https://en.wikipedia.org/wiki/Masahiro_Hara"
+  ]
+ },
+ {
+  "id": 38,
+  "questions": [
+   "Avant de servir à emballer, le papier bulle avait été inventé pour devenir tout autre chose. Quoi ?"
+  ],
+  "reponse": "Du papier peint",
+  "jeanmi": "Du papier peint à bulles ? Et ça n'a pas marché ?",
+  "clari": "Pas du tout ! Il a trouvé sa vraie vocation quand IBM s'en est servi pour expédier ses ordinateurs.",
+  "intro": null,
+  "sources": [
+   "https://www.smithsonianmag.com/innovation/accidental-invention-bubble-wrap-180971325/",
+   "https://en.wikipedia.org/wiki/Bubble_Wrap_(brand)"
+  ]
+ },
+ {
+  "id": 39,
+  "questions": [
+   "À l'origine, avant d'être un jouet, à quoi servait la pâte à modeler Play-Doh ?"
+  ],
+  "reponse": "Nettoyer le papier peint",
+  "jeanmi": "",
+  "clari": "Et pour la petite anecdote… C'est une maîtresse d'école maternelle qui a eu l'idée : ses élèves s'amusaient beaucoup avec ce nettoyant.",
+  "intro": 0,
+  "sources": [
+   "https://www.smithsonianmag.com/innovation/accidental-invention-play-doh-180973527/"
+  ]
+ },
+ {
+  "id": 40,
+  "questions": [
+   "Le premier objet connu filmé en continu par une webcam, à Cambridge, était…"
+  ],
+  "reponse": "Une cafetière",
+  "jeanmi": "Mais quelle idée de filmer une cafetière ?",
+  "clari": "Les chercheurs voulaient savoir, sans se lever, s'il restait du café ! La cafetière a fini vendue aux enchères plus de trois mille livres.",
+  "intro": null,
+  "sources": [
+   "https://www.theregister.com/2001/08/13/trojan_room_coffee_pot_sells/",
+   "https://en.wikipedia.org/wiki/Trojan_Room_coffee_pot"
+  ]
+ },
+ {
+  "id": 41,
+  "questions": [
+   "Quel mot Alexander Graham Bell préconisait-il pour répondre au téléphone ?"
+  ],
+  "reponse": "Ahoy",
+  "jeanmi": "",
+  "clari": "Petite anecdote au passage… C'est Edison, son rival, qui a poussé le mot « hello ». Et chez nous, c'est devenu « allô ».",
+  "intro": 1,
+  "sources": [
+   "https://www.npr.org/blogs/krulwich/2011/02/17/133785829/a-shockingly-short-history-of-hello",
+   "https://www.larousse.fr/dictionnaires/francais/all%c3%b4/2391"
+  ]
+ },
+ {
+  "id": 42,
+  "questions": [
+   "Le Slinky, ce ressort qui descend les escaliers, est l'idée d'un ingénieur. Sur quoi travaillait-il à ce moment-là ?",
+   "Quel jouet à ressort descendait tout seul les escaliers ?"
+  ],
+  "reponse": "Des navires",
+  "jeanmi": "",
+  "clari": "Allez, une petite anecdote ! L'ingénieur a fait tomber un ressort d'une étagère, et le ressort est descendu tout seul, comme s'il marchait !",
+  "intro": 2,
+  "sources": [
+   "https://en.wikipedia.org/wiki/Slinky",
+   "https://lemelson.mit.edu/resources/richard-james"
+  ]
+ },
+ {
+  "id": 43,
+  "questions": [
+   "La machine à barbe à papa a été co-inventée en 1897 par un professionnel inattendu. Lequel ?"
+  ],
+  "reponse": "Un dentiste",
+  "jeanmi": "",
+  "clari": "Et pour briller en société… La barbe à papa, c'est juste du sucre ! On le fait fondre, et on le fait tourner très vite. Il sort par des trous minuscules, et il durcit dans l'air en fils tout fins.",
+  "intro": 3,
+  "sources": [
+   "https://en.wikipedia.org/wiki/Cotton_candy",
+   "https://en.wikipedia.org/wiki/William_Morrison_(dentist)",
+   "https://www.nationalgeographic.com/culture/article/the-sticky-sweet-history-of-cotton-candy"
+  ]
+ },
+ {
+  "id": 44,
+  "questions": [
+   "À quoi sert le petit trou dans le capuchon d'un stylo Bic ?"
+  ],
+  "reponse": "Réduire le risque d'étouffement",
+  "jeanmi": "",
+  "clari": "Le saviez-vous ? Il y a un deuxième petit trou, au milieu du stylo ! Celui-là laisse entrer l'air à l'intérieur, et c'est ce qui permet à l'encre de bien descendre.",
+  "intro": 4,
+  "sources": [
+   "https://en.wikipedia.org/wiki/Bic_Cristal",
+   "https://nzherald.co.nz/business/the-bic-things-in-life-add-up-to-100-billion/4GYFIERPWA6OW2GHL5X3KNSQUM"
+  ]
+ },
+ {
+  "id": 45,
+  "questions": [
+   "Quel savant a découvert les rayons X par hasard en 1895 ?"
+  ],
+  "reponse": "Wilhelm Röntgen",
+  "jeanmi": "Et qui a eu droit à la première radio ?",
+  "clari": "Sa femme ! En voyant les os de sa main, avec son alliance, elle aurait dit : « J'ai vu ma mort. »",
+  "intro": null,
+  "sources": [
+   "https://www.pbs.org/newshour/health/i-have-seen-my-death-how-the-world-discovered-the-x-ray",
+   "https://www.wikipedia.org/wiki/Wilhelm_Röntgen"
+  ]
+ },
+ {
+  "id": 46,
+  "questions": [
+   "Quel revêtement antiadhésif Roy Plunkett a-t-il découvert par accident en 1938 ?"
+  ],
+  "reponse": "Le Téflon",
+  "jeanmi": "",
+  "clari": "Tiens, j'ai une anecdote là-dessus ! Sa bouteille de gaz semblait vide, mais elle pesait trop lourd. Il l'a sciée en deux, et il y a trouvé une étrange poudre blanche.",
+  "intro": 5,
+  "sources": [
+   "https://sciencehistory.org/education/scientific-biographies/roy-j-plunkett/",
+   "https://edu.rsc.org/download?ac=11188"
+  ]
+ },
+ {
+  "id": 47,
+  "questions": [
+   "Avec quoi Laennec a-t-il improvisé son tout premier stéthoscope ?"
+  ],
+  "reponse": "Un cahier de papier roulé",
+  "jeanmi": "Un rouleau de papier ? Mais pourquoi ?",
+  "clari": "Par pudeur ! Il n'osait pas coller son oreille sur la poitrine d'une jeune patiente.",
+  "intro": null,
+  "sources": [
+   "https://collection.sciencemuseumgroup.org.uk/objects/co90986/laennecs-stethoscope-stethoscope-monaural-stethoscope",
+   "https://www.snopes.com/fact-check/stethoscope/"
+  ]
+ },
+ {
+  "id": 48,
+  "questions": [
+   "Qu'a présenté Elisha Otis au public en 1854 pour rassurer sur les ascenseurs ?"
+  ],
+  "reponse": "Un frein de sécurité anti-chute",
+  "jeanmi": "Et comment il a convaincu les gens de monter là-dedans ?",
+  "clari": "Il est monté sur la plateforme, très haut, et il a fait couper la corde devant la foule. Le frein a tenu !",
+  "intro": null,
+  "sources": [
+   "https://www.asme.org/topics-resources/content/elisha-graves-otis",
+   "https://time.com/4700084/elevator-patent-history-otis-safety"
+  ]
+ },
+ {
+  "id": 49,
+  "questions": [
+   "Quel Américain a inventé l'appareil photo à développement instantané ?"
+  ],
+  "reponse": "Edwin Land",
+  "jeanmi": "",
+  "clari": "Jean-Mi, j'ai une petite anecdote ! L'idée vient de sa fille de trois ans. Elle voulait savoir pourquoi on ne pouvait pas voir la photo tout de suite.",
+  "intro": 6,
+  "sources": [
+   "https://www.library.hbs.edu/hc/polaroid/instant-photography/the-idea-of-instant-photography",
+   "https://lemelson.mit.edu/resources/edwin-land"
+  ]
+ },
+ {
+  "id": 50,
+  "questions": [
+   "Quel procédé de conservation Clarence Birdseye a-t-il popularisé après un séjour au Labrador ?"
+  ],
+  "reponse": "La surgélation rapide",
+  "jeanmi": "",
+  "clari": "Ah, celle-là, j'ai une anecdote ! Au Labrador, il avait vu les Inuits pêcher par grand froid. Le poisson gelait aussitôt, et restait délicieux des mois plus tard.",
+  "intro": 7,
+  "sources": [
+   "https://www.smithsonianmag.com/innovation/when-clarence-birdseye-tasted-trout-had-been-frozen-inuit-fisherman-changed-way-buy-food-180988815/",
+   "https://www.scmp.com/article/1002829/real-mr-freeze"
+  ]
+ },
+ {
+  "id": 51,
+  "questions": [
+   "Que vendait à l'origine William Wrigley avant de devenir le roi du chewing-gum ?"
+  ],
+  "reponse": "Du savon",
+  "jeanmi": "",
+  "clari": "Une anecdote pour la route… Après le savon, il a vendu de la levure, avec des chewing-gums en cadeau. Les clients préféraient le cadeau !",
+  "intro": 8,
+  "sources": [
+   "https://www.encyclopedia.com/social-sciences-and-law/economics-business-and-labor/businesses-and-occupations/wm-wrigley-jr-company",
+   "https://daily.jstor.org/how-wrigley-chewed-its-way-to-gum-greatness"
+  ]
+ },
+ {
+  "id": 52,
+  "questions": [
+   "Quel petit objet Walter Hunt a-t-il breveté en 1849 pour rembourser une dette ?"
+  ],
+  "reponse": "L'épingle de sûreté",
+  "jeanmi": "Il a dû devenir très riche, non ?",
+  "clari": "Hélas, non ! Il a vendu tous ses droits pour 400 dollars.",
+  "intro": null,
+  "sources": [
+   "https://lemelson.mit.edu/resources/walter-hunt",
+   "https://www.smithsonianmag.com/arts-culture/the-inventive-mind-of-walter-hunt-yankee-mechanical-genius-5331323/"
+  ]
+ },
+ {
+  "id": 53,
+  "questions": [
+   "Qu'a inventé Joséphine Cochrane, lassée de voir sa vaisselle ébréchée ?"
+  ],
+  "reponse": "Le lave-vaisselle",
+  "jeanmi": "",
+  "clari": "Attendez, le plus beau, c'est la suite ! En 1893, ses machines ont lavé la vaisselle des restaurants d'une grande exposition à Chicago. Hôtels et restaurants en ont aussitôt commandé !",
+  "intro": 9,
+  "sources": [
+   "https://en.wikipedia.org/wiki/Josephine_Cochrane"
+  ]
+ },
+ {
+  "id": 54,
+  "questions": [
+   "Qu'est-ce que Mary Anderson a inventé après avoir vu un tramway sous la neige ?"
+  ],
+  "reponse": "L'essuie-glace",
+  "jeanmi": "",
+  "clari": "À raconter au prochain repas de famille… Une entreprise a refusé son essuie-glace : pour elle, il n'avait pas assez de valeur commerciale. Aujourd'hui, toutes les voitures en ont !",
+  "intro": 10,
+  "sources": [
+   "https://en.wikipedia.org/wiki/Mary_Anderson_(inventor)",
+   "https://lemelson.mit.edu/resources/mary-anderson"
+  ]
+ },
+ {
+  "id": 55,
+  "questions": [
+   "Quelle actrice hollywoodienne a co-inventé un système de saut de fréquences en 1942 ?"
+  ],
+  "reponse": "Hedy Lamarr",
+  "jeanmi": "",
+  "clari": "Et maintenant, la minute anecdote ! Le principe qu'elle a imaginé, changer sans cesse de fréquence, se retrouve aujourd'hui dans le Bluetooth.",
+  "intro": 11,
+  "sources": [
+   "https://www.nationalgeographic.com/history/article/hedy-lamarr-frequency-hopping-wifi-bluetooth",
+   "https://standards.ieee.org/beyond-standards/hedy-lamarr/"
+  ]
+ },
+ {
+  "id": 56,
+  "questions": [
+   "Quelle femme a effectué en 1888 l'un des premiers longs trajets en automobile, pour rendre visite à sa mère ?"
+  ],
+  "reponse": "Bertha Benz",
+  "jeanmi": "Et si on tombait en panne, à l'époque ?",
+  "clari": "Elle réparait elle-même ! Une épingle à chapeau pour déboucher un tuyau, et du carburant acheté à la pharmacie.",
+  "intro": null,
+  "sources": [
+   "https://atlasobscura.com/places/stadtapotheke-wiesloch",
+   "https://en.wikipedia.org/wiki/Bertha_Benz_Memorial_Route"
+  ]
+ },
+ {
+  "id": 57,
+  "questions": [
+   "Qui est célébrée comme l'auteure de l'un des premiers programmes informatiques ?"
+  ],
+  "reponse": "Ada Lovelace",
+  "jeanmi": "",
+  "clari": "Et pour la petite anecdote… Ada Lovelace était la fille du poète Lord Byron. Sa mère l'avait poussée vers les mathématiques, pour l'éloigner de la poésie !",
+  "intro": 0,
+  "sources": [
+   "https://mathshistory.st-andrews.ac.uk/Biographies/Lovelace/",
+   "https://www.nationalgeographic.com/history/history-magazine/article/this-countess-of-computing-wrote-the-first-computer-program"
+  ]
+ },
+ {
+  "id": 58,
+  "questions": [
+   "Quelle invention de l'Américain Martin Cooper a-t-on essayée dans les rues de New York en 1973 ?"
+  ],
+  "reponse": "Le téléphone portable",
+  "jeanmi": "Et il a appelé qui, en premier ?",
+  "clari": "Son concurrent ! Juste pour lui annoncer qu'il avait gagné la course.",
+  "intro": null,
+  "sources": [
+   "https://www.npr.org/transcripts/1167664777",
+   "https://spectrum.ieee.org/first-portable-telephone-call-made-40-years-ago-today"
+  ]
+ },
+ {
+  "id": 59,
+  "questions": [
+   "Quel Anglais est célébré pour avoir créé le premier timbre-poste, le « Penny Black » ?"
+  ],
+  "reponse": "Rowland Hill",
+  "jeanmi": "",
+  "clari": "Petite anecdote au passage… Aujourd'hui encore, les timbres britanniques n'indiquent pas le nom du pays. C'est le privilège de l'inventeur !",
+  "intro": 1,
+  "sources": [
+   "https://www.upu.int/UPU/media/upu/DL.PHIL/ConvManualArt6En.pdf"
+  ]
+ },
+ {
+  "id": 60,
+  "questions": [
+   "Quel Néerlandais est réputé pour avoir observé des bactéries avec des microscopes de sa fabrication ?"
+  ],
+  "reponse": "Antoni van Leeuwenhoek",
+  "jeanmi": "",
+  "clari": "Allez, une petite anecdote ! Il était marchand de tissus. Et l'un des endroits où il a vu des bactéries, c'est entre ses propres dents !",
+  "intro": 2,
+  "sources": [
+   "https://ucmp.berkeley.edu/history/leeuwenhoek.html"
+  ]
+ },
+ {
+  "id": 61,
+  "questions": [
+   "Quel médecin anglais a mis au point le premier vaccin, contre la variole, en 1796 ?"
+  ],
+  "reponse": "Edward Jenner",
+  "jeanmi": "",
+  "clari": "Et pour briller en société… « Vaccin » vient du mot latin qui veut dire « vache » ! Le premier vaccin venait d'une maladie des vaches.",
+  "intro": 3,
+  "sources": [
+   "https://wwwnc.cdc.gov/eid/article/17/4/et-1704_article",
+   "https://www.etymonline.com/word/vaccine"
+  ]
+ },
+ {
+  "id": 62,
+  "questions": [
+   "Quel Écossais a fait breveter en 1888 un pneu gonflé à l'air pour vélo ?"
+  ],
+  "reponse": "John Boyd Dunlop",
+  "jeanmi": "",
+  "clari": "Le saviez-vous ? Ce vétérinaire voulait simplement que son fils soit moins secoué sur son tricycle.",
+  "intro": 4,
+  "sources": [
+   "https://en.wikipedia.org/wiki/John_Boyd_Dunlop",
+   "https://lemelson.mit.edu/resources/john-dunlop"
+  ]
+ },
+ {
+  "id": 63,
+  "questions": [
+   "Quelle invention de Joseph Monier, un jardinier, a transformé la construction ?"
+  ],
+  "reponse": "Le béton armé",
+  "jeanmi": "",
+  "clari": "Tiens, j'ai une anecdote là-dessus ! Ce jardinier cherchait simplement à faire des bacs à fleurs qui ne cassent pas.",
+  "intro": 5,
+  "sources": [
+   "https://www.techno-science.net/fr/definitions/joseph-monier",
+   "https://www.gracesguide.co.uk/Joseph_Monier"
+  ]
+ },
+ {
+  "id": 64,
+  "questions": [
+   "Qui a inventé la fermeture à glissière moderne, au début du XXe siècle ?"
+  ],
+  "reponse": "Gideon Sundback",
+  "jeanmi": "",
+  "clari": "Jean-Mi, j'ai une petite anecdote ! Au début, la fermeture éclair servait surtout pour les bottes et les blagues à tabac. Les vêtements ont suivi bien plus tard.",
+  "intro": 6,
+  "sources": [
+   "https://blog.library.si.edu/?p=588",
+   "https://daily.jstor.org/how-wwi-made-the-zipper-a-success/"
+  ]
+ },
+ {
+  "id": 65,
+  "questions": [
+   "Qu'est-ce que le Français André-Jacques Garnerin a expérimenté au-dessus de Paris en 1797 ?"
+  ],
+  "reponse": "Le parachute",
+  "jeanmi": "Et il est arrivé en bas en un seul morceau ?",
+  "clari": "Oui, mais très secoué ! L'air s'échappait par les côtés, et la nacelle se balançait. Depuis, on fait un trou au sommet des parachutes ronds, pour qu'ils descendent droit.",
+  "intro": null,
+  "sources": [
+   "https://en.wikipedia.org/wiki/André-Jacques_Garnerin",
+   "https://en.wikipedia.org/wiki/Andr%C3%A9-Jacques_Garnerin",
+   "https://www.history.com/this-day-in-history/October-22/the-first-parachutist"
+  ]
+ },
+ {
+  "id": 66,
+  "questions": [
+   "Quel instrument se joue sans être touché, grâce à un inventeur russe ?"
+  ],
+  "reponse": "Le thérémine",
+  "jeanmi": "",
+  "clari": "Ah, celle-là, j'ai une anecdote ! On fait bouger ses mains dans l'air, près de deux antennes. L'une change la note, l'autre le volume.",
+  "intro": 7,
+  "sources": [
+   "https://en.wikipedia.org/wiki/Theremin"
+  ]
+ },
+ {
+  "id": 67,
+  "questions": [
+   "Quelle machine à couper les têtes porte le nom d'un médecin ?"
+  ],
+  "reponse": "La guillotine",
+  "jeanmi": "C'est bien lui qui l'a inventée ?",
+  "clari": "Non ! Le docteur Guillotin voulait surtout une mort sans souffrance, la même pour tous. Sa famille détestait que la machine porte son nom.",
+  "intro": null,
+  "sources": [
+   "https://www.smithsonianmag.com/smart-news/joseph-guillotin-opposed-capital-punishment-180962630/",
+   "https://www.letribunaldunet.fr/insolite/docteur-guillotin-pas-inventeur-guillotine-vrai-faux.html"
+  ]
+ },
+ {
+  "id": 68,
+  "questions": [
+   "Que fabriquait l'entreprise Nintendo à sa création ?"
+  ],
+  "reponse": "Des cartes à jouer",
+  "jeanmi": "",
+  "clari": "Une anecdote pour la route… Nintendo vend encore aujourd'hui des cartes à jouer japonaises, à fleurs. Comme en 1889 !",
+  "intro": 8,
+  "sources": [
+   "https://www.nintendo.com/en-gb/News/2021/August/Revisit-Nintendo-s-roots-with-Hanafuda-2019412.html",
+   "https://kotaku.com/the-traditional-games-nintendo-continues-to-sell-1797706749"
+  ]
+ },
+ {
+  "id": 69,
+  "questions": [
+   "Avant de produire des voitures, la famille Peugeot fabriquait notamment quel objet de cuisine ?"
+  ],
+  "reponse": "Des moulins à café",
+  "jeanmi": "",
+  "clari": "Attendez, le plus beau, c'est la suite ! Peugeot fait toujours des moulins à poivre. Et son lion vantait, au départ, la solidité de ses lames de scie.",
+  "intro": 9,
+  "sources": [
+   "https://uk.peugeot-saveurs.com/en/inspiration/history",
+   "https://www.largus.fr/actualite-automobile/peugeot-10-anecdotes-meconnues-de-son-histoire-10601403.html"
+  ]
+ },
+ {
+  "id": 70,
+  "questions": [
+   "Quel roi viking a donné son nom au Bluetooth ?"
+  ],
+  "reponse": "Harald à la dent bleue",
+  "jeanmi": "",
+  "clari": "À raconter au prochain repas de famille… Le logo réunit deux lettres de l'alphabet viking, le H et le B. Ce sont les initiales du roi Harald à la dent bleue.",
+  "intro": 10,
+  "sources": [
+   "https://www.bluetooth.com/about-us/bluetooth-origin/"
+  ]
+ },
+ {
+  "id": 71,
+  "questions": [
+   "Quelle somme la graphiste Carolyn Davidson a-t-elle facturée en 1971 pour le logo de Nike ?"
+  ],
+  "reponse": "35 dollars",
+  "jeanmi": "Trente-cinq dollars ? Elle a dû s'en mordre les doigts !",
+  "clari": "L'histoire finit bien ! Douze ans plus tard, Nike lui a offert une bague ornée du logo, et des actions de l'entreprise.",
+  "intro": null,
+  "sources": [
+   "https://www.espn.com/espn/story/_/id/16286876/how-college-student-carolyn-davidson-created-nike-swoosh"
+  ]
+ },
+ {
+  "id": 72,
+  "questions": [
+   "Quel peintre célèbre a dessiné le logo des sucettes Chupa Chups ?"
+  ],
+  "reponse": "Salvador Dalí",
+  "jeanmi": "",
+  "clari": "Et maintenant, la minute anecdote ! C'est lui aussi qui aurait conseillé de placer le logo sur le dessus de la sucette. Comme ça, on le voit toujours en entier !",
+  "intro": 11,
+  "sources": [
+   "https://www.smithsonianmag.com/smart-news/salvador-dalis-time-candy-business-180964050/",
+   "https://news.artnet.com/art-world/art-bites-salvador-dali-chupa-chups-2446377"
+  ]
+ },
+ {
+  "id": 73,
+  "questions": [
+   "Dans quel pays la boisson Fanta a-t-elle été créée, en pleine Seconde Guerre mondiale ?"
+  ],
+  "reponse": "En Allemagne",
+  "jeanmi": "",
+  "clari": "Et pour la petite anecdote… On la fabriquait avec ce qui restait, du petit-lait et des restes de pommes. Rien à voir avec l'orange !",
+  "intro": 0,
+  "sources": [
+   "https://en.wikipedia.org/wiki/Fanta",
+   "https://www.snopes.com/cokelore/fanta.asp"
+  ]
+ },
+ {
+  "id": 74,
+  "questions": [
+   "Avant ses voitures de sport, Ferruccio Lamborghini a fait fortune en fabriquant…"
+  ],
+  "reponse": "Des tracteurs",
+  "jeanmi": "Et pourquoi passer du tracteur au bolide ?",
+  "clari": "On raconte qu'il s'était plaint de l'embrayage de sa Ferrari. Enzo Ferrari l'aurait renvoyé à ses tracteurs. Alors il a fait sa propre voiture !",
+  "intro": null,
+  "sources": [
+   "https://motor1.com/features/817109/how-ferrari-and-lamborghini-became-rivals/",
+   "https://lambocars.com/motortrend-investigates-on-mythical-ferrari-insult-toward-feruccio-lamborghini/"
+  ]
+ },
+ {
+  "id": 75,
+  "questions": [
+   "Quel animal figure sur le célèbre polo de la marque Lacoste ?"
+  ],
+  "reponse": "Un crocodile",
+  "jeanmi": "",
+  "clari": "Petite anecdote au passage… On surnommait René Lacoste « le Crocodile ». On raconte que son capitaine lui avait promis une valise en crocodile s'il gagnait un match. Il a perdu !",
+  "intro": 1,
+  "sources": [
+   "https://www.universalis.fr/encyclopedie/rene-lacoste/",
+   "https://www.rolandgarros.com/fr-fr/article/rene-lacoste-icone-lifestyle-joueur-stade"
+  ]
+ },
+ {
+  "id": 76,
+  "questions": [
+   "Quelle marque fut créée par Rudolf Dassler, frère du fondateur d'Adidas ?"
+  ],
+  "reponse": "Puma",
+  "jeanmi": "Deux frères, deux marques ? Il y a eu dispute ?",
+  "clari": "Et comment ! Les deux usines étaient dans la même petite ville, et les habitants regardaient d'abord vos chaussures avant de vous parler.",
+  "intro": null,
+  "sources": [
+   "https://www.wikiwand.com/en/articles/Dassler_brothers_feud",
+   "https://fortune.com/2013/03/22/the-hatred-and-bitterness-behind-two-of-the-worlds-most-popular-brands"
+  ]
+ },
+ {
+  "id": 77,
+  "questions": [
+   "Quel jouet américain porte le prénom de la fille de sa créatrice, Ruth Handler ?"
+  ],
+  "reponse": "La poupée Barbie",
+  "jeanmi": "",
+  "clari": "Allez, une petite anecdote ! Ken, lui, porte le prénom du fils de la créatrice. Barbie et Ken étaient donc frère et sœur !",
+  "intro": 2,
+  "sources": [
+   "https://www.smithsonianmag.com/arts-culture/why-the-ken-doll-will-never-truly-emerge-from-barbies-shadow-180982607/",
+   "https://www.wikipedia.org/wiki/Barbie"
+  ]
+ },
+ {
+  "id": 78,
+  "questions": [
+   "De quelle ville vient le Petit Beurre de LU ?"
+  ],
+  "reponse": "Nantes",
+  "jeanmi": "",
+  "clari": "Et pour briller en société… On compte 52 dents sur un Petit Beurre, coins compris, comme les semaines de l'année. Et 4 coins, comme les saisons !",
+  "intro": 3,
+  "sources": [
+   "https://en.wikipedia.org/wiki/Petit-Beurre",
+   "https://dailygeekshow.com/petits-beurres-calendrier/"
+  ]
+ },
+ {
+  "id": 79,
+  "questions": [
+   "Quel constructeur suédois de voitures est réputé pour avoir généralisé la ceinture à trois points ?"
+  ],
+  "reponse": "Volvo",
+  "jeanmi": "",
+  "clari": "Le saviez-vous ? Volvo a laissé tous ses concurrents utiliser son invention gratuitement. Elle a sauvé un très grand nombre de vies.",
+  "intro": 4,
+  "sources": [
+   "https://www.volvogroup.com/en/about-us/heritage/three-point-safety-belt.html",
+   "https://lemelson.mit.edu/resources/nils-bohlin"
+  ]
+ },
+ {
+  "id": 80,
+  "questions": [
+   "Quelle firme photo George Eastman a-t-il fondée ?"
+  ],
+  "reponse": "Kodak",
+  "jeanmi": "",
+  "clari": "Tiens, j'ai une anecdote là-dessus ! « Kodak » ne veut rien dire ! Son fondateur l'a inventé parce qu'il adorait la lettre K.",
+  "intro": 5,
+  "sources": [
+   "https://www.digitalcameraworld.com/features/the-name-behind-kodak-george-eastman",
+   "https://en.wikipedia.com/wiki/Kodak"
+  ]
+ },
+ {
+  "id": 81,
+  "questions": [
+   "Quelle marque de yaourts à boire et de desserts a été fondée à Barcelone en 1919 ?"
+  ],
+  "reponse": "Danone",
+  "jeanmi": "",
+  "clari": "Jean-Mi, j'ai une petite anecdote ! Le nom vient du petit Daniel, le fils du fondateur. En catalan, on le surnommait « Danon ».",
+  "intro": 6,
+  "sources": [
+   "https://en.wikipedia.org/wiki/Isaac_Carasso",
+   "https://www.danone.com/fr/fr/groupe/qui-sommes-nous/notre-histoire.html"
+  ]
+ },
+ {
+  "id": 82,
+  "questions": [
+   "Quel illustrateur a dessiné la célèbre Vache qui rit de la marque Bel ?"
+  ],
+  "reponse": "Benjamin Rabier",
+  "jeanmi": "",
+  "clari": "Ah, celle-là, j'ai une anecdote ! « La vache qui rit » est un jeu de mots avec « Walkyrie » ! Pendant la guerre de 14, des camions français portaient ce dessin pour se moquer des Allemands.",
+  "intro": 7,
+  "sources": [
+   "https://musee-armee.fr/fileadmin/user_upload/Documents/Support-Visite-Fiches-Objets/Fiches-1914-1918/QRcode-collections-artillerie-2.pdf",
+   "https://www.universalis.fr/encyclopedie/benjamin-rabier/"
+  ]
+ },
+ {
+  "id": 83,
+  "questions": [
+   "De quel pays vient l'enseigne de meubles en kit Ikea ?"
+  ],
+  "reponse": "La Suède",
+  "jeanmi": "",
+  "clari": "Une anecdote pour la route… Les deux premières lettres sont les initiales du fondateur, Ingvar Kamprad. Les deux autres sont celles de sa ferme et de son village.",
+  "intro": 8,
+  "sources": [
+   "https://www.ikea.com/ph/en/this-is-ikea/about-us/the-ikea-logo-history-and-design-pub55d85f50"
+  ]
+ },
+ {
+  "id": 84,
+  "questions": [
+   "Quel bonhomme fait de pneus empilés représente la marque Michelin ?"
+  ],
+  "reponse": "Bibendum",
+  "jeanmi": "",
+  "clari": "Attendez, le plus beau, c'est la suite ! On raconte que l'idée est née devant une pile de pneus, dans une exposition à Lyon. « Avec des bras, ça ferait un bonhomme ! »",
+  "intro": 9,
+  "sources": [
+   "https://guide.michelin.com/be/fr/article/features/8-choses-que-vous-ignorez-peut-etre-sur-bibendum",
+   "https://en.wikipedia.org/wiki/Michelin_Man"
+  ]
+ },
+ {
+  "id": 85,
+  "questions": [
+   "Quel scooter italien au nom signifiant « guêpe » a fait le tour du monde ?"
+  ],
+  "reponse": "La Vespa",
+  "jeanmi": "",
+  "clari": "À raconter au prochain repas de famille… On raconte qu'en voyant le prototype, avec sa taille fine et son moteur qui bourdonne, le patron s'est écrié : « On dirait une guêpe ! »",
+  "intro": 10,
+  "sources": [
+   "https://en.wikipedia.org/wiki/Vespa",
+   "https://www.artribune.com/progettazione/design/2026/06/80-anni-vespa-piaggio-celebrazioni/"
+  ]
+ },
+ {
+  "id": 86,
+  "questions": [
+   "Quelle chaîne de cafés a pour logo une sirène à deux queues ?"
+  ],
+  "reponse": "Starbucks",
+  "jeanmi": "",
+  "clari": "Et maintenant, la minute anecdote ! Le nom Starbucks vient du roman « Moby Dick ». C'est celui du second du navire !",
+  "intro": 11,
+  "sources": [
+   "https://about.starbucks.com/history/our-name/"
+  ]
+ },
+ {
+  "id": 87,
+  "questions": [
+   "Quelle boisson était à l'origine vendue en pharmacie à Atlanta en 1886 ?"
+  ],
+  "reponse": "Le Coca-Cola",
+  "jeanmi": "",
+  "clari": "Et pour la petite anecdote… La première année, il ne s'en vendait que neuf verres par jour. Pour tout Atlanta !",
+  "intro": 0,
+  "sources": [
+   "https://www.coca-colacompany.com/about-us/history/the-birth-of-a-refreshing-idea"
+  ]
+ },
+ {
+  "id": 88,
+  "questions": [
+   "Quelle marque de voitures tire son nom d'une traduction latine de « écoute ! » ?"
+  ],
+  "reponse": "Audi",
+  "jeanmi": "",
+  "clari": "Petite anecdote au passage… Le fondateur s'appelait Horch, ce qui veut dire « écoute » en allemand. Il n'avait plus le droit d'utiliser son nom, alors il l'a traduit en latin !",
+  "intro": 1,
+  "sources": [
+   "https://www.audi.com/en/company/history/cornerstone.html",
+   "https://dpma.de/english/our_office/publications/milestones/automobiles/augusthorch/index.html"
+  ]
+ },
+ {
+  "id": 89,
+  "questions": [
+   "Quel nom portait le jeu de Lizzie Magie, ancêtre du Monopoly ?",
+   "Quelle femme a créé en 1904 « The Landlord's Game », ancêtre du Monopoly ?"
+  ],
+  "reponse": "The Landlord's Game",
+  "jeanmi": "",
+  "clari": "Allez, une petite anecdote ! L'autrice avait créé son jeu pour dénoncer les propriétaires qui s'enrichissent. On en a retenu l'inverse : ruiner ses amis !",
+  "intro": 2,
+  "sources": [
+   "https://en.wikipedia.org/wiki/The_Landlord%27s_Game",
+   "https://www.history.com/articles/monopoly-game-inventor-elizabeth-magie"
+  ]
+ },
+ {
+  "id": 90,
+  "questions": [
+   "Avant de s'appeler Scrabble, le jeu d'Alfred Butts a porté quel nom ?"
+  ],
+  "reponse": "Lexiko",
+  "jeanmi": "",
+  "clari": "Et pour briller en société… Pour savoir quelles lettres servent le plus, l'inventeur en a compté des milliers dans les journaux. À la main, une par une !",
+  "intro": 3,
+  "sources": [
+   "https://www.slate.com/articles/sports/gaming/2013/01/scrabble_tile_values_why_it_s_a_mistake_to_change_the_point_value_of_the.single.html",
+   "https://en.wikipedia.org/wiki/Lexiko"
+  ]
+ },
+ {
+  "id": 91,
+  "questions": [
+   "Outre ses téléphones, quel produit l'entreprise Nokia a-t-elle fabriqué ?"
+  ],
+  "reponse": "Des bottes en caoutchouc",
+  "jeanmi": "",
+  "clari": "Le saviez-vous ? Nokia est aussi le nom de la ville finlandaise où l'entreprise s'est installée. Au départ, elle fabriquait du papier.",
+  "intro": 4,
+  "sources": [
+   "https://en.wikipedia.org/wiki/History_of_Nokia"
+  ]
+ },
+ {
+  "id": 92,
+  "questions": [
+   "Quel genre d'entreprise est à l'origine du « Livre Guinness des records » ?"
+  ],
+  "reponse": "Une brasserie",
+  "jeanmi": "Et d'où est partie cette drôle d'idée ?",
+  "clari": "D'une dispute de chasseurs ! Ils voulaient savoir quel gibier à plumes volait le plus vite, et aucun livre ne donnait la réponse.",
+  "intro": null,
+  "sources": [
+   "https://www.guinnessworldrecords.com/news/2022/9/why-was-the-guinness-world-records-book-first-published-714607.html",
+   "https://en.wikipedia.org/wiki/Guinness_World_Records"
+  ]
+ },
+ {
+  "id": 93,
+  "questions": [
+   "Avant de s'appeler Google, le moteur de recherche de Larry Page et Sergey Brin portait quel nom ?"
+  ],
+  "reponse": "BackRub",
+  "jeanmi": "",
+  "clari": "Tiens, j'ai une anecdote là-dessus ! « Google » vient de « gogol », un 1 suivi de cent zéros. C'est un garçon de neuf ans qui avait inventé ce mot !",
+  "intro": 5,
+  "sources": [
+   "https://graphics.stanford.edu/%7edk/google_name_origin.html",
+   "https://www.wordorigins.org/big-list-entries/googol-google"
+  ]
+ },
+ {
+  "id": 94,
+  "questions": [
+   "Dans « Toy Story », Buzz l'Éclair doit son prénom à qui ?"
+  ],
+  "reponse": "Un astronaute",
+  "jeanmi": "Un astronaute ? Lequel ?",
+  "clari": "Buzz Aldrin, le deuxième homme sur la Lune ! Et « Buzz » vient de sa sœur : petite, elle disait « buzzer » au lieu de « brother », frère.",
+  "intro": null,
+  "sources": [
+   "https://en.wikipedia.org/wiki/Buzz_Aldrin",
+   "https://www.Wikipedia.com/wiki/Buzz_Lightyear"
+  ]
+ },
+ {
+  "id": 95,
+  "questions": [
+   "Dans « Star Wars », la voix de Chewbacca mélange surtout des cris de quel animal ?"
+  ],
+  "reponse": "L'ours",
+  "jeanmi": "",
+  "clari": "Jean-Mi, j'ai une petite anecdote ! Chewbacca est inspiré du chien de George Lucas. Ce chien s'appelait Indiana, et il a aussi donné son nom à Indiana Jones !",
+  "intro": 6,
+  "sources": [
+   "https://www.denverartmuseum.org/en/blog/how-george-lucas-dog-inspired-chewbacca",
+   "https://www.mentalfloss.com/entertainment/movies/george-lucas-facts"
+  ]
+ },
+ {
+  "id": 96,
+  "questions": [
+   "Le masque du tueur des films « Halloween » est à l'origine celui d'un héros de série, un peu retouché. Quel héros ?"
+  ],
+  "reponse": "Le capitaine Kirk",
+  "jeanmi": "Mais pourquoi le capitaine Kirk ?",
+  "clari": "Parce qu'il coûtait moins de deux dollars ! L'équipe n'avait pas d'argent. Elle l'a peint en blanc, et le tour était joué.",
+  "intro": null,
+  "sources": [
+   "https://nofilmschool.com/halloween-mask-william-shatner",
+   "https://collider.com/halloween-michael-myers-mask-history-explained/"
+  ]
+ },
+ {
+  "id": 97,
+  "questions": [
+   "Dans le film « Psychose » d'Hitchcock, qu'a-t-on utilisé pour figurer le sang dans la douche ?"
+  ],
+  "reponse": "Du sirop de chocolat",
+  "jeanmi": "Du chocolat ? Et ça ne se voyait pas ?",
+  "clari": "Non, le film est en noir et blanc ! Et le bruit du couteau, c'est une lame plantée dans un melon.",
+  "intro": null,
+  "sources": [
+   "https://en.wikipedia.org/wiki/Psycho_shower_scene",
+   "https://www.bfi.org.uk/interviews/psycho-shower-scene-alfred-hitchcock"
+  ]
+ },
+ {
+  "id": 98,
+  "questions": [
+   "Le personnage de jeux vidéo Mario doit son nom à qui ?"
+  ],
+  "reponse": "Un propriétaire d'entrepôt",
+  "jeanmi": "Et il a touché de l'argent, ce monsieur Mario ?",
+  "clari": "Jamais ! Il disait en riant qu'il attendait toujours ses droits d'auteur.",
+  "intro": null,
+  "sources": [
+   "https://archive.seattletimes.com/archive/19930617/1706910/waiting-on-royalty",
+   "https://www.npr.org/2018/11/02/663372770/mario-segale-inspiration-for-nintendos-hero-plumber-has-died"
+  ]
+ },
+ {
+  "id": 99,
+  "questions": [
+   "Pendant sa production, « Toy Story 2 », effacé par erreur, a été sauvé grâce à…"
+  ],
+  "reponse": "Une copie chez une employée",
+  "jeanmi": "Mais ils n'avaient pas de sauvegarde, au studio ?",
+  "clari": "Si, mais elle ne marchait plus depuis un mois, et personne ne l'avait vu ! La leçon est bonne pour nos photos : une copie ailleurs, et on vérifie qu'elle s'ouvre !",
+  "intro": null,
+  "sources": [
+   "https://en.wikipedia.org/wiki/Toy_Story_2",
+   "https://www.upworthy.com/pixar-toy-story-2-saved-by-newborn-baby"
+  ]
+ },
+ {
+  "id": 100,
+  "questions": [
+   "Pendant la Seconde Guerre mondiale, faute de métal, en quoi étaient les statuettes des Oscars ?"
+  ],
+  "reponse": "En plâtre",
+  "jeanmi": "",
+  "clari": "Ah, celle-là, j'ai une anecdote ! Après la guerre, les gagnants ont pu échanger leur statuette en plâtre contre une vraie, en métal.",
+  "intro": 7,
+  "sources": [
+   "https://www.oscars.org/oscars/statuette"
+  ]
+ },
+ {
+  "id": 101,
+  "questions": [
+   "Peyo a inventé le mot « schtroumpf » à table : il ne trouvait plus le nom de ce qu'il voulait qu'on lui passe. Qu'est-ce que c'était ?"
+  ],
+  "reponse": "Le sel",
+  "jeanmi": "",
+  "clari": "Une anecdote pour la route… Son ami Franquin lui a répondu : « Tiens, voilà le schtroumpf ! » Et ils ont parlé schtroumpf tout le reste du week-end.",
+  "intro": 8,
+  "sources": [
+   "https://en.wikipedia.org/wiki/The_Smurfs",
+   "https://www.rtbf.be/article/pourquoi-les-schtroumpfs-s-appellent-ils-ainsi-10744780"
+  ]
+ },
+ {
+  "id": 102,
+  "questions": [
+   "Winnie l'ourson doit son nom à une ourse du zoo de Londres, baptisée d'après quelle ville ?"
+  ],
+  "reponse": "Winnipeg",
+  "jeanmi": "",
+  "clari": "Attendez, le plus beau, c'est la suite ! Le vrai Jean-Christophe, le fils de l'auteur, rendait visite à l'ourse. Elle était si douce qu'il pouvait la câliner et lui donner du lait !",
+  "intro": 9,
+  "sources": [
+   "https://www.Wikipedia.org/wiki/Winnipeg_(bear)",
+   "https://www.zsl.org/History/real-story-behind-winnie-the-pooh"
+  ]
+ },
+ {
+  "id": 103,
+  "questions": [
+   "Quel court métrage de 1928 a rendu Mickey célèbre avec le son synchronisé ?"
+  ],
+  "reponse": "Steamboat Willie",
+  "jeanmi": "",
+  "clari": "À raconter au prochain repas de famille… Pendant des années, c'est Walt Disney en personne qui a fait la voix de Mickey.",
+  "intro": 10,
+  "sources": [
+   "https://d23.com/character/mickey-mouse/",
+   "https://mouseplanet.com/a-new-mouse-voice-in-town/3051/"
+  ]
+ },
+ {
+  "id": 104,
+  "questions": [
+   "Dans Pac-Man, de quelle couleur est le héros glouton ?"
+  ],
+  "reponse": "Jaune",
+  "jeanmi": "",
+  "clari": "Et maintenant, la minute anecdote ! Son créateur raconte que l'idée lui est venue devant une pizza, quand il manquait une part !",
+  "intro": 11,
+  "sources": [
+   "https://www.gameinformer.com/index.php/classic/2020/06/19/pac-mans-creator-on-the-legacy-pizza-and-the-future",
+   "https://en.wikipedia.org/wiki/Pac-Man"
+  ]
+ },
+ {
+  "id": 105,
+  "questions": [
+   "De quel pays était originaire Alexey Pajitnov, créateur de Tetris ?"
+  ],
+  "reponse": "L'URSS (Russie)",
+  "jeanmi": "Il a dû faire fortune, avec un jeu pareil !",
+  "clari": "Pas au début ! Pendant plus de dix ans, il n'a presque rien touché. Tetris appartenait à l'État soviétique.",
+  "intro": null,
+  "sources": [
+   "https://www.biography.com/movies-tv/a43498846/tetris-creator-alexey-pajitnov-received-no-royalties-initially",
+   "https://www.todayifoundout.com/?p=4567"
+  ]
+ },
+ {
+  "id": 106,
+  "questions": [
+   "Quelle console portable de Nintendo est sortie en 1989 ?"
+  ],
+  "reponse": "La Game Boy",
+  "jeanmi": "",
+  "clari": "Et pour la petite anecdote… Son jeu vedette, c'était Tetris. Ce nom vient de « tétra », quatre en grec, car chaque pièce a quatre carrés. Et la fin vient de « tennis », le sport préféré de l'inventeur !",
+  "intro": 0,
+  "sources": [
+   "https://en.wikipedia.org/wiki/Tetris",
+   "https://www.guinnessworldrecords.com/world-records/109300-first-person-to-play-a-videogame-in-space"
+  ]
+ },
+ {
+  "id": 107,
+  "questions": [
+   "Quel était le titre provisoire de « Yesterday » des Beatles, avant que les paroles soient trouvées ?"
+  ],
+  "reponse": "« Scrambled Eggs »",
+  "jeanmi": "« Œufs brouillés » ? Racontez-nous ça !",
+  "clari": "Paul McCartney a rêvé la mélodie ! Au réveil, il était si sûr de l'avoir déjà entendue qu'il a demandé partout de qui elle était.",
+  "intro": null,
+  "sources": [
+   "https://en.wikipedia.org/wiki/Yesterday_(song)"
+  ]
+ },
+ {
+  "id": 108,
+  "questions": [
+   "Quel chant a été le premier joué à l'harmonica depuis l'espace, en 1965 ?"
+  ],
+  "reponse": "« Jingle Bells »",
+  "jeanmi": "",
+  "clari": "Petite anecdote au passage… Les astronautes avaient d'abord signalé un mystérieux objet volant. C'était une blague : l'objet volant, c'était le père Noël !",
+  "intro": 1,
+  "sources": [
+   "https://www.smithsonianmag.com/smithsonian-institution/sixty-years-ago-when-instruments-were-played-in-space-for-the-first-time-it-was-jingle-bells-all-the-way-180987851/",
+   "https://airandspace.si.edu/stories/editorial/tom-staffords-jingle-bells-and-wally-schirras-harmonica"
+  ]
+ },
+ {
+  "id": 109,
+  "questions": [
+   "Avec quoi le guitariste Brian May, de Queen, a-t-il en partie fabriqué sa célèbre guitare avec son père ?"
+  ],
+  "reponse": "Une vieille cheminée",
+  "jeanmi": "",
+  "clari": "Allez, une petite anecdote ! Brian May ne joue pas avec un médiator, mais avec une vieille pièce de six pence. Il trouve qu'il contrôle mieux sa guitare !",
+  "intro": 2,
+  "sources": [
+   "https://www.guitarworld.com/news/brian-may-explains-why-he-uses-a-sixpence-as-a-pick",
+   "https://en.wikipedia.org/wiki/Red_Special"
+  ]
+ },
+ {
+  "id": 110,
+  "questions": [
+   "À la fin de la symphonie « Les Adieux » de Haydn, que font les musiciens ?"
+  ],
+  "reponse": "Ils partent un à un",
+  "jeanmi": "Ils partent en plein concert ? Mais pourquoi ?",
+  "clari": "Pour faire passer un message ! Les musiciens voulaient rentrer chez eux, et le prince les gardait trop longtemps. Il a compris.",
+  "intro": null,
+  "sources": [
+   "https://en.wikipedia.com/wiki/Farewell_Symphony",
+   "https://arts.ucdavis.edu/post/haydn-symphony-no-45-farewell"
+  ]
+ },
+ {
+  "id": 111,
+  "questions": [
+   "L'air de « Joyeux anniversaire » était à l'origine une chanson pour…"
+  ],
+  "reponse": "Se dire bonjour en classe",
+  "jeanmi": "",
+  "clari": "Et pour briller en société… Jusqu'en 2016, il fallait payer des droits pour la chanter dans un film. Voilà pourquoi on l'entendait si peu au cinéma !",
+  "intro": 3,
+  "sources": [
+   "https://www.engadget.com/2016/02/09/happy-birthday-song-settlement/",
+   "https://fortune.com/2016/06/27/happy-birthday-to-you/"
+  ]
+ },
+ {
+  "id": 112,
+  "questions": [
+   "À la mort du compositeur Erik Satie, on découvrit chez lui deux objets empilés l'un sur l'autre. Lesquels ?"
+  ],
+  "reponse": "Deux pianos",
+  "jeanmi": "",
+  "clari": "Le saviez-vous ? Satie a aussi écrit une petite page de piano, avec une consigne étonnante : la jouer 840 fois de suite ! Des pianistes l'ont fait en se relayant : plus de dix-huit heures.",
+  "intro": 4,
+  "sources": [
+   "https://en.wikipedia.org/wiki/Vexations",
+   "https://www.warnerclassics.com/artist/erik-satie/news",
+   "https://www.halidonmusic.com/en/10-curious-facts-you-maybe-didn-t-know-about-erik-satie-b32.html"
+  ]
+ },
+ {
+  "id": 113,
+  "questions": [
+   "Le compositeur Jean-Baptiste Lully est mort des suites d'une blessure au pied causée par quoi ?"
+  ],
+  "reponse": "Son bâton de direction",
+  "jeanmi": "Tué par sa propre baguette ?",
+  "clari": "Une longue et lourde canne, avec laquelle il battait la mesure ! Il s'est frappé le pied. Il aurait refusé l'amputation, car il voulait encore danser.",
+  "intro": null,
+  "sources": [
+   "https://www.classicfm.com/discover-music/periods-genres/baroque/jean-baptiste-lully-died-gangrene-conducting-staff/",
+   "https://www.operadeparis.fr/en/magazine/350-years/case/death-of-the-florentine"
+  ]
+ },
+ {
+  "id": 114,
+  "questions": [
+   "Quel célèbre compositeur a continué à composer alors qu'il était devenu sourd ?"
+  ],
+  "reponse": "Beethoven",
+  "jeanmi": "",
+  "clari": "Tiens, j'ai une anecdote là-dessus ! Pour la création de sa Neuvième symphonie, il a fallu le tourner vers la salle. Il n'entendait pas les applaudissements !",
+  "intro": 5,
+  "sources": [
+   "https://en.wikipedia.org/wiki/Caroline_Unger",
+   "https://www.history.com/this-day-in-history/may-7/beethoven-ninth-symphony-debuts-vienna"
+  ]
+ },
+ {
+  "id": 115,
+  "questions": [
+   "Quel détective habite au 221B Baker Street ?"
+  ],
+  "reponse": "Sherlock Holmes",
+  "jeanmi": "",
+  "clari": "Jean-Mi, j'ai une petite anecdote ! Dans les livres, Sherlock Holmes ne dit jamais la phrase exacte « Élémentaire, mon cher Watson ! »",
+  "intro": 6,
+  "sources": [
+   "https://quoteinvestigator.com/2016/07/14/watson/"
+  ]
+ },
+ {
+  "id": 116,
+  "questions": [
+   "Quelle reine du crime a écrit « Le Crime de l'Orient-Express » ?"
+  ],
+  "reponse": "Agatha Christie",
+  "jeanmi": "",
+  "clari": "Ah, celle-là, j'ai une anecdote ! En 1926, Agatha Christie a disparu pendant onze jours. Toute l'Angleterre l'a cherchée. On l'a retrouvée dans un hôtel, et elle a dit ne se souvenir de rien !",
+  "intro": 7,
+  "sources": [
+   "https://www.smithsonianmag.com/history/agatha-christie-disappeared-for-11-days-in-december-1926-what-really-happened-when-the-beloved-novelist-went-missing-180989926/",
+   "https://blog.nationalarchives.gov.uk/20speople-investigating-the-strange-disappearance-of-mrs-agatha-christie/"
+  ]
+ },
+ {
+  "id": 117,
+  "questions": [
+   "Quelle lettre Georges Perec a-t-il totalement évitée dans « La Disparition » ?"
+  ],
+  "reponse": "La lettre e",
+  "jeanmi": "",
+  "clari": "Une anecdote pour la route… Trois ans plus tard, il a fait le contraire : un livre où la seule voyelle est le E !",
+  "intro": 8,
+  "sources": [
+   "https://www.wikipedia.org/wiki/Georges_Perec",
+   "https://journals.phil.muni.cz/erb/article/view/26061"
+  ]
+ },
+ {
+  "id": 118,
+  "questions": [
+   "Quel physicien célèbre a une photo où il tire la langue ?"
+  ],
+  "reponse": "Albert Einstein",
+  "jeanmi": "",
+  "clari": "Attendez, le plus beau, c'est la suite ! C'était le jour de ses 72 ans. Einstein en avait assez de sourire aux photographes. Il a tellement aimé la photo qu'il en a envoyé à ses amis !",
+  "intro": 9,
+  "sources": [
+   "https://www.history.com/articles/einstein-tongue-photo",
+   "https://en.wikipedia.org/wiki/Arthur_Sasse"
+  ]
+ },
+ {
+  "id": 119,
+  "questions": [
+   "En 1912, un marathonien japonais abandonne la course olympique. Il revient la terminer bien plus tard. Son temps officiel dépasse…"
+  ],
+  "reponse": "54 ans",
+  "jeanmi": "Cinquante-quatre ans ? Mais qu'est-ce qui lui est arrivé ?",
+  "clari": "La canicule ! Épuisé, il s'est arrêté boire dans un jardin, et il est rentré au Japon sans prévenir personne. En 1967, la Suède l'a invité à finir sa course !",
+  "intro": null,
+  "sources": [
+   "https://en.wikipedia.org/wiki/Shizo_Kanakuri",
+   "https://www.guinnessworldrecords.com/news/2019/8/longest-marathon-in-history-the-athlete-that-took-more-than-half-a-century"
+  ]
+ },
+ {
+  "id": 120,
+  "questions": [
+   "Au marathon olympique de 1904, Fred Lorz, premier arrivé, fut disqualifié pour avoir fait une partie du trajet…"
+  ],
+  "reponse": "En voiture",
+  "jeanmi": "Et le vrai vainqueur, lui, il a tout fait à pied ?",
+  "clari": "À pied, oui, mais on lui avait donné du cognac et de la strychnine, un poison ! Il est arrivé à moitié porté.",
+  "intro": null,
+  "sources": [
+   "https://www.olympics.com/ioc/news/the-strange-case-of-the-st-louis-1904-marathon",
+   "https://www.smithsonianmag.com/history/how-the-1904-marathon-became-one-of-the-weirdest-olympic-events-of-all-time-14910747/"
+  ]
+ },
+ {
+  "id": 121,
+  "questions": [
+   "L'arbitre Ken Aston a imaginé les cartons jaune et rouge du football en s'inspirant de quoi ?"
+  ],
+  "reponse": "Les feux tricolores",
+  "jeanmi": "",
+  "clari": "À raconter au prochain repas de famille… L'idée lui est venue en voiture, arrêté à un feu. De retour chez lui, c'est sa femme qui a découpé les deux premiers cartons, à la taille de sa poche !",
+  "intro": 10,
+  "sources": [
+   "https://en.wikipedia.org/wiki/Ken_Aston",
+   "https://inside.fifa.com/en/news/1966-world-cup-gripping-tales-and-inspirational-traffic-lights-2812820"
+  ]
+ },
+ {
+  "id": 122,
+  "questions": [
+   "Dans quels contenants étaient accrochés les premiers « paniers » de basket-ball ?"
+  ],
+  "reponse": "Des paniers à pêches",
+  "jeanmi": "",
+  "clari": "Et maintenant, la minute anecdote ! Ces paniers avaient encore leur fond ! À chaque panier marqué, il fallait grimper chercher le ballon.",
+  "intro": 11,
+  "sources": [
+   "https://www.history.com/articles/how-a-canadian-invented-basketball",
+   "https://www.nationalgeographic.com/history/article/basketball-only-major-sport-invented-united-states-how-it-was-created"
+  ]
+ },
+ {
+  "id": 123,
+  "questions": [
+   "Comment appelle-t-on le dernier du classement général du Tour de France ?"
+  ],
+  "reponse": "La lanterne rouge",
+  "jeanmi": "",
+  "clari": "Et pour la petite anecdote… Certains coureurs se battaient pour finir derniers ! La lanterne rouge était si connue qu'on l'invitait à des courses bien payées.",
+  "intro": 0,
+  "sources": [
+   "https://en.wikipedia.org/wiki/Lanterne_rouge",
+   "https://www.npr.org/2013/07/22/204445871/in-the-tour-de-france-even-the-loser-is-a-winner"
+  ]
+ },
+ {
+  "id": 124,
+  "questions": [
+   "Le maillot jaune du Tour de France doit sa couleur à…"
+  ],
+  "reponse": "Le papier d'un journal",
+  "jeanmi": "",
+  "clari": "Petite anecdote au passage… Le premier coureur à le porter n'était pas ravi. Dans la foule, on le traitait de canari !",
+  "intro": 1,
+  "sources": [
+   "https://www.eurosport.co.uk/cycling/tour-de-france/2019/re-cycle-when-eugene-christophe-wore-the-tour-de-france-s-first-yellow-jersey_sto7378555/story.shtml",
+   "https://www.letribunaldunet.fr/le-saviez-vous/pourquoi-maillot-jaune-tour-de-france-origine-canari.html"
+  ]
+ },
+ {
+  "id": 125,
+  "questions": [
+   "De 1912 à 1948, les Jeux olympiques remettaient aussi des médailles pour autre chose que du sport. Pour quoi ?"
+  ],
+  "reponse": "Les concours d'art",
+  "jeanmi": "",
+  "clari": "Allez, une petite anecdote ! En 1912, Pierre de Coubertin, le père des Jeux modernes, a gagné la médaille d'or de littérature. Il avait participé sous un faux nom !",
+  "intro": 2,
+  "sources": [
+   "https://www.olympedia.org/results/920001",
+   "https://www.smithsonianmag.com/arts-culture/when-the-olympics-gave-out-medals-for-art-6878965/"
+  ]
+ },
+ {
+  "id": 126,
+  "questions": [
+   "Le gymnaste George Eyser a remporté six médailles aux Jeux de 1904. Quelle était sa particularité ?"
+  ],
+  "reponse": "Une jambe en bois",
+  "jeanmi": "",
+  "clari": "Et pour briller en société… Trois de ces médailles étaient en or. Et il les a toutes gagnées le même jour !",
+  "intro": 3,
+  "sources": [
+   "https://www.guinnessworldrecords.com/world-records/104171-first-disabled-athlete-to-compete-at-an-olympic-games",
+   "https://www.olympedia.org/athletes/31317"
+  ]
+ },
+ {
+  "id": 127,
+  "questions": [
+   "En Angleterre, à Cooper's Hill, des concurrents dévalent une pente abrupte à la poursuite de quoi ?"
+  ],
+  "reponse": "Un fromage",
+  "jeanmi": "",
+  "clari": "Le saviez-vous ? On dit que le fromage peut dépasser les cent kilomètres à l'heure. Personne ne le rattrape : on gagne en arrivant le premier en bas !",
+  "intro": 4,
+  "sources": [
+   "https://en.wikipedia.org/wiki/Cooper%27s_Hill_Cheese-Rolling_and_Wake"
+  ]
+ },
+ {
+  "id": 128,
+  "questions": [
+   "En Finlande existe un championnat du monde où l'on doit courir en portant quoi ?"
+  ],
+  "reponse": "Son épouse",
+  "jeanmi": "Et on gagne quoi, à part un mal de dos ?",
+  "clari": "Le poids de l'épouse en bière ! Et le règlement est strict : si elle pèse moins de 49 kilos, on lui ajoute un sac à dos lesté.",
+  "intro": null,
+  "sources": [
+   "https://en.wikipedia.com/wiki/Wife-carrying",
+   "https://www.ksl.com/article/46588727"
+  ]
+ },
+ {
+  "id": 129,
+  "questions": [
+   "Quel sauteur américain a donné son nom à la technique du saut en hauteur sur le dos ?"
+  ],
+  "reponse": "Dick Fosbury",
+  "jeanmi": "",
+  "clari": "Tiens, j'ai une anecdote là-dessus ! Au début, on se moquait de lui. Un journal l'a comparé à un poisson tombé dans une barque. Puis il a gagné l'or olympique !",
+  "intro": 5,
+  "sources": [
+   "https://en.wikipedia.org/wiki/Dick_Fosbury",
+   "https://www.oregonencyclopedia.org/articles/fosbury-richard/"
+  ]
+ },
+ {
+  "id": 130,
+  "questions": [
+   "Quel astronaute a tapé des balles de golf sur la Lune en 1971 ?"
+  ],
+  "reponse": "Alan Shepard",
+  "jeanmi": "Un club de golf dans une fusée ?",
+  "clari": "Juste la tête du club, fixée sur un outil de la mission ! Les balles, elles, étaient cachées dans une chaussette. Et la meilleure a fait moins de quarante mètres.",
+  "intro": null,
+  "sources": [
+   "https://www.astronomy.com/observing/alan-shepard-smacked-golf-balls-on-the-moon-and-now-we-know-where-they-landed/",
+   "https://www.usga.org/content/usga/home-page/articles/2021/02/shepard-moon-club-50th-anniversary-usga-museum.html"
+  ]
+ },
+ {
+  "id": 131,
+  "questions": [
+   "À Wimbledon, quel animal est chargé de chasser les pigeons avant les matchs ?"
+  ],
+  "reponse": "Une buse",
+  "jeanmi": "",
+  "clari": "Jean-Mi, j'ai une petite anecdote ! Pas besoin d'attraper les pigeons : voir un rapace suffit à les faire fuir ! Cette buse, Rufus, a aussi travaillé pour des hôpitaux et des aérodromes.",
+  "intro": 6,
+  "sources": [
+   "https://en.wikipedia.org/wiki/Rufus_the_Hawk",
+   "https://itv.com/news/2012-07-01/wimbledons-rufus-the-hawk-has-been-found"
+  ]
+ },
+ {
+  "id": 132,
+  "questions": [
+   "Eugène Poubelle, qui a imposé le récipient à ordures en 1884, était…"
+  ],
+  "reponse": "Préfet de la Seine",
+  "jeanmi": "",
+  "clari": "Ah, celle-là, j'ai une anecdote ! Le préfet voulait déjà le tri ! Une boîte pour les déchets, une pour les papiers et les chiffons, une pour le verre et les coquilles d'huîtres.",
+  "intro": 7,
+  "sources": [
+   "https://www.herodote.net/Apparition_des_poubelles-almanach-ID-445.php",
+   "https://www.techno-science.net/fr/definitions/tri-selectif"
+  ]
+ },
+ {
+  "id": 133,
+  "questions": [
+   "Le mot « silhouette » vient d'Étienne de Silhouette. Quelle fonction occupait-il en 1759 ?"
+  ],
+  "reponse": "Contrôleur général des finances",
+  "jeanmi": "",
+  "clari": "Une anecdote pour la route… Il n'est resté ministre que quelques mois. Son nom est devenu une blague pour tout ce qui passe vite, ou qui n'est qu'une ombre.",
+  "intro": 8,
+  "sources": [
+   "https://wordhistories.net/2018/03/30/silhouette-uncertain-origin/",
+   "https://en.wikipedia.org/wiki/%C3%89tienne_de_Silhouette"
+  ]
+ },
+ {
+  "id": 134,
+  "questions": [
+   "Charles Boycott, dont le nom a donné le verbe « boycotter », était en Irlande…"
+  ],
+  "reponse": "Régisseur de domaines agricoles",
+  "jeanmi": "Et qu'est-ce qu'il avait fait pour mériter ça ?",
+  "clari": "Il voulait expulser des fermiers. Alors plus personne ne lui parlait ni ne travaillait pour lui. Il a fallu des centaines de soldats pour protéger sa récolte !",
+  "intro": null,
+  "sources": [
+   "https://en.wikipedia.org/wiki/Charles_Boycott",
+   "https://www.mayo.ie/discover/history-heritage/great-battles-conflicts/captain-boycott"
+  ]
+ },
+ {
+  "id": 135,
+  "questions": [
+   "Pierre le Grand a instauré en Russie une taxe sur quoi ?"
+  ],
+  "reponse": "La barbe",
+  "jeanmi": "",
+  "clari": "Attendez, le plus beau, c'est la suite ! Ceux qui payaient recevaient un jeton. C'était la preuve qu'ils avaient le droit d'être barbus !",
+  "intro": 9,
+  "sources": [
+   "https://www.britishmuseum.org/collection/object/C_C-3703",
+   "https://www.smithsonianmag.com/smart-news/why-tsar-peter-great-established-beard-tax-180964693/"
+  ]
+ },
+ {
+  "id": 136,
+  "questions": [
+   "Jean Nicot, qui a donné son nom à la nicotine, était…"
+  ],
+  "reponse": "Ambassadeur de France au Portugal",
+  "jeanmi": "",
+  "clari": "À raconter au prochain repas de famille… Il a envoyé du tabac à la reine Catherine de Médicis. Pas pour fumer, pour soigner les migraines !",
+  "intro": 10,
+  "sources": [
+   "https://www.universalis.fr/encyclopedie/jean-nicot/"
+  ]
+ },
+ {
+  "id": 137,
+  "questions": [
+   "Le mot « bikini » vient d'un atoll où ont eu lieu, en 1946…"
+  ],
+  "reponse": "Des essais nucléaires",
+  "jeanmi": "Et la première à le porter, qui était-ce ?",
+  "clari": "Une danseuse ! Le créateur ne trouvait aucun mannequin pour un maillot aussi petit. Elle, elle a dit oui, et elle a reçu environ cinquante mille lettres d'admirateurs !",
+  "intro": null,
+  "sources": [
+   "https://en.wikipedia.org/wiki/Micheline_Bernardini",
+   "https://www.history.com/this-day-in-history/july-5/bikini-introduced"
+  ]
+ },
+ {
+  "id": 138,
+  "questions": [
+   "Une guerre de 1739 entre l'Angleterre et l'Espagne porte un drôle de nom. On l'appelle la guerre de…"
+  ],
+  "reponse": "L'oreille de Jenkins",
+  "jeanmi": "Une guerre pour une oreille ?",
+  "clari": "Celle du capitaine Jenkins, coupée par des Espagnols. On raconte qu'il l'avait gardée, et qu'il l'a montrée au Parlement !",
+  "intro": null,
+  "sources": [
+   "https://en.wikipedia.org/wiki/War_of_Jenkins%27_Ear",
+   "https://historynet.com/an-ear-for-trouble/"
+  ]
+ },
+ {
+  "id": 139,
+  "questions": [
+   "Quel animal a failli déclencher une guerre entre les États-Unis et le Royaume-Uni en 1859 ?"
+  ],
+  "reponse": "Un cochon",
+  "jeanmi": "",
+  "clari": "Et maintenant, la minute anecdote ! Le cochon avait mangé des pommes de terre, sur une île que les deux pays réclamaient. C'est l'empereur d'Allemagne qui a tranché, des années après : l'île est américaine !",
+  "intro": 11,
+  "sources": [
+   "https://en.wikipedia.org/wiki/Pig_War_(1859)",
+   "https://www.nps.gov/sajh/learn/historyculture/the-pig-war.htm",
+   "https://www.historylink.org/File/5037"
+  ]
+ },
+ {
+  "id": 140,
+  "questions": [
+   "Comment surnomme-t-on le conflit de 1838 entre la France et le Mexique ?"
+  ],
+  "reponse": "La guerre des Pâtisseries",
+  "jeanmi": "",
+  "clari": "Et pour la petite anecdote… Tout est parti d'un pâtissier français installé au Mexique. Il voulait être remboursé pour sa boutique pillée !",
+  "intro": 0,
+  "sources": [
+   "https://www.history.com/articles/pastry-war-france-mexico",
+   "https://en.wikipedia.org/wiki/Pastry_War"
+  ]
+ },
+ {
+  "id": 141,
+  "questions": [
+   "Un impôt anglais de 1696, supprimé en 1851, portait sur quoi ?"
+  ],
+  "reponse": "Les fenêtres",
+  "jeanmi": "",
+  "clari": "Petite anecdote au passage… Pour payer moins, beaucoup de gens ont muré leurs fenêtres. On en voit encore en Angleterre !",
+  "intro": 1,
+  "sources": [
+   "https://www.nationalarchives.gov.uk/education/resources/georgian-britain-age-modernity/window-tax/",
+   "https://en.wikipedia.org/wiki/Window_tax"
+  ]
+ },
+ {
+  "id": 142,
+  "questions": [
+   "À Athènes, on votait l'exil d'un citoyen en inscrivant son nom sur quoi ?"
+  ],
+  "reponse": "Un tesson de poterie",
+  "jeanmi": "",
+  "clari": "Allez, une petite anecdote ! De là vient le mot « ostracisme ». Le tesson s'appelait « ostrakon » !",
+  "intro": 2,
+  "sources": [
+   "https://en.wikipedia.org/wiki/Ostracism"
+  ]
+ },
+ {
+  "id": 143,
+  "questions": [
+   "Pourquoi, dans la Rome antique, a-t-on appelé « candidats » ceux qui se présentaient à une élection ?"
+  ],
+  "reponse": "Ils portaient une toge blanche",
+  "jeanmi": "",
+  "clari": "Et pour briller en société… « Candidat » et « candide » viennent du même mot latin, qui veut dire « blanc ».",
+  "intro": 3,
+  "sources": [
+   "https://fr.wiktionary.org/wiki/candidus",
+   "https://www.saturdayeveningpost.com/2018/10/in-a-word-a-candidate-as-white-as-snow/"
+  ]
+ },
+ {
+  "id": 144,
+  "questions": [
+   "Le mot « vespasienne » vient d'un empereur romain qui avait taxé quoi ?"
+  ],
+  "reponse": "L'urine",
+  "jeanmi": "Taxer l'urine ? Il n'avait pas honte ?",
+  "clari": "Pas du tout ! À son fils qui râlait, il aurait mis une pièce sous le nez. De là vient « l'argent n'a pas d'odeur ».",
+  "intro": null,
+  "sources": [
+   "https://lexundria.com/suet_ves/23.3/r",
+   "https://imperiumromanum.pl/en/curiosities/emperor-vespasians-urinary-tax"
+  ]
+ },
+ {
+  "id": 145,
+  "questions": [
+   "Quel fruit, symbole de richesse au XVIIIe siècle en Angleterre, pouvait-on louer pour briller dans une soirée ?"
+  ],
+  "reponse": "Un ananas",
+  "jeanmi": "",
+  "clari": "Le saviez-vous ? Un seul ananas coûtait l'équivalent de plusieurs milliers d'euros ! Après l'avoir loué pour décorer, on le rendait pour le client suivant.",
+  "intro": 4,
+  "sources": [
+   "https://www.ianvisits.co.uk/articles/when-lononders-would-rent-pineapples-instead-of-eating-them-36529",
+   "https://www.mentalfloss.com/food/super-luxe-history-pineapples-and-why-they-used-cost-8000"
+  ]
+ },
+ {
+  "id": 146,
+  "questions": [
+   "En 1919, à Boston, une inondation mortelle a envahi les rues. De quel liquide ?"
+  ],
+  "reponse": "De la mélasse",
+  "jeanmi": "De la mélasse ? Mais c'est lent, la mélasse !",
+  "clari": "Pas ce jour-là ! La vague faisait près de huit mètres de haut, et avançait à plus de cinquante kilomètres à l'heure.",
+  "intro": null,
+  "sources": [
+   "https://en.wikipedia.org/wiki/Great_Molasses_Flood"
+  ]
+ },
+ {
+  "id": 147,
+  "questions": [
+   "En 1518, à Strasbourg, des dizaines d'habitants ont été pris d'une étrange « épidémie ». De quoi ?"
+  ],
+  "reponse": "De danse",
+  "jeanmi": "Et pour les soigner, qu'est-ce qu'on a fait ?",
+  "clari": "On a engagé des musiciens ! On pensait que danser encore plus les guérirait. Mauvaise idée !",
+  "intro": null,
+  "sources": [
+   "https://en.wikipedia.org/wiki/Dancing_plague_of_1518",
+   "https://www.futura-sciences.com/sciences/actualites/series-ete-pendant-mois-400-personnes-ont-danse-pouvoir-arreter-mystere-danseurs-fous-strasbourg-mystere-danseurs-fous-strasbourg-136156/"
+  ]
+ },
+ {
+  "id": 148,
+  "questions": [
+   "En 1859, une gigantesque tempête solaire a perturbé quel moyen de communication, jusqu'à donner des décharges aux opérateurs ?"
+  ],
+  "reponse": "Le télégraphe",
+  "jeanmi": "",
+  "clari": "Tiens, j'ai une anecdote là-dessus ! La tempête envoyait tant de courant dans les fils que des télégraphistes ont débranché leurs piles. Et leurs messages passaient quand même !",
+  "intro": 5,
+  "sources": [
+   "https://en.wikipedia.com/wiki/Carrington_Event",
+   "https://sciencehistory.org/stories/magazine/that-time-demons-possessed-the-telegraph"
+  ]
+ },
+ {
+  "id": 149,
+  "questions": [
+   "En 1842, le général mexicain Santa Anna a fait organiser des funérailles solennelles pour…"
+  ],
+  "reponse": "Sa jambe",
+  "jeanmi": "",
+  "clari": "Jean-Mi, j'ai une petite anecdote ! On lui doit un peu le chewing-gum ! Il a apporté à New York une gomme d'arbre mexicaine, pour en faire des roues. Raté ! Mais un Américain a eu l'idée de la mâcher.",
+  "intro": 6,
+  "sources": [
+   "https://en.wikipedia.org/wiki/Antonio_López_de_Santa_Anna",
+   "https://www.history.com/articles/6-things-you-may-not-know-about-santa-anna",
+   "https://theculturetrip.com/north-america/mexico/articles/meet-the-mexican-general-who-gave-his-leg-a-full-state-burial"
+  ]
+ },
+ {
+  "id": 150,
+  "questions": [
+   "En 1896, la guerre la plus courte de l'histoire opposa le Royaume-Uni à quel sultanat ?"
+  ],
+  "reponse": "Zanzibar",
+  "jeanmi": "Courte comment ? Une semaine ?",
+  "clari": "Une quarantaine de minutes ! Le temps d'une partie de ce jeu, ou presque.",
+  "intro": null,
+  "sources": [
+   "https://en.wikipedia.org/wiki/Anglo-Zanzibar_War"
+  ]
+ },
+ {
+  "id": 151,
+  "questions": [
+   "L'ours en peluche « Teddy bear » évoque Theodore Roosevelt, qui avait un jour refusé de faire quoi ?"
+  ],
+  "reponse": "Tirer sur un ours",
+  "jeanmi": "",
+  "clari": "Ah, celle-là, j'ai une anecdote ! Un marchand a vu un dessin de la scène dans le journal. Avec sa femme, il a créé un ours en peluche. On raconte qu'il a écrit au président pour pouvoir l'appeler Teddy !",
+  "intro": 7,
+  "sources": [
+   "https://www.nps.gov/thrb/learn/historyculture/storyofteddybear.htm",
+   "https://www.history.com/articles/who-invented-the-teddy-bear"
+  ]
+ },
+ {
+  "id": 152,
+  "questions": [
+   "Sous la présidence de Woodrow Wilson, qui tondait la pelouse de la Maison-Blanche ?"
+  ],
+  "reponse": "Des moutons",
+  "jeanmi": "",
+  "clari": "Une anecdote pour la route… C'était la guerre, il fallait économiser. Et la laine des moutons a été vendue au profit de la Croix-Rouge !",
+  "intro": 8,
+  "sources": [
+   "https://www.woodrowwilson.org/blog-podcast/2019/4/2/wilsons-sheep",
+   "https://whitehousehistory.org/photos/sheep-graze-on-the-white-house-lawn"
+  ]
+ },
+ {
+  "id": 153,
+  "questions": [
+   "Quel auteur américain, né l'année de la comète de Halley, est mort à son retour en 1910 ?"
+  ],
+  "reponse": "Mark Twain",
+  "jeanmi": "",
+  "clari": "Attendez, le plus beau, c'est la suite ! Il l'avait prédit ! « Je suis venu avec la comète, je compte bien repartir avec elle. »",
+  "intro": 9,
+  "sources": [
+   "https://www.snopes.com/fact-check/mark-twain-halleys-comet/",
+   "https://www.pbs.org/newshour/health/mark-twains-weird-but-perfect-ending"
+  ]
+ },
+ {
+  "id": 154,
+  "questions": [
+   "Quels deux anciens présidents américains sont morts le même jour, un 4 juillet 1826 ?"
+  ],
+  "reponse": "John Adams et Thomas Jefferson",
+  "jeanmi": "",
+  "clari": "À raconter au prochain repas de famille… C'était le jour des cinquante ans de la déclaration d'indépendance, que tous les deux avaient signée !",
+  "intro": 10,
+  "sources": [
+   "https://en.wikipedia.org/wiki/John_Adams",
+   "https://en.wikipedia.org/wiki/Thomas_Jefferson"
+  ]
+ },
+ {
+  "id": 155,
+  "questions": [
+   "En 1896, un Britannique reçut l'une des premières amendes pour excès de vitesse. Sa vitesse ?"
+  ],
+  "reponse": "Environ 13 km/h",
+  "jeanmi": "Et on l'a rattrapé comment ?",
+  "clari": "À vélo, d'après ce qu'on raconte ! Le policier aurait pédalé derrière lui. Il faut dire que la limite était à trois kilomètres à l'heure !",
+  "intro": null,
+  "sources": [
+   "https://www.guinnessworldrecords.com/news/2024/1/bizarre-story-of-the-horseless-carriage-charged-with-first-speeding-offence-763941",
+   "https://www.snopes.com/fact-check/walter-arnold-first-speeding-ticket/"
+  ]
+ },
+ {
+  "id": 156,
+  "questions": [
+   "Quel Français traversa en 1974 l'espace entre les tours jumelles de New York sur un fil ?"
+  ],
+  "reponse": "Philippe Petit",
+  "jeanmi": "Mais comment il a fait passer le câble d'une tour à l'autre ?",
+  "clari": "Avec un arc et une flèche ! Il a d'abord tiré un simple fil de pêche. Le fil a tiré une corde, puis une plus grosse, et enfin le câble de deux cents kilos !",
+  "intro": null,
+  "sources": [
+   "https://en.wikipedia.org/wiki/Philippe_Petit",
+   "https://www.biography.com/movies-tv/the-walk-philippe-petit-movie",
+   "https://www.history.com/articles/philippe-petit-twin-towers-high-wire-walk"
+  ]
+ },
+ {
+  "id": 157,
+  "questions": [
+   "Quel Français est devenu célèbre pour avoir mangé un avion, morceau par morceau ?"
+  ],
+  "reponse": "Michel Lotito",
+  "jeanmi": "Un avion entier ? Mais comment c'est possible ?",
+  "clari": "Les médecins ont trouvé que la paroi de son estomac était bien plus épaisse que la nôtre ! Il avalait de tout petits bouts, avec beaucoup d'eau. Pour nous, ce serait très dangereux !",
+  "intro": null,
+  "sources": [
+   "https://en.wikipedia.org/wiki/Michel_Lotito",
+   "https://fr.wikipedia.org/wiki/Michel_Lotito"
+  ]
+ },
+ {
+  "id": 158,
+  "questions": [
+   "Combien de temps a duré la guerre dite « de Cent Ans » entre la France et l'Angleterre ?"
+  ],
+  "reponse": "116 ans",
+  "jeanmi": "",
+  "clari": "Et maintenant, la minute anecdote ! Ceux qui l'ont vécue ne l'appelaient pas comme ça. Le nom a été trouvé par des historiens, des siècles plus tard !",
+  "intro": 11,
+  "sources": [
+   "https://fr.wikipedia.org/wiki/Guerre_de_Cent_Ans"
+  ]
+ },
+ {
+  "id": 159,
+  "questions": [
+   "Quel tableau, volé au Louvre en 1911, n'a été retrouvé que deux ans plus tard ?"
+  ],
+  "reponse": "La Joconde",
+  "jeanmi": "Et on a soupçonné qui ?",
+  "clari": "Picasso a été interrogé, et le poète Apollinaire a fait de la prison ! Le voleur était en fait un ancien ouvrier du musée.",
+  "intro": null,
+  "sources": [
+   "https://www.herodote.net/21_aout_1911-evenement-19110821.php",
+   "https://numero.com/art/art-art/guillaume-apollinaire-vol-musee-louvre/"
+  ]
+ },
+ {
+  "id": 160,
+  "questions": [
+   "À quel pays les États-Unis ont-ils acheté l'Alaska en 1867 ?"
+  ],
+  "reponse": "La Russie",
+  "jeanmi": "",
+  "clari": "Et pour la petite anecdote… Le prix ? Environ deux centimes de dollar pour un terrain grand comme un demi-terrain de foot ! On s'est moqué de cet achat, puis on y a trouvé de l'or.",
+  "intro": 0,
+  "sources": [
+   "https://www.loc.gov/item/today-in-history/march-30/",
+   "https://www.history.com/this-day-in-history/march-30/sewards-folly"
+  ]
+ },
+ {
+  "id": 161,
+  "questions": [
+   "Quel navire a coulé en 1912 lors de son voyage inaugural ?"
+  ],
+  "reponse": "Le Titanic",
+  "jeanmi": "",
+  "clari": "Petite anecdote au passage… Quatorze ans plus tôt, un roman racontait le naufrage d'un paquebot géant, contre un iceberg, en avril. Son nom ? Le Titan !",
+  "intro": 1,
+  "sources": [
+   "https://www.wikipedia.org/wiki/The_Wreck_of_the_Titan",
+   "https://www.rmg.co.uk/stories/maritime-history/library-archive/futility-how-novel-foreshadowed-sinking-titanic"
+  ]
+ },
+ {
+  "id": 162,
+  "questions": [
+   "Qui a offert la statue de la Liberté aux États-Unis ?"
+  ],
+  "reponse": "La France",
+  "jeanmi": "",
+  "clari": "Allez, une petite anecdote ! Elle a traversé l'Atlantique en 350 morceaux, rangés dans plus de 200 caisses. Et à l'époque, elle n'était pas verte, mais couleur cuivre !",
+  "intro": 2,
+  "sources": [
+   "https://fr.wikipedia.org/wiki/Statue_de_la_Libert%C3%A9",
+   "https://en.wikipedia.org/wiki/Statue_of_Liberty"
+  ]
+ },
+ {
+  "id": 163,
+  "questions": [
+   "En quelle année la tour Eiffel a-t-elle été inaugurée ?"
+  ],
+  "reponse": "1889 ",
+  "jeanmi": "",
+  "clari": "Et pour briller en société… Elle devait être démontée au bout de vingt ans ! C'est la radio qui l'a sauvée : elle faisait une antenne parfaite.",
+  "intro": 3,
+  "sources": [
+   "https://www.toureiffel.paris/en/news/130-years/how-did-radio-save-tower"
+  ]
+ },
+ {
+  "id": 164,
+  "questions": [
+   "Dans quelle ville se trouve la tour de Pise ?"
+  ],
+  "reponse": "Pise",
+  "jeanmi": "",
+  "clari": "Le saviez-vous ? Elle penchait déjà pendant sa construction ! Les travaux ont été arrêtés presque cent ans. Le sol s'est tassé, et c'est ce qui l'a sauvée.",
+  "intro": 4,
+  "sources": [
+   "https://www.history.com/articles/why-does-the-leaning-tower-of-pisa-lean",
+   "https://wikipedia.com/wiki/Tower_of_Pisa"
+  ]
+ },
+ {
+  "id": 165,
+  "questions": [
+   "Dans quel pays se trouve la Grande Muraille ?"
+  ],
+  "reponse": "La Chine",
+  "jeanmi": "",
+  "clari": "Tiens, j'ai une anecdote là-dessus ! Contrairement à la légende, on ne peut pas la voir depuis la Lune. Elle est longue, mais bien trop étroite !",
+  "intro": 5,
+  "sources": [
+   "https://www.nasa.gov/image-article/great-wall",
+   "https://www.scientificamerican.com/article/is-chinas-great-wall-visible-from-space/"
+  ]
+ },
+ {
+  "id": 166,
+  "questions": [
+   "Quelle est la capitale de l'Australie ?"
+  ],
+  "reponse": "Canberra",
+  "jeanmi": "",
+  "clari": "Jean-Mi, j'ai une petite anecdote ! Sydney et Melbourne voulaient toutes les deux être la capitale. Pour les départager, on en a construit une troisième, entre les deux !",
+  "intro": 6,
+  "sources": [
+   "https://en.wikipedia.org/wiki/Canberra"
+  ]
+ },
+ {
+  "id": 167,
+  "questions": [
+   "Quel pays est le seul à avoir un drapeau national qui n'est pas rectangulaire ?"
+  ],
+  "reponse": "Le Népal",
+  "jeanmi": "",
+  "clari": "Ah, celle-là, j'ai une anecdote ! La constitution du Népal explique, étape par étape, comment dessiner le drapeau. Un vrai cours de géométrie !",
+  "intro": 7,
+  "sources": [
+   "https://nepallaws.com/Laws/constitution-of-nepal-2072/schedule-1-relating-to-clause-2-of-article-8-national-flag-of-nepal/",
+   "https://crwflags.com/fotw/flags/np-law.html"
+  ]
+ },
+ {
+  "id": 168,
+  "questions": [
+   "« Canada » vient d'un mot iroquoien signifiant…"
+  ],
+  "reponse": "Village",
+  "jeanmi": "",
+  "clari": "Une anecdote pour la route… Les habitants montraient leur village à Jacques Cartier. Lui a cru qu'ils parlaient du pays tout entier !",
+  "intro": 8,
+  "sources": [
+   "https://www.canada.ca/fr/patrimoine-canadien/services/origines-nom-canada.html",
+   "https://www.thecanadianencyclopedia.ca/fr/article/canada-5"
+  ]
+ },
+ {
+  "id": 169,
+  "questions": [
+   "À Rome, que deviennent les pièces jetées dans la fontaine de Trevi ?",
+   "À Rome, dans quelle fontaine jette-t-on une pièce pour espérer revenir ?"
+  ],
+  "reponse": "Elles aident les pauvres",
+  "jeanmi": "Et ça fait beaucoup d'argent ?",
+  "clari": "Plus d'un million d'euros par an ! Il y a donc peut-être quelqu'un qui dîne grâce à votre vœu.",
+  "intro": null,
+  "sources": [
+   "https://www.ilfoglio.it/en/roma-capoccia/2026/11/11/news/solidarity-with-the-coins-in-the-trevi-fountain--413396",
+   "https://lepetitjournal.com/milan/qui-profite-des-pieces-jetees-dans-la-fontaine-de-trevi-227051"
+  ]
+ },
+ {
+  "id": 170,
+  "questions": [
+   "Fin 2011, pour changer de fuseau horaire, les îles Samoa ont purement et simplement supprimé…"
+  ],
+  "reponse": "Le 30 décembre",
+  "jeanmi": "",
+  "clari": "Attendez, le plus beau, c'est la suite ! Avant, les Samoa avaient presque un jour de retard sur la Nouvelle-Zélande. Pour travailler ensemble, il ne restait que quatre jours par semaine !",
+  "intro": 9,
+  "sources": [
+   "https://en.wikipedia.org/wiki/International_Date_Line",
+   "https://en.wikipedia.org/wiki/Time_in_Samoa"
+  ]
+ },
+ {
+  "id": 171,
+  "questions": [
+   "En 1954, le maire de Châteauneuf-du-Pape a interdit par arrêté l'atterrissage de quoi ?"
+  ],
+  "reponse": "Des soucoupes volantes",
+  "jeanmi": "Et il y a eu des contraventions ?",
+  "clari": "Aucune ! L'arrêté n'a jamais été annulé, et les soucoupes l'ont toujours respecté.",
+  "intro": null,
+  "sources": [
+   "https://boingboing.net/2016/10/31/french-town-upholds-law-agains.html",
+   "https://thegoodlifefrance.com/france-bans-ufos"
+  ]
+ },
+ {
+  "id": 172,
+  "questions": [
+   "Le vol commercial régulier réputé le plus court du monde dure environ deux minutes. Dans quel pays ?"
+  ],
+  "reponse": "En Écosse",
+  "jeanmi": "",
+  "clari": "À raconter au prochain repas de famille… Il relie deux petites îles, et il sert vraiment ! Il transporte des élèves venus étudier les vestiges anciens, des soignants, et des malades. En bateau, il faut vingt-cinq minutes.",
+  "intro": 10,
+  "sources": [
+   "https://en.wikipedia.org/wiki/Westray_to_Papa_Westray_flight",
+   "https://www.guinnessworldrecords.com/world-records/63191-shortest-domestic-scheduled-flight.html"
+  ]
+ },
+ {
+  "id": 173,
+  "questions": [
+   "Au Japon, quelle enseigne de restauration rapide est devenue une tradition du repas de Noël ?"
+  ],
+  "reponse": "KFC",
+  "jeanmi": "",
+  "clari": "Et maintenant, la minute anecdote ! C'est né d'une publicité ! Au Japon, il n'y avait pas de repas de Noël traditionnel. En 1974, la marque a proposé son poulet pour remplacer la dinde. Et c'est resté !",
+  "intro": 11,
+  "sources": [
+   "https://en.wikipedia.org/wiki/KFC_Japan",
+   "https://www.scmp.com/lifestyle/food-drink/article/2125655/how-kfc-made-christmas-all-about-fried-chicken-japan",
+   "https://www.thejakartapost.com/culture/2021/12/15/kfc-cuts-queues-to-keep-japans-fried-chicken-christmas-custom-alive.html"
+  ]
+ },
+ {
+  "id": 174,
+  "questions": [
+   "Dans la petite ville de Whittier, en Alaska, la plupart des habitants vivent…"
+  ],
+  "reponse": "Dans un seul immeuble",
+  "jeanmi": "",
+  "clari": "Et pour la petite anecdote… Il y a dans l'immeuble une église, une épicerie et un poste de police. Et l'école est reliée par un tunnel !",
+  "intro": 0,
+  "sources": [
+   "https://en.wikipedia.org/wiki/Begich_Towers",
+   "https://en.wikipedia.org/wiki/Whittier,_Alaska"
+  ]
+ },
+ {
+  "id": 175,
+  "questions": [
+   "Quel pays possède le plus grand nombre de fuseaux horaires, outre-mer compris ?"
+  ],
+  "reponse": "La France",
+  "jeanmi": "",
+  "clari": "Petite anecdote au passage… La France en compte douze, plus que la Russie. Merci la Polynésie et les autres îles !",
+  "intro": 1,
+  "sources": [
+   "https://www.timeanddate.com/time/country-with-the-most-time-zones.html"
+  ]
+ },
+ {
+  "id": 176,
+  "questions": [
+   "Quel célèbre petit garçon de bronze fait pipi à Bruxelles ?",
+   "Quelle capitale abrite le Manneken-Pis ?",
+   "Dans quelle ville peut-on voir le Manneken-Pis, que l'on habille de centaines de costumes ?",
+   "Dans quelle ville belge admire-t-on le petit Manneken-Pis ?"
+  ],
+  "reponse": "Le Manneken-Pis",
+  "jeanmi": "",
+  "clari": "Allez, une petite anecdote ! Celui de la rue est une copie ! Il a été volé si souvent que l'original, vieux de quatre cents ans, est à l'abri dans un musée de Bruxelles depuis les années soixante.",
+  "intro": 2,
+  "sources": [
+   "https://fr.wikipedia.org/wiki/Manneken-Pis",
+   "https://www.mannekenpis.brussels/en/la-garde-robe",
+   "https://www.brusselsmuseums.be/en/garderobe-mannekenpis"
+  ]
+ },
+ {
+  "id": 177,
+  "questions": [
+   "Quel pays offre chaque année le grand sapin de Trafalgar Square à Londres ?"
+  ],
+  "reponse": "La Norvège",
+  "jeanmi": "",
+  "clari": "Et pour briller en société… C'est un merci ! Pendant la Seconde Guerre mondiale, le roi et le gouvernement de Norvège s'étaient réfugiés à Londres. Le sapin arrive depuis 1947.",
+  "intro": 3,
+  "sources": [
+   "https://www.london.gov.uk/who-we-are/city-halls-buildings-and-squares/trafalgar-square/christmas",
+   "https://en.wikipedia.org/wiki/Trafalgar_Square_Christmas_tree"
+  ]
+ },
+ {
+  "id": 179,
+  "questions": [
+   "De quel pays le kiwi, le fruit, est-il originaire ?"
+  ],
+  "reponse": "La Chine",
+  "jeanmi": "Alors pourquoi ce nom d'oiseau ?",
+  "clari": "Ce sont les Néo-Zélandais qui l'ont rebaptisé, pour mieux le vendre. Avant, on l'appelait groseille de Chine !",
+  "intro": null,
+  "sources": [
+   "https://nzhistory.govt.nz/the-chinese-gooseberry-becomes-the-kiwifruit"
+  ]
+ },
+ {
+  "id": 180,
+  "questions": [
+   "Botaniquement, la banane appartient à quelle catégorie de fruits ?"
+  ],
+  "reponse": "Les baies",
+  "jeanmi": "",
+  "clari": "Le saviez-vous ? L'aubergine, le raisin et même l'orange sont aussi des baies. Mais la fraise, elle, n'en est pas une !",
+  "intro": 4,
+  "sources": [
+   "https://www.livescience.com/57477-why-are-bananas-considered-berries.html"
+  ]
+ },
+ {
+  "id": 181,
+  "questions": [
+   "Le safran, épice hors de prix, est tiré de quelle partie d'un crocus ?",
+   "De quelle fleur tire-t-on le safran, épice très chère ?"
+  ],
+  "reponse": "Les stigmates",
+  "jeanmi": "",
+  "clari": "Tiens, j'ai une anecdote là-dessus ! Il faut environ 150 fleurs pour obtenir un seul gramme de safran. Et tout se cueille à la main !",
+  "intro": 5,
+  "sources": [
+   "https://www.alimentarium.org/fr/magazine/saveurs-du-monde/le-safran-une-%C3%A9pice-fascinante",
+   "https://www.futura-sciences.com/planete/definitions/botanique-crocus-safran-9645/"
+  ]
+ },
+ {
+  "id": 182,
+  "questions": [
+   "La vanille est le fruit de quelle sorte de plante ?"
+  ],
+  "reponse": "Une orchidée",
+  "jeanmi": "",
+  "clari": "Jean-Mi, j'ai une petite anecdote ! En 1841, à La Réunion, c'est un esclave de douze ans, Edmond Albius, qui a trouvé le geste pour la féconder. On le fait encore aujourd'hui !",
+  "intro": 6,
+  "sources": [
+   "https://fr.wikipedia.org/wiki/Edmond_Albius"
+  ]
+ },
+ {
+  "id": 183,
+  "questions": [
+   "Le « sandwich » doit son nom à un..."
+  ],
+  "reponse": "Comte anglais",
+  "jeanmi": "",
+  "clari": "Ah, celle-là, j'ai une anecdote ! On raconte que le comte adorait jouer aux cartes. Il aurait demandé sa viande entre deux tranches de pain, pour ne pas quitter la table !",
+  "intro": 7,
+  "sources": [
+   "https://www.history.com/articles/sandwich-inventor-john-montagu-earl-of-sandwich",
+   "https://www.wordorigins.org/big-list-entries/sandwich"
+  ]
+ },
+ {
+  "id": 184,
+  "questions": [
+   "Quel aliment Ruth Wakefield a-t-elle popularisé en mettant des morceaux de chocolat dans sa pâte ?"
+  ],
+  "reponse": "Le cookie aux pépites de chocolat",
+  "jeanmi": "",
+  "clari": "Une anecdote pour la route… Elle a cédé sa recette à une marque de chocolat. On raconte qu'en échange, elle a reçu du chocolat à vie !",
+  "intro": 8,
+  "sources": [
+   "https://en.wikipedia.org/wiki/Ruth_Graves_Wakefield",
+   "https://www.history.com/news/history-chocolate-chip-cookie-toll-house"
+  ]
+ },
+ {
+  "id": 185,
+  "questions": [
+   "De quelle région du monde vient à l'origine la tomate ?"
+  ],
+  "reponse": "Des Amériques",
+  "jeanmi": "",
+  "clari": "Attendez, le plus beau, c'est la suite ! En Europe, on s'en est longtemps méfié. On la croyait empoisonnée, et on la gardait pour décorer !",
+  "intro": 9,
+  "sources": [
+   "https://www.smithsonianmag.com/history/why-the-tomato-was-feared-in-europe-for-more-than-200-years-863735/",
+   "https://www.uvm.edu/extension/news/history-tomatoes"
+  ]
+ },
+ {
+  "id": 186,
+  "questions": [
+   "Sur Vénus, qu'est-ce qui dure plus longtemps qu'une année ?"
+  ],
+  "reponse": "Un jour",
+  "jeanmi": "Un jour plus long qu'une année ? Et les matins, là-bas ?",
+  "clari": "Très bizarres ! Vénus tourne à l'envers. Là-bas, le Soleil se lève à l'ouest.",
+  "intro": null,
+  "sources": [
+   "https://science.nasa.gov/venus/venus-facts/"
+  ]
+ },
+ {
+  "id": 187,
+  "questions": [
+   "Si on posait la planète Saturne dans une baignoire géante, que ferait-elle ?"
+  ],
+  "reponse": "Elle flotterait",
+  "jeanmi": "",
+  "clari": "À raconter au prochain repas de famille… Saturne est faite surtout d'hydrogène et d'hélium, le gaz des ballons ! C'est la seule planète du système solaire moins dense que l'eau.",
+  "intro": 10,
+  "sources": [
+   "https://en.wikipedia.org/wiki/Saturn",
+   "https://science.nasa.gov/saturn/facts/",
+   "https://www.skyatnightmagazine.com/space-science/saturn-could-float-on-water"
+  ]
+ },
+ {
+  "id": 188,
+  "questions": [
+   "Depuis 2006, Pluton est classée comme…"
+  ],
+  "reponse": "une planète naine",
+  "jeanmi": "Et qui l'avait appelée Pluton ?",
+  "clari": "Une petite Anglaise de onze ans ! Pluton, c'est le dieu romain du monde souterrain. Un nom parfait pour une planète si loin du Soleil, dans le froid et le noir.",
+  "intro": null,
+  "sources": [
+   "https://en.wikipedia.org/wiki/Pluto",
+   "https://science.nasa.gov/people/venetia-burney-phair/",
+   "https://www.mentalfloss.com/article/48673/venetia-burney-11-year-old-girl-who-named-pluto"
+  ]
+ },
+ {
+  "id": 189,
+  "questions": [
+   "La Grande Tache rouge de Jupiter est en réalité…"
+  ],
+  "reponse": "une gigantesque tempête",
+  "jeanmi": "",
+  "clari": "Et maintenant, la minute anecdote ! Cette tempête est plus large que la Terre. Et on l'observe depuis plus de 150 ans !",
+  "intro": 11,
+  "sources": [
+   "https://www.nasa.gov/image-article/jupiters-great-red-spot-swallows-earth",
+   "https://www.skyatnightmagazine.com/planets/jupiter-great-red-spot"
+  ]
+ },
+ {
+  "id": 190,
+  "questions": [
+   "Comment s'appelle le premier homme à avoir marché sur la Lune ?"
+  ],
+  "reponse": "Neil Armstrong",
+  "jeanmi": "Il doit y avoir de belles photos de lui !",
+  "clari": "Presque aucune ! C'est lui qui tenait l'appareil. Sur les photos célèbres, c'est surtout Buzz Aldrin.",
+  "intro": null,
+  "sources": [
+   "https://en.wikipedia.org/wiki/Neil_Armstrong",
+   "https://en.wikipedia.org/wiki/Apollo_11"
+  ]
+ },
+ {
+  "id": 191,
+  "questions": [
+   "Sur quel astre les traces de pas des astronautes peuvent-elles rester des millions d'années ?"
+  ],
+  "reponse": "La Lune",
+  "jeanmi": "",
+  "clari": "Et pour la petite anecdote… Il n'y a là-haut ni vent ni pluie pour les effacer. Les astronautes disaient aussi que la poussière de Lune sentait la poudre à canon !",
+  "intro": 0,
+  "sources": [
+   "https://www.smithsonianmag.com/smart-news/moon-smells-gunpowder-180952494/",
+   "https://ucmp.berkeley.edu/science/trackways/photo4_popup.php"
+  ]
+ },
+ {
+  "id": 192,
+  "questions": [
+   "Sur quel astre l'hélium a-t-il été détecté avant d'être trouvé sur Terre ?"
+  ],
+  "reponse": "Le Soleil",
+  "jeanmi": "",
+  "clari": "Petite anecdote au passage… Son nom vient d'« Hélios », le Soleil en grec. Et il a fallu près de trente ans pour le trouver sur Terre !",
+  "intro": 1,
+  "sources": [
+   "https://www.aps.org/apsnews/2014/08/discovery-of-helium-1868",
+   "https://phys.org/news/2016-03-helium.html"
+  ]
+ },
+ {
+  "id": 193,
+  "questions": [
+   "Quel Belge, prêtre et physicien, est à l'origine de la théorie du Big Bang ?"
+  ],
+  "reponse": "Georges Lemaître",
+  "jeanmi": "",
+  "clari": "Allez, une petite anecdote ! L'expression « Big Bang » a été lancée à la radio anglaise, en 1949, par un savant qui ne croyait pas du tout à cette théorie. Et le nom est resté !",
+  "intro": 2,
+  "sources": [
+   "https://doi.org/10.1038/d41586-024-00894-z",
+   "https://en.wikipedia.org/wiki/Fred_Hoyle"
+  ]
+ },
+ {
+  "id": 194,
+  "questions": [
+   "Combien d'os compte le squelette d'un adulte, à peu près ?"
+  ],
+  "reponse": "206",
+  "jeanmi": "",
+  "clari": "Et pour briller en société… Un bébé en a bien plus, environ 270 ! En grandissant, certains de ses os se soudent entre eux.",
+  "intro": 3,
+  "sources": [
+   "https://en.wikipedia.org/wiki/Human_skeleton",
+   "https://en.wikipedia.org/wiki/List_of_bones_of_the_human_skeleton"
+  ]
+ },
+ {
+  "id": 195,
+  "questions": [
+   "Où se trouve l'étrier, le plus petit os du corps humain ?"
+  ],
+  "reponse": "Dans l'oreille",
+  "jeanmi": "",
+  "clari": "Le saviez-vous ? L'étrier ne mesure qu'environ trois millimètres. Et il pèse moins lourd qu'un grain de riz !",
+  "intro": 4,
+  "sources": [
+   "https://www.mentalfloss.com/science/body/smallest-bone-human-body",
+   "https://en.wikipedia.org/wiki/Stapes"
+  ]
+ },
+ {
+  "id": 196,
+  "questions": [
+   "L'Américain Charles Osborne est entré dans le livre des records pour avoir eu pendant 68 ans…"
+  ],
+  "reponse": "Le hoquet",
+  "jeanmi": "Soixante-huit ans ! Mais au fait, c'est quoi, un hoquet ?",
+  "clari": "C'est le diaphragme, le muscle qui nous fait respirer, qui se contracte d'un coup. L'air entre trop vite, la gorge se referme, et ça fait « hic » !",
+  "intro": null,
+  "sources": [
+   "https://en.wikipedia.org/wiki/Hiccup",
+   "https://www.smithsonianmag.com/history/the-curious-case-of-charles-osborne-who-hiccupped-for-68-years-straight-180980232/",
+   "https://en.wikipedia.org/wiki/Charles_Osborne_(farmer)"
+  ]
+ },
+ {
+  "id": 197,
+  "questions": [
+   "Quel mathématicien a écrit dans une marge une énigme démontrée seulement en 1994 ?"
+  ],
+  "reponse": "Pierre de Fermat",
+  "jeanmi": "",
+  "clari": "Tiens, j'ai une anecdote là-dessus ! Fermat avait noté qu'il avait une preuve merveilleuse, mais que la marge était trop petite. Il a fallu plus de 350 ans pour en trouver une !",
+  "intro": 5,
+  "sources": [
+   "https://www.universalis.fr/encyclopedie/prix-abel-2016/2-le-theoreme-de-fermat/",
+   "https://www.letemps.ch/sciences/pierre-fermat-dernier-theoreme"
+  ]
+ },
+ {
+  "id": 198,
+  "questions": [
+   "Quel médicament Alexander Fleming a-t-il découvert grâce à une moisissure oubliée ?"
+  ],
+  "reponse": "La pénicilline",
+  "jeanmi": "",
+  "clari": "Jean-Mi, j'ai une petite anecdote ! Il rentrait de vacances ! Une boîte laissée sur un coin de table avait moisi. Et tout près de la moisissure, les microbes ne poussaient plus.",
+  "intro": 6,
+  "sources": [
+   "https://en.wikipedia.org/wiki/Discovery_of_penicillin"
+  ]
+ },
+ {
+  "id": 199,
+  "questions": [
+   "Quel âge avait Mathusalem à sa mort, selon la Genèse ?"
+  ],
+  "reponse": "969 ans",
+  "jeanmi": "Et il est mort de quoi, à cet âge-là ?",
+  "clari": "La Bible ne le dit pas. Mais si on additionne les âges de la Genèse, il est mort l'année même du Déluge !",
+  "intro": null,
+  "sources": [
+   "https://en.wikipedia.org/wiki/Methuselah"
+  ]
+ },
+ {
+  "id": 200,
+  "questions": [
+   "Quel est le psaume le plus long de la Bible ?"
+  ],
+  "reponse": "Le psaume 119",
+  "jeanmi": "Et il y a une raison à cette longueur ?",
+  "clari": "Oui ! Il suit l'alphabet hébreu. 22 lettres, 8 versets pour chacune : 176 versets !",
+  "intro": null,
+  "sources": [
+   "https://www.gotquestions.org/Psalm-119.html",
+   "https://wikiwand.com/en/Psalm_119"
+  ]
+ },
+ {
+  "id": 201,
+  "questions": [
+   "Quel cantique de Noël fut chanté pour la première fois en Autriche, à la guitare ?"
+  ],
+  "reponse": "« Douce nuit »",
+  "jeanmi": "",
+  "clari": "Ah, celle-là, j'ai une anecdote ! À Noël 1914, des soldats ennemis l'ont chanté d'une tranchée à l'autre. Et à certains endroits du front, la guerre s'est arrêtée le temps de Noël.",
+  "intro": 7,
+  "sources": [
+   "https://time.com/3643889/christmas-truce-1914/",
+   "https://www.thegazette.co.uk/all-notices/content/287"
+  ]
+ },
+ {
+  "id": 202,
+  "questions": [
+   "Quel est le livre le plus traduit au monde ?"
+  ],
+  "reponse": "La Bible",
+  "jeanmi": "",
+  "clari": "Une anecdote pour la route… La Bible entière existe dans plus de 700 langues. Et on continue de la traduire !",
+  "intro": 8,
+  "sources": [
+   "https://en.wikipedia.org/wiki/Bible_translations"
+  ]
+ },
+ {
+  "id": 203,
+  "questions": [
+   "Quelle invention de Gutenberg a permis de diffuser la Bible à grande échelle ?"
+  ],
+  "reponse": "L'imprimerie à caractères mobiles",
+  "jeanmi": "",
+  "clari": "Attendez, le plus beau, c'est la suite ! Il reste une cinquantaine de Bibles de Gutenberg dans le monde. Chacune vaut des millions !",
+  "intro": 9,
+  "sources": [
+   "https://www.history.com/articles/7-things-you-may-not-know-about-the-gutenberg-bible",
+   "https://library.harvard.edu/collections/gutenberg-bible"
+  ]
+ },
+ {
+  "id": 204,
+  "questions": [
+   "Dans quelle langue Luther a-t-il traduit la Bible pour son peuple ?"
+  ],
+  "reponse": "L'allemand",
+  "jeanmi": "",
+  "clari": "À raconter au prochain repas de famille… Caché dans un château sous un faux nom, il a traduit le Nouveau Testament en onze semaines environ !",
+  "intro": 10,
+  "sources": [
+   "https://www.die-bibel.de/bibeluebersetzungen/lutherbibel/die-geschichte-der-lutherbibel/luther-als-bibeluebersetzer",
+   "https://www.ligonier.org/podcasts/5-minutes-in-church-history-with-stephen-nichols/junker-jorg"
+  ]
+ },
+ {
+  "id": 205,
+  "questions": [
+   "Combien de pierres lisses David choisit-il avant d'affronter Goliath ?"
+  ],
+  "reponse": "Cinq",
+  "jeanmi": "",
+  "clari": "Et maintenant, la minute anecdote ! On raconte qu'aux îles Baléares, dans l'Antiquité, les enfants n'avaient leur pain qu'après l'avoir touché d'un coup de fronde. De quoi apprendre vite à viser !",
+  "intro": 11,
+  "sources": [
+   "https://en.wikipedia.org/wiki/Sling_(weapon)",
+   "https://en.wikipedia.org/wiki/Balearic_slinger"
+  ]
+ },
+ {
+  "id": 206,
+  "questions": [
+   "Quel livre de la Bible dit qu'il y a « un temps pour tout » ?"
+  ],
+  "reponse": "L'Ecclésiaste",
+  "jeanmi": "",
+  "clari": "Et pour la petite anecdote… Ce passage est devenu un tube ! En 1965, les Byrds l'ont chanté, et ils ont été numéro un aux États-Unis.",
+  "intro": 0,
+  "sources": [
+   "https://en.wikipedia.org/wiki/Turn!_Turn!_Turn!"
+  ]
+ },
+ {
+  "id": 207,
+  "questions": [
+   "Combien de livres compte une Bible protestante ?"
+  ],
+  "reponse": "66",
+  "jeanmi": "",
+  "clari": "Petite anecdote au passage… « Bible » vient d'un mot grec qui veut dire « les livres ». Une vraie bibliothèque !",
+  "intro": 1,
+  "sources": [
+   "https://en.wikipedia.org/wiki/Bible"
+  ]
+ },
+ {
+  "id": 208,
+  "questions": [
+   "Quelle organisation internationale dépose gratuitement des Bibles dans les hôtels ?"
+  ],
+  "reponse": "Les Gédéons",
+  "jeanmi": "",
+  "clari": "Allez, une petite anecdote ! L'association est née en 1899, après la rencontre de deux voyageurs de commerce. L'hôtel était complet, et ils ont dû partager la même chambre !",
+  "intro": 2,
+  "sources": [
+   "https://gideons.org/blog/The_Hotel",
+   "https://wisconsinhistory.org/Records/Article/CS297"
+  ]
+ },
+ {
+  "id": 209,
+  "questions": [
+   "Le mot « calepin » vient du nom d'Ambrogio Calepino, auteur de quoi ?"
+  ],
+  "reponse": "Un dictionnaire latin",
+  "jeanmi": "Un dictionnaire dans la poche ? Il devait être lourd !",
+  "clari": "Très lourd ! Ce gros livre savant a fini par réunir onze langues. Avec le temps, son nom est passé à un recueil de notes, puis au petit carnet de poche !",
+  "intro": null,
+  "sources": [
+   "https://fr.wikipedia.org/wiki/Ambrogio_Calepino",
+   "https://www.cnrtl.fr/etymologie/calepin",
+   "https://encyclopedia.com/religion/encyclopedias-almanacs-transcripts-and-maps/calepino-ambrogio"
+  ]
+ },
+ {
+  "id": 210,
+  "questions": [
+   "Que signifie « avoir du pain sur la planche » ?"
+  ],
+  "reponse": "Avoir beaucoup de travail",
+  "jeanmi": "",
+  "clari": "Et pour briller en société… Autrefois, l'expression voulait dire tout le contraire ! Quand le pain était déjà cuit et rangé sur la planche, on avait fini son travail, et on pouvait se reposer.",
+  "intro": 3,
+  "sources": [
+   "https://fr.wiktionary.org/wiki/avoir_du_pain_sur_la_planche",
+   "https://fr.wiktionary.org/wiki/avoir_du_pain_sur_la_planche"
+  ]
+ },
+ {
+  "id": 211,
+  "questions": [
+   "Que signifie « revenons à nos moutons » ?"
+  ],
+  "reponse": "Revenons au sujet",
+  "jeanmi": "Et ils sont à qui, ces moutons ?",
+  "clari": "À un marchand, dans une farce du Moyen Âge ! Au procès, il mélange tout, et le juge s'impatiente. Le berger accusé, lui, répond à tout en bêlant.",
+  "intro": null,
+  "sources": [
+   "https://fr.wikipedia.org/wiki/La_Farce_de_ma%C3%AEtre_Pathelin",
+   "https://fr.wikipedia.org/wiki/La_Farce_de_maître_Pathelin"
+  ]
+ },
+ {
+  "id": 212,
+  "questions": [
+   "Complétez : « L'habit ne fait pas… »"
+  ],
+  "reponse": "Le moine",
+  "jeanmi": "",
+  "clari": "Le saviez-vous ? On raconte qu'en 1297, un Grimaldi est entré dans la forteresse de Monaco déguisé en moine. Sur le blason de la famille, deux moines montent toujours la garde !",
+  "intro": 4,
+  "sources": [
+   "https://fr.wikipedia.org/wiki/Fran%C3%A7ois_Grimaldi",
+   "https://fr.wikipedia.org/wiki/François_Grimaldi"
+  ]
+ },
+ {
+  "id": 213,
+  "questions": [
+   "De quelle langue vient le mot « robot » ?"
+  ],
+  "reponse": "Le tchèque",
+  "jeanmi": "",
+  "clari": "Tiens, j'ai une anecdote là-dessus ! Il est né dans une pièce de théâtre, il y a un peu plus de cent ans. C'est le frère de l'auteur qui l'a soufflé, à partir d'un mot qui veut dire « corvée ».",
+  "intro": 5,
+  "sources": [
+   "https://thereader.mitpress.mit.edu/origin-word-robot-rur",
+   "https://www.wikipedia.org/wiki/R.U.R",
+   "https://www.sciencefocus.com/future-technology/where-does-the-word-robot-come-from"
+  ]
+ },
+ {
+  "id": 214,
+  "questions": [
+   "Qu'est-ce que la « sérendipité » ?"
+  ],
+  "reponse": "Une découverte heureuse due au hasard",
+  "jeanmi": "Quel drôle de mot ! Il sort d'où ?",
+  "clari": "D'un conte ! Trois princes de Serendip, l'ancien nom du Sri Lanka, y font sans cesse des trouvailles par hasard. Un écrivain anglais en a tiré le mot en 1754.",
+  "intro": null,
+  "sources": [
+   "https://merriam-webster.com/wordplay/happy-birthday-serendipity",
+   "https://en.wikipedia.org/wiki/The_Three_Princes_of_Serendip",
+   "https://wordhistories.net/2017/04/07/serendipity/"
+  ]
+ },
+ {
+  "id": 215,
+  "questions": [
+   "Le mot « limoger » vient de la ville de Limoges. Qui y envoyait-on en 1914 ?"
+  ],
+  "reponse": "Des généraux écartés",
+  "jeanmi": "",
+  "clari": "Jean-Mi, j'ai une petite anecdote ! En fait, seule une dizaine de ces généraux a vraiment logé à Limoges, sur plus de cent soixante écartés. Mais le mot sonnait bien, et il est resté !",
+  "intro": 6,
+  "sources": [
+   "https://fr.wikipedia.org/wiki/Limogeage",
+   "https://fr.wikipedia.org/wiki/Limogeage"
+  ]
+ },
+ {
+  "id": 216,
+  "questions": [
+   "Dans « avoir maille à partir », qu'était la « maille » ?"
+  ],
+  "reponse": "Une petite pièce de monnaie",
+  "jeanmi": "Et « partir », alors ? Partir où ?",
+  "clari": "Nulle part ! Ici, « partir » veut dire « partager ». Et la maille était une pièce si petite qu'on ne pouvait pas la couper en deux sans se disputer !",
+  "intro": null,
+  "sources": [
+   "https://fr.wiktionary.org/wiki/avoir_maille_à_partir",
+   "https://dictionnaire-academie.fr/article/DNP1417"
+  ]
+ },
+ {
+  "id": 217,
+  "questions": [
+   "Que désigne l'expression « un violon d'Ingres » ?"
+  ],
+  "reponse": "Un passe-temps favori",
+  "jeanmi": "Mais il jouait vraiment bien, monsieur Ingres ?",
+  "clari": "Très bien, même ! Avant d'être un peintre célèbre, il était deuxième violon dans l'orchestre de Toulouse. C'est ce qui payait ses études de dessin.",
+  "intro": null,
+  "sources": [
+   "https://fr.wikipedia.org/wiki/Jean-Auguste-Dominique_Ingres",
+   "https://fr.wikipedia.org/wiki/Jean-Auguste-Dominique_Ingres"
+  ]
+ },
+ {
+  "id": 218,
+  "questions": [
+   "À l'origine, qu'était la « grève » de « faire grève » ?"
+  ],
+  "reponse": "Une place au bord de la Seine",
+  "jeanmi": "",
+  "clari": "Ah, celle-là, j'ai une anecdote ! Au début, « faire grève », c'était presque le contraire d'aujourd'hui ! On attendait sur cette place parisienne pour trouver du travail.",
+  "intro": 7,
+  "sources": [
+   "https://fr.wikipedia.org/wiki/Place_de_Grève",
+   "https://fr.wikipedia.org/wiki/Place_de_l'Hôtel-de-Ville_-_Esplanade_de_la_Libération"
+  ]
+ },
+ {
+  "id": 219,
+  "questions": [
+   "Quel écrivain a popularisé « les moutons de Panurge » ?"
+  ],
+  "reponse": "Rabelais",
+  "jeanmi": "Et qu'est-ce qu'ils ont fait, ces moutons ?",
+  "clari": "Le grand plongeon ! Fâché contre un marchand, Panurge lui achète un mouton et le jette à la mer. Et tout le troupeau saute derrière !",
+  "intro": null,
+  "sources": [
+   "https://fr.wikipedia.org/wiki/Quart_Livre",
+   "https://fr.wikipedia.org/wiki/Panurge",
+   "https://fr.wikipedia.org/wiki/Mouton_de_Panurge_(locution)"
+  ]
+ },
+ {
+  "id": 220,
+  "questions": [
+   "Quel nom donne-t-on au petit doigt de la main ?"
+  ],
+  "reponse": "L'auriculaire",
+  "jeanmi": "Quel drôle de nom ! Il vient d'où ?",
+  "clari": "De l'oreille ! En latin, c'est le « doigt de l'oreille ». C'est le seul assez fin pour y entrer. Mais on n'est pas obligé d'essayer !",
+  "intro": null,
+  "sources": [
+   "https://fr.wikipedia.org/wiki/Auriculaire_(anatomie)",
+   "https://fr.wikipedia.org/wiki/Auriculaire_(anatomie)"
+  ]
+ },
+ {
+  "id": 221,
+  "questions": [
+   "En massage cardiaque chez l'adulte, quel rythme de compressions par minute viser ?"
+  ],
+  "reponse": "100 à 120",
+  "jeanmi": "",
+  "clari": "Une anecdote pour la route… Pour garder la bonne cadence, des secouristes s'entraînent sur une chanson disco des Bee Gees. Son titre veut dire « rester en vie » !",
+  "intro": 8,
+  "sources": [
+   "https://en.wikipedia.org/wiki/Stayin%27_Alive",
+   "https://en.wikipedia.org/wiki/Stayin%27_Alive"
+  ]
+ },
+ {
+  "id": 222,
+  "questions": [
+   "Quel trouble fait confondre certaines couleurs, souvent le rouge et le vert ?"
+  ],
+  "reponse": "Le daltonisme",
+  "jeanmi": "",
+  "clari": "Attendez, le plus beau, c'est la suite ! Le savant John Dalton confondait les couleurs, et il a légué ses yeux à la science. En 1995, on a pu les analyser, et on a enfin compris son cas !",
+  "intro": 9,
+  "sources": [
+   "https://en.wikipedia.org/wiki/John_Dalton",
+   "https://en.wikipedia.org/wiki/John_Dalton"
+  ]
+ },
+ {
+  "id": 223,
+  "questions": [
+   "Quelle partie de l'œil détermine sa couleur ?"
+  ],
+  "reponse": "L'iris",
+  "jeanmi": "",
+  "clari": "À raconter au prochain repas de famille… Dans un œil bleu, il n'y a aucun pigment bleu ! C'est la lumière qui se disperse dans l'iris, un peu comme dans le ciel.",
+  "intro": 10,
+  "sources": [
+   "https://en.wikipedia.org/wiki/Eye_color",
+   "https://en.wikipedia.org/wiki/Eye_color"
+  ]
+ },
+ {
+  "id": 224,
+  "questions": [
+   "Que signifie « avoir la chair de poule » ?"
+  ],
+  "reponse": "Avoir des frissons",
+  "jeanmi": "Mais à quoi ça sert, d'avoir la chair de poule ?",
+  "clari": "Chez les animaux à poils, ça tient chaud, et ça fait paraître plus gros devant l'ennemi. Nous, on a perdu la fourrure, mais on a gardé le réflexe !",
+  "intro": null,
+  "sources": [
+   "https://en.wikipedia.org/wiki/Goose_bumps",
+   "https://en.wikipedia.org/wiki/Goose_bumps"
+  ]
+ },
+ {
+  "id": 225,
+  "questions": [
+   "Quel mammifère à bec de canard pond des œufs et allaite pourtant ses petits ?"
+  ],
+  "reponse": "L'ornithorynque",
+  "jeanmi": "",
+  "clari": "Et maintenant, la minute anecdote ! En 1799, un savant anglais a cru à une farce. Il a pris des ciseaux pour chercher les coutures entre le bec de canard et la fourrure !",
+  "intro": 11,
+  "sources": [
+   "https://en.wikipedia.org/wiki/Platypus",
+   "https://en.wikipedia.org/wiki/Platypus"
+  ]
+ },
+ {
+  "id": 226,
+  "questions": [
+   "Combien de temps environ un escargot peut-il rester endormi quand le temps est trop sec ?"
+  ],
+  "reponse": "Plusieurs mois",
+  "jeanmi": "Et il y a des champions de la sieste ?",
+  "clari": "Oh oui, comme cet escargot d'Égypte ! On le croyait mort, et un musée de Londres l'avait collé sur un carton. Quatre ans plus tard, on l'a retrouvé vivant !",
+  "intro": null,
+  "sources": [
+   "https://en.wikipedia.org/wiki/Eremina_desertorum",
+   "https://en.wikipedia.org/wiki/Eremina_desertorum"
+  ]
+ },
+ {
+  "id": 227,
+  "questions": [
+   "Comment s'appelle le réchauffement périodique du Pacifique qui perturbe le climat ?"
+  ],
+  "reponse": "El Niño",
+  "jeanmi": "",
+  "clari": "Et pour la petite anecdote… « El Niño » veut dire « l'enfant », en espagnol. Des pêcheurs d'Amérique du Sud pensaient à l'Enfant Jésus, car le phénomène se remarque vers Noël.",
+  "intro": 0,
+  "sources": [
+   "https://fr.wikipedia.org/wiki/El_Ni%C3%B1o",
+   "https://fr.wikipedia.org/wiki/El_Niño"
+  ]
+ },
+ {
+  "id": 228,
+  "questions": [
+   "Quel arbre, surnommé « fossile vivant », a des feuilles en forme d'éventail ?"
+  ],
+  "reponse": "Le ginkgo biloba",
+  "jeanmi": "",
+  "clari": "Petite anecdote au passage… À Hiroshima, des ginkgos ont survécu à la bombe atomique. Ils étaient tout brûlés, et ils ont pourtant vite retrouvé la santé !",
+  "intro": 1,
+  "sources": [
+   "https://en.wikipedia.org/wiki/Ginkgo_biloba",
+   "https://en.wikipedia.org/wiki/Ginkgo_biloba"
+  ]
+ },
+ {
+  "id": 229,
+  "questions": [
+   "En quelle année la montagne Pelée a-t-elle détruit la ville de Saint-Pierre ?"
+  ],
+  "reponse": "1902",
+  "jeanmi": "",
+  "clari": "Allez, une petite anecdote ! L'un des rares survivants était en prison ! Les murs épais de son cachot l'ont protégé. Ensuite, un grand cirque américain l'a engagé pour raconter son histoire.",
+  "intro": 2,
+  "sources": [
+   "https://en.wikipedia.org/wiki/Ludger_Sylbaris",
+   "https://en.wikipedia.org/wiki/Ludger_Sylbaris"
+  ]
+ },
+ {
+  "id": 230,
+  "questions": [
+   "Quelle commune française a le nom le plus court ?"
+  ],
+  "reponse": "Y",
+  "jeanmi": "Et comment s'appellent les habitants ? Les Y ?",
+  "clari": "Les Ypsiloniens ! Ce village de la Somme compte moins de cent habitants. Leur nom est bien plus long que celui de la commune !",
+  "intro": null,
+  "sources": [
+   "https://fr.wikipedia.org/wiki/Y_(Somme)",
+   "https://fr.wikipedia.org/wiki/Y_(Somme)"
+  ]
+ },
+ {
+  "id": 231,
+  "questions": [
+   "Quelle spécialité à base de pommes de terre et de reblochon vient de Savoie ?"
+  ],
+  "reponse": "La tartiflette",
+  "jeanmi": "",
+  "clari": "Et pour briller en société… Ce plat n'a rien de très ancien ! On raconte qu'il a été lancé dans les années 1980, pour vendre davantage de reblochon. Mission accomplie !",
+  "intro": 3,
+  "sources": [
+   "https://fr.wikipedia.org/wiki/Tartiflette",
+   "https://fr.wikipedia.org/wiki/Tartiflette"
+  ]
+ },
+ {
+  "id": 232,
+  "questions": [
+   "Quel fruit à coque dure et piquante est surnommé « le roi des fruits » et sent très fort ?"
+  ],
+  "reponse": "Le durian",
+  "jeanmi": "Il sent si fort que ça ?",
+  "clari": "Tellement fort qu'il est interdit dans le métro de Singapour ! Et certains hôtels de la région n'en veulent pas non plus.",
+  "intro": null,
+  "sources": [
+   "https://en.wikipedia.org/wiki/Durian",
+   "https://en.wikipedia.org/wiki/Durian"
+  ]
+ },
+ {
+  "id": 233,
+  "questions": [
+   "Quelle chanteuse d'opéra a donné son nom à un dessert à la pêche d'Escoffier ?"
+  ],
+  "reponse": "Nellie Melba",
+  "jeanmi": "",
+  "clari": "Le saviez-vous ? Elle a eu droit à deux recettes ! Quand elle est tombée malade, le même chef lui a préparé une tranche de pain grillé toute fine : le toast Melba.",
+  "intro": 4,
+  "sources": [
+   "https://en.wikipedia.org/wiki/Melba_toast",
+   "https://en.wikipedia.org/wiki/Melba_toast"
+  ]
+ },
+ {
+  "id": 234,
+  "questions": [
+   "Quel fromage se reconnaît à la ligne noire qui le traverse en son milieu ?"
+  ],
+  "reponse": "Le morbier",
+  "jeanmi": "",
+  "clari": "Tiens, j'ai une anecdote là-dessus ! Le soir, les fermiers couvraient le lait caillé de suie et de cendre, pour le protéger pendant la nuit. Le matin, ils ajoutaient la deuxième traite par-dessus. La ligne est restée !",
+  "intro": 5,
+  "sources": [
+   "https://fr.wikipedia.org/wiki/Morbier_(fromage)",
+   "https://fr.wikipedia.org/wiki/Morbier_(fromage)",
+   "https://en.wikipedia.org/wiki/Morbier_cheese"
+  ]
+ },
+ {
+  "id": 235,
+  "questions": [
+   "Quelle boule de fromage orangée est liée à la ville de Lille ?"
+  ],
+  "reponse": "La mimolette",
+  "jeanmi": "Et tous ces petits trous dans la croûte, qui les fait ?",
+  "clari": "Des bestioles minuscules, les cirons ! On les met exprès, pour que le fromage respire. En 2013, à cause d'eux, les États-Unis ont même bloqué la mimolette à la douane !",
+  "intro": null,
+  "sources": [
+   "https://fr.wikipedia.org/wiki/Mimolette",
+   "https://fr.wikipedia.org/wiki/Mimolette",
+   "https://en.wikipedia.org/wiki/Mimolette"
+  ]
+ },
+ {
+  "id": 236,
+  "questions": [
+   "Quel quatuor suédois a remporté l'Eurovision 1974 avec « Waterloo » ?"
+  ],
+  "reponse": "ABBA",
+  "jeanmi": "",
+  "clari": "Jean-Mi, j'ai une petite anecdote ! Leurs costumes extravagants avaient un avantage : en Suède, on pouvait les déduire des impôts, à condition qu'ils soient impossibles à porter dans la rue !",
+  "intro": 6,
+  "sources": [
+   "https://en.wikipedia.org/wiki/ABBA",
+   "https://en.wikipedia.org/wiki/ABBA"
+  ]
+ },
+ {
+  "id": 237,
+  "questions": [
+   "Qui chante « Les Champs-Élysées » (1969) ?"
+  ],
+  "reponse": "Joe Dassin",
+  "jeanmi": "",
+  "clari": "Ah, celle-là, j'ai une anecdote ! À l'origine, c'est une chanson anglaise, et elle parle d'une rue de Londres ! Elle s'appelait « Waterloo Road », et elle n'avait eu aucun succès.",
+  "intro": 7,
+  "sources": [
+   "https://en.wikipedia.org/wiki/Les_Champs-%C3%89lys%C3%A9es_(song)",
+   "https://en.wikipedia.org/wiki/Les_Champs-Élysées_(song)"
+  ]
+ },
+ {
+  "id": 238,
+  "questions": [
+   "Qui chante « Les Lacs du Connemara » ?"
+  ],
+  "reponse": "Michel Sardou",
+  "jeanmi": "Il devait bien connaître le coin, pour en parler comme ça !",
+  "clari": "Il n'y avait jamais mis les pieds ! Un synthétiseur déréglé sonnait comme une cornemuse, et le parolier s'est aidé d'une brochure touristique.",
+  "intro": null,
+  "sources": [
+   "https://fr.wikipedia.org/wiki/Les_Lacs_du_Connemara_(chanson)",
+   "https://fr.wikipedia.org/wiki/Les_Lacs_du_Connemara_(chanson)"
+  ]
+ },
+ {
+  "id": 239,
+  "questions": [
+   "Qui chante « Il est cinq heures, Paris s'éveille » ?"
+  ],
+  "reponse": "Jacques Dutronc",
+  "jeanmi": "",
+  "clari": "Une anecdote pour la route… La célèbre flûte n'était pas prévue ! Un musicien classique enregistrait dans le studio d'à côté. On l'a invité, et il a improvisé en une seule prise.",
+  "intro": 8,
+  "sources": [
+   "https://fr.wikipedia.org/wiki/Il_est_cinq_heures,_Paris_s%27%C3%A9veille",
+   "https://fr.wikipedia.org/wiki/Il_est_cinq_heures,_Paris_s'éveille"
+  ]
+ },
+ {
+  "id": 240,
+  "questions": [
+   "Qui chante « Comme d'habitude », devenue « My Way » en anglais ?"
+  ],
+  "reponse": "Claude François",
+  "jeanmi": "",
+  "clari": "Attendez, le plus beau, c'est la suite ! Le jeune David Bowie avait écrit d'autres paroles en anglais, restées dans un tiroir. Paul Anka, lui, a obtenu les droits pour un dollar symbolique !",
+  "intro": 9,
+  "sources": [
+   "https://en.wikipedia.org/wiki/My_Way",
+   "https://en.wikipedia.org/wiki/My_Way"
+  ]
+ },
+ {
+  "id": 241,
+  "questions": [
+   "Qui chante « La Mer », composée dans les années 1940 ?"
+  ],
+  "reponse": "Charles Trenet",
+  "jeanmi": "Il l'a écrite sur la plage, je parie !",
+  "clari": "Perdu, dans un train ! L'air lui est venu en longeant l'étang de Thau, près de Sète. Depuis, on l'a enregistré plus de quatre mille fois.",
+  "intro": null,
+  "sources": [
+   "https://en.wikipedia.org/wiki/La_Mer_(song)",
+   "https://en.wikipedia.org/wiki/La_Mer_(song)"
+  ]
+ },
+ {
+  "id": 242,
+  "questions": [
+   "Quel compositeur et pianiste a écrit la musique de « Non, je ne regrette rien » ?"
+  ],
+  "reponse": "Charles Dumont",
+  "jeanmi": "",
+  "clari": "À raconter au prochain repas de famille… Cette chanson a sauvé une salle ! L'Olympia était au bord de la faillite, et Piaf, malade, ne voulait plus chanter. Elle a entendu la chanson, et elle a dit oui.",
+  "intro": 10,
+  "sources": [
+   "https://fr.wikipedia.org/wiki/Non,_je_ne_regrette_rien",
+   "https://fr.wikipedia.org/wiki/Non,_je_ne_regrette_rien"
+  ]
+ },
+ {
+  "id": 243,
+  "questions": [
+   "Quel chanteur est resté célèbre pour « Petit Papa Noël » ?"
+  ],
+  "reponse": "Tino Rossi",
+  "jeanmi": "",
+  "clari": "Et maintenant, la minute anecdote ! La toute première version date de la guerre. Un enfant y demandait au père Noël le retour de son papa prisonnier. Les paroles ont changé en 1946, une fois la paix revenue.",
+  "intro": 11,
+  "sources": [
+   "https://fr.wikipedia.org/wiki/Petit_Papa_Noël_(chanson)",
+   "https://fr.wikipedia.org/wiki/Petit_Papa_Noël_(chanson)"
+  ]
+ },
+ {
+  "id": 244,
+  "questions": [
+   "Qui a composé « Le Carnaval des animaux » ?"
+  ],
+  "reponse": "Camille Saint-Saëns",
+  "jeanmi": "",
+  "clari": "Et pour la petite anecdote… Il avait peur de passer pour un plaisantin ! De son vivant, il a interdit de jouer l'œuvre en public, sauf « Le Cygne ». On l'a redécouverte après sa mort.",
+  "intro": 0,
+  "sources": [
+   "https://fr.wikipedia.org/wiki/Le_Carnaval_des_animaux",
+   "https://fr.wikipedia.org/wiki/Le_Carnaval_des_animaux"
+  ]
+ },
+ {
+  "id": 245,
+  "questions": [
+   "Quel tout petit instrument à quatre cordes est très associé à Hawaï ?"
+  ],
+  "reponse": "Le ukulélé",
+  "jeanmi": "Et ce nom amusant, il veut dire quelque chose ?",
+  "clari": "Oui, à peu près « puce sauteuse » ! Sans doute à cause des doigts qui bondissent sur les cordes. Et ses ancêtres venaient du Portugal.",
+  "intro": null,
+  "sources": [
+   "https://en.wikipedia.org/wiki/Ukulele",
+   "https://en.wikipedia.org/wiki/Ukulele"
+  ]
+ },
+ {
+  "id": 246,
+  "questions": [
+   "Les noms des notes viennent d'un hymne à quel saint ?"
+  ],
+  "reponse": "Saint Jean-Baptiste",
+  "jeanmi": "",
+  "clari": "Petite anecdote au passage… Un moine a pris la première syllabe de chaque morceau de phrase : ut, ré, mi, fa, sol, la. Le « si », ajouté plus tard, ce sont les initiales de saint Jean en latin !",
+  "intro": 1,
+  "sources": [
+   "https://fr.wikipedia.org/wiki/Ut_queant_laxis",
+   "https://fr.wikipedia.org/wiki/Guido_d'Arezzo",
+   "https://fr.wikipedia.org/wiki/Ut_queant_laxis"
+  ]
+ },
+ {
+  "id": 247,
+  "questions": [
+   "Quel cantique célèbre a été écrit par John Newton, ancien capitaine de navire négrier ?"
+  ],
+  "reponse": "Amazing Grace",
+  "jeanmi": "Un négrier qui écrit un cantique ? Que s'est-il passé ?",
+  "clari": "Une terrible tempête, en 1748. Il a crié à Dieu, et peu à peu, sa vie a changé. Devenu pasteur, il a combattu la traite des esclaves !",
+  "intro": null,
+  "sources": [
+   "https://en.wikipedia.org/wiki/Amazing_Grace",
+   "https://en.wikipedia.org/wiki/John_Newton"
+  ]
+ },
+ {
+  "id": 248,
+  "questions": [
+   "Quel mime français a créé le personnage de Bip ?"
+  ],
+  "reponse": "Marcel Marceau",
+  "jeanmi": "",
+  "clari": "Allez, une petite anecdote ! Pendant la guerre, il a aidé une trentaine d'enfants juifs à fuir vers la Suisse. Et son nom, Marceau, il l'a choisi en entrant dans la Résistance.",
+  "intro": 2,
+  "sources": [
+   "https://fr.wikipedia.org/wiki/Marcel_Marceau",
+   "https://fr.wikipedia.org/wiki/Marcel_Marceau"
+  ]
+ },
+ {
+  "id": 249,
+  "questions": [
+   "Quel acteur français est né André Raimbourg ?"
+  ],
+  "reponse": "Bourvil",
+  "jeanmi": "",
+  "clari": "Et pour briller en société… Son nom de scène vient de Bourville, le village normand de son enfance. Avant, il se faisait appeler Andrel, en hommage à Fernandel !",
+  "intro": 3,
+  "sources": [
+   "https://fr.wikipedia.org/wiki/Bourvil",
+   "https://fr.wikipedia.org/wiki/Bourvil"
+  ]
+ },
+ {
+  "id": 250,
+  "questions": [
+   "Dans « Le Corniaud », quelle voiture de Bourvil tombe en morceaux après un choc avec de Funès ?"
+  ],
+  "reponse": "Une 2 CV",
+  "jeanmi": "",
+  "clari": "Le saviez-vous ? La voiture avait été sciée en 250 morceaux, retenus par des boulons explosifs. « Elle va marcher beaucoup moins bien, forcément » : Bourvil a improvisé cette phrase !",
+  "intro": 4,
+  "sources": [
+   "https://fr.wikipedia.org/wiki/Le_Corniaud",
+   "https://fr.wikipedia.org/wiki/Le_Corniaud"
+  ]
+ },
+ {
+  "id": 251,
+  "questions": [
+   "Dans « La Grande Vadrouille », dans quel monument parisien de Funès dirige-t-il des répétitions ?"
+  ],
+  "reponse": "L'Opéra Garnier",
+  "jeanmi": "Il savait vraiment diriger un orchestre ?",
+  "clari": "Il s'est entraîné trois mois devant son miroir ! À la fin de la première répétition, les musiciens se sont levés pour l'applaudir.",
+  "intro": null,
+  "sources": [
+   "https://fr.wikipedia.org/wiki/La_Grande_Vadrouille",
+   "https://fr.wikipedia.org/wiki/La_Grande_Vadrouille"
+  ]
+ },
+ {
+  "id": 252,
+  "questions": [
+   "Dans « Les Aventures de Rabbi Jacob », dans quelle cuve Victor Pivert tombe-t-il ?"
+  ],
+  "reponse": "Une cuve de chewing-gum",
+  "jeanmi": "Et c'était du vrai chewing-gum ?",
+  "clari": "Non, une sorte de pâte à pain verte et sucrée ! Un jour, avec la chaleur des projecteurs, elle a gonflé et débordé partout. Il a fallu les pompiers !",
+  "intro": null,
+  "sources": [
+   "https://fr.wikipedia.org/wiki/Les_Aventures_de_Rabbi_Jacob",
+   "https://fr.wikipedia.org/wiki/Les_Aventures_de_Rabbi_Jacob"
+  ]
+ },
+ {
+  "id": 253,
+  "questions": [
+   "Quel film muet de Méliès montre un obus planté dans l'œil de la Lune ?"
+  ],
+  "reponse": "Le Voyage dans la Lune",
+  "jeanmi": "",
+  "clari": "Tiens, j'ai une anecdote là-dessus ! Ruiné et oublié, ce magicien du cinéma a fini par vendre des jouets et des bonbons dans une petite boutique de la gare Montparnasse, à Paris.",
+  "intro": 5,
+  "sources": [
+   "https://fr.wikipedia.org/wiki/Georges_M%C3%A9li%C3%A8s",
+   "https://fr.wikipedia.org/wiki/Georges_Méliès"
+  ]
+ },
+ {
+  "id": 254,
+  "questions": [
+   "Quel est le plat préféré de Casimir ?"
+  ],
+  "reponse": "Le gloubi-boulga",
+  "jeanmi": "Et c'est quoi, la recette ?",
+  "clari": "De la confiture de fraises, du chocolat, de la banane, de la moutarde très forte et une saucisse de Toulouse. Tiède, mais crue ! Bon appétit, Jean-Mi !",
+  "intro": null,
+  "sources": [
+   "https://fr.wikipedia.org/wiki/Gloubi-boulga",
+   "https://fr.wikipedia.org/wiki/Gloubi-boulga"
+  ]
+ },
+ {
+  "id": 255,
+  "questions": [
+   "Quelle marque faisait sa pub avec la « mère Denis », lavandière à l'accent normand ?"
+  ],
+  "reponse": "Vedette",
+  "jeanmi": "",
+  "clari": "Jean-Mi, j'ai une petite anecdote ! La mère Denis était une vraie lavandière. Elle avait 79 ans quand la publicité l'a rendue célèbre. Et cette vedette de la Normandie était née en Bretagne !",
+  "intro": 6,
+  "sources": [
+   "https://fr.wikipedia.org/wiki/M%C3%A8re_Denis",
+   "https://fr.wikipedia.org/wiki/Mère_Denis"
+  ]
+ },
+ {
+  "id": 256,
+  "questions": [
+   "Quelle émission du samedi soir envoyait des candidats chercher des clés dans un fort au large ?"
+  ],
+  "reponse": "Fort Boyard",
+  "jeanmi": "Il a dû en couler, des bateaux ennemis, ce fort !",
+  "clari": "Même pas ! Le chantier a tellement duré que les canons avaient fait des progrès. Une fois fini, il ne servait plus à grand-chose. Un dentiste l'a racheté !",
+  "intro": null,
+  "sources": [
+   "https://fr.wikipedia.org/wiki/Fort_Boyard_(monument)",
+   "https://fr.wikipedia.org/wiki/Fort_Boyard_(monument)"
+  ]
+ },
+ {
+  "id": 257,
+  "questions": [
+   "Dans « Columbo », quel vêtement froissé est indissociable du lieutenant ?"
+  ],
+  "reponse": "Son imperméable",
+  "jeanmi": "Il était fait pour ce rôle, Peter Falk !",
+  "clari": "Et pourtant, on avait d'abord pensé au chanteur Bing Crosby ! Il a refusé, car il voulait garder du temps pour le golf. Et l'imperméable, c'était celui de Peter Falk !",
+  "intro": null,
+  "sources": [
+   "https://en.wikipedia.org/wiki/Columbo"
+  ]
+ },
+ {
+  "id": 258,
+  "questions": [
+   "Dans « Flipper », quel animal est le héros ?"
+  ],
+  "reponse": "Un dauphin",
+  "jeanmi": "",
+  "clari": "Ah, celle-là, j'ai une anecdote ! Flipper était surtout joué par des femelles, plus douces et sans cicatrices. Et sa voix si célèbre, c'est le chant accéléré d'un oiseau d'Australie !",
+  "intro": 7,
+  "sources": [
+   "https://en.wikipedia.org/wiki/Flipper_(1964_TV_series)",
+   "https://en.wikipedia.org/wiki/Flipper_(1964_TV_series)"
+  ]
+ },
+ {
+  "id": 259,
+  "questions": [
+   "Dans « Les Simpson », comment s'appelle la petite sœur de Lisa ?"
+  ],
+  "reponse": "Maggie",
+  "jeanmi": "",
+  "clari": "Une anecdote pour la route… Le créateur a donné aux Simpson les prénoms de son père, de sa mère et de ses sœurs ! Et « Bart », c'est l'anagramme d'un mot anglais qui veut dire « sale gosse ».",
+  "intro": 8,
+  "sources": [
+   "https://en.wikipedia.org/wiki/Simpson_family",
+   "https://en.wikipedia.org/wiki/Simpson_family"
+  ]
+ },
+ {
+  "id": 260,
+  "questions": [
+   "De quelle province française vient Bécassine ?"
+  ],
+  "reponse": "La Bretagne",
+  "jeanmi": "",
+  "clari": "Attendez, le plus beau, c'est la suite ! On raconte qu'en 1905, il manquait une page dans un magazine pour petites filles. On aurait inventé Bécassine en vitesse, pour boucher le trou !",
+  "intro": 9,
+  "sources": [
+   "https://fr.wikipedia.org/wiki/B%C3%A9cassine_(bande_dessin%C3%A9e)",
+   "https://fr.wikipedia.org/wiki/Bécassine_(bande_dessinée)",
+   "https://en.wikipedia.org/wiki/Bécassine"
+  ]
+ },
+ {
+  "id": 261,
+  "questions": [
+   "Lucky Luke tire plus vite que quoi ?"
+  ],
+  "reponse": "Son ombre",
+  "jeanmi": "",
+  "clari": "À raconter au prochain repas de famille… En 1983, le cow-boy a remplacé sa cigarette par un brin de paille. Même l'Organisation mondiale de la santé a salué son geste !",
+  "intro": 10,
+  "sources": [
+   "https://fr.wikipedia.org/wiki/Lucky_Luke",
+   "https://fr.wikipedia.org/wiki/Lucky_Luke"
+  ]
+ },
+ {
+  "id": 262,
+  "questions": [
+   "Que mange Popeye pour devenir très fort ?"
+  ],
+  "reponse": "Des épinards",
+  "jeanmi": "Et il a toujours mangé des épinards ?",
+  "clari": "Non ! Dans sa toute première aventure, il survivait en caressant les plumes d'une poule magique. Les épinards sont arrivés deux ans plus tard.",
+  "intro": null,
+  "sources": [
+   "https://en.wikipedia.org/wiki/Popeye",
+   "https://en.wikipedia.org/wiki/Popeye"
+  ]
+ },
+ {
+  "id": 263,
+  "questions": [
+   "Quel animal est l'ami d'Obélix dans la bande dessinée ?"
+  ],
+  "reponse": "Idéfix",
+  "jeanmi": "",
+  "clari": "Et maintenant, la minute anecdote ! Dans son premier album, ce petit chien suit les héros partout, et Obélix ne le remarque qu'à la fin ! Et ce sont des lecteurs du journal « Pilote » qui ont trouvé son nom.",
+  "intro": 11,
+  "sources": [
+   "https://fr.wikipedia.org/wiki/Idéfix",
+   "https://fr.wikipedia.org/wiki/Idéfix"
+  ]
+ },
+ {
+  "id": 264,
+  "questions": [
+   "Quel héros de bande dessinée est un reporter à houppette accompagné d'un petit chien blanc ?"
+  ],
+  "reponse": "Tintin",
+  "jeanmi": "Et le petit chien, il doit son nom à qui ?",
+  "clari": "À une jeune fille ! Milou, c'était le surnom d'une ancienne petite amie d'Hergé, Marie-Louise.",
+  "intro": null,
+  "sources": [
+   "https://fr.wikipedia.org/wiki/Milou",
+   "https://fr.wikipedia.org/wiki/Milou"
+  ]
+ },
+ {
+  "id": 265,
+  "questions": [
+   "Dans « Star Trek », quel personnage aux oreilles pointues est à moitié vulcain ?"
+  ],
+  "reponse": "Spock",
+  "jeanmi": "Et son salut, avec les doigts écartés en V ?",
+  "clari": "L'acteur l'a emprunté à ses souvenirs de synagogue ! C'est le geste des prêtres juifs quand ils bénissent l'assemblée.",
+  "intro": null,
+  "sources": [
+   "https://en.wikipedia.org/wiki/Vulcan_salute",
+   "https://en.wikipedia.org/wiki/Vulcan_salute"
+  ]
+ },
+ {
+  "id": 266,
+  "questions": [
+   "Quelle reine a fondé Carthage, selon la légende romaine ?"
+  ],
+  "reponse": "Didon",
+  "jeanmi": "Et il était grand, son terrain ?",
+  "clari": "On lui cédait juste ce que peut couvrir une peau de bœuf. Alors, dit la légende, elle a découpé la peau en fines lanières, et elle a entouré un immense terrain !",
+  "intro": null,
+  "sources": [
+   "https://fr.wikipedia.org/wiki/Didon",
+   "https://fr.wikipedia.org/wiki/Didon"
+  ]
+ },
+ {
+  "id": 267,
+  "questions": [
+   "Quel roi changeait en or tout ce qu'il touchait ?"
+  ],
+  "reponse": "Midas",
+  "jeanmi": "",
+  "clari": "Et pour la petite anecdote… Le même Midas a reçu des oreilles d'âne pour avoir fâché Apollon ! Son coiffeur a confié le secret à un trou dans la terre, et les roseaux ont tout répété.",
+  "intro": 0,
+  "sources": [
+   "https://fr.wikipedia.org/wiki/Midas",
+   "https://fr.wikipedia.org/wiki/Midas"
+  ]
+ },
+ {
+  "id": 268,
+  "questions": [
+   "Quelle merveille antique était une immense statue dressée sur une île grecque ?"
+  ],
+  "reponse": "Le colosse de Rhodes",
+  "jeanmi": "",
+  "clari": "Petite anecdote au passage… Elle n'est restée debout qu'une soixantaine d'années, avant un tremblement de terre. Mais ses morceaux sont restés couchés sur place plus de huit siècles !",
+  "intro": 1,
+  "sources": [
+   "https://fr.wikipedia.org/wiki/Colosse_de_Rhodes",
+   "https://fr.wikipedia.org/wiki/Colosse_de_Rhodes"
+  ]
+ },
+ {
+  "id": 269,
+  "questions": [
+   "Quel conquérant avait un cheval nommé Bucéphale ?"
+  ],
+  "reponse": "Alexandre le Grand",
+  "jeanmi": "Un cheval que personne n'arrivait à monter, dit-on ?",
+  "clari": "Oui, car il avait peur de son ombre ! Le jeune Alexandre l'a compris, et il l'a tourné face au soleil. Plus tard, il a même donné à une ville le nom de son cheval !",
+  "intro": null,
+  "sources": [
+   "https://fr.wikipedia.org/wiki/Bucéphale",
+   "https://fr.wikipedia.org/wiki/Bucéphale"
+  ]
+ },
+ {
+  "id": 270,
+  "questions": [
+   "Quel pseudonyme d'écrivain a permis à Romain Gary de signer « La Vie devant soi » ?"
+  ],
+  "reponse": "Émile Ajar",
+  "jeanmi": "Et personne n'a découvert la supercherie ?",
+  "clari": "Pas tout de suite ! Il a même reçu deux fois le prix Goncourt, ce qui est interdit ! Un petit-cousin jouait le rôle du faux écrivain devant les journalistes.",
+  "intro": null,
+  "sources": [
+   "https://fr.wikipedia.org/wiki/Romain_Gary",
+   "https://fr.wikipedia.org/wiki/Romain_Gary"
+  ]
+ },
+ {
+  "id": 271,
+  "questions": [
+   "Dans « Les Voyages de Gulliver », comment s'appelle le pays des tout petits hommes ?"
+  ],
+  "reponse": "Lilliput",
+  "jeanmi": "",
+  "clari": "Allez, une petite anecdote ! Dans ce livre de 1726, des savants découvrent deux petites lunes autour de Mars. Les vraies, on ne les a trouvées qu'en 1877 !",
+  "intro": 2,
+  "sources": [
+   "https://en.wikipedia.org/wiki/Moons_of_Mars",
+   "https://fr.wikipedia.org/wiki/Lunes_de_Mars"
+  ]
+ },
+ {
+  "id": 272,
+  "questions": [
+   "En combien de jours Phileas Fogg parie-t-il de faire le tour du monde ?"
+  ],
+  "reponse": "80 jours",
+  "jeanmi": "",
+  "clari": "Et pour briller en société… En 1889, la journaliste Nellie Bly a voulu battre ce record imaginaire. Elle a mis 72 jours, et elle a même pris le temps de rencontrer Jules Verne, à Amiens !",
+  "intro": 3,
+  "sources": [
+   "https://en.wikipedia.org/wiki/Nellie_Bly",
+   "https://fr.wikipedia.org/wiki/Nellie_Bly"
+  ]
+ },
+ {
+  "id": 273,
+  "questions": [
+   "Quel détective belge lisse ses moustaches et vante ses « petites cellules grises » ?"
+  ],
+  "reponse": "Hercule Poirot",
+  "jeanmi": "",
+  "clari": "Le saviez-vous ? À sa mort, dans un roman de 1975, un grand journal de New York a annoncé la nouvelle en première page. Comme pour une vraie célébrité !",
+  "intro": 4,
+  "sources": [
+   "https://en.wikipedia.org/wiki/Hercule_Poirot",
+   "https://en.wikipedia.org/wiki/Hercule_Poirot"
+  ]
+ },
+ {
+  "id": 274,
+  "questions": [
+   "Dans Grimm, quelle jeune fille laisse descendre sa longue chevelure du haut d'une tour ?"
+  ],
+  "reponse": "Raiponce",
+  "jeanmi": "Raiponce, ce n'est pas courant, comme prénom !",
+  "clari": "C'est le nom d'une plante qu'on mange en salade ! Sa maman en avait eu une folle envie pendant sa grossesse, et le papa en avait volé chez la sorcière.",
+  "intro": null,
+  "sources": [
+   "https://en.wikipedia.org/wiki/Rapunzel",
+   "https://fr.wikipedia.org/wiki/Raiponce_(conte)"
+  ]
+ },
+ {
+  "id": 275,
+  "questions": [
+   "Sur quel astéroïde vit le Petit Prince ?"
+  ],
+  "reponse": "B 612",
+  "jeanmi": "",
+  "clari": "Tiens, j'ai une anecdote là-dessus ! Un vrai astéroïde porte ce nom ! C'est le numéro 46 610. Les astronomes l'ont choisi car dans le langage des ordinateurs, ce nombre s'écrit… B 612 !",
+  "intro": 5,
+  "sources": [
+   "https://en.wikipedia.org/wiki/46610_Bésixdouze",
+   "https://fr.wikipedia.org/wiki/(46610)_Bésixdouze"
+  ]
+ },
+ {
+  "id": 276,
+  "questions": [
+   "Quel Italien a écrit « Les Aventures de Pinocchio » ?"
+  ],
+  "reponse": "Carlo Collodi",
+  "jeanmi": "",
+  "clari": "Jean-Mi, j'ai une petite anecdote ! Au départ, l'histoire s'arrêtait au chapitre quinze, et elle finissait très mal pour le pantin. Mais les lecteurs ont réclamé une suite, et l'auteur a dû le sauver !",
+  "intro": 6,
+  "sources": [
+   "https://en.wikipedia.org/wiki/The_Adventures_of_Pinocchio",
+   "https://en.wikipedia.org/wiki/The_Adventures_of_Pinocchio"
+  ]
+ },
+ {
+  "id": 277,
+  "questions": [
+   "Qui a écrit « Charlie et la chocolaterie » ?"
+  ],
+  "reponse": "Roald Dahl",
+  "jeanmi": "D'où lui est venue une idée aussi gourmande ?",
+  "clari": "De son école ! Une marque de chocolat envoyait ses nouveautés aux élèves, et ils donnaient leur avis. Le plus beau des devoirs !",
+  "intro": null,
+  "sources": [
+   "https://en.wikipedia.org/wiki/Charlie_and_the_Chocolate_Factory",
+   "https://en.wikipedia.org/wiki/Charlie_and_the_Chocolate_Factory"
+  ]
+ },
+ {
+  "id": 278,
+  "questions": [
+   "Comment s'appelle le pays où les enfants ne grandissent pas, chez Peter Pan ?"
+  ],
+  "reponse": "Le Pays imaginaire",
+  "jeanmi": "",
+  "clari": "Ah, celle-là, j'ai une anecdote ! En 1929, l'auteur de Peter Pan a offert les droits de son œuvre à un hôpital pour enfants de Londres. Et l'hôpital en profite encore !",
+  "intro": 7,
+  "sources": [
+   "https://en.wikipedia.org/wiki/Peter_and_Wendy",
+   "https://www.gosh.org/about-us/peter-pan/"
+  ]
+ },
+ {
+  "id": 279,
+  "questions": [
+   "En Angleterre, avec quoi le « réveilleur » d'autrefois atteignait-il les fenêtres des ouvriers ?"
+  ],
+  "reponse": "Une longue perche",
+  "jeanmi": "Et si on habitait trop haut pour la perche ?",
+  "clari": "À Londres, Mary Smith avait sa solution : elle soufflait des petits pois secs sur les vitres, avec un long tube !",
+  "intro": null,
+  "sources": [
+   "https://en.wikipedia.org/wiki/Knocker-up",
+   "https://en.wikipedia.org/wiki/Knocker-up"
+  ]
+ },
+ {
+  "id": 280,
+  "questions": [
+   "Quel pharmacien a convaincu les Français de manger des pommes de terre ?"
+  ],
+  "reponse": "Parmentier",
+  "jeanmi": "",
+  "clari": "Une anecdote pour la route… Il a offert un bouquet de fleurs de pomme de terre à Louis XVI. Le roi en a mis une à sa boutonnière, et une autre dans les cheveux de Marie-Antoinette !",
+  "intro": 8,
+  "sources": [
+   "https://fr.wikipedia.org/wiki/Antoine_Parmentier",
+   "https://fr.wikipedia.org/wiki/Antoine_Parmentier"
+  ]
+ },
+ {
+  "id": 281,
+  "questions": [
+   "Quel roi, selon la chanson, avait mis sa culotte à l'envers ?"
+  ],
+  "reponse": "Dagobert",
+  "jeanmi": "",
+  "clari": "Attendez, le plus beau, c'est la suite ! La chanson est née plus de mille ans après lui ! Sous la Révolution, on s'en servait pour se moquer d'un autre roi, Louis XVI.",
+  "intro": 9,
+  "sources": [
+   "https://fr.wikipedia.org/wiki/Bon_roi_Dagobert",
+   "https://fr.wikipedia.org/wiki/Le_Bon_Roi_Dagobert"
+  ]
+ },
+ {
+  "id": 282,
+  "questions": [
+   "Quels véhicules parisiens ont transporté des soldats vers la Marne en 1914 ?"
+  ],
+  "reponse": "Des taxis",
+  "jeanmi": "Et la course, qui l'a payée ?",
+  "clari": "L'État ! Les compteurs tournaient, comme pour n'importe quel client. La note a dépassé soixante-dix mille francs !",
+  "intro": null,
+  "sources": [
+   "https://fr.wikipedia.org/wiki/Taxis_de_la_Marne",
+   "https://fr.wikipedia.org/wiki/Taxis_de_la_Marne"
+  ]
+ },
+ {
+  "id": 283,
+  "questions": [
+   "Sur la route, quelle forme a le panneau « Stop » ?"
+  ],
+  "reponse": "Un octogone",
+  "jeanmi": "",
+  "clari": "À raconter au prochain repas de famille… Cette forme unique permet de le reconnaître même de dos ! Et aux États-Unis, les premiers étaient jaunes, car on n'avait pas de rouge qui résiste au soleil.",
+  "intro": 10,
+  "sources": [
+   "https://en.wikipedia.org/wiki/Stop_sign",
+   "https://en.wikipedia.org/wiki/Stop_sign"
+  ]
+ },
+ {
+  "id": 284,
+  "questions": [
+   "Quel Français a construit en 1769 un « fardier » à vapeur, ancêtre de l'automobile ?"
+  ],
+  "reponse": "Nicolas-Joseph Cugnot",
+  "jeanmi": "Ça roulait vite, cet engin ?",
+  "clari": "Moins de cinq kilomètres à l'heure ! Mais on n'arrivait pas à le freiner. Pendant un essai, il a défoncé un mur de briques.",
+  "intro": null,
+  "sources": [
+   "https://fr.wikipedia.org/wiki/Fardier_de_Cugnot",
+   "https://fr.wikipedia.org/wiki/Fardier_de_Cugnot"
+  ]
+ },
+ {
+  "id": 285,
+  "questions": [
+   "Quel pays a adopté la conduite à droite en 1967, lors d'un fameux « jour H » ?"
+  ],
+  "reponse": "La Suède",
+  "jeanmi": "",
+  "clari": "Et maintenant, la minute anecdote ! Un dimanche, vers cinq heures du matin, les voitures se sont arrêtées, puis elles ont changé de côté ! Et le lendemain, il y a eu moins d'accidents qu'un lundi ordinaire.",
+  "intro": 11,
+  "sources": [
+   "https://en.wikipedia.org/wiki/Dagen_H",
+   "https://en.wikipedia.org/wiki/Dagen_H"
+  ]
+ },
+ {
+  "id": 286,
+  "questions": [
+   "Comment appelle-t-on la vitesse d'un bateau, égale à un mille marin par heure ?"
+  ],
+  "reponse": "Le nœud",
+  "jeanmi": "Des nœuds ? Mais quel rapport avec la vitesse ?",
+  "clari": "De vrais nœuds, sur une corde ! On la laissait filer derrière le bateau, le temps d'un sablier, et le marin comptait les nœuds qui lui passaient entre les mains.",
+  "intro": null,
+  "sources": [
+   "https://en.wikipedia.org/wiki/Knot_(unit)",
+   "https://en.wikipedia.org/wiki/Chip_log"
+  ]
+ },
+ {
+  "id": 287,
+  "questions": [
+   "Quel aviateur français a réussi la première traversée de la Méditerranée en 1913 ?"
+  ],
+  "reponse": "Roland Garros",
+  "jeanmi": "Alors, c'était aussi un champion de tennis ?",
+  "clari": "Pas du tout, il aimait surtout le vélo et le rugby ! C'est un ami, président de club, qui a exigé que le stade porte son nom.",
+  "intro": null,
+  "sources": [
+   "https://fr.wikipedia.org/wiki/Roland_Garros",
+   "https://fr.wikipedia.org/wiki/Roland_Garros",
+   "https://fr.wikipedia.org/wiki/Stade_Roland-Garros"
+  ]
+ },
+ {
+  "id": 288,
+  "questions": [
+   "De quelle couleur est la boîte noire d'un avion ?"
+  ],
+  "reponse": "Orange",
+  "jeanmi": "Orange ? Et pourquoi dit-on « noire », alors ?",
+  "clari": "Sans doute parce que les premières contenaient un film photo, à l'abri de la lumière : une vraie chambre noire ! Et l'orange, c'est pour la retrouver plus vite.",
+  "intro": null,
+  "sources": [
+   "https://fr.wikipedia.org/wiki/Boîte_noire_(aéronautique)",
+   "https://fr.wikipedia.org/wiki/Enregistreur_de_vol"
+  ]
+ },
+ {
+  "id": 289,
+  "questions": [
+   "Quelle longue broderie raconte la conquête de l'Angleterre en 1066 ?"
+  ],
+  "reponse": "La tapisserie de Bayeux",
+  "jeanmi": "",
+  "clari": "Et pour la petite anecdote… On y voit passer la comète de Halley ! Et on raconte qu'à la Révolution, elle a failli être découpée pour servir de bâche à un chariot.",
+  "intro": 0,
+  "sources": [
+   "https://fr.wikipedia.org/wiki/Tapisserie_de_Bayeux",
+   "https://fr.wikipedia.org/wiki/Tapisserie_de_Bayeux"
+  ]
+ },
+ {
+  "id": 290,
+  "questions": [
+   "En 1961, au MoMA de New York, une œuvre de Matisse est restée exposée plus d'un mois. Comment ?"
+  ],
+  "reponse": "À l'envers",
+  "jeanmi": "Et personne n'a rien vu ?",
+  "clari": "Il a fallu quarante-sept jours ! C'est une visiteuse, qui travaillait à la Bourse, qui a prévenu un gardien.",
+  "intro": null,
+  "sources": [
+   "https://en.wikipedia.org/wiki/Le_Bateau",
+   "https://en.wikipedia.org/wiki/Le_Bateau"
+  ]
+ },
+ {
+  "id": 291,
+  "questions": [
+   "Quel artiste de rue anonyme est connu pour sa « Petite fille au ballon » ?"
+  ],
+  "reponse": "Banksy",
+  "jeanmi": "",
+  "clari": "Petite anecdote au passage… En 2018, à peine vendue aux enchères, l'œuvre a glissé dans une broyeuse cachée dans le cadre ! À moitié en lambeaux, elle s'est revendue bien plus cher.",
+  "intro": 1,
+  "sources": [
+   "https://en.wikipedia.org/wiki/Love_is_in_the_Bin",
+   "https://en.wikipedia.org/wiki/Love_is_in_the_Bin"
+  ]
+ },
+ {
+  "id": 292,
+  "questions": [
+   "Quel tableau de Monet a donné son nom à l'impressionnisme ?"
+  ],
+  "reponse": "Impression, soleil levant",
+  "jeanmi": "",
+  "clari": "Allez, une petite anecdote ! C'était une moquerie ! Un journaliste a écrit qu'il était « impressionné » par ce tableau, pour rire des peintres. Ils ont gardé le nom, et on a oublié le journaliste.",
+  "intro": 2,
+  "sources": [
+   "https://fr.wikipedia.org/wiki/Impression,_soleil_levant",
+   "https://fr.wikipedia.org/wiki/Impression,_soleil_levant"
+  ]
+ },
+ {
+  "id": 293,
+  "questions": [
+   "Quel peintre japonais a créé l'estampe « La Grande Vague de Kanagawa » ?"
+  ],
+  "reponse": "Hokusai",
+  "jeanmi": "",
+  "clari": "Et pour briller en société… Il a changé de nom au moins trente fois ! Et à la fin de sa vie, il aurait soupiré : « Encore cinq ans, et je deviendrai un vrai peintre. »",
+  "intro": 3,
+  "sources": [
+   "https://en.wikipedia.org/wiki/Hokusai",
+   "https://en.wikipedia.org/wiki/Hokusai"
+  ]
+ },
+ {
+  "id": 294,
+  "questions": [
+   "Quelle épreuve collective de traction a été olympique jusqu'en 1920 ?"
+  ],
+  "reponse": "Le tir à la corde",
+  "jeanmi": "",
+  "clari": "Le saviez-vous ? En 1908, les Américains ont protesté : les policiers de Liverpool tiraient avec leurs grosses chaussures de service. La plainte fut rejetée, et les Américains sont partis !",
+  "intro": 4,
+  "sources": [
+   "https://en.wikipedia.org/wiki/Tug_of_war_at_the_1908_Summer_Olympics",
+   "https://en.wikipedia.org/wiki/Tug_of_war_at_the_1908_Summer_Olympics"
+  ]
+ },
+ {
+  "id": 295,
+  "questions": [
+   "Quel athlète des « Chariots de feu » est ensuite parti comme missionnaire en Chine ?"
+  ],
+  "reponse": "Eric Liddell",
+  "jeanmi": "",
+  "clari": "Tiens, j'ai une anecdote là-dessus ! En 1924, il a renoncé au 100 mètres, car on courait le dimanche, jour du Seigneur. Il a couru le 400 mètres, et il a gagné la médaille d'or !",
+  "intro": 5,
+  "sources": [
+   "https://en.wikipedia.org/wiki/Eric_Liddell",
+   "https://fr.wikipedia.org/wiki/Eric_Liddell"
+  ]
+ },
+ {
+  "id": 296,
+  "questions": [
+   "Quelle couleur porte le leader du Tour d'Italie, le Giro ?"
+  ],
+  "reponse": "Le rose",
+  "jeanmi": "",
+  "clari": "Jean-Mi, j'ai une petite anecdote ! Ce n'est pas une question de mode ! La course a été créée par un journal, imprimé sur du papier rose. Et il l'est toujours.",
+  "intro": 6,
+  "sources": [
+   "https://en.wikipedia.org/wiki/General_classification_in_the_Giro_d'Italia",
+   "https://fr.wikipedia.org/wiki/Maillot_rose",
+   "https://en.wikipedia.org/wiki/La_Gazzetta_dello_Sport"
+  ]
+ },
+ {
+  "id": 297,
+  "questions": [
+   "Quel saint a partagé son manteau avec un pauvre grelottant de froid ?"
+  ],
+  "reponse": "Saint Martin",
+  "jeanmi": "",
+  "clari": "Ah, celle-là, j'ai une anecdote ! Le mot « chapelle » viendrait de ce manteau ! On gardait précieusement la cape de saint Martin, la « capella », et le lieu en a pris le nom.",
+  "intro": 7,
+  "sources": [
+   "https://fr.wikipedia.org/wiki/Chapelle",
+   "https://www.cnrtl.fr/etymologie/chapelle"
+  ]
+ },
+ {
+  "id": 298,
+  "questions": [
+   "Quel navire transporta les « Pères pèlerins » vers l'Amérique en 1620 ?"
+  ],
+  "reponse": "Le Mayflower",
+  "jeanmi": "Quel voyage ! Il y avait des enfants à bord ?",
+  "clari": "Oui, et même un de plus à l'arrivée ! Un bébé est né en pleine mer. Ses parents l'ont appelé Oceanus, comme l'océan.",
+  "intro": null,
+  "sources": [
+   "https://en.wikipedia.org/wiki/Oceanus_Hopkins",
+   "https://en.wikipedia.org/wiki/Oceanus_Hopkins"
+  ]
+ },
+ {
+  "id": 299,
+  "questions": [
+   "Quelle cathédrale allemande, achevée en 1880, a mis plus de six siècles à se bâtir ?"
+  ],
+  "reponse": "Cologne",
+  "jeanmi": "",
+  "clari": "Une anecdote pour la route… Le chantier s'est arrêté si longtemps qu'une énorme grue est restée perchée sur une tour pendant quatre cents ans. Elle faisait partie du paysage !",
+  "intro": 8,
+  "sources": [
+   "https://en.wikipedia.org/wiki/Cologne_Cathedral",
+   "https://en.wikipedia.org/wiki/Cologne_Cathedral"
+  ]
+ },
+ {
+  "id": 300,
+  "questions": [
+   "Quel compositeur a écrit l'oratorio « Le Messie », avec son célèbre « Alléluia » ?"
+  ],
+  "reponse": "Haendel",
+  "jeanmi": "Il lui a fallu des années, pour une œuvre pareille ?",
+  "clari": "Vingt-quatre jours ! Et le premier concert, à Dublin, a rapporté assez d'argent pour faire libérer 142 prisonniers endettés.",
+  "intro": null,
+  "sources": [
+   "https://en.wikipedia.org/wiki/Messiah_(Handel)",
+   "https://en.wikipedia.org/wiki/Messiah_(Handel)"
+  ]
+ },
+ {
+  "id": 301,
+  "questions": [
+   "Où Saül se cachait-il quand on voulut le proclamer roi ?"
+  ],
+  "reponse": "Parmi les bagages",
+  "jeanmi": "Un futur roi caché dans les valises ?",
+  "clari": "Oui, et pourtant, il n'était pas facile à cacher ! La Bible dit qu'il dépassait tout le peuple d'une tête.",
+  "intro": null,
+  "sources": [
+   "1 Samuel 10.22-23",
+   "https://fr.wikisource.org/wiki/Bible_Segond_1910/Premier_livre_de_Samuel",
+   "https://www.biblegateway.com/passage/?search=1%20Samuel%2010%3A21-24&version=LSG"
+  ]
+ },
+ {
+  "id": 302,
+  "questions": [
+   "Qu'est-ce qu'Élisée fit surnager en jetant un morceau de bois ?"
+  ],
+  "reponse": "Le fer d'une hache",
+  "jeanmi": "",
+  "clari": "Attendez, le plus beau, c'est la suite ! L'homme qui l'avait perdu était catastrophé, car l'outil n'était pas à lui. « Ah ! mon seigneur, il était emprunté ! »",
+  "intro": 9,
+  "sources": [
+   "2 Rois 6.5-6",
+   "https://fr.wikisource.org/wiki/Bible_Segond_1910/Deuxi%C3%A8me_livre_des_Rois",
+   "https://www.biblegateway.com/passage/?search=2%20Rois%206%3A4-7&version=LSG"
+  ]
+ },
+ {
+  "id": 303,
+  "questions": [
+   "Comment les Israélites appelèrent-ils le pain tombé du ciel ?"
+  ],
+  "reponse": "La manne",
+  "jeanmi": "",
+  "clari": "À raconter au prochain repas de famille… En découvrant ce drôle de pain au réveil, ils se sont demandé : « Qu'est-ce que c'est ? » Et en hébreu, cette question ressemble beaucoup au mot « manne » !",
+  "intro": 10,
+  "sources": [
+   "Exode 16.15",
+   "https://fr.wikipedia.org/wiki/Manne",
+   "https://fr.wikipedia.org/wiki/Manne",
+   "https://www.biblegateway.com/passage/?search=Exode%2016%3A14-15&version=LSG"
+  ]
+ },
+ {
+  "id": 304,
+  "questions": [
+   "En combien de jours la muraille de Jérusalem fut-elle achevée sous Néhémie ?"
+  ],
+  "reponse": "52 jours",
+  "jeanmi": "Et personne n'a essayé de les arrêter ?",
+  "clari": "Si, on les menaçait ! Alors, raconte Néhémie, les ouvriers travaillaient d'une main, et de l'autre, ils tenaient une arme.",
+  "intro": null,
+  "sources": [
+   "Néhémie 4.17 et 6.15 (référence biblique, page web non ouverte)",
+   "https://www.biblegateway.com/passage/?search=N%C3%A9h%C3%A9mie%204%3A10-17&version=LSG"
+  ]
+ },
+ {
+  "id": 305,
+  "questions": [
+   "Quelle femme de Jéricho cacha les espions de Josué ?"
+  ],
+  "reponse": "Rahab",
+  "jeanmi": "",
+  "clari": "Et maintenant, la minute anecdote ! Son histoire ne s'arrête pas là ! L'Évangile de Matthieu cite Rahab parmi les ancêtres du roi David, et donc de Jésus.",
+  "intro": 11,
+  "sources": [
+   "Matthieu 1.5-6 ; Josué 2 (référence biblique, page web non ouverte)",
+   "https://www.biblegateway.com/passage/?search=Matthieu%201%3A5-6&version=LSG"
+  ]
+ },
+ {
+  "id": 306,
+  "questions": [
+   "Quel mot les Éphraïmites ne savaient-ils pas prononcer correctement ?"
+  ],
+  "reponse": "Schibboleth",
+  "jeanmi": "",
+  "clari": "Et pour la petite anecdote… À cause de leur accent, ils disaient « sibboleth », et ils étaient aussitôt démasqués. En anglais, le mot désigne encore un signe qui trahit d'où l'on vient !",
+  "intro": 0,
+  "sources": [
+   "Juges 12.5-6",
+   "https://gotquestions.org/shibboleth.html",
+   "https://www.umsl.edu/~gradyf/theory/shibboleth.htm",
+   "https://gotquestions.org/shibboleth.html",
+   "https://wikiwand.com/en/articles/Shibboleth"
+  ]
+ },
+ {
+  "id": 307,
+  "questions": [
+   "Quelle servante, toute à sa joie, laissa Pierre dehors au lieu d'ouvrir ?"
+  ],
+  "reponse": "Rhode",
+  "jeanmi": "Et dans la maison, ils ont dû lui sauter au cou ?",
+  "clari": "Pas du tout ! Ils étaient justement en train de prier. Mais quand elle annonce que Pierre est à la porte, on lui répond : « Tu es folle ! »",
+  "intro": null,
+  "sources": [
+   "Actes 12.12-16",
+   "https://lueur.org/bible/actes12/darby",
+   "https://www.bibleserver.com/S21.NIV/Actes12"
+  ]
+ },
+ {
+  "id": 308,
+  "questions": [
+   "Quel jeune homme tomba d'une fenêtre du 3e étage pendant un sermon de Paul ?"
+  ],
+  "reponse": "Eutychus",
+  "jeanmi": "Il était si long que ça, ce sermon ?",
+  "clari": "Paul parlait encore à minuit ! Le jeune homme s'est endormi, il est tombé, et Dieu lui a rendu la vie. Puis Paul a continué jusqu'au lever du jour.",
+  "intro": null,
+  "sources": [
+   "Actes 20.7-12",
+   "https://www.lueur.org/bible/actes20.7-12/segond-1910?p=0"
+  ]
+ },
+ {
+  "id": 309,
+  "questions": [
+   "Qui écrivit l'épître aux Romains sous la dictée de Paul ?"
+  ],
+  "reponse": "Tertius",
+  "jeanmi": "",
+  "clari": "Petite anecdote au passage… À la fin de la lettre, le secrétaire glisse son petit mot à lui : « Je vous salue dans le Seigneur, moi Tertius, qui ai écrit cette lettre. » On le lit encore aujourd'hui !",
+  "intro": 1,
+  "sources": [
+   "Romains 16.22",
+   "https://www.biblestudytools.com/lsg/romains/16-22.html"
+  ]
+ },
+ {
+  "id": 310,
+  "questions": [
+   "Quel roi découpa et jeta au feu le rouleau de Jérémie ?"
+  ],
+  "reponse": "Jojakim",
+  "jeanmi": "Et le livre était perdu pour toujours ?",
+  "clari": "Non ! Jérémie a tout redicté à son secrétaire, et le nouveau rouleau était même plus long que le premier. Le roi l'avait brûlé pour rien !",
+  "intro": null,
+  "sources": [
+   "Jérémie 36.23-32",
+   "https://www.bibleserver.com/LSG.BDS/J%C3%A9r%C3%A9mie36"
+  ]
+ },
+ {
+  "id": 311,
+  "questions": [
+   "Quelle fête du 6 janvier rappelle la visite des mages ?"
+  ],
+  "reponse": "L'Épiphanie",
+  "jeanmi": "",
+  "clari": "Allez, une petite anecdote ! Chaque année, le président de la République reçoit une galette géante, mais sans fève ! À l'Élysée, pas question de couronner un roi.",
+  "intro": 2,
+  "sources": [
+   "https://fr.wikipedia.org/wiki/Galette_des_rois",
+   "https://fr.wikipedia.org/wiki/Galette_des_Rois"
+  ]
+ },
+ {
+  "id": 312,
+  "questions": [
+   "Qu'est-ce qu'un « bug » signifie littéralement en anglais ?"
+  ],
+  "reponse": "Un insecte",
+  "jeanmi": "Un insecte dans un ordinateur, vous plaisantez ?",
+  "clari": "C'est arrivé ! En 1947, un papillon de nuit a bloqué une énorme machine. On l'a scotché dans le carnet, avec la note : « Premier vrai cas de bug » !",
+  "intro": null,
+  "sources": [
+   "https://en.wikipedia.org/wiki/Software_bug",
+   "https://en.wikipedia.org/wiki/Bug_(engineering)"
+  ]
+ },
+ {
+  "id": 313,
+  "questions": [
+   "Quel nom porte la dame de trèfle dans le jeu de cartes français traditionnel ?"
+  ],
+  "reponse": "Argine",
+  "jeanmi": "",
+  "clari": "Et pour briller en société… Mélangez les lettres d'Argine : vous obtenez « Regina », la reine en latin ! C'est sans doute de là que vient son nom.",
+  "intro": 3,
+  "sources": [
+   "https://fr.wikipedia.org/wiki/Dame_de_trèfle",
+   "https://fr.wikipedia.org/wiki/Dame_de_trèfle"
+  ]
+ },
+ {
+  "id": 314,
+  "questions": [
+   "Quelle chèvre géante en paille est dressée chaque Noël en Suède ?"
+  ],
+  "reponse": "La chèvre de Gävle",
+  "jeanmi": "Une chèvre en paille ? Pourvu qu'elle ne prenne pas feu !",
+  "clari": "Justement ! Elle a brûlé une trentaine de fois depuis 1966. En 2005, des inconnus déguisés en père Noël et en pain d'épice lui ont même tiré une flèche enflammée !",
+  "intro": null,
+  "sources": [
+   "https://en.wikipedia.org/wiki/Gävle_goat",
+   "https://en.wikipedia.org/wiki/Gävle_goat"
+  ]
+ },
+ {
+  "id": 315,
+  "questions": [
+   "Comment appelle-t-on les petites figurines des crèches provençales ?"
+  ],
+  "reponse": "Les santons",
+  "jeanmi": "",
+  "clari": "Le saviez-vous ? En provençal, « santoun » veut dire « petit saint ». Quand la Révolution a fermé les églises, des familles ont fabriqué leurs figurines, pour avoir la crèche à la maison !",
+  "intro": 4,
+  "sources": [
+   "https://fr.wikipedia.org/wiki/Santon_de_Provence",
+   "https://fr.wikipedia.org/wiki/Santon_de_Provence"
+  ]
+ },
+ {
+  "id": 316,
+  "questions": [
+   "Comment s'appelle le renne au nez rouge dans la chanson anglaise ?"
+  ],
+  "reponse": "Rudolph",
+  "jeanmi": "",
+  "clari": "Tiens, j'ai une anecdote là-dessus ! Il est né en 1939, dans un livret offert par un grand magasin. Les patrons ne voulaient pas du nez rouge : ils trouvaient que ça faisait penser aux ivrognes !",
+  "intro": 5,
+  "sources": [
+   "https://en.wikipedia.org/wiki/Rudolph_the_Red-Nosed_Reindeer",
+   "https://en.wikipedia.org/wiki/Rudolph_the_Red-Nosed_Reindeer"
+  ]
+ }
+]
