@@ -445,10 +445,26 @@ const REPLIQUES = {
   'bebe': ['Oh là là, mais qu\'il est mignon, ce bébé ! Je fonds.', 'Areuh, areuh… Pardon. Je me suis laissé emporter.',
     'Oooh ! Ce petit « areuh » ! J\'ai le cœur en compote.', 'Areuh ? C\'est votre dernier mot ?',
     'Trop mignon ! À cet âge-là, moi aussi, j\'avais déjà cette coiffure.'],
+  // Le Chat miaule (il snobe Jean-Mi), le Chien aboie (il l'adore) ; « chatchien » : les deux sont là, une fois par partie.
+  'chat': ['Oh, qu\'il est mignon, ce chat ! Il me regarde comme si j\'étais un meuble.', 'Miaou ? Je vais prendre ça pour un compliment.',
+    'Trop chou ! Attention, il fixe ma moumoute… Ce n\'est pas une souris !', 'Ce petit « miaou » ! Je craque… Lui, pas du tout.',
+    'Un miaou ! En langage chat, ça veut dire : « Où est ma gamelle ? »'],
+  'chien': ['Oh, le bon toutou ! Lui, au moins, il rit à mes blagues.', 'Waf ? Exactement ce que j\'allais dire !',
+    'Mais qu\'il est mignon ! Assis… Pas bouger… Ah, il a cassé la télécommande.', 'Ce petit « waf » ! J\'ai le cœur qui remue la queue.',
+    'Voilà mon plus grand fan ! Il mange même mes autographes.'],
+  'chatchien': ['Un chat et un chien dans le même salon… et ce sont les plus sages !', 'Chien et chat sur le même plateau ! Et moi qui croyais présenter un quiz.'],
   // Le premier jette son tableau (licorne ou chaton) pour prendre la coupe : où il atterrit (prix.lancer.issue).
   'cadeau.coulisse': ['Aïe ! Le cadre était d\'époque…', 'Et hop, par-dessus l\'épaule ! Quelqu\'un ramassera.', 'La gloire fait oublier les vieux amis. Adieu, petit tableau !'],
   'cadeau.candidat': ['Oh ! Dommage collatéral ! On applaudit le courage.', 'Aïe, en pleine tête ! Le pied du podium, c\'est dangereux.', 'Bonk ! Ça, c\'est une victoire qui fait mal… aux autres.'],
   'cadeau.jeanmi': ['Ma moumoute ! On ne touche pas à la moumoute !', 'Aïe ! Sur le présentateur ! Je porterai plainte… après la pub.'],
+  // Le Chat a gagné : il jette la coupe (dans le public, sur un candidat, sur Jean-Mi). Le Chien a gagné : il l'offre à la dernière place.
+  'coupe.public': ['Il l\'a… jetée ? Dans le public ! La plus belle coupe de la télé !', 'Et voilà. On lui offre la gloire, et le chat s\'en moque complètement.',
+    'Le public l\'a rattrapée ! Au moins, elle fait plaisir à quelqu\'un.'],
+  'coupe.candidat': ['Bonk ! La coupe en pleine tête ! Et le chat se lèche la patte, tranquille.', 'Aïe ! Ce chat ne l\'a pas fait exprès… Si. Il l\'a fait exprès.',
+    'Oh, le choc ! Arriver au bout du quiz… et prendre la coupe sur la tête !'],
+  'coupe.jeanmi': ['Aïe ! Je lui donne une coupe, et il ruine la mienne !', 'Ma moumoute ! Avec ma propre coupe ! Ce chat me déteste.'],
+  'coupe.fairplay': ['Oh… Il offre la coupe à la dernière place ! Ça, mesdames et messieurs, c\'est du fair-play !', 'Bien joué, bon jeu, sans rancune ! Le chien est vraiment le meilleur ami du candidat.',
+    'La coupe pour la dernière place ! J\'ai une poussière dans l\'œil. Dans les deux yeux.'],
   'prix.classement': ['Et voici le classement final !', 'Le classement final, avec tous les points. Bravo à tous !'],
 
   // ── prix spéciaux de fin de partie (trophee.<clé> : voir TROPHEES dans server.py) ──

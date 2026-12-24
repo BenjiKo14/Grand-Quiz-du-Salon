@@ -232,6 +232,7 @@ T_AUTRE_MONTRE, T_AUTRE_VERDICT = 1.7, 4.2   # Ou l'autre ? : la carte se retour
 T_VERITE = 3             # Pesée : la jauge part vers la bonne réponse
 T_VERDICT = 9.5          # Pesée : annonce du plus proche / du plus loin (la jauge feinte entre les deux)
 ESSAI = sys.argv[sys.argv.index("--essai") + 1] if "--essai" in sys.argv[:-1] else ""   # essayer une manche (voir Jeu._plan)
+ESSAIS_PODIUM = {"podium-chat": 25, "podium-chien": 26}   # … ou la remise des prix, gagnée par le Chat ou par le Chien (voir _essai_podium)
 _ACC = float(os.environ.get("QUIZ_ACCELERE", "1"))   # > 1 pour accélérer (tests)
 
 # ───────────── Joueurs robots ─────────────
@@ -297,8 +298,8 @@ FICHIER_DEJA = DONNEES / "deja_posees.json"
 # Il y a plus d'avatars que de joueurs possibles : chacun a le sien (un avatar pris est refusé). La couleur vient en plus :
 # l'avatar i prend COULEURS[i % 8] si personne ne l'a, sinon la moins utilisée ; au-delà de 8 joueurs elles se répètent.
 COULEURS = ["#ff3d8b", "#18c8b0", "#ffd23f", "#5b8cff", "#ff7a3d", "#a56bff", "#7bd94e", "#f2efe6"]
-N_AVATARS = 25
-AVATAR_BEBE = 20           # Le Bébé (AV_BEBE dans avatars.js) : le tableau jeté ne lui tombe jamais sur la tête
+N_AVATARS = 27
+AVATARS_EPARGNES = (20, 25, 26)   # Le Bébé, le Chat, le Chien (AV_… dans avatars.js) : le tableau jeté ne leur tombe jamais sur la tête
 # Réglages de la partie, modifiables sur l'écran d'accueil et gardés dans config.json.
 # manches : de 1 à 12 (QCM d'ouverture, manches votées ou imposées, finale). questions : de 1 à 12, le même nombre
 # pour toutes les manches, exactement celui qui est affiché (rien d'autre ne le modifie).
@@ -364,6 +365,11 @@ def voix_tiree(cle, defaut, choix):
 
 
 P_LANCER = {"coulisse": 0.5, "candidat": 0.35, "jeanmi": 0.15}   # le premier jette son tableau : où il atterrit
+# La coupe, selon le gagnant (demande du propriétaire, 24 décembre 2026). Le Chat s'en moque : il la jette, avec les mêmes chances que
+# le tableau (dans le public, sur un candidat au pied du podium, sur Jean-Mi). Le Chien, fair-play, la porte à la dernière place.
+AVATAR_CHAT, AVATAR_CHIEN = 25, 26
+P_JETER = {"public": 0.5, "candidat": 0.35, "jeanmi": 0.15}
+T_GAG_COUPE = {"jette": 9.6, "fairplay": 10.5}   # de la fin de la médaille d'or à l'instant où Jean-Mi réagit (coupe remise à 4,6 s, puis le gag)
 T_LANCER = 5.5             # de la fin de la médaille d'or à l'impact du tableau (~4,7 s), plus une marge
 
 T_ROULEMENT = 0.0          # remise des prix : le nom tombe DÈS la fin de l'annonce (demande du propriétaire : plus de tambour
@@ -976,12 +982,29 @@ class Jeu:
         c = self.cadeau
         if not c or not ordre or ordre[-1] != c["id"] or c["id"] not in self.joueurs:
             return None
-        pied = [i for i in ordre[:-3] if i in self.scene and i in self.joueurs and self.joueurs[i]["avatar"] != AVATAR_BEBE]
-        poids = dict(P_LANCER) if pied else {"coulisse": P_LANCER["coulisse"], "jeanmi": P_LANCER["jeanmi"]}
+        pied = [i for i in ordre[:-3] if i in self.scene and i in self.joueurs and self.joueurs[i]["avatar"] not in AVATARS_EPARGNES]
+        return self._ou_ca_tombe(P_LANCER, pied)
+
+    @staticmethod
+    def _ou_ca_tombe(chances, pied):
+        """Où atterrit ce que le gagnant jette. pied : ceux qui peuvent le recevoir sur la tête (aucun : jamais « candidat »)."""
+        poids = {k: v for k, v in chances.items() if k != "candidat" or pied}
         issue = random.choices(list(poids), weights=list(poids.values()))[0]
         return {"issue": issue, "cible": random.choice(pied) if issue == "candidat" else None}
 
-    def _etapes_prix(self, ordre, voix=None, lancer=None):
+    def _gag_coupe(self, ordre):
+        """Ce que le gagnant fait de la coupe (voir T_GAG_COUPE) : None, ou {genre, issue, cible}. issue = la fin de la clé de la
+        réplique « coupe.<issue> »."""
+        gagnant = self.joueurs.get(ordre[-1]) if len(ordre) > 1 else None
+        genre = {AVATAR_CHAT: "jette", AVATAR_CHIEN: "fairplay"}.get(gagnant["avatar"]) if gagnant else None
+        if genre == "fairplay":
+            return {"genre": genre, "issue": "fairplay", "cible": ordre[0]}
+        if genre == "jette":
+            pied = [i for i in ordre[:-3] if i in self.scene and i in self.joueurs and self.joueurs[i]["avatar"] not in AVATARS_EPARGNES]
+            return dict(self._ou_ca_tombe(P_JETER, pied), genre=genre)
+        return None
+
+    def _etapes_prix(self, ordre, voix=None, lancer=None, gag=None):
         """Remise des prix à suspense, du dernier au premier. Tout le monde attend devant le podium ; les places à partir
         de la 4e sont annoncées ensemble (« au pied du podium »), puis la 3e, la 2e et la 1re, une par une.
         Chaque étape : l'annonce de Jean-Mi, un roulement de tambour, puis le nom (révélé) et la réplique de la médaille.
@@ -1000,7 +1023,11 @@ class Jeu:
             fin = revele + voix_tiree(medaille, 5, voix) + APRES_VOIX + max(0, len(ids) - 3) * T_LISTE_PRIX   # la liste rapide défile
             if rangs[0] == 1:
                 coupe = voix_tiree("prix.coupe", 6, voix)        # (tirée dans tous les cas : la télé la dit)
-                if lancer:   # le tableau jeté retombe ~4,7 s après la médaille d'or (départ de la coupe, calage, vol) et Jean-Mi
+                if gag:      # le Chat ou le Chien : la coupe remise, puis ce qu'il en fait, puis la réaction de Jean-Mi
+                    fin += T_GAG_COUPE[gag["genre"]] + voix_tiree("coupe." + gag["issue"], 5, voix) + APRES_VOIX
+                    if gag["genre"] == "jette" and "prix.coupe" in (voix or {}) and "prix.coupe.1" in VOIX:
+                        voix["prix.coupe"] = 0         # « … Ne la faites pas tomber. »
+                elif lancer:   # le tableau jeté retombe ~4,7 s après la médaille d'or (départ de la coupe, calage, vol) et Jean-Mi
                              # réagit aussitôt, en se coupant la parole : sa réaction, puis le classement
                     fin += T_LANCER + voix_tiree("cadeau." + lancer["issue"], 4, voix) + APRES_VOIX
                 else:        # après la médaille d'or, Jean-Mi apporte la coupe (marge : sa voix peut partir en retard ; la
@@ -1292,10 +1319,28 @@ class Jeu:
         return nom
 
     def retirer(self, jid):
-        if self.phase != "lobby" or jid not in self.joueurs:
-            return
+        """POST /api/retirer {"id": …} (la télé seulement) : à l'accueil, ou pendant la pause entre deux manches si quelqu'un s'en va.
+        Jamais pendant une manche : duos, votes et réponses en cours comptent sur lui. Rend une erreur ou None."""
+        if self.phase not in ("lobby", "pause"):
+            return "On retire un joueur entre deux manches, pas pendant."
+        try:
+            jid = int(jid)
+        except (TypeError, ValueError):
+            return "Joueur inconnu."
+        if jid not in self.joueurs:
+            return None                                # déjà parti (double clic)
+        if self.phase == "pause":
+            restent = [j for i, j in self.joueurs.items() if i != jid]
+            if len(restent) < 2:
+                return "Il faut rester au moins 2 joueurs pour continuer."
+            if all(j["robot"] for j in restent):
+                return "Il ne resterait que des robots !"
         del self.joueurs[jid]
         self.jetons = {t: i for t, i in self.jetons.items() if i != jid}
+        self.prets.discard(jid)                        # tous les autres sont prêts : avancer() enchaîne
+        if self.phase == "pause":
+            self._maj_scene()                          # soirée : le suivant du classement prend le pupitre libre
+        return None
 
     def classement(self):
         """Du premier au dernier. À égalité de points : le plus rapide sur l'ensemble de la partie (temps cumulé)."""
@@ -1349,7 +1394,25 @@ class Jeu:
             self.regies.append(random.choice([v for v in range(N_REGIE) if v not in vus]))
             self.ouverture["regie"] = plan_regie(self.regies[-1])
         self._phase("ouverture", self.ouverture["fin"] + self.ouverture.get("regie", {}).get("fin", 0) + 9.9)   # 9,9 : le programme et le lancement (voir duree_ouverture)
+        if ESSAI in ESSAIS_PODIUM:
+            return self._essai_podium(ESSAIS_PODIUM[ESSAI])
         stats.partie_debut(self, EN_LIGNE, _ACC)
+        return None
+
+    def _essai_podium(self, avatar):
+        """« --essai podium-chat » (ou podium-chien) : droit à la remise des prix, gagnée par ce personnage (à défaut, le premier inscrit le
+        devient). Pour regarder la scène de la coupe sans jouer une partie ; jamais compté dans les statistiques."""
+        gagnant = next((j for j in self.joueurs.values() if j["avatar"] == avatar), None)
+        if not gagnant:
+            gagnant = min(self.joueurs.values(), key=lambda j: j["id"])
+            gagnant["avatar"] = avatar
+        for j in self.joueurs.values():
+            j["points"] = 10000 if j is gagnant else random.randrange(5, 90) * 100
+        self.i_manche = len(self.plan) - 1
+        self._maj_scene()
+        ordre = list(reversed(self.classement()))
+        self._maj_scene(par_id=True)
+        self._annoncer_prix(ordre)
         return None
 
     def passer(self):
@@ -1433,14 +1496,20 @@ class Jeu:
         stats.partie_fin(self)
         ordre = list(reversed(self.classement()))      # du dernier au premier
         self._maj_scene(par_id=True)                   # soirée : les 6 premiers sur scène, dans un ordre qui ne révèle rien
+        self._annoncer_prix(ordre)
+
+    def _annoncer_prix(self, ordre):
         voix = {}
+        gag = self._gag_coupe(ordre)
+        if gag and gag["genre"] == "fairplay" and ordre[0] not in self.scene:   # soirée : la dernière place monte sur scène pour la recevoir
+            self.scene = sorted(self.scene + [ordre[0]])
         lancer = self._lancer_cadeau(ordre)
-        etapes, classement, fin = self._etapes_prix(ordre, voix, lancer)
+        etapes, classement, fin = self._etapes_prix(ordre, voix, lancer, gag)
         revele = {i: x["revele"] for x in etapes for i in x["ids"]}
         # debuts[i] : secondes (temps de jeu) avant que ordre[i] soit révélé (les téléphones attendent jusque-là)
         # voix : {réplique: indice de la variante} que la télé doit dire (le minutage est calé dessus)
         self.prix = {"ordre": ordre, "etapes": etapes, "classement": classement, "debuts": [revele[i] for i in ordre], "voix": voix,
-                     "lancer": lancer}
+                     "lancer": lancer, "gag": gag}
         self._phase("prix", fin)
 
     def _prix_speciaux(self):
@@ -1506,7 +1575,10 @@ class Jeu:
         possibles = []
         if len(c) >= 2 and pts(c[0]) > pts(c[1]) and "premier" not in self.intermedes_faits:
             possibles.append(("premier", c[0], None))
-        if len(c) >= 2 and pts(c[-1]) < pts(c[-2]) and not {"licorne", "chaton"} & set(self.intermedes_faits):
+        # Le Chat et le Chien ne reçoivent jamais le tableau, même derniers (demande du propriétaire) : s'ils gagnent, ils ont déjà
+        # leur scène avec la coupe (_gag_coupe), et l'un des deux seulement.
+        if len(c) >= 2 and pts(c[-1]) < pts(c[-2]) and self.joueurs[c[-1]]["avatar"] not in (AVATAR_CHAT, AVATAR_CHIEN) \
+                and not {"licorne", "chaton"} & set(self.intermedes_faits):
             genre = random.choice(["licorne", "chaton"])
             if (WEB / "images" / (genre + ".svg")).is_file():
                 possibles.append((genre, c[-1], genre + ".svg"))
@@ -3533,7 +3605,7 @@ class Requete(BaseHTTPRequestHandler):
             elif action == "lobby":
                 jeu.retour_lobby()
             elif action == "retirer":
-                jeu.retirer(d.get("id"))
+                err = jeu.retirer(d.get("id"))
             elif action == "robot":
                 err, extra = jeu.api_robot(d)
             elif action == "memoire":
@@ -3555,8 +3627,9 @@ def main():
     print("  LE GRAND QUIZ DU SALON" + ("  (en ligne)" if EN_LIGNE else ""))
     BANQUES = charger_banques()
     if ESSAI:
-        print("  Essai       : la partie commence par « %s »" % MANCHES[ESSAI]["nom"] if ESSAI in MANCHES else
-              "  ! --essai %s : manche inconnue (%s)" % (ESSAI, ", ".join(MANCHES)))
+        print("  Essai       : droit à la remise des prix (%s)" % ESSAI if ESSAI in ESSAIS_PODIUM else
+              "  Essai       : la partie commence par « %s »" % MANCHES[ESSAI]["nom"] if ESSAI in MANCHES else
+              "  ! --essai %s : manche inconnue (%s)" % (ESSAI, ", ".join(list(MANCHES) + list(ESSAIS_PODIUM))))
     base_stats = stats.configurer(stats.chemin_par_defaut(DONNEES, EN_LIGNE))
     if EN_LIGNE:
         PORT = int(os.environ.get("PORT") or PORT)       # Railway fournit PORT

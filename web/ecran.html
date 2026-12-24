@@ -184,7 +184,7 @@
   /* présentateur */
   #animateur { position: fixed; left: 0; right: 0; bottom: 0; height: 15vh; display: flex; align-items: center; gap: 2vw; padding: 0 3vw; background: #120622; border-top: .6vh solid #ff3d8b; }
   #tete { width: 11vh; height: 11vh; flex: none; }
-  /* « AREUH ! » : l'onomatopée façon manga qui sort de la bouche du Bébé (majBebe). Dessinée en HTML : nette, et rien de plus à calculer en 3D. */
+  /* « AREUH ! » : l'onomatopée façon manga qui sort de la bouche du Bébé, du Chat ou du Chien (majMascottes). Dessinée en HTML : nette, et rien de plus à calculer en 3D. */
   #areuh { position: fixed; left: 0; top: 0; z-index: 20; pointer-events: none; display: none; white-space: nowrap; font-family: 'Luckiest Guy', Impact, 'Arial Black', sans-serif; line-height: 1; }
   #areuh.vu { display: block; }
   #areuh.part { opacity: 0; transition: opacity .35s; }
@@ -343,6 +343,27 @@
   #themes .boutons { text-align: center; margin-top: 1.6vh; }
   #themes .boutons button { font: inherit; font-size: 2.6vh; font-weight: bold; border: 0; border-radius: 99vh; padding: 1.2vh 3vh; margin: 0 1vh; background: #50298c; color: #fff; cursor: pointer; }
   #themes .boutons button.oui { background: #ff3d8b; }
+  .deux { display: flex; gap: 1.2vh; margin-top: 2vh; }   /* sur une seule ligne : dessous, la bulle de Jean-Mi les couvrirait */
+  .deux .bouton { font-size: 2.3vh; margin: 0 !important; padding: 1.3vh 2.2vh; white-space: nowrap; }
+  .deux #suite { flex: 1; background: #50298c; box-shadow: 0 .6vh 0 #2a1245; }
+  .deux #partir { font-size: 2vh; background: none; color: #d9c8ff; border: .25vh solid #6b45a8; box-shadow: none; }
+  @media (max-aspect-ratio: 4/5) { .deux { flex-wrap: wrap; } }
+  /* « Quelqu'un s'en va ? » (pause entre deux manches) : même allure que la fenêtre des thèmes */
+  #depart { position: fixed; top: 0; right: 0; bottom: 0; left: 0; z-index: 60; display: none; align-items: center; justify-content: center; background: rgba(10,2,22,.82); }
+  #depart.ouvert { display: flex; }
+  #depart > div { background: #1d0838; border: .5vh solid #ffd23f; border-radius: 3vh; padding: 3vh 4vh; min-width: 60vh; max-width: 86vw; max-height: 88vh; overflow-y: auto; box-sizing: border-box; text-align: center; }
+  #depart h2 { font-size: 3.6vh; margin: 0 0 .6vh; color: #ffd23f; }
+  #depart .petit { margin-bottom: 1.8vh; }
+  #depart .qui { display: grid; grid-template-columns: 1fr 1fr; gap: 1vh 1.4vh; }
+  #depart .qui.trois { grid-template-columns: 1fr 1fr 1fr; }
+  #depart button { font: inherit; font-size: 2.6vh; font-weight: bold; border: 0; border-radius: 99vh; padding: 1.1vh 2.6vh; background: #50298c; color: #fff; cursor: pointer; }
+  #depart .qui button { display: flex; align-items: center; gap: 1.2vh; text-align: left; white-space: nowrap; }
+  #depart .qui button i { width: 2.6vh; height: 2.6vh; border-radius: 50%; flex: none; }
+  #depart .qui button small { margin-left: auto; padding-left: 2vh; color: #b9a6e0; font-size: 2vh; }
+  #depart button:hover, #depart button:focus { outline: .4vh solid #ffd23f; }
+  #depart .boutons { margin-top: 2vh; }
+  #depart .boutons button { margin: 0 1vh; }
+  #depart button.danger { background: #b3166b; }
   @media (max-aspect-ratio: 4/5) { #themes .cases { grid-template-columns: 1fr; } #themes > div { padding: 2.5vh 3vw; max-width: 94vw; } }
   .liste.grille2 { display: grid; grid-template-columns: 1fr 1fr; }
   .liste.grille3 { grid-template-columns: 1fr 1fr 1fr; }
@@ -477,6 +498,7 @@
   <button id="mSalle" style="display:none">✖ Fermer la salle</button>
 </div>
 <div id="enPause"><div><h2>⏸ Pause</h2><p>Le jeu est arrêté. Il reprend exactement où il en était.</p><button id="reprendre">▶ Reprendre</button></div></div>
+<div id="depart"><div></div></div>
 <div id="themes"><div><h2>Thèmes des questions</h2><div class="petit">Un thème décoché ne sera jamais posé, dans aucune manche.</div>
   <div class="cases" id="thCases"></div><div class="avert" id="thAvert"></div>
   <div class="boutons"><button id="thTous">Tout cocher</button><button class="oui" id="thFermer">C'est bon</button></div></div></div>
@@ -575,7 +597,7 @@ function usageOuverture() {
 const cleEcran = () => cle;
 const CLARI = 'Clari-Minette, en régie';
 // 4 = tout de suite, en coupant la parole ; 3 = à dire absolument, 1 = pour meubler (jamais si une autre réplique est en cours), 2 = le reste.
-const PRIORITES = [[/^autre\.montre/, 4], [/^paillettes\.(pris|arrive)/, 4], [/^cadeau\./, 4], [/^(ouverture|regie|adieu|reveal|menteur|qui|pesee|scores|final|intro|regle|annonce|vedette|impose|blague|intermede|prix|trophee|pause|vote\.debut|vote\.double|vote\.clos|vote\.egalite|theme\.choisi|panne)/, 3], [/^(commentaire|question\.(?!presse|complet))/, 1]];
+const PRIORITES = [[/^autre\.montre/, 4], [/^paillettes\.(pris|arrive)/, 4], [/^(cadeau|coupe)\./, 4], [/^(ouverture|regie|adieu|reveal|menteur|qui|pesee|scores|final|intro|regle|annonce|vedette|impose|blague|intermede|prix|trophee|pause|vote\.debut|vote\.double|vote\.clos|vote\.egalite|theme\.choisi|panne)/, 3], [/^(commentaire|question\.(?!presse|complet))/, 1]];
 // La variante est choisie parmi les moins entendues. Le tirage est fait D'AVANCE (`prochaines`) : c'est la variante qui sera dite
 // que l'on précharge (préchargement ciblé, voir prechargerVoix plus bas).
 let prochaines = {};
@@ -679,16 +701,24 @@ function meubler(familles, reste) {
   dire(c, g);
 }
 
-// ───────── le Bébé ─────────
-// De temps en temps, le Bébé dit « areuh » (sons areuh_1…), l'onomatopée lui sort de la bouche, et Jean-Mi craque (réplique
-// « bebe », le plus souvent). Seulement quand le plateau est à l'image et que personne n'est pressé : accueil, pause, écran final ;
-// jamais par-dessus Jean-Mi, jamais pendant une question. Sons au même niveau que les voix, joués à 0,42 (−7,5 dB) : un bébé parle
-// moins fort que Jean-Mi (demande du propriétaire).
-const BEBE_ECRANS = { lobby: [3, 45], pause: [0.3, 1e9], final: [3, 30] };   // [attente avant le premier, puis entre deux] (s)
-const bebe = { cle: '', t: 0, n: 0, id: null, fin: 0 };
-function areuh(id, duree) {   // les lettres partent de la bouche et grossissent en montant, avec quelques cœurs
-  const el = document.getElementById('areuh'), p = P.boucheBebe(id); if (!p) return;
-  const mots = ['AREUH !', 'AREUUUH !', 'AREUH ♥'], m = mots[bebe.n % mots.length], sens = p.x > 0.62 ? -1 : 1;
+// ───────── le Bébé, le Chat, le Chien ─────────
+// De temps en temps, l'un d'eux donne de la voix (sons areuh_1…, miaou_1…, waf_1…), l'onomatopée lui sort de la bouche, et
+// Jean-Mi réagit une fois sur deux. UN SEUL TOUR DE PAROLE POUR TOUS (demande du propriétaire : « pas tout le monde en même temps,
+// ce serait trop relou ») : une intervention au plus par pause, jamais à deux pauses de suite, et pas plus souvent s'ils sont trois ;
+// jamais le même deux fois de suite quand ils sont plusieurs. Seulement quand le plateau est à l'image et que personne n'est
+// pressé : accueil, pause, écran final ; jamais par-dessus Jean-Mi, jamais pendant une question. Sons au même niveau que les
+// voix, joués à 0,42 (−7,5 dB) : ils parlent moins fort que Jean-Mi (demande du propriétaire).
+const MASCOTTES = {
+  [AV_BEBE]: { son: 'areuh', mots: ['AREUH !', 'AREUUUH !', 'AREUH ♥'], replique: 'bebe', duree: 1.3 },
+  [AV_CHAT]: { son: 'miaou', mots: ['MIAOU !', 'MIAAAOU…', 'MIAOU ?'], replique: 'chat', duree: 1.2 },
+  [AV_CHIEN]: { son: 'waf', mots: ['WAF ! WAF !', 'OUAF !', 'WAF ♥'], replique: 'chien', duree: 1 },
+};
+const MASC_ECRANS = { lobby: [3, 45], pause: [0.3, 1e9], final: [3, 45] };   // [attente avant le premier, puis entre deux] (s)
+const P_PAUSE = 0.85;   // chances de parler à une pause, sauf après une pause où l'un d'eux a parlé (jamais) : environ une pause sur deux
+const masc = { cle: '', t: 0, n: 0, id: null, fin: 0, dernier: null, pause: false, duo: false, vus: {} };
+function onomatopee(id, mots, duree, sansCoeur) {   // les lettres partent de la bouche et grossissent en montant, avec quelques cœurs
+  const el = document.getElementById('areuh'), p = P.boucheDe(id); if (!p) return;
+  const m = mots[masc.n % mots.length], sens = p.x > 0.62 ? -1 : 1;
   const taille = Math.max(0.03, Math.min(0.05, p.k * 0.27)) * Math.min(innerHeight, innerWidth * 0.5625), lettres = m.split(''), larg = lettres.length * 0.7;
   let h = '', x = sens > 0 ? -larg * 0.35 : -larg * 0.85;   // au-dessus de sa tête (sans cacher les voisins)
  
@@ -697,30 +727,44 @@ function areuh(id, duree) {   // les lettres partent de la bouche et grossissent
     if (c !== ' ') h += '<span style="--t:translate(' + x.toFixed(2) + 'em,' + y.toFixed(2) + 'em) scale(' + k.toFixed(2) + ') rotate(' + (-10 * sens + (i % 2 ? 5 : -4)) + 'deg);animation-delay:' + ((sens > 0 ? i : lettres.length - 1 - i) * 0.07).toFixed(2) + 's"><b>' + c + '</b></span>';
     x += c === ' ' ? 0.3 : 0.7 * k;
   });
-  for (let i = 0; i < 3; i++) h += '<span class="coeur" style="font-size:.5em;--t:translate(' + ((i - 1) * 1.5 + 0.2 * sens).toFixed(2) + 'em,' + (-3.6 - i % 2) + 'em) scale(1);animation-delay:' + (0.35 + i * 0.22) + 's">♥</span>';
+  for (let i = 0; i < (sansCoeur ? 0 : 3); i++) h += '<span class="coeur" style="font-size:.5em;--t:translate(' + ((i - 1) * 1.5 + 0.2 * sens).toFixed(2) + 'em,' + (-3.6 - i % 2) + 'em) scale(1);animation-delay:' + (0.35 + i * 0.22) + 's">♥</span>';
   el.className = 'vu'; el.style.fontSize = taille + 'px'; el.innerHTML = h;
-  bebe.id = id; bebe.fin = performance.now() + (duree + 0.9) * 1000;
-  suivreBebe();
+  masc.id = id; masc.fin = performance.now() + (duree + 0.9) * 1000;
+  suivreMascotte();
 }
-function suivreBebe() {   // l'onomatopée reste accrochée à la bouche (la caméra bouge)
-  const el = document.getElementById('areuh'), p = bebe.id === null ? null : P.boucheBebe(bebe.id), reste = bebe.fin - performance.now();
-  if (!p || reste < 0) { bebe.id = null; el.className = ''; el.innerHTML = ''; return; }
+function suivreMascotte() {   // l'onomatopée reste accrochée à la bouche (la caméra bouge)
+  const el = document.getElementById('areuh'), p = masc.id === null ? null : P.boucheDe(masc.id), reste = masc.fin - performance.now();
+  if (!p || reste < 0) { masc.id = null; el.className = ''; el.innerHTML = ''; return; }
   el.style.transform = 'translate(' + (p.x * innerWidth).toFixed(1) + 'px,' + (p.y * innerHeight).toFixed(1) + 'px)';
   if (reste < 350) el.className = 'vu part';
-  requestAnimationFrame(suivreBebe);
+  requestAnimationFrame(suivreMascotte);
 }
-function majBebe() {
-  if (!etat || etat.en_pause || !avec3D || !P.areuh || !BEBE_ECRANS[etat.phase] || !document.body.classList.contains('plateau')) return;
-  const j = etat.joueurs.find(x => x.avatar === AV_BEBE); if (!j) return;
-  const c = etat.phase + (etat.phase === 'lobby' ? '' : etat.debut) + j.id, t = performance.now() / 1000, r = BEBE_ECRANS[etat.phase];
-  if (c !== bebe.cle) { bebe.cle = c; bebe.t = t + r[0]; if (etat.phase === 'pause') { if (bebe.pause && Math.random() < 0.5) { bebe.t = 1e9; bebe.pause = false; } } else bebe.pause = false; }   // pas à toutes les pauses : après l'une, une fois sur deux
-  if (t < bebe.t || bebe.id !== null || (Son.actif && (Son.parle() || Son.silence() < 0.4)) || !P.boucheBebe(j.id)) return;
-  bebe.t = t + r[1] * (0.8 + Math.random() * 0.6); bebe.pause = etat.phase === 'pause';
-  const duree = Math.max(1.3, Son.jouer('areuh', 0.42) || 0), n = ++bebe.n, ici = cle;
-  P.areuh(j.id, duree); areuh(j.id, duree);
-  if (n % 4 !== 0) setTimeout(() => { if (cle === ici && etat && !etat.en_pause) dire('bebe', 'b' + n); }, (duree + 0.15) * 1000);   // une fois sur quatre, il le laisse dire
+function majMascottes() {
+  if (!etat) return;
+  if (etat.phase === 'lobby' && masc.phase !== 'lobby') masc.duo = false;   // une nouvelle partie
+  masc.phase = etat.phase;
+  if (etat.en_pause || !avec3D || !P.crier || !MASC_ECRANS[etat.phase] || !document.body.classList.contains('plateau')) return;
+  const la = etat.joueurs.filter(j => MASCOTTES[j.avatar]); if (!la.length) return;
+  const c = etat.phase + (etat.phase === 'lobby' ? '' : etat.debut), t = performance.now() / 1000, r = MASC_ECRANS[etat.phase];
+  if (c !== masc.cle) {
+    masc.cle = c; masc.t = Math.max(t + r[0], etat.phase === 'pause' ? 0 : masc.fin / 1000 + 20);
+    if (etat.phase === 'pause') { if (masc.pause || Math.random() > P_PAUSE) masc.t = 1e9; masc.pause = false; }
+  }
+  if (t < masc.t || masc.id !== null || (Son.actif && (Son.parle() || Son.silence() < 0.4))) return;
+  // qui parle : l'un de ceux qui sont à l'image, pas le dernier qui a parlé, et d'abord ceux qu'on n'a pas encore entendus
+  let choix = la.filter(j => P.boucheDe(j.id));
+  [j => j.id !== masc.dernier, j => !masc.vus[j.id]].forEach(f => { const x = choix.filter(f); if (x.length) choix = x; });
+  if (!choix.length) return;
+  const j = choix[Math.floor(Math.random() * choix.length)], k = MASCOTTES[j.avatar];
+  masc.t = t + r[1] * (1 + Math.random() * 0.4); masc.pause = etat.phase === 'pause'; masc.dernier = j.id; masc.vus[j.id] = 1;
+  const duree = Math.max(k.duree, Son.jouer(k.son, 0.42) || 0), n = ++masc.n, ici = cle;
+  P.crier(j.id, duree); onomatopee(j.id, k.mots, duree);
+  if (n % 2 === 0) return;   // une fois sur deux, Jean-Mi le laisse dire
+  let rep = k.replique;
+  if (n > 2 && !masc.duo && [AV_CHAT, AV_CHIEN].every(a => la.some(x => x.avatar === a))) { masc.duo = true; rep = 'chatchien'; }   // les deux dans le même salon : une fois par partie
+  setTimeout(() => { if (cle === ici && etat && !etat.en_pause) dire(rep, 'b' + n); }, (duree + 0.15) * 1000);
 }
-setInterval(majBebe, 250);
+setInterval(majMascottes, 250);
 
 // ───────── préchargement ciblé des voix ─────────
 // Au lieu de télécharger les 416 voix (~20 Mo), on ne précharge que la PROCHAINE variante des répliques qui peuvent servir
@@ -750,7 +794,9 @@ function prechargerVoix() {
   const sig = [cle, n, expl, !!(etat.config && etat.config.lecture), cands.join(',')].join('|');
   if (sig === sigPrecharge) return;
   sigPrecharge = sig;
-  const f = etat.joueurs.some(j => j.avatar === AV_BEBE) ? ['panne', 'bebe'] : ['panne'], fin = m && m.numero >= m.total, avantFinale = m && m.numero === m.total - 1;   // panne : dite quand le serveur ne répond plus
+  const f = ['panne'], fin = m && m.numero >= m.total, avantFinale = m && m.numero === m.total - 1;   // panne : dite quand le serveur ne répond plus
+  etat.joueurs.forEach(j => { if (MASCOTTES[j.avatar]) f.push(MASCOTTES[j.avatar].replique); });
+  if (f.includes('chat') && f.includes('chien')) f.push('chatchien');
   const ouverture = () => {
     f.push('ouverture.voixoff', 'ouverture.nom', 'ouverture.merci', 'ouverture.bienvenue', 'ouverture.candidats');
     if (seuil('presentes')) f.push(['ouverture.presentation', 2]);
@@ -765,6 +811,7 @@ function prechargerVoix() {
     if (n >= 5) f.push('prix.annonce.pied', 'prix.pied.' + Math.min(3, n - 3));
     f.push('prix.coupe', 'prix.classement', 'trophees.debut');
     if (etat.prix && etat.prix.lancer) f.push('cadeau.' + etat.prix.lancer.issue);   // le tableau jeté (variante tirée par le serveur : majPrix)
+    if (etat.prix && etat.prix.gag) f.push('coupe.' + etat.prix.gag.issue);            // ce que le Chat ou le Chien fait de la coupe
     Object.keys(REPLIQUES).filter(c => c.indexOf('trophee.') === 0).forEach(c => f.push(c));
     f.push('final'); if (etat.config && etat.config.lecture) f.push('adieu.merci', 'adieu.clari');
   };
@@ -891,7 +938,7 @@ function majPauseJeu() {
     majPauseJeu.p = p; Son.figer(p); if (p) parler('');
     // la coupe (remise des prix) se cale sur l'heure réelle : on la décale de la durée de la pause
     if (p) majPauseJeu.t0 = performance.now();
-    else if (majPauseJeu.t0) { const d = performance.now() - majPauseJeu.t0; ['tCoupe', 'finCoupe', 'tImpact'].forEach(k => { if (vuePrix[k]) vuePrix[k] += d; }); majPauseJeu.t0 = 0; }
+    else if (majPauseJeu.t0) { const d = performance.now() - majPauseJeu.t0; ['tCoupe', 'finCoupe', 'tImpact', 'tGag'].forEach(k => { if (vuePrix[k]) vuePrix[k] += d; }); majPauseJeu.t0 = 0; }
   }
 }
 // Une fenêtre au milieu de l'écran pour confirmer une action qu'on ne peut pas défaire.
@@ -1083,7 +1130,7 @@ function majMode() {
   if (etat.phase === 'final') {   // tout le monde reste sur le podium, avec ses médailles et la coupe
     const g = etat.classement[0];
     const enRegie = adieu();
-    if (P.podium) { P.podium(etat.classement); P.enAvant(null); etat.classement.forEach((id, k) => P.medaille(id, recompense(k + 1, nJ()))); P.coupe(g); } if (enRegie) { P.regie('adieu'); P.plan('regie', !faits.adieu); faits.adieu = 1; } else P.plan(P.podium ? 'podium' : 'joueur:' + g, !!faits.adieu && !faits.retour), faits.retour = faits.adieu;
+    if (P.podium) { P.podium(etat.classement); P.enAvant(null); etat.classement.forEach((id, k) => P.medaille(id, recompense(k + 1, nJ()))); P.coupe(g, 0, null, etat.prix && etat.prix.gag); } if (enRegie) { P.regie('adieu'); P.plan('regie', !faits.adieu); faits.adieu = 1; } else P.plan(P.podium ? 'podium' : 'joueur:' + g, !!faits.adieu && !faits.retour), faits.retour = faits.adieu;
     une('fin', () => { P.confettisSur(g); applaudir(6); });
   }
   if (etat.phase === 'intro' && mp) {
@@ -1126,7 +1173,7 @@ function ouvrirQr() {
 const fermerQr = () => document.getElementById('grandQr').classList.remove('ouvert');
 document.getElementById('grandQr').onclick = fermerQr;
 document.getElementById('codeSalle').onclick = ouvrirQr;
-document.addEventListener('keydown', e => { if (e.key === 'Escape') fermerQr(); });
+document.addEventListener('keydown', e => { if (e.key === 'Escape') { fermerQr(); fermerDepart(); } });
 function majCoin() {   // en ligne : le code ; sans salle (version locale) : l'adresse à ouvrir
   const b = document.getElementById('codeSalle'), h = etat.salle ? '<span>Code</span><b>' + esc(etat.salle) + '</b>' : '<b style="font-size:2vh;letter-spacing:0">' + adresseCourte() + '</b>';
   if (b.dataset.h !== h) { b.dataset.h = h; b.innerHTML = h; b.style.display = 'flex'; }
@@ -1956,12 +2003,37 @@ function vueScores() {
 }
 // Pause entre deux manches : rien n'avance tant que les joueurs n'ont pas touché « Continuer » sur leur téléphone.
 function vuePause() {
-  vue.innerHTML = '<h1>Prêts pour la suite ?</h1><div class="podium' + largeClassement() + (nJ() > seuil('salon') ? ' serre' : '') + '">' + lignesClassement() + '<div class="petit" style="margin-top:1.5vh">Touchez « Continuer » sur votre téléphone</div><div class="rang" id="rang" style="margin-top:1vh;justify-content:flex-start"></div>' +
-    '<button class="bouton" id="suite" style="font-size:2.4vh;margin-top:2vh;background:#50298c;box-shadow:0 .6vh 0 #2a1245">Continuer sans attendre »</button></div>';
+  vue.innerHTML = '<h1>Prêts pour la suite ?</h1><div class="podium' + largeClassement() + (nJ() > 5 ? ' serre' : '') + '">' + lignesClassement() + '<div class="petit" style="margin-top:1.5vh">Touchez « Continuer » sur votre téléphone</div><div class="rang" id="rang" style="margin-top:1vh;justify-content:flex-start"></div>' +
+    '<div class="deux"><button class="bouton" id="suite">Continuer sans attendre »</button><button class="bouton" id="partir">Quelqu\'un s\'en va ?</button></div></div>';
   document.getElementById('suite').onclick = () => envoyer('/api/passer');
+  document.getElementById('partir').onclick = () => ouvrirDepart(null);
+  vuePause.sig = sigJoueurs();
   majPause();
 }
+// Retirer quelqu'un qui s'en va : seulement ici (la télé, entre deux manches ; le serveur refuse ailleurs), en deux temps pour
+// qu'un clic de travers ne supprime personne.
+const sigJoueurs = () => etat.joueurs.map(j => j.id + j.nom).join('|');
+const fermerDepart = () => document.getElementById('depart').classList.remove('ouvert');
+function ouvrirDepart(id) {
+  const f = document.getElementById('depart'), d = f.firstElementChild, j = id === null ? null : joueur(id);
+  if (j) {
+    d.innerHTML = '<h2>Retirer ' + nomJ(j) + ' du jeu ?</h2><div class="petit">Ses ' + nb(j.points) + ' points seront effacés. La partie continue avec les autres.</div>' +
+      '<div class="boutons"><button id="dNon">Annuler</button><button id="dOui" class="danger">Oui, retirer</button></div>';
+    document.getElementById('dNon').onclick = () => ouvrirDepart(null);
+    document.getElementById('dOui').onclick = () => { fermerDepart(); envoyer('/api/retirer', { id: j.id }); };
+  } else {
+    const assez = nJ() > 2;
+    d.innerHTML = '<h2>Qui s\'en va ?</h2><div class="petit">' + (assez ? 'Touchez un nom pour le retirer du jeu.' : 'À deux, on ne peut retirer personne. Pour arrêter la partie : menu ⚙.') + '</div>' +
+      (assez ? '<div class="qui' + (nJ() > 10 ? ' trois' : '') + '">' + etat.classement.map(joueur).map(x => '<button data-id="' + x.id + '"><i style="background:' + x.couleur + '"></i>' + nomJ(x) + '<small>' + nb(x.points) + ' pts</small></button>').join('') + '</div>' : '') +
+      '<div class="boutons"><button id="dNon">Personne, on continue</button></div>';
+    d.querySelectorAll('.qui button').forEach(b => b.onclick = () => ouvrirDepart(+b.dataset.id));
+    document.getElementById('dNon').onclick = fermerDepart;
+  }
+  f.classList.add('ouvert'); document.getElementById('dNon').focus();
+}
+document.getElementById('depart').onclick = e => { if (e.target.id === 'depart') fermerDepart(); };
 function majPause() {
+  if (vuePause.sig !== sigJoueurs()) return vuePause();   // quelqu'un est parti (ou arrivé) : le classement est refait
   const r = document.getElementById('rang'); if (!r) return;
   r.innerHTML = rangReponses();
   dire('pause', etat.manche.numero + (etat.debut | 0));
@@ -2026,9 +2098,14 @@ function lancerCoupe(v) {
   const FIN_GAG = { coulisse: 1.0, candidat: 2.2, jeanmi: 1.6 };
   vuePrix.coupe = 2; vuePrix.finCoupe = performance.now() + ((CALAGE_COUPE[v] || 0) + (lancer ? 3.1 + (FIN_GAG[lancer.issue] || 2) : 4.4)) * 1000;
   vuePrix.tImpact = performance.now() + ((CALAGE_COUPE[v] || 0) + 3.1) * 1000;   // sans 3D, le gag s'entend à ce moment-là
+  // Sans 3D, le Chat et le Chien : rien à voir, mais on l'entend.
+  vuePrix.tGag = performance.now() + ((CALAGE_COUPE[v] || 0) + 3.1) * 1000;
+  if (x.gag) vuePrix.finCoupe = vuePrix.tGag + 4000;
   if (!j1 || !P.podium || !avec3D) return;
   const retard = CALAGE_COUPE[v] || 0;
-  P.coupe(j1.id, retard, lancer);   // horloge du plateau : pas de setTimeout, qui partirait en retard sur une machine lente
+  P.coupe(j1.id, retard, lancer, x.gag);
+  if (x.gag) vuePrix.finCoupe = performance.now() + (retard + P.tempsGag() + ({ public: 1.4, candidat: 2.4, jeanmi: 1.9, fairplay: 2.6 }[x.gag.issue] || 2)) * 1000;
+    // horloge du plateau : pas de setTimeout, qui partirait en retard sur une machine lente
   // Plan d'ensemble jusqu'au classement, sans regros plan ni carton du gagnant (déjà vu à sa médaille) : demande du propriétaire.
 }
 // Le tableau jeté retombe (plateau.js) : fracas en coulisse, ou « bonk » sur une tête ; le public rit. La réplique de
@@ -2036,6 +2113,17 @@ function lancerCoupe(v) {
 if (avec3D) P.surTableau = issue => {
   Son.bruit(issue === 'coulisse' ? 'verre' : 'bonk'); Son.jouer('rires', 0.8);
   if (etat.phase === 'prix' && etat.prix && etat.prix.lancer) dire('cadeau.' + etat.prix.lancer.issue, etat.debut | 0);
+};
+// Le Chat jette la coupe, le Chien l'offre à la dernière place (plateau.js : animerGag) : ce qu'on entend, et ce qu'ils en disent.
+function bruitGag(issue) {
+  if (issue === 'fairplay') { Son.jouer('ovation', 0.8); applaudir(5); }
+  else { Son.bruit('bonk'); Son.jouer(issue === 'public' ? 'acclamations' : 'rires', 0.8); }
+}
+if (avec3D) P.surGag = quoi => {
+  const x = etat.prix, gag = x && x.gag; if (!gag || etat.phase !== 'prix') return;
+  const id = x.ordre[x.ordre.length - 1];
+  if (quoi === 'geste') { if (gag.genre === 'jette') onomatopee(id, ['PFFF…'], 1.2, true); else { Son.jouer('waf', 0.42); onomatopee(id, ['BON JEU !'], 1.6); } return; }
+  vuePrix.gag = etat.debut | 0; bruitGag(gag.issue); dire('coupe.' + gag.issue, etat.debut | 0);
 };
 function vuePrix() { vuePrix.cle = null; vuePrix.rang = -2; vuePrix.coupe = 0; vuePrix.cadre = null; Q.fete(null); majPrix(); }
 function majPrix() {
@@ -2085,6 +2173,8 @@ function majPrix() {
     vuePrix.bruit = g; Son.bruit(x.lancer.issue === 'coulisse' ? 'verre' : 'bonk'); Son.jouer('rires', 0.8);
     dire('cadeau.' + x.lancer.issue, g);
   }
+  if (podium && x.gag && coupeEnCours && vuePrix.gag === g) dire('coupe.' + x.gag.issue, g);   // redemandée si elle avait été refusée
+  if (!podium && x.gag && vuePrix.coupe === 2 && vuePrix.gag !== g && performance.now() >= vuePrix.tGag) { vuePrix.gag = g; bruitGag(x.gag.issue); dire('coupe.' + x.gag.issue, g); }
   // Un candidat seul révélé : la caméra cadre tout de suite sa place (il y entre en sautillant, à droite de l'image, le
   // carton de son nom à gauche ne le cache jamais), puis le gros plan habituel quand il y est.
   if (!fini && e && t >= e.revele && e.ids.length === 1 && !vuePrix.coupe) {
@@ -2133,7 +2223,7 @@ function majTrophees() {
   // le serveur a tiré les variantes et calé chaque prix sur leur durée : on dit exactement celles-là
   if (x.voix) Object.keys(x.voix).forEach(c => { if (choisies[c + '|' + g] !== x.voix[c]) { choisies[c + '|' + g] = x.voix[c]; utiliser(c, x.voix[c]); } });
   if (x.voix && majTrophees.charge !== g) { majTrophees.charge = g; Son.precharger(Object.keys(x.voix).map(c => 'v:' + c + '.' + (x.voix[c] + 1)), true); }
-  if (podium) { P.podium(etat.classement); P.enAvant(null); etat.classement.forEach((id, k) => P.medaille(id, recompense(k + 1, nJ()))); P.coupe(etat.classement[0]); }
+  if (podium) { P.podium(etat.classement); P.enAvant(null); etat.classement.forEach((id, k) => P.medaille(id, recompense(k + 1, nJ()))); P.coupe(etat.classement[0], 0, null, etat.prix && etat.prix.gag); }
   if (i <= vueTrophees.i) return;   // jamais en arrière (l'heure du jeu oscille à chaque état reçu)
   vueTrophees.i = i;
   if (i < 0) {
@@ -2342,6 +2432,7 @@ function afficher() {
   const k = [etat.phase, m ? m.numero + '.' + m.i_q : '', etat.adresse, etat.vote ? etat.vote.numero : ''].join('/');
   const v = VUES[etat.phase];
   majBandeau(); majCoin();
+  if (etat.phase !== 'pause') fermerDepart();
   // nouvelle partie (accueil, ou Rejouer : final -> ouverture sans repasser par l'accueil) : les répliques repartent de zéro
   if (k !== cle) { if (etat.phase !== cle.split('/')[0]) { faits = {}; if (etat.phase === 'reveal' || etat.phase === 'holdup_verdict') garderMemoire(); if (etat.phase === 'lobby' || etat.phase === 'ouverture') { choisies = {}; usage = usageOuverture(); demandees = {}; prochaines = {}; } } cle = k; vue.className = 'p-' + (etat.phase === 'pause' ? 'scores' : etat.phase); v[0](); } else if (v[1]) v[1]();
   majLecture();

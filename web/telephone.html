@@ -200,6 +200,12 @@ function vueRejoindre() {
     sonder();
   };
 }
+// Retiré par la télé entre deux manches (quelqu'un qui s'en va) : un au revoir, et la porte reste ouverte.
+let parti = false;
+function vueParti() {
+  vue.innerHTML = '<h1>Merci d\'avoir joué !</h1><p>Vous avez quitté la partie. Elle continue sur la télé.</p><button class="second" id="revenir">Rejouer (à zéro point)</button>';
+  document.getElementById('revenir').onclick = () => { parti = false; cle = ''; afficher(); };
+}
 function vueLobby(moi) {
   const n = etat.joueurs.length;
   vue.innerHTML = '<h1>Bienvenue ' + esc(moi.nom) + ' !</h1><p>' + n + ' candidat' + (n > 1 ? 's' : '') + ' sur le plateau. Vous pouvez encore changer de tête.</p>' + grilleAvatars(moi.avatar, moi.id) + '<div id="err"></div>' +
@@ -649,7 +655,7 @@ function afficher() {
   if (etat.phase === 'question' && etat.course) majCourse();
   if (k === cle) return; cle = k;
   if (!['question', 'ecrire'].includes(etat.phase)) modifier = false;
-  if (!moi) return vueRejoindre();
+  if (!moi) return parti ? vueParti() : vueRejoindre();
   const vues = { lobby: vueLobby, ouverture: vueOuverture, vote: vueVote, intro: vueIntro, annonce: vueAnnonce, theme: vueTheme, ecrire: vueEcrire, question: vueQuestion, reveal: vueReveal,
     vedette: vueVedette, intermede: vueIntermede, pause: vuePause, trophees: vueTrophees, scores: vueScores, prix: vuePrix, final: vueFinal };
   Object.assign(vues, { holdup: vueHoldup, holdup_cible: vueHoldupCible, holdup_duel: vueHoldupDuel, holdup_verdict: vueHoldupVerdict });
@@ -660,6 +666,7 @@ function afficher() {
 }
 function recevoir(e) {
   if (e.ferme) { fermerFlux(); location.href = '/?fermee=' + SALLE; return; }    // salle fermée par l'animateur (ou 2 h sans action)
+  if (e.moi || e.phase === 'lobby') parti = false; else if (etat && etat.moi && e.phase === 'pause') parti = true;
   etat = e;
   decalage = etat.maintenant - Date.now() / 1000;
   document.getElementById('enPause').classList.toggle('ouvert', !!etat.en_pause); if (etat.en_pause) doigt = false;   // le jeu est en pause (menu ⚙ de la télé)

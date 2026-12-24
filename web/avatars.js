@@ -1,5 +1,5 @@
-// Les 25 avatars du jeu (au moins un par joueur possible) : même ordre que les accessoires 3D de plateau.js (ACCESSOIRES).
-// L'avatar i a la couleur COULEURS[i % 8] de server.py ; chaque joueur a un avatar à lui (N_AVATARS = 25, MAX_JOUEURS = 20)
+// Les 27 avatars du jeu (au moins un par joueur possible) : même ordre que les accessoires 3D de plateau.js (ACCESSOIRES).
+// L'avatar i a la couleur COULEURS[i % 8] de server.py ; chaque joueur a un avatar à lui (N_AVATARS = 27, MAX_JOUEURS = 20)
 // et une couleur en plus (8 couleurs, qui se répètent au-delà de 8 joueurs).
 // peau : couleur de peau (3D et 2D) : des gens de partout, de tous les âges. Les origines se lisent à la peau et aux cheveux,
 // JAMAIS à un trait forcé (mêmes yeux pour tout le monde, pas de costume folklorique).
@@ -31,9 +31,12 @@ const AVATARS = [
   { nom: 'La Mamie', couleur: '#7bd94e', peau: PEAU.ambre },
   { nom: 'Les Tresses', couleur: '#f2efe6', peau: PEAU.brun },
   { nom: 'Les Cheveux longs', couleur: '#ff3d8b', peau: PEAU.ambre },
+  { nom: 'Le Chat', couleur: '#18c8b0', peau: '#f08a3c', yeux: '#8fd14a' },
+  { nom: 'Le Chien', couleur: '#ffd23f', peau: '#f3dcb8', yeux: '#5a3218' },
 ];
 
-const AV_BEBE = 20;   // Le Bébé : assis SUR son pupitre (plateau.js), jamais assommé par le tableau (AVATAR_BEBE dans server.py)
+const AV_BEBE = 20;   // Le Bébé : assis SUR son pupitre (plateau.js), jamais assommé par le tableau (AVATARS_EPARGNES dans server.py)
+const AV_CHAT = 25, AV_CHIEN = 26;   // de vrais animaux, assis sur leur pupitre eux aussi (`animal` dans plateau.js)
 
 // Dessin 2D d'un avatar (téléphone, cartons de présentation). couleur : celle du joueur (sinon celle de l'avatar).
 // Repères : tête de centre (50, 50) et de rayon 27, yeux en (40, 50) et (60, 50), bouche vers y = 61-66.
@@ -87,17 +90,24 @@ const DECO_AVATARS = [
   ['<g stroke="#1d100a" stroke-width="9" stroke-linecap="round"><path d="M25 38 L15 74"/><path d="M75 38 L85 74"/></g><path d="M22 47 Q20 18 50 18 Q80 18 78 47 Q72 33 50 30 Q28 33 22 47Z" fill="#1d100a"/><path d="M50 18 L50 30 M37 20 L35 33 M63 20 L65 33" stroke="#96603a" stroke-width="1.5"/><circle cx="14" cy="80" r="5" fill="#ffd23f"/><circle cx="86" cy="80" r="5" fill="#ffd23f"/><circle cx="17" cy="67" r="4" fill="#ff3d8b"/><circle cx="83" cy="67" r="4" fill="#ff3d8b"/>'],
   // Les Cheveux longs (noirs, raides, une barrette)
   ['<path d="M18 92 Q12 14 50 14 Q88 14 82 92 L70 92 Q78 60 73 42 Q56 40 44 28 Q36 40 27 42 Q22 60 30 92Z" fill="#17131c"/><path d="M62 24 L74 31" stroke="#ff7a3d" stroke-width="5" stroke-linecap="round"/>'],
+  // Le Chat (roux, tigré, l'air blasé : les paupières à moitié baissées)
+  ['<path d="M25 38 L20 4 L46 25Z M75 38 L80 4 L54 25Z" fill="#f08a3c"/><path d="M28 30 L26 13 L39 25Z M72 30 L74 13 L61 25Z" fill="#ffb3cf"/><path d="M50 24 L50 35 M41 26 L43 35 M59 26 L57 35 M24 51 L32 53 M24 58 L32 58 M76 51 L68 53 M76 58 L68 58" stroke="#c25a1a" stroke-width="3.4" stroke-linecap="round"/><ellipse cx="44" cy="64" rx="9" ry="7.5" fill="#fff6ea"/><ellipse cx="56" cy="64" rx="9" ry="7.5" fill="#fff6ea"/>',
+    '<path d="M33 49 Q33 42.5 40 42.5 Q47 42.5 47 49Z M53 49 Q53 42.5 60 42.5 Q67 42.5 67 49Z" fill="#d9742b"/><path d="M46 58 L54 58 L50 62.5Z" fill="#ff7f9c"/><path d="M50 62 Q49 68 43 67 M50 62 Q51 68 57 67" fill="none" stroke="#7a2b2b" stroke-width="2.4" stroke-linecap="round"/><path d="M36 63 L18 60 M36 67 L19 70 M64 63 L82 60 M64 67 L81 70" stroke="#fff" stroke-width="1.8" stroke-linecap="round"/>'],
+  // Le Chien (une tache sur l'œil, les oreilles tombantes, la langue pendue)
+  ['<circle cx="61" cy="47" r="14" fill="#a9672f"/><path d="M29 30 Q12 26 11 48 Q11 70 20 70 Q30 68 29 46Z M71 30 Q88 26 89 48 Q89 70 80 70 Q70 68 71 46Z" fill="#8a4f22"/><ellipse cx="50" cy="64" rx="16" ry="11" fill="#fffaf0"/>',
+    '<path d="M44.5 69 L44.5 79 Q50 87 55.5 79 L55.5 69Z" fill="#ff7f93"/><path d="M50 70 L50 78" stroke="#e0566f" stroke-width="1.6"/><path d="M50 62 Q49 70 41 68 M50 62 Q51 70 59 68" fill="none" stroke="#5a2a1a" stroke-width="2.6" stroke-linecap="round"/><ellipse cx="50" cy="58" rx="7" ry="5" fill="#2a1a18"/><ellipse cx="48" cy="56.5" rx="2" ry="1.3" fill="#fff"/>'],
 ];
 function avatarSVG(i, couleur) {
   const a = AVATARS[i] || AVATARS[0], d = DECO_AVATARS[i] || DECO_AVATARS[0];
-  const fonce = a.peau === PEAU.fonce || a.peau === PEAU.brun, bebe = i === AV_BEBE;
+  const fonce = a.peau === PEAU.fonce || a.peau === PEAU.brun, bebe = i === AV_BEBE, animal = i === AV_CHAT || i === AV_CHIEN, col = couleur || a.couleur;
   return '<svg viewBox="-5 -12 110 132" aria-hidden="true">' +
-    '<ellipse cx="50" cy="98" rx="' + (bebe ? 25 : 30) + '" ry="24" fill="' + (couleur || a.couleur) + '"/>' +
+    '<ellipse cx="50" cy="98" rx="' + (bebe || animal ? 25 : 30) + '" ry="24" fill="' + (animal ? a.peau : col) + '"/>' +
+    (animal ? '<path d="M27 80 Q50 90 73 80 L69 90 Q60 92 50 108 Q40 92 31 90Z" fill="' + col + '"/>' : '') +   // un animal n'a pas d'habit : un foulard à la couleur du joueur
     '<circle cx="50" cy="50" r="27" fill="' + a.peau + '"/>' + d[0] +
     (fonce || a.yeux ? '<circle cx="40" cy="50" r="5.6" fill="#fff"/><circle cx="60" cy="50" r="5.6" fill="#fff"/>' : '') +
     '<circle cx="40" cy="50" r="3.6" fill="' + (a.yeux || '#16233f') + '"/><circle cx="60" cy="50" r="3.6" fill="' + (a.yeux || '#16233f') + '"/>' +
     (a.yeux ? '<circle cx="40" cy="50" r="1.7" fill="#16233f"/><circle cx="60" cy="50" r="1.7" fill="#16233f"/>' : '') +
-    '<path d="M40 63 Q50 71 60 63" fill="none" stroke="' + (fonce ? '#2e0a10' : '#7a2b2b') + '" stroke-width="3" stroke-linecap="round"/>' + (d[1] || '') + '</svg>';
+    (animal ? '' : '<path d="M40 63 Q50 71 60 63" fill="none" stroke="' + (fonce ? '#2e0a10' : '#7a2b2b') + '" stroke-width="3" stroke-linecap="round"/>') + (d[1] || '') + '</svg>';
 }
 
 // Remise des prix (télé, téléphone, plateau 3D) : la récompense d'une place parmi n joueurs, de 1 à 6 :
