@@ -233,6 +233,7 @@ def repliques():
 
 # Indication de jeu par famille de répliques (le premier préfixe qui correspond gagne).
 STYLES_JEU = [
+    ('autre.montre', 'Hushed, teasing, drawing out the last word, about to flip over a hidden card, suspense'),
     ('paillettes.mot.paillettes', 'One single word shouted suddenly, explosive, short, like a trap snapping shut'),
     ('paillettes.mot.paillasson', 'One single word shouted suddenly, explosive, exactly like a false alarm, short'),
     ('paillettes.mot.patisserie', 'One single word shouted suddenly, explosive, exactly like a false alarm, short'),

@@ -100,6 +100,11 @@ MANCHES = {
     "paillettes": dict(nom="Un, deux, trois… Paillettes !", n=3, n_max=3, t=48, t_reveal=10, t_regle=15,
                        regle="Gardez le doigt appuyé pour avancer pendant que Jean-Mi compte, le dos tourné. "
                              "À « Paillettes ! », il se retourne : ceux qui bougent encore reculent de trois pas."),
+    # Ou l'autre ? : une seule proposition visible, l'autre reste cachée jusqu'à ce que tout le monde ait voté. Banque du QCM : la
+    # bonne réponse et une fausse tirée au sort, et le côté caché tiré au sort aussi (la même question ne se pose pas deux fois
+    # pareil). tri : la fonction qui écarte les questions qui n'ont pas de sens ainsi.
+    "autre": dict(nom="Ou l'autre ?", n=6, t=12, t_reveal=12, banque="qcm", tri="va_avec_autre", t_regle=10,
+                  regle="Une réponse visible, l'autre cachée. C'est celle que vous voyez… ou c'est l'autre ?"),
     "pesee": dict(nom="La Pesée", n=4, t=30, t_reveal=16.5,
                   regle="Estimez un nombre. Le plus proche gagne gros, les plus loin perdent des points, les autres marquent selon leur précision."),
 }
@@ -112,6 +117,7 @@ VOTABLES += ["chrono"]   # Chronologie express
 VOTABLES.append("lettres")         # Lettre par lettre
 VOTABLES.append("tiroir")          # Le Tiroir à indices : dès 2 joueurs, jamais en finale
 VOTABLES.append("duo")             # En duo : nombre PAIR de joueurs, 4 au moins
+VOTABLES.append("autre")           # Ou l'autre ? : dès 2 joueurs
 VOTABLES.append("paillettes")      # Un, deux, trois… Paillettes ! : la course, dès 2 joueurs
 MULT_FINALE = 2          # la dernière manche compte double ; les autres montent régulièrement de ×1 à ×2
 P_IMPOSE = 0.35          # chance qu'une manche du milieu soit imposée par le présentateur plutôt que votée
@@ -129,7 +135,7 @@ CHRONO_PLACE = 25        # Chronologie express : par élément à sa place quand
 PESEE_PROCHE, PESEE_PILE, PESEE_PRECISION = 150, 225, 100
 PESEE_TARIFS = (25, 75)              # du moins loin des perdants au dernier ; un seul perdant : le tarif du dernier
 PESEE_PAS = 5                        # arrondi des pertes, et écart minimum entre deux places (10 une fois doublé)
-POINTS_RAPIDE = {"vf": (20, 180), "plusmoins": (20, 180)}
+POINTS_RAPIDE = {"vf": (20, 180), "plusmoins": (20, 180), "autre": (20, 180)}
 POINTS_RAPIDE_DEFAUT = (20, 250)     # QCM, intrus, à la carte, lettre par lettre
 TEXTE_INTRUS = "Trois vont ensemble. Lequel est l'intrus\u00a0?"   # L'Intrus n'a pas de question : ce texte la remplace
 DEVOILE_MODES = ["question", "reponses", "tout"]
@@ -146,7 +152,7 @@ MSG_LECTURE = "Patience : lisez la question, les propositions arrivent !"
 # à part (_avancer_holdup). PAS concernées : lettres (son propre dévoilement), vf et plusmoins (rythme rapide, deux
 # boutons), intrus (pas de question), pesee (saisie numérique), tiroir (indices), menteur (21 décembre 2026 : la question
 # est connue puisqu'on vient d'écrire son mensonge, les propositions arrivent tout de suite).
-LECTURE = ("qcm", "carte", "roi", "duo", "qui", "chrono")
+LECTURE = ("qcm", "carte", "roi", "duo", "qui", "chrono", "autre")
 CHRONO_MIN, CHRONO_MAX = 80, 250   # Chronologie express : ordre entièrement juste, de la dernière seconde à tout de suite
 GAIN_ROI = 200           # Tous contre le roi : la question gagnée (avant le multiplicateur), pour le roi ou pour CHAQUE membre de l'équipe
 # Le Hold-up (rebondissement entre deux manches, au plus une fois par partie) : la dernière place braque un autre joueur
@@ -221,6 +227,7 @@ COMPTES = {
     "deuxFois": [("un", 0.7), ("deux", 0.7), ("un", 0.7), ("deux", 0.7), ("trois", 0.8)],
 }
 COMPTES_DEBUT = ("normal", "lent")   # le tout premier compte de la manche : sans piège
+T_AUTRE_MONTRE, T_AUTRE_VERDICT = 1.7, 4.2   # Ou l'autre ? : la carte se retourne, puis la bonne réponse s'allume
 T_VERITE = 3             # Pesée : la jauge part vers la bonne réponse
 T_VERDICT = 9.5          # Pesée : annonce du plus proche / du plus loin (la jauge feinte entre les deux)
 ESSAI = sys.argv[sys.argv.index("--essai") + 1] if "--essai" in sys.argv[:-1] else ""   # essayer une manche (voir Jeu._plan)
@@ -499,6 +506,21 @@ def tiroir_juste(tape, q):
     return False
 
 
+# Ou l'autre ? : « Lequel de ces animaux… » n'a pas de sens quand on ne voit qu'une proposition ; « Les deux », « Aucun » non plus.
+SANS_AUTRE = re.compile(r"\b(de|parmi) ces\b|\b(le|la|les)quel(le)?s? (est|sont|tombe|des|du)\b|ci-dessous|proposition", re.I)
+REPONSE_SANS_AUTRE = re.compile(r"\b(les deux|aucune?|toutes les|tous les|l'autre|ni l'une?)\b", re.I)
+
+
+def va_avec_autre(q):
+    return not SANS_AUTRE.search(q["q"]) and not any(REPONSE_SANS_AUTRE.search(x) for x in [q["bonne"]] + q["fausses"])
+
+
+def emprunter(type_, questions):
+    """Les questions d'une banque partagée (« banque ») utilisables par cette manche (« tri » : la fonction qui choisit)."""
+    tri = MANCHES[type_].get("tri")
+    return [q for q in questions if globals()[tri](q)] if tri else questions
+
+
 def charger_banques():
     banques = {}
     try:                                               # les autres thèmes de chaque question (voir familles)
@@ -542,7 +564,7 @@ def charger_banques():
             print("  ! Manche « %s » désactivée : pas assez de questions." % MANCHES[type_]["nom"])
     for type_, m in MANCHES.items():
         if m.get("banque") in banques:
-            banques[type_] = banques[m["banque"]]
+            banques[type_] = emprunter(type_, banques[m["banque"]])
     if not banques:
         raise SystemExit("Aucune banque de questions utilisable dans le dossier « questions ».")
     return banques
@@ -1018,7 +1040,7 @@ class Jeu:
                     ignore.add(t)
             for t, m in MANCHES.items():
                 if m.get("banque") in res and m["banque"] not in ignore and t in self.banques_toutes:
-                    res[t] = res[m["banque"]]
+                    res[t] = emprunter(t, res[m["banque"]])
         self._banques_filtrees = (off, res)
         self._filtre_ignore = ignore
         return res
@@ -1246,7 +1268,11 @@ class Jeu:
         if phase != self.phase or self.t_pause is not None or abs(debut - self.debut) > 1e-3:
             return
         if phase == "reveal":
-            if self.type == "pesee":                   # la Pesée : seulement après le verdict (la télé n'envoie que lui)
+            if self.type == "autre":                   # la réaction vient après le verdict, jamais avant
+                if self.horloge() < (self.resultat or {}).get("t_verdict", 0):
+                    return
+                mini = T_AUTRE_VERDICT + 3.0
+            elif self.type == "pesee":                 # la Pesée : seulement après le verdict (la télé n'envoie que lui)
                 if self.horloge() < (self.resultat or {}).get("t_verdict", 0):
                     return
                 mini = T_VERDICT + 1.5                 # le temps de lire les gains
@@ -1598,6 +1624,14 @@ class Jeu:
             self.saisie = {"type": "choix", "options": [{"id": 0, "texte": cotes[0]}, {"id": 1, "texte": cotes[1]}]}
             q["bonne"] = (0 if brut["bonne"] == "a" else 1) ^ (1 if echange else 0)
             q["info"] = brut.get("info", "") or ""
+        elif self.type == "autre":
+            # id 0 : la proposition visible ; id 1 : « L'autre », dont le texte ne part vers les écrans qu'à la révélation.
+            k = random.randrange(len(brut["fausses"]))
+            cotes = [("bonne", brut["bonne"]), ("f%d" % k, brut["fausses"][k])]
+            random.shuffle(cotes)
+            self.saisie = {"type": "choix", "options": [{"id": 0, "texte": cotes[0][1]}, {"id": 1, "texte": "L'autre"}]}
+            q["bonne"] = 0 if cotes[0][0] == "bonne" else 1
+            q["cotes"], q["cachee"] = [c[0] for c in cotes], cotes[1][1]
         elif self.type == "chrono":
             # Le même mélange pour tout le monde, jamais déjà dans le bon ordre. id = place dans le mélange.
             ordre = list(range(4))
@@ -2138,13 +2172,16 @@ class Jeu:
         def rapidite(j):                               # 1 = réponse immédiate, 0 = à la dernière seconde
             return max(0.0, min(1.0, 1 - (j["t_reponse"] - self.t_choix) / duree))
 
-        if self.type in ("qcm", "intrus", "carte", "vf", "plusmoins", "lettres"):
+        if self.type in ("qcm", "intrus", "carte", "vf", "plusmoins", "lettres", "autre"):
             # Juste : de 20 points (dernière seconde) à 250 (tout de suite ; 180 au Vrai ou Faux et au Plus ou moins), au carré.
             mini, maxi = POINTS_RAPIDE.get(self.type, POINTS_RAPIDE_DEFAUT)
             for j in js:
                 if j["reponse"] == self.q["bonne"]:
                     gains[j["id"]] = int(round((mini + (maxi - mini) * rapidite(j) ** 2) / 10.0)) * 10
             res = {"bonne": self.q["bonne"], "choix": {j["id"]: j["reponse"] for j in js}, "info": self.q.get("info", "")}
+            if self.type == "autre":                   # d'abord ce que cachait « l'autre », la bonne réponse ensuite
+                t = self.horloge()
+                res.update(cachee=self.q["cachee"], t_montre=t + T_AUTRE_MONTRE / _ACC, t_verdict=t + T_AUTRE_VERDICT / _ACC)
 
         elif self.type == "chrono":
             # Tout juste : de CHRONO_MIN (dernière seconde) à CHRONO_MAX (immédiat). Sinon CHRONO_PLACE par élément bien placé.
@@ -2250,7 +2287,7 @@ class Jeu:
             if j["t_reponse"] and self.type not in ("menteur", "paillettes"):
                 s["t_total"] += max(0.0, j["t_reponse"] - self.t_choix) * _ACC
                 s["t_n"] += 1
-            if self.type in ("qcm", "intrus", "carte", "vf", "menteur", "roi", "plusmoins", "lettres", "duo"):
+            if self.type in ("qcm", "intrus", "carte", "vf", "menteur", "roi", "plusmoins", "lettres", "duo", "autre"):
                 s["bonnes" if j["reponse"] == self.q["bonne"] else "fausses"] += 1
             if self.type == "chrono":                  # bonne réponse = l'ordre entièrement juste
                 s["bonnes" if j["reponse"] == self.q["bonne"] else "fausses"] += 1

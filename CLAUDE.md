@@ -205,6 +205,17 @@ questions par manche), options `--sans-navigateur --sans-memoire --sans-stats`.
     ligne, en bas (la ligne du titre passait sous le bandeau).
 - `IDEES.md` : catalogue d'idées (22 manches, 16 rebondissements, 4 finales) ; réalisés : Tous contre le roi, Plus ou moins, Chronologie express, Le Tiroir à indices, Le Hold-up. En duo (hors catalogue).
 
+## Ou l'autre ? (clé "autre", 24 décembre 2026)
+Idée du propriétaire : « une fourmi ou "l'autre", qui est une valeur cachée, montrée quand tout le monde a voté ». **Sur `dev`
+seulement, pas en ligne.** À essayer : `python server.py --essai autre`.
+- Banque du QCM (mémoire partagée) : la bonne réponse et UNE fausse, tirées au sort, puis le côté caché tiré au sort (une chance sur
+  deux) : une question de QCM a donc six formes. `va_avec_autre` écarte les énoncés du genre « Lequel de ces… » (champ `tri` de MANCHES,
+  `emprunter`), 41 sur 5 027.
+- Options : id 0 = la proposition visible, id 1 = « L'autre ». Le texte caché (`q["cachee"]`) n'est dans AUCUN état avant la révélation.
+- Révélation en deux temps : `t_montre` (la carte se retourne), `t_verdict` (la bonne réponse, les gains). La voix ne raccourcit qu'après.
+  Le téléphone cache aussi le nouveau score jusque-là (`suspense()`, vaut aussi pour La Pesée).
+- Temps de lecture comme le QCM (LECTURE), points comme le Vrai ou Faux. Test : `outils/test_autre.py`. Voix : `VOIX_A_ENREGISTRER.md`.
+
 ## Un, deux, trois… Paillettes ! (clé "paillettes", 23 décembre 2026)
 Demande du propriétaire, idée 9 d'une liste de 26 donnée en conversation. **Sur `dev` seulement : il l'essaie en local avant toute
 mise en ligne.** Pour l'essayer tout de suite : `python server.py --essai paillettes` (`ESSAI`, marche pour toute clé de MANCHES :
@@ -226,7 +237,7 @@ la partie commence par cette manche ; absent, rien ne change).
 
 ## État
 Fait et testé en simulation (parties complètes sans erreur, jamais sur de vrais téléphones ni sur l'i5) :
-- 14 manches (avec Lettre par lettre, En duo et Un, deux, trois… Paillettes !, décrites à part) : QCM Éclair, Vrai ou Faux Express, L'Intrus, Le Menteur, Qui dans le salon ?, QCM à la carte
+- 15 manches (avec Lettre par lettre, En duo, Ou l'autre ? et Un, deux, trois… Paillettes !, décrites à part) : QCM Éclair, Vrai ou Faux Express, L'Intrus, Le Menteur, Qui dans le salon ?, QCM à la carte
   (le dernier choisit le thème), Tous contre le roi, Plus ou moins, Chronologie express, Le Tiroir à indices (voir ci-dessous
   pour ces quatre), La Pesée (finale, points doublés). Vote des joueurs entre les manches ;
   en cas d'égalité, tirage au sort animé sur la télé (`vote.egalite`, `T_TIRAGE` dans server.py, `majTirage` dans ecran.html).

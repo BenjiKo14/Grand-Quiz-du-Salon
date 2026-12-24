@@ -76,6 +76,8 @@ Les points
   Le Tiroir a indices   une reponse a deviner, 4 indices qui sortent un par un ; une seule tentative,
                         tapee au clavier (accents, majuscules et petites fautes de frappe pardonnes) :
                         250 points au premier indice, puis 200, 150 et 100.
+  Ou l'autre ?          une seule reponse visible, l'autre cachee : c'est celle-ci ou c'est l'autre ?
+                        12 secondes ; bonne reponse : de 20 a 180 points selon la rapidite.
   Un, deux, trois...    aucune question : doigt appuye sur le telephone, on avance pendant que Jean-Mi
   Paillettes !          compte ; a « Paillettes ! », il se retourne, et qui avance encore recule de
                         trois pas. Attention, il fait des feintes. 3 traversees de 48 secondes :

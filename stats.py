@@ -362,6 +362,8 @@ def _choix_stable(jeu, j, brut):
             return "bonne", x
         fausses = list(brut.get("fausses", []))
         return ("f%d" % fausses.index(x) if x in fausses else None), x
+    if t == "autre":                                   # ce qui était derrière le bouton : la bonne réponse ou l'une des fausses
+        return jeu.q["cotes"][v], jeu.q["cachee"] if v else _texte_option(jeu, v)
     if t == "vf":
         return ("vrai" if v == 1 else "faux"), ("Vrai" if v == 1 else "Faux")
     if t == "plusmoins":

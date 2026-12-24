@@ -48,7 +48,7 @@ def main():
             assert abs((jeu.fin - jeu.debut) * ACC - m["t_reveal"] - plus) < 1e-6, type_      # sans son
             horloge[0] = max(jeu.debut, (jeu.resultat or {}).get("t_verdict") or 0) + 0.2     # la voix finit tôt : le minimum
             jeu.voix_finie("reveal", jeu.debut)
-            mini = server.T_VERDICT + 1.5 if type_ == "pesee" else server.T_REVEAL_MIN_LIRE.get(type_, server.T_REVEAL_MIN)
+            mini = server.T_VERDICT + 1.5 if type_ == "pesee" else server.T_AUTRE_VERDICT + 3 if type_ == "autre" else server.T_REVEAL_MIN_LIRE.get(type_, server.T_REVEAL_MIN)
             if type_ == "menteur":
                 mini += server.T_LIRE_MENSONGE * len(jeu.resultat["options"])
             assert abs((jeu.fin - jeu.debut) * ACC - mini - plus) < 1e-6, (type_, vitesse, (jeu.fin - jeu.debut) * ACC)

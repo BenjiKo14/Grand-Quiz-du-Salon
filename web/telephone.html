@@ -56,6 +56,7 @@
   .choix.duo { gap: 16px; }
   .choix.duo button { min-height: 22vh; font-size: 27px; justify-content: center; text-align: center; flex-direction: column; gap: 8px; }
   .choix.duo button .txt { flex: none; }
+  .choix.autre button[data-v="1"] { background: repeating-linear-gradient(45deg, #2a1245 0 18px, #35175a 18px 36px); color: #ffd23f; border: 4px dashed #ffd23f; }   /* Ou l'autre ? */
   .indice { background: #50298c; border-radius: 14px; padding: 10px 12px; font-size: 17px; color: #fff; font-weight: bold; }
   /* Chronologie express : on touche les éléments dans l'ordre, ils se rangent avec leur numéro */
   .rangee { display: flex; flex-direction: column; gap: 8px; }
@@ -488,8 +489,8 @@ function vueQuestion() {
     if (rep !== null) { const o = s.options.find(x => x.id === rep);
       vue.innerHTML = '<h1>C\'est noté !</h1><div class="carte"><div class="gros">' + esc(o ? o.texte : '') + '</div></div><p>Regardez la télé.</p>'; marquerDevoile('.rien', '.carte .gros'); return; }
     // Plus ou moins : deux très gros boutons, A en haut, B en bas, qui portent le texte des propositions
-    const duo = etat.manche.type === 'plusmoins', bt = boutons(s.options, etat.moi.interdit, !s.joueurs);
-    vue.innerHTML = imageQ() + '<p class="gros" style="font-size:' + (duo ? 24 : 20) + 'px">' + esc(etat.question.texte).replace(/ ([?!:;»])/g, '\u00a0$1') + '</p>' + (duo ? bt.replace('<div class="choix">', '<div class="choix duo">') : bt) + '<p id="chrono"></p>';
+    const autre = etat.manche.type === 'autre', duo = autre || etat.manche.type === 'plusmoins', bt = boutons(s.options, etat.moi.interdit, !s.joueurs && !autre);
+    vue.innerHTML = imageQ() + '<p class="gros" style="font-size:' + (duo ? 24 : 20) + 'px">' + esc(etat.question.texte).replace(/ ([?!:;»])/g, '\u00a0$1') + '</p>' + (duo ? bt.replace('<div class="choix">', '<div class="choix duo' + (autre ? ' autre' : '') + '">') : bt) + '<p id="chrono"></p>';
     marquerDevoile('p.gros', '.choix button .txt');
     return brancher(true);
   }
@@ -530,6 +531,7 @@ function vueReveal(moi) {
   if (type === 'chrono') return vueRevealChrono();
   if (type === 'paillettes') return vueRevealCourse(moi);
   if (type === 'duo' && res.duos) return vueRevealDuo();
+  if (type === 'autre' && maintenant() < res.t_verdict) { vue.innerHTML = '<h1>Et l\'autre, c\'était…</h1><p>Regardez la télé !</p>'; return; }
   if (type === 'pesee' && maintenant() < res.t_verdict) { vue.innerHTML = '<h1>Suspense…</h1><p>Regardez la télé !</p>'; return; }
   let titre = g > 0 ? 'Bien joué !' : g < 0 ? 'Aïe…' : 'Raté !';
   if (type === 'qui') titre = g > 0 ? 'Avec la majorité !' : 'Pas comme les autres';
@@ -549,6 +551,7 @@ function vueReveal(moi) {
   vue.innerHTML = '<div class="carte ' + (g > 0 ? 'bon' : g < 0 ? 'mauvais' : '') + '"><div class="gros">' + titre + '</div><div class="enorme">' + (g > 0 ? '+' + g : g < 0 ? '−' + (-g) : '0') + '</div><p>point' + (Math.abs(g) > 1 ? 's' : '') + '</p></div>';
   if (type === 'pesee') { const l = res.lignes.find(x => x.id === moi.id) || {};   // d'où viennent les points
     if (l.precision !== null && l.precision !== undefined) vue.innerHTML += '<div class="carte"><p>Votre précision</p><div class="gros">' + Math.round(l.precision * 100) + ' %</div></div>'; }
+  if (type === 'autre') vue.innerHTML += '<div class="carte"><p>La bonne réponse</p><div class="gros">' + esc(res.bonne === 1 ? res.cachee : etat.saisie.options[0].texte) + '</div><p>' + (res.bonne === 1 ? 'C\'était l\'autre !' : 'L\'autre, c\'était : ' + esc(res.cachee)) + '</p></div>';
   if (type === 'plusmoins') { const o = etat.saisie && etat.saisie.options.find(x => x.id === res.bonne);   // la bonne proposition et les deux valeurs
     vue.innerHTML += '<div class="carte"><p>La bonne réponse</p><div class="gros">' + esc(o ? o.texte : '') + '</div>' + (res.info ? '<p>' + esc(res.info) + '</p>' : '') + '</div>'; }
   if (type === 'intrus') { const o = etat.saisie && etat.saisie.options.find(x => x.id === res.bonne);   // l'intrus et pourquoi (écrit, jamais dit)
@@ -626,12 +629,14 @@ function vueHoldupVerdict(moi) {
   vue.innerHTML = '<div class="carte ' + (d > 0 || (!r.succes && moi.id === c) ? 'bon' : d < 0 ? 'mauvais' : '') + '"><div class="gros">' + titre + '</div><div class="enorme">' + (d > 0 ? '+' + nb(d) : d < 0 ? '−' + nb(-d) : '0') + '</div><p>points</p></div>';
 }
 
+// Révélation en deux temps (La Pesée, Ou l'autre ?) : le score du bandeau ne doit pas annoncer le verdict avant la télé.
+const suspense = () => !!(etat.phase === 'reveal' && etat.resultat && etat.resultat.t_verdict && maintenant() < etat.resultat.t_verdict);
 function afficher() {
   const moi = etat.moi && joueur(etat.moi.id), m = etat.manche;
   document.getElementById('monNom').textContent = moi ? moi.nom : 'Le Grand Quiz du Salon';
   document.getElementById('pastille').style.background = moi ? moi.couleur : '#50298c';
-  document.getElementById('mesPoints').textContent = moi && !['lobby', 'ouverture'].includes(etat.phase) ? nb(moi.points) + ' pts' +
-    (etat.joueurs.length > 8 && etat.moi.rang && etat.phase !== 'prix' ? ' · ' + rangTxt(etat.moi.rang) + '/' + etat.joueurs.length : '') : '';
+  document.getElementById('mesPoints').textContent = moi && !['lobby', 'ouverture'].includes(etat.phase) ? nb(moi.points - (suspense() ? etat.moi.gain || 0 : 0)) + ' pts' +
+    (etat.joueurs.length > 8 && etat.moi.rang && etat.phase !== 'prix' && !suspense() ? ' · ' + rangTxt(etat.moi.rang) + '/' + etat.joueurs.length : '') : '';
   const verdict = etat.phase === 'reveal' && etat.resultat && etat.resultat.t_verdict && maintenant() >= etat.resultat.t_verdict;
   const k = [moi ? moi.id : 'x', etat.phase, m ? m.numero + '.' + m.i_q : '', enLecture(), etat.phase === 'lobby' ? etat.joueurs.map(j => j.avatar).join(',') : '', etat.moi && !(m && m.type === 'paillettes' && etat.phase === 'question') ? etat.moi.reponse : '', verdict,   // (la course : l'écran ne doit pas être refait sous le doigt)
    

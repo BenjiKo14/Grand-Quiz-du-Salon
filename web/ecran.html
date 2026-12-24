@@ -98,6 +98,18 @@
   .face .contre { align-self: center; font-size: 5vh; font-weight: bold; color: #ffd23f; text-transform: uppercase; text-shadow: 0 .5vh 0 #b3166b; }
   .face.reveal .cote:not(.bonne) { opacity: .28; transform: scale(.93); }
   .face.reveal .cote.bonne { outline: 1vh solid #fff; transform: scale(1.04); animation: pop .45s cubic-bezier(.3,1.6,.5,1); }
+  /* Ou l'autre ? : la proposition visible, « ou », et la carte cachée, qui se retourne à la révélation avant que la bonne s'allume */
+  .face.autre { perspective: 160vh; }
+  .face.autre .cote { min-height: 32vh; }
+  .face.autre.serre .cote { min-height: 21vh; padding: 1.4vh 2vw; gap: 1vh; font-size: 5vh; } .face.autre.serre .cachee .mystere { font-size: 8vh; }   /* avec un drapeau */
+  .face.autre .cachee { background: repeating-linear-gradient(45deg, #2a1245 0 3vh, #35175a 3vh 6vh); color: #ffd23f; border: .7vh dashed #ffd23f; box-shadow: 0 1.2vh 0 rgba(0,0,0,.35); }
+  .face.autre .cachee .mystere { font-size: 13vh; line-height: .9; animation: mystere 2.4s ease-in-out infinite; }
+  .face.autre .cachee.vue { background: #5b8cff; color: #fff; border: 0; animation: retourne .7s cubic-bezier(.3,1.3,.5,1); }
+  .face.autre .cote small { font-size: 2.8vh; font-weight: normal; text-transform: uppercase; letter-spacing: .1em; opacity: .85; }
+  .face.autre .contre { font-size: 7vh; }
+  @keyframes mystere { 50% { transform: scale(1.12) rotate(4deg); } }
+  @keyframes retourne { 0% { transform: rotateY(-90deg); } 100% { transform: none; } }
+  .face.autre:not(.reveal) ~ .gains { visibility: hidden; }
   /* Le Tiroir à indices : la catégorie, les indices qui sortent un par un, le barème du moment */
   .tiroir-cat { font-size: 3.4vh; color: #d9c8ff; margin-bottom: 1vh; }
   .tiroir-cat b { color: #ffd23f; font-size: 4.6vh; display: block; margin-top: .4vh; }
@@ -550,7 +562,7 @@ function usageOuverture() {
 }
 const cleEcran = () => cle;
 // 3 = à dire absolument, 1 = pour meubler (jamais si une autre réplique est en cours), 2 = le reste.
-const PRIORITES = [[/^paillettes\.(pris|arrive)/, 4], [/^cadeau\./, 4], [/^(ouverture|reveal|menteur|qui|pesee|scores|final|intro|regle|annonce|vedette|impose|blague|intermede|prix|trophee|pause|vote\.debut|vote\.double|vote\.clos|vote\.egalite|theme\.choisi|panne)/, 3], [/^(commentaire|question\.(?!presse|complet))/, 1]];
+const PRIORITES = [[/^autre\.montre/, 3], [/^paillettes\.(pris|arrive)/, 4], [/^cadeau\./, 4], [/^(ouverture|reveal|menteur|qui|pesee|scores|final|intro|regle|annonce|vedette|impose|blague|intermede|prix|trophee|pause|vote\.debut|vote\.double|vote\.clos|vote\.egalite|theme\.choisi|panne)/, 3], [/^(commentaire|question\.(?!presse|complet))/, 1]];
 // La variante est choisie parmi les moins entendues. Le tirage est fait D'AVANCE (`prochaines`) : c'est la variante qui sera dite
 // que l'on précharge (préchargement ciblé, voir prechargerVoix plus bas).
 let prochaines = {};
@@ -1260,7 +1272,7 @@ function vueAnnonce() {
 }
 // La consigne de la manche, rappelée en une ligne au-dessus de chaque question.
 const CONSIGNES = { qcm: 'Touchez la bonne réponse sur votre téléphone', carte: 'Touchez la bonne réponse sur votre téléphone', vf: 'Vrai ou faux ? Répondez sur votre téléphone',
-  roi: 'Un camp, une réponse : le premier qui trouve gagne la question', plusmoins: 'A ou B ? Touchez la bonne sur votre téléphone', intrus: 'Touchez l\'intrus sur votre téléphone', menteur: 'Touchez la réponse que vous croyez vraie', qui: 'Votez pour quelqu\'un du salon sur votre téléphone', pesee: 'Tapez votre estimation sur votre téléphone' };
+  roi: 'Un camp, une réponse : le premier qui trouve gagne la question', autre: 'Celle-ci… ou l\'autre ?', plusmoins: 'A ou B ? Touchez la bonne sur votre téléphone', intrus: 'Touchez l\'intrus sur votre téléphone', menteur: 'Touchez la réponse que vous croyez vraie', qui: 'Votez pour quelqu\'un du salon sur votre téléphone', pesee: 'Tapez votre estimation sur votre téléphone' };
 CONSIGNES.chrono = 'Remettez les éléments dans l\'ordre sur votre téléphone';
 CONSIGNES.duo = 'Touchez la même bonne réponse que votre duo, sans vous concerter';
 CONSIGNES.lettres = 'Touchez la bonne réponse sur votre téléphone, sans attendre toutes les lettres';
@@ -1481,9 +1493,10 @@ function vueQuestion() {
   if (type === 'paillettes') return vueCourse();
   let corps = '';
   if (type === 'plusmoins') corps = faceAFace(false);
+  else if (type === 'autre') corps = faceAutre();
   else if (s.type === 'choix' && !s.joueurs) corps = tuiles(false);
   else if (s.type === 'nombre' && s.unite) corps = '<div class="petit" style="font-size:3.2vh">Réponse en ' + esc(s.unite) + '</div>';
-  vue.innerHTML = '<div class="consigne">' + esc(CONSIGNES[type] || '') + '</div>' + imageQ() + '<div class="q' + (s.type === 'choix' && !s.joueurs ? ' moyen' : '') + '">' + (type === 'vf' ? '« ' + esc(etat.question.texte) + ' »' : esc(etat.question.texte)) + '</div>' + corps +
+  vue.innerHTML = '<div class="consigne">' + esc(CONSIGNES[type] || '') + '</div>' + imageQ(type === 'autre') + '<div class="q' + (s.type === 'choix' && !s.joueurs ? ' moyen' : '') + '">' + (type === 'vf' ? '« ' + esc(etat.question.texte) + ' »' : esc(etat.question.texte)) + '</div>' + corps +
     '<div class="temps"><b id="barre"></b></div>' + (type === 'roi' ? '<div class="duel" id="duel"></div>' : '<div class="rang" id="rang"></div>');
   if (s.devoile) { vue.querySelector('.consigne').textContent = DEVOILE_TITRE[s.devoile.mode] || ''; marquerDevoile('.q', '.grille .tuile > span:nth-child(2)'); }
   majQuestion();
@@ -1535,7 +1548,7 @@ function majQuestion() {
   if (!reste.length) return dire('question.complet', graine());
   if (t < 6 && reste.length <= 2) return dire('question.presse', graine());
   // des propositions avec une bonne réponse (pas le Vrai ou Faux, qui n'en a que deux) ?
-  const choix = etat.phase === 'question' && s && s.type === 'choix' && !s.joueurs && type !== 'vf' && type !== 'plusmoins';
+  const choix = etat.phase === 'question' && s && s.type === 'choix' && !s.joueurs && type !== 'vf' && type !== 'plusmoins' && type !== 'autre';
   meubler(choix ? ['commentaire', 'commentaire.choix', 'commentaire'] : ['commentaire'], reste.length <= 2 ? t - 6 : t);   // (la relance arrive à 6 s)
 }
 
@@ -1635,6 +1648,7 @@ function vueReveal() {
   if (type === 'qui') return vueQui();
   if (type === 'roi') return vueRevealRoi();
   if (type === 'plusmoins') return vueRevealPlusMoins();
+  if (type === 'autre') return vueRevealAutre();
   if (type === 'chrono') return vueRevealChrono();
   if (type === 'tiroir') return vueRevealTiroir();
   if (type === 'paillettes') return vueRevealCourse();
@@ -1675,6 +1689,31 @@ function faceAFace(reveal) {
     const qui = !reveal ? '' : resume() ? pastilleNb(nbChoix(res.choix, o.id)) : etat.joueurs.filter(j => res.choix[j.id] === o.id).map(j => '<i title="' + nomJ(j) + '" style="background:' + j.couleur + '"></i>').join('');
     return '<div class="cote' + (reveal && res.bonne === o.id ? ' bonne' : '') + '" style="--c:' + c[0] + ';--t:' + c[1] + '"><span class="lettre">' + 'AB'[i] + '</span><span>' + esc(o.texte) + '</span>' + (reveal ? '<span class="qui">' + qui + '</span>' : '') + '</div>'; };
   return '<div class="face' + (reveal ? ' reveal' : '') + '">' + cote(s.options[0], 0) + '<div class="contre">contre</div>' + cote(s.options[1], 1) + '</div>';
+}
+// Ou l'autre ? : à gauche la proposition visible, à droite la carte cachée. À la révélation : qui a choisi quoi, puis la carte se
+// retourne (t_montre), puis la bonne réponse s'allume comme d'habitude (t_verdict). Le texte caché n'arrive qu'avec la révélation.
+function faceAutre() {
+  const s = etat.saisie, res = etat.phase === 'reveal' ? etat.resultat : null;
+  const qui = id => !res ? '' : '<span class="qui">' + (resume() ? pastilleNb(nbChoix(res.choix, id)) : etat.joueurs.filter(j => res.choix[j.id] === id).map(j => '<i title="' + nomJ(j) + '" style="background:' + j.couleur + '"></i>').join('')) + '</span>';
+  return '<div class="face autre' + (etat.question.image ? ' serre' : '') + '" id="faceAutre"><div class="cote" data-o="0" style="--c:#ff3d8b"><span>' + esc(s.options[0].texte) + '</span>' + qui(0) + '</div><div class="contre">ou</div>' +
+    '<div class="cote cachee" data-o="1" style="--c:#5b8cff"><span class="mystere" id="mystere">?</span><small>L\'autre</small>' + qui(1) + '</div></div>';
+}
+function vueRevealAutre() {
+  vue.innerHTML = imageQ(true) + '<div class="q moyen">' + esc(etat.question.texte) + '</div>' + faceAutre() + '<div class="rang gains">' + rangGains() + '</div>';
+  Son.jouer('roulement', 0.5); dire('autre.montre', graine());
+  majAutre();
+}
+function majAutre() {
+  const f = document.getElementById('faceAutre'), res = etat.resultat; if (!f || !res) return;
+  const t = maintenant(), carte = f.querySelector('.cachee');
+  if (t >= res.t_montre && !carte.classList.contains('vue')) {
+    carte.classList.add('vue'); const m = document.getElementById('mystere'); m.className = ''; m.textContent = res.cachee; Son.jouer('cymbale', 0.5);
+  }
+  if (t < res.t_verdict || f.classList.contains('reveal')) return;
+  f.classList.add('reveal'); f.querySelector('[data-o="' + res.bonne + '"]').classList.add('bonne');
+  const g = res.gains, gagnants = etat.joueurs.filter(j => g[j.id] > 0);
+  if (!gagnants.length) { Son.jouer('deception', 0.6); dire('reveal.personne', graine()); }
+  else { const tous = gagnants.length === etat.joueurs.length; Son.jouer('bonne', 0.6); applaudir(tous ? 4 : 2); dire(tous ? 'reveal.tous' : gagnants.length === 1 && etat.joueurs.length > 2 ? 'reveal.unSeul' : 'reveal.certains', graine()); }
 }
 function vueRevealPlusMoins() {
   const res = etat.resultat, g = res.gains, gagnants = etat.joueurs.filter(j => g[j.id] > 0);
@@ -1802,7 +1841,7 @@ function majPesee() {
   if (!verdict) dire(t > res.t_verite ? 'pesee.jauge' : 'pesee.reponses', graine());
   else dire(!proches.length ? 'pesee.personne' : res.lignes.some(l => l.ecart === 0) ? 'pesee.pile' : perdants.length ? 'pesee.verdict' : 'pesee.sansPerdant', graine());
 }
-function majReveal() { if (etat.manche.type === 'pesee') majPesee(); }
+function majReveal() { if (etat.manche.type === 'pesee') majPesee(); if (etat.manche.type === 'autre') majAutre(); }
 
 // ───────── classements ─────────
 // Classement selon le nombre de joueurs : une colonne jusqu'à 8, deux jusqu'à 12 (seuils « salon » et « colonnes »),
@@ -2299,7 +2338,7 @@ setInterval(() => {
   const b = document.getElementById('barre');
   if (b) b.style.width = Math.max(0, Math.min(100, (etat.fin - maintenant()) / (etat.fin - (etat.t_choix || etat.debut)) * 100)) + '%';
   majLecture();
-  if (etat.phase === 'reveal' && etat.manche && etat.manche.type === 'pesee') majPesee();
+  if (etat.phase === 'reveal' && etat.manche) majReveal();
   if (etat.phase === 'question' && etat.manche && etat.manche.type === 'tiroir') { const b = document.getElementById('bareme'); if (b && etat.tiroir) b.innerHTML = baremeTiroir(); }
   if (etat.phase === 'intro') { majIntro(); majMode(); }
   if (etat.phase === 'ouverture') majOuverture();
