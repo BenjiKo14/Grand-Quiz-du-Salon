@@ -14,6 +14,8 @@ sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 import server  # noqa: E402
 import stats  # noqa: E402
 
+server.ANECDOTES = {}    # une anecdote allonge la révélation : voir test_anecdotes.py
+
 horloge = [1000.0]
 server.time.time = lambda: horloge[0]
 ACC = server._ACC

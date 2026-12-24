@@ -16,6 +16,7 @@ import server  # noqa: E402
 horloge = [5000.0]
 server.time.time = lambda: horloge[0]
 ACC = server._ACC
+server.ANECDOTES = {}    # une anecdote allonge la révélation : voir test_anecdotes.py
 
 
 def reveler(banques, type_, vitesse):

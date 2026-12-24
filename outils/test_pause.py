@@ -12,6 +12,8 @@ from contextlib import redirect_stdout
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 import server  # noqa: E402
 
+server.ANECDOTES = {}    # une anecdote allonge la révélation : voir test_anecdotes.py
+
 horloge = [5000.0]
 server.time.time = lambda: horloge[0]
 

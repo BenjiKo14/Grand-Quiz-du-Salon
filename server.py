@@ -11,6 +11,7 @@ puis la finale « La Pesée ». Les points montent de manche en manche, jusqu'à
 """
 import hashlib
 import functools
+import itertools
 import json
 import math
 import os
@@ -233,7 +234,7 @@ T_AUTRE_MONTRE, T_AUTRE_VERDICT = 1.7, 4.2   # Ou l'autre ? : la carte se retour
 T_VERITE = 3             # Pesée : la jauge part vers la bonne réponse
 T_VERDICT = 9.5          # Pesée : annonce du plus proche / du plus loin (la jauge feinte entre les deux)
 ESSAI = sys.argv[sys.argv.index("--essai") + 1] if "--essai" in sys.argv[:-1] else ""   # essayer une manche (voir Jeu._plan)
-ESSAIS_PODIUM = {"podium-chat": 25, "podium-chien": 26}   # … ou la remise des prix, gagnée par le Chat ou par le Chien (voir _essai_podium)
+ESSAIS_PODIUM = {"podium-chat": 25, "podium-chien": 26}   # … ou la remise des prix, gagnée par le Chat ou par le Chien (voir _essai_podium) ; « --essai anecdote » : voir _prevoir_anecdotes
 _ACC = float(os.environ.get("QUIZ_ACCELERE", "1"))   # > 1 pour accélérer (tests)
 
 # ───────────── Joueurs robots ─────────────
@@ -312,7 +313,8 @@ AVATARS_EPARGNES = (20, 25, 26)   # Le Bébé, le Chat, le Chien (AV_… dans av
 # Les noms ont changé le 24 décembre 2026 (l'ancien « Normal » est devenu « Rapide », « Lent » « Normal », « Très lent » « Lent ») ;
 # « Normal » (+ 3 s) est le réglage par défaut. Un ancien config.json qui dit tres_lente est lu comme lente.
 VITESSES = {"rapide": 0, "normale": 3, "lente": 6}
-CONFIG_DEFAUT = {"manches": 6, "questions": 5, "explications": True, "themes_off": [], "vitesse": "normale", "lecture": False}       # « Normale »
+CONFIG_DEFAUT = {"manches": 6, "questions": 5, "explications": True, "themes_off": [], "vitesse": "normale", "lecture": False,
+                 "anecdotes": False}                  # anecdotes : dites à voix haute (sinon seulement écrites)
 MAXI_REGLAGE = 12
 FICHIER_CONFIG = DONNEES / "config.json"
 N_MAX = int(os.environ.get("QUIZ_N_MAX", "0"))       # > 0 : limite le nombre de questions par manche (démo)
@@ -337,6 +339,36 @@ LISIBLES = ("qcm", "carte", "roi", "duo", "vf", "autre", "plusmoins", "qui", "ch
 # lettre (le texte se dévoile), ni L'Intrus, le Tiroir et Paillettes (pas de question)
 T_LUE_MOYENNE = 5.0      # secondes, pour l'estimation de la durée
 APRES_LUE = 0.7          # entre la fin de la lecture et les propositions (le temps que le son se charge compris)
+
+
+# Les anecdotes de Clari-Minette (25 décembre 2026, demande du propriétaire : « quelques questions qui ont une anecdote intéressante,
+# en donner une de temps en temps ») : après certaines réponses, une phrase de Jean-Mi (parfois) puis une de Clari-Minette.
+# questions/anecdotes.json, reliées aux questions par leur énoncé exact dans la banque. Voir le bloc « Les anecdotes » de la classe Jeu.
+def charger_anecdotes():
+    """{énoncé exact d'une question: anecdote}. Fichier absent ou abîmé : le jeu se joue sans anecdotes."""
+    try:
+        liste = json.loads((DOSSIER_QUESTIONS / "anecdotes.json").read_text(encoding="utf-8"))
+        return {t: a for a in liste if a["clari"] and isinstance(a["jeanmi"], str) for t in a["questions"]}
+    except (OSError, ValueError, KeyError, TypeError) as e:
+        print("  ! anecdotes.json illisible (%r) : pas d'anecdotes." % e)
+        return {}
+
+
+ANECDOTES = charger_anecdotes()
+# Leurs voix : {"157": {"jm": 3.02, "cm": 10.85}}, en secondes. Vide (version à télécharger) : la case n'est pas montrée.
+try:
+    SONS_ANECDOTES = json.loads((WEB / "voix" / "anecdotes" / "index.json").read_text(encoding="utf-8"))
+    SONS_ANECDOTES = SONS_ANECDOTES if isinstance(SONS_ANECDOTES, dict) else {}
+except (OSError, ValueError):
+    SONS_ANECDOTES = {}
+SANS_ANECDOTE = ("pesee", "paillettes")                    # ni le Hold-up, qui a ses propres phases
+ANECDOTES_MAX = {"rapide": 0, "normale": 1, "lente": 2}    # par manche, selon la vitesse
+P_ANECDOTE = {None: 0.67, True: 0.5, False: 1.0}   # chance d'une anecdote (lente : d'une deuxième) dans une manche, selon que la
+# précédente en a eu une (None : c'est la première) : 2 manches sur 3 à la longue, jamais deux manches de suite sans
+T_REPLIQUE_REVEAL = 8.0    # la plus longue réaction de Jean-Mi à une réponse (7,5 s), chargement compris ; voix_finie abrège
+T_AVANT_ANECDOTE, T_ENTRE_ANECDOTE, T_APRES_ANECDOTE = 0.4, 0.3, 0.8    # les blancs autour des deux voix
+T_BANDEAU_ANECDOTE = 2.0   # sans voix : le bandeau arrive, puis on le lit (1 s, plus 14 caractères par seconde)
+VITESSE_BANDEAU = 14.0
 
 
 def empreinte_lue(texte):
@@ -909,6 +941,13 @@ class Jeu:
         self.themes_vus = set()        # familles de thèmes déjà sorties dans la manche en cours (voir _varier)
         self.derniers_themes = []      # familles des dernières questions de la partie, d'une manche à l'autre, la plus récente à la fin
         self.tournures = []            # leurs tournures (« En quelle année… »)
+        self.anecdote = None           # celle de la révélation en cours (voir le bloc « Les anecdotes »)
+        self.anecdotes_dues = []       # numéros des questions de la manche où en placer une
+        self.anecdotes_manche = 0      # déjà données dans la manche
+        self.anecdote_avant = False    # la dernière question révélée en avait une : pas deux de suite
+        self.manche_avec = None        # la dernière manche où c'était possible en a eu une (None : pas encore de manche)
+        self.anecdotes_vues, self.intros_vues = set(), set()   # dans la partie
+        self.fin_base = self.fin_anecdote = 0.0
         self.theme = None              # thème choisi pour le QCM à la carte
         self.themes = None
         self.decideur = None           # celui qui choisit le thème
@@ -1054,8 +1093,8 @@ class Jeu:
             d = dict(d, vitesse="lente")
         if d.get("vitesse", "normale") not in list(VITESSES):
             return "Réglage illisible."
-        if self.phase_courante() != "lobby" and set(d) == {"lecture"}:   # à partir de la question suivante
-            self.config = dict(self.config, lecture=bool(d["lecture"]))
+        if self.phase_courante() != "lobby" and set(d) in ({"lecture"}, {"anecdotes"}):   # à partir de la question suivante
+            self.config = dict(self.config, **{k: bool(v) for k, v in d.items()})
             self._sauver_config(sauver)
             return None
         if self.phase_courante() != "lobby" and set(d) == {"vitesse"}:
@@ -1080,7 +1119,8 @@ class Jeu:
         self.config = {"manches": max(1, min(MAXI_REGLAGE, m)), "questions": max(1, min(MAXI_REGLAGE, q)),
                        "explications": bool(d.get("explications", self.config.get("explications", True))),
                        "themes_off": off, "vitesse": d.get("vitesse", self.config.get("vitesse", "normale")),
-                       "lecture": bool(d.get("lecture", self.config.get("lecture", False)))}
+                       "lecture": bool(d.get("lecture", self.config.get("lecture", False))),
+                       "anecdotes": bool(d.get("anecdotes", self.config.get("anecdotes", False)))}
         self.plan = self._plan()
         self._sauver_config(sauver)
         return None
@@ -1122,10 +1162,110 @@ class Jeu:
         """La vitesse changée en pleine partie (menu ⚙) : la révélation à l'écran s'allonge ou raccourcit tout de suite."""
         avant = self._t_lire()
         self.config = dict(self.config, vitesse=vitesse)
-        if self.phase in ("reveal", "holdup_verdict"):
+        if self.phase == "reveal" and self.anecdote:   # une anecdote commencée va au bout
+            self.fin_base += (self._t_lire() - avant) / _ACC
+            self.fin = max(self.fin_base, self.fin_anecdote)
+        elif self.phase in ("reveal", "holdup_verdict"):
             self.fin += (self._t_lire() - avant) / _ACC
+        if self._t_lire() != avant and self.phase in ("intro", "theme", "annonce", "ecrire", "question", "reveal"):
+            self._prevoir_anecdotes(self.i_q)
         self._sauver_config(sauver)
         return None
+
+    # ── Les anecdotes ──
+    # Une manche où c'est possible en prévoit 0, 1 ou 2 (_prevoir_anecdotes), à des places tirées au sort. Quand vient leur tour, _varier
+    # préfère, parmi les questions qu'il aurait pu poser (fraîches, thème et tournure variés), une de celles qui en ont une ;
+    # s'il n'y en a pas, ce sera pour la question suivante. Le reste du temps il évite ces questions, pour ne pas les gâcher.
+    def _prevoir_anecdotes(self, depuis=0):
+        """Choisit les questions de la manche (à partir de `depuis`) qui auront une anecdote. depuis > 0 : la vitesse vient de changer."""
+        self.anecdotes_dues = []
+        maxi = ANECDOTES_MAX.get(self.config.get("vitesse"), 0) - self.anecdotes_manche
+        if maxi <= 0 or not self._type_a_anecdotes(self.type):
+            return
+        if ESSAI == "anecdote":
+            self.anecdotes_dues = [depuis]
+            return
+        plus = random.random() < P_ANECDOTE[None if depuis else self.manche_avec]
+        if not depuis:
+            self.manche_avec = False                   # jusqu'à preuve du contraire (_montrer_anecdote)
+        n = plus if ANECDOTES_MAX[self.config["vitesse"]] == 1 else min(maxi, 1 + plus)
+        places = range(depuis + (1 if self.anecdote_avant else 0), self.n_questions())
+        while n:
+            choix = [c for c in itertools.combinations(places, n) if all(b - a > 1 for a, b in zip(c, c[1:]))]
+            if choix:
+                self.anecdotes_dues = list(random.choice(choix))
+                return
+            n -= 1
+
+    def _type_a_anecdotes(self, type_):
+        """Cette manche a-t-elle des questions avec anecdote ? (compté une fois par réglage des thèmes)"""
+        if type_ in SANS_ANECDOTE:
+            return False
+        cache = self.__dict__.setdefault("_avec_anecdotes", {})
+        cle = (type_, tuple(self.config.get("themes_off") or ()))
+        if cle not in cache:
+            cache[cle] = any(q.get("q") in ANECDOTES for q in self.banques.get(type_, []))
+        return cache[cle]
+
+    def _anecdote_due(self):
+        return (bool(self.anecdotes_dues) and self.i_q >= self.anecdotes_dues[0] and not self.anecdote_avant
+                and self.anecdotes_manche < ANECDOTES_MAX.get(self.config.get("vitesse"), 0))
+
+    def _anecdote_de(self, q):
+        """L'anecdote de cette question, ou None : aucune, déjà donnée (ici, ou avec l'autre question qui la partage, dans une partie
+        d'avant), ou sa tournure d'introduction a déjà servi dans la partie."""
+        a = ANECDOTES.get(q.get("q")) if isinstance(q, dict) else None
+        if not a or a["id"] in self.anecdotes_vues or a["intro"] is not None and a["intro"] in self.intros_vues:
+            return None
+        autres = [_empreinte(t) for t in a["questions"] if t != q["q"]]
+        return None if any(e in l for e in autres for l in self.deja.values()) else a
+
+    def _viser_anecdote(self, choix, toutes, due):
+        """choix : les questions que _varier peut poser. Celles à anecdote si c'est le moment, sinon les autres (tant qu'il y en a)."""
+        if not ANECDOTES_MAX.get(self.config.get("vitesse"), 0):
+            return choix
+        if due:
+            avec = [q for q in choix if self._anecdote_de(q)]
+            if not avec and ESSAI == "anecdote":       # à l'essai : tant pis pour la variété
+                avec = [q for q in toutes if self._anecdote_de(q)]
+            if avec:
+                return avec
+        return [q for q in choix if q.get("q") not in ANECDOTES] or choix
+
+    def _montrer_anecdote(self):
+        """À la révélation (après _phase) : montre l'anecdote de la question et laisse le temps de l'écouter ou de la lire."""
+        a = self.q.get("anecdote")
+        if not ANECDOTES_MAX.get(self.config.get("vitesse"), 0):     # passé en « rapide » pendant la question
+            a = None
+        self.anecdote_avant = bool(a)
+        if not a:
+            return
+        self.anecdotes_manche += 1
+        self.manche_avec = True
+        self.anecdotes_vues.add(a["id"])
+        if a["intro"] is not None:
+            self.intros_vues.add(a["intro"])
+            if len(self.intros_vues) >= len({x["intro"] for x in ANECDOTES.values()} - {None}):
+                self.intros_vues = {a["intro"]}        # toutes servies : on repart, sans répéter la dernière
+        d = SONS_ANECDOTES.get(str(a["id"])) if self.config.get("anecdotes") else None
+        jm, cm = (d.get("jm") or 0, d.get("cm") or 0) if isinstance(d, dict) else (0, 0)
+        voix = bool(cm and (jm or not a["jeanmi"]))
+        self.anecdote = {"id": a["id"], "jeanmi": a["jeanmi"], "clari": a["clari"], "voix": voix,
+                         "jm": jm if voix and a["jeanmi"] else 0, "cm": cm if voix else 0}
+        depart = T_AUTRE_VERDICT if self.type == "autre" else 0      # Jean-Mi réagit après le verdict
+        if voix:
+            t = depart + T_REPLIQUE_REVEAL + self._t_voix_anecdote() + T_APRES_ANECDOTE
+        else:
+            if self.type == "menteur":                 # d'abord lire qui a inventé quoi
+                depart = T_LIRE_MENSONGE * len(self.resultat["options"])
+            t = depart + T_BANDEAU_ANECDOTE + 1 + len(a["jeanmi"] + a["clari"]) / VITESSE_BANDEAU
+        self.fin_base, self.fin_anecdote = self.fin, self.debut + t / _ACC
+        self.fin = max(self.fin_base, self.fin_anecdote)
+
+    def _t_voix_anecdote(self):
+        """De la fin de la réaction de Jean-Mi à la fin de l'anecdote, en secondes."""
+        a = self.anecdote
+        return T_AVANT_ANECDOTE + (a["jm"] + T_ENTRE_ANECDOTE if a["jm"] else 0) + a["cm"]
 
     def _sauver_config(self, sauver=True):
         if sauver and self.memoire:
@@ -1409,7 +1549,8 @@ class Jeu:
             self.i_manche, self.type, self.surprise_apres = 0, self.plan[0], None
             self.jouees.append(self.type)
             return self._surprise_debut()
-        stats.partie_debut(self, EN_LIGNE, _ACC)
+        if ESSAI != "anecdote":
+            stats.partie_debut(self, EN_LIGNE, _ACC)
         return None
 
     def _essai_podium(self, avatar):
@@ -1470,7 +1611,18 @@ class Jeu:
         else:
             return
         plus = self._t_lire() if phase in ("reveal", "holdup_verdict") else 0
-        self.fin = min(self.fin, max(self.horloge() + (T_REVEAL_APRES + plus) / _ACC, self.debut + (mini + plus) / _ACC))
+        t = self.horloge()
+        fin = max(t + (T_REVEAL_APRES + plus) / _ACC, self.debut + (mini + plus) / _ACC)
+        if phase == "reveal" and self.anecdote:        # la télé n'envoie voix_finie qu'après la dernière voix de l'anecdote
+            if self.anecdote["voix"]:
+                if t < self.debut + ((T_AUTRE_VERDICT if self.type == "autre" else 0) + self._t_voix_anecdote()) / _ACC:
+                    return                             # trop tôt : elle ne peut pas être finie, on ne la coupe pas
+                fin = self.debut + (mini + plus) / _ACC      # on a eu le temps de lire pendant les voix : pas de blanc en plus
+                self.fin_anecdote = min(self.fin_anecdote, t + T_APRES_ANECDOTE / _ACC)
+            self.fin_base = min(self.fin_base, fin)
+            self.fin = max(self.fin_base, self.fin_anecdote)
+            return
+        self.fin = min(self.fin, fin)
 
     def finir_manche(self):
         """Menu de l'écran télé : arrête la manche en cours (la question affichée ne compte pas) et montre le classement."""
@@ -1709,6 +1861,8 @@ class Jeu:
         # Après un vote, l'écran montre d'abord le résultat (et le tirage au sort s'il y a égalité).
         vote = self.vote if self.vote and self.vote.get("choisi") == type_ else None
         tirage = T_TIRAGE if vote and vote.get("egalite") else 0
+        self.anecdotes_manche = 0
+        self._prevoir_anecdotes()
         self._phase("intro", self._t_intro(type_, self.impose) + (T_RESULTAT_VOTE + tirage if vote else 0))
         if vote:
             vote["t_intro"] = self.debut + (T_RESULTAT_VOTE + 0.3 + tirage) / _ACC   # heure à laquelle la manche est présentée
@@ -1790,16 +1944,18 @@ class Jeu:
         if self.theme:
             banque = self._par_theme().get(self.theme, banque)
         restantes = self._fraiches(cle, banque)
-        q = random.choice(restantes) if type_ in SANS_THEMES else self._varier(restantes, bool(self.theme))
+        q = random.choice(restantes) if type_ in SANS_THEMES else self._varier(restantes, bool(self.theme), self._anecdote_due())
         self._marquer(cle, q)
         return q
 
-    def _varier(self, questions, theme_choisi=False):
+    def _varier(self, questions, theme_choisi=False, anecdote=False):
         """Une question au hasard, mais variée (demande du propriétaire, 24 décembre 2026 : « souvent deux questions à la suite dans le
         même thème »). D'abord le thème : parmi les familles jamais sorties dans la manche ni dans les RECENTS dernières questions de
         la partie, une au hasard, les petites familles comme les grandes ou presque (une question compte pour TOUTES ses familles : voir familles).
         Puis la tournure : si possible une qui n'est pas parmi les dernières. Quand toutes les familles sont sorties (longue
-        manche, thèmes décochés), celles sorties il y a le plus longtemps. Thème choisi par un joueur : seule la tournure varie."""
+        manche, thèmes décochés), celles sorties il y a le plus longtemps. Thème choisi par un joueur : seule la tournure varie.
+        anecdote : c'est le moment d'en placer une (_viser_anecdote)."""
+        toutes = questions
         if not theme_choisi:
             groupes = {}                               # {familles: questions}, pour ne pas tout reparcourir à chaque critère
             for q in questions:
@@ -1819,6 +1975,7 @@ class Jeu:
             eviter = set(self.tournures[-k:]) - {""}
             if eviter:
                 questions = [q for q in questions if tournure(q) not in eviter] or questions
+        questions = self._viser_anecdote(questions, toutes, anecdote)
         if not theme_choisi:
             n = {}                                     # d'abord la famille, au hasard ; racine du nombre de questions : les petites
             for q in questions:                        # sortent vraiment, sans s'épuiser en quelques parties
@@ -1831,13 +1988,17 @@ class Jeu:
         return q
 
     def _question(self):
+        due = self._anecdote_due()
         brut = self._tirer(self.type)
-        self.resultat = None
+        self.resultat = self.anecdote = None
         for j in self.joueurs.values():
             j.update(reponse=None, t_reponse=None, mensonge=None, gain=0)
         if self.type == "tiroir":
             return self._question_tiroir(brut)
         q = {"texte": brut.get("q", TEXTE_INTRUS) if self.type == "intrus" else dans_la_bible(brut["q"], brut, self.theme), "unite": "", "brut": brut, "image": brut.get("image") if isinstance(brut, dict) else None}
+        q["anecdote"] = self._anecdote_de(brut) if due else None     # jamais envoyée avant la révélation (_montrer_anecdote)
+        if q["anecdote"]:
+            self.anecdotes_dues.pop(0)
         m = MANCHES[self.type]
         if self.type in ("qcm", "intrus", "carte", "roi", "lettres", "duo"):
             textes = [brut["bonne"]] + list(brut["fausses"])
@@ -2553,6 +2714,7 @@ class Jeu:
         self.resultat = res
         stats.question(self, empreinte(self.q["brut"]), m["t"], m.get("banque", self.type))   # avant _phase (self.debut)
         self._phase("reveal", m["t_reveal"] + self._t_lire())
+        self._montrer_anecdote()
 
     # ── ce que voient les écrans ──
     def etat(self, jeton, adresse):
@@ -2561,11 +2723,11 @@ class Jeu:
             "maintenant": self.horloge(), "en_pause": self.t_pause is not None, "phase": self.phase, "debut": self.debut, "fin": self.fin, "adresse": adresse,
             # apparition des propositions (question et duel du Hold-up) ; avant : la question seule, sans boutons
             "t_choix": self.t_choix if self.phase in ("question", "holdup_duel") else None,
-            "acc": _ACC, "config": dict(self.config, lecture_possible=bool(LUES), minutes=self.minutes_estimees()[1], minutes_min=self.minutes_estimees()[0], maxi=MAXI_REGLAGE), "n_ouverture": self.n_ouverture, "max_joueurs": MAX_JOUEURS,
+            "acc": _ACC, "config": dict(self.config, lecture_possible=bool(LUES), anecdotes_possible=bool(SONS_ANECDOTES), minutes=self.minutes_estimees()[1], minutes_min=self.minutes_estimees()[0], maxi=MAXI_REGLAGE), "n_ouverture": self.n_ouverture, "max_joueurs": MAX_JOUEURS,
             "joueurs": [{"id": j["id"], "nom": j["nom"], "couleur": j["couleur"], "avatar": j["avatar"], "points": j["points"],
                          "a_repondu": j["reponse"] is not None, "robot": j.get("robot")} for j in self.joueurs.values()],
             "classement": self.classement(),
-            "manche": None, "question": None, "saisie": None, "resultat": None, "vote": None, "moi": None,
+            "manche": None, "question": None, "saisie": None, "resultat": None, "anecdote": None, "vote": None, "moi": None,
             "manches_prevues": len(self.plan),
         }
         # Grand groupe : les seuils (pour que les écrans n'aient aucun nombre en dur) et qui est aux pupitres.
@@ -2615,6 +2777,7 @@ class Jeu:
             e["saisie"] = self.saisie
         if self.resultat and self.phase == "reveal":
             e["resultat"] = self.resultat
+            e["anecdote"] = self.anecdote
         if self.phase in ("vedette", "scores", "intermede", "pause", "prix", "trophees", "final"):
             e["gains_manche"] = {j["id"]: j["points"] - self.points_debut_manche.get(j["id"], 0)
                                  for j in self.joueurs.values()}
@@ -3179,7 +3342,7 @@ def nom_grossier(nom):
 
 
 class Salle:
-    def __init__(self, code, proprio, t, deja=None, themes_off=None, vitesse=None, lecture=None):
+    def __init__(self, code, proprio, t, deja=None, themes_off=None, vitesse=None, lecture=None, anecdotes=None):
         self.code, self.proprio = code, proprio
         # Rien sur le disque du serveur. Les questions déjà posées sont gardées par le navigateur de la télé (localStorage
         # « quiz_deja ») : il les envoie en créant la salle et les relit par la route « memoire » pendant la partie.
@@ -3191,6 +3354,8 @@ class Salle:
             self.jeu.regler({"vitesse": vitesse}, sauver=False)
         if lecture is True:
             self.jeu.regler({"lecture": True}, sauver=False)
+        if anecdotes is True:
+            self.jeu.regler({"anecdotes": True}, sauver=False)
         self.cree = self.vu = t
 
 
@@ -3208,7 +3373,7 @@ class Salles:
         for ip in [i for i, h in self.creations.items() if all(t - x >= CREATIONS_IP[1] for x in h)]:
             del self.creations[ip]
 
-    def creer(self, ip, ancien="", deja=None, themes_off=None, vitesse=None, lecture=None):
+    def creer(self, ip, ancien="", deja=None, themes_off=None, vitesse=None, lecture=None, anecdotes=None):
         """Rend (code, jeton, erreur). ancien : le jeton que ce navigateur avait déjà ; sa salle est fermée.
         Le jeton est toujours neuf et tiré par le serveur : un jeton inventé par le client ne sert à rien."""
         t = time.time()
@@ -3227,7 +3392,7 @@ class Salles:
             while not code or code in self.salles:
                 code = "".join(secrets.choice(LETTRES_CODE) for _ in range(LONGUEUR_CODE))
             jeton = secrets.token_urlsafe(24)
-            self.salles[code] = Salle(code, jeton, t, deja, themes_off, vitesse, lecture)
+            self.salles[code] = Salle(code, jeton, t, deja, themes_off, vitesse, lecture, anecdotes)
             self.creations[ip] = recentes + [t]
             return code, jeton, None
 
@@ -3579,7 +3744,8 @@ class Requete(BaseHTTPRequestHandler):
     def _post_en_ligne(self, u, d):
         jeton = self.headers.get(EN_TETE_PROPRIO, "") or str(d.get("proprio", "") or "")
         if u.path == "/api/salle":                  # créer une salle (et fermer celle que ce navigateur avait déjà)
-            code, nouveau, err = SALLES.creer(self._ip(), jeton, d.get("deja"), d.get("themes_off"), d.get("vitesse"), d.get("lecture"))
+            code, nouveau, err = SALLES.creer(self._ip(), jeton, d.get("deja"), d.get("themes_off"), d.get("vitesse"), d.get("lecture"),
+                                              d.get("anecdotes"))
             if err:
                 return self._json({"erreur": err}, 429 if "connexion" in err else 503)
             return self._json({"ok": True, "code": code, "proprio": nouveau})
@@ -3659,8 +3825,9 @@ def main():
     if ESSAI:
         print("  Essai       : droit à la remise des prix (%s)" % ESSAI if ESSAI in ESSAIS_PODIUM else
               "  Essai       : la partie commence par la course surprise" if ESSAI == "paillettes" else
+              "  Essai       : une anecdote dès la première question de chaque manche qui en a (sauf en vitesse rapide)" if ESSAI == "anecdote" else
               "  Essai       : la partie commence par « %s »" % MANCHES[ESSAI]["nom"] if ESSAI in MANCHES else
-              "  ! --essai %s : manche inconnue (%s)" % (ESSAI, ", ".join(list(MANCHES) + list(ESSAIS_PODIUM))))
+              "  ! --essai %s : manche inconnue (%s)" % (ESSAI, ", ".join(list(MANCHES) + list(ESSAIS_PODIUM) + ["anecdote"])))
     base_stats = stats.configurer(stats.chemin_par_defaut(DONNEES, EN_LIGNE))
     if EN_LIGNE:
         PORT = int(os.environ.get("PORT") or PORT)       # Railway fournit PORT

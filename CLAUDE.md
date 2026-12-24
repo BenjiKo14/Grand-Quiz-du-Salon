@@ -267,6 +267,20 @@ Réglage `lecture`, DÉCOCHÉ par défaut (accueil et menu ⚙, retenu en ligne 
 - Présentation des candidats (même jour) : une tête par seconde (`T_TETE`) et une ou deux blagues sur tout le monde, jamais sur une
   personne ; plus de 8 joueurs : aucune présentation. Test : `outils/test_questions_lues.py`.
 
+## Les anecdotes de Clari-Minette (25 décembre 2026)
+Demande du propriétaire : « quelques questions qui ont une anecdote intéressante et en donner une de temps en temps », sans répétition.
+Après certaines réponses, un bandeau (et la voix si le réglage `anecdotes`, DÉCOCHÉ par défaut, est coché). Essai : `--essai anecdote`.
+- `questions/anecdotes.json` : reliées par l'ÉNONCÉ EXACT de la question (`q`) ; un énoncé corrigé dans une banque est à corriger là aussi
+  (`outils/test_anecdotes.py` échoue sinon). Banques du QCM (donc aussi carte, roi, lettres, duo, autre) et du Menteur ; jamais au
+  Hold-up, à Paillettes ni à La Pesée. Voix : `web/voix/anecdotes/`, pas dans la version à télécharger (elles y restent écrites).
+- Par manche : rapide 0, normale 1 au plus (2 manches possibles sur 3), lente 1 ou 2 (`ANECDOTES_MAX`, `P_ANECDOTE`). Environ la moitié
+  des manches sont possibles : 2 anecdotes par partie de 6 manches en normale, 4,5 en lente. Bloc « Les anecdotes » de `Jeu` :
+  `_prevoir_anecdotes` (places tirées au sort), `_viser_anecdote` (dans `_varier`, APRÈS le tri des thèmes et des tournures ; hors de
+  leur tour, ces questions sont évitées pour ne pas les gâcher), `_montrer_anecdote`.
+- `etat.anecdote` seulement à la révélation. Elle dure `max(fin_base, fin_anecdote)` : l'anecdote ne s'ajoute pas au supplément de
+  vitesse. Avec voix, un `voix_finie` arrivé trop tôt pour que l'anecdote soit dite est ignoré. Sans voix au Menteur, on compte d'abord
+  le temps de lire les mensonges. Les tests de durée des révélations vident `server.ANECDOTES`.
+
 ## État
 Fait et testé en simulation (parties complètes sans erreur, jamais sur de vrais téléphones ni sur l'i5) :
 - 14 manches (avec Lettre par lettre, En duo et Ou l'autre ?, décrites à part) : QCM Éclair, Vrai ou Faux Express, L'Intrus, Le Menteur, Qui dans le salon ?, QCM à la carte
