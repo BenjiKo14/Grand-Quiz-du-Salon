@@ -230,7 +230,7 @@ function tirageEnCours() { const v = etat.vote; return !!(etat.phase === 'intro'
 function vueIntro() {
   const m = etat.manche;
   if (tirageEnCours()) { vue.innerHTML = '<h1>Égalité !</h1><p>Tirage au sort sur la télé…</p>'; return; }
-  vue.innerHTML = '<p>' + (m.finale ? 'La finale' : 'Manche ' + m.numero + ' sur ' + m.total) + '</p>' + (m.impose ? '<p class="gros" style="color:#ffd23f">Choix de Jean-Mi</p>' : '') + '<h1>' + esc(m.nom) + '</h1><p>' + esc(m.regle) + '</p>' +
+  vue.innerHTML = '<p>' + (m.surprise ? '<b class="gros" style="color:#ffd23f">⚡ Surprise !</b>' : m.finale ? 'La finale' : 'Manche ' + m.numero + ' sur ' + m.total) + '</p>' + (m.impose ? '<p class="gros" style="color:#ffd23f">Choix de Jean-Mi</p>' : '') + '<h1>' + esc(m.nom) + '</h1><p>' + esc(m.regle) + '</p>' +
     (m.mult > 1 ? '<div class="carte gros">Points ×' + nb(m.mult) + '</div>' : '') + bandeauCamp() + bandeauDuo() + '<p class="gros" style="font-size:22px">Écoutez Jean-Mi, il explique tout</p>';
 }
 // Tous contre le roi : chacun sait dans quel camp il joue.
@@ -274,7 +274,7 @@ function vueAnnonce() {
   const a = etat.annonce || {}, m = etat.manche || {};
   if (a.genre === 'ecrire') vue.innerHTML = '<h1>Préparez-vous à mentir !</h1><p class="gros" style="font-size:22px">Vous allez écrire une fausse réponse</p>';
   else if (a.genre === 'voter') vue.innerHTML = '<h1>Maintenant, trouvez la vérité !</h1><p class="gros" style="font-size:22px">Les réponses arrivent</p>';
-  else if (m.type === 'paillettes') vue.innerHTML = '<h1>Traversée ' + m.i_q + ' sur ' + m.n_q + '</h1><p class="gros" style="font-size:22px">Préparez votre pouce : il faudra rester appuyé pour avancer</p>';
+  else if (m.type === 'paillettes') vue.innerHTML = '<h1>À vos marques !</h1><p class="gros" style="font-size:22px">Préparez votre pouce : il faudra rester appuyé pour avancer</p>';
   else vue.innerHTML = '<h1>Question ' + m.i_q + ' sur ' + m.n_q + '</h1><p class="gros" style="font-size:22px">La question arrive…</p>' + bandeauCamp() + bandeauDuo();
 }
 function vueVedette(moi) {

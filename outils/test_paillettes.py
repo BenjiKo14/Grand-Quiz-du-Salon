@@ -56,13 +56,13 @@ def main():
     with redirect_stdout(io.StringIO()):
         banques = server.charger_banques()
     m = server.MANCHES["paillettes"]
-    assert "paillettes" in server.VOTABLES and "paillettes" in banques
+    assert "paillettes" not in server.VOTABLES and "paillettes" in banques      # une surprise, jamais une manche
 
-    # 1. Jamais plus de n_max traversées, même en partie longue ; moins si le réglage est plus bas.
+    # 1. Une seule traversée, quel que soit le réglage.
     jeu, jt = nouveau(banques, questions=12)
-    assert jeu.n_questions() == m["n_max"] == 3
+    assert jeu.n_questions() == m["n_max"] == 1
     jeu.config["questions"] = 2
-    assert jeu.n_questions() == 2 and jeu._secondes_manche("paillettes") > 0
+    assert jeu.n_questions() == 1 and jeu._secondes_manche("paillettes") > 0
     jeu.config["themes_off"] = list(server.NOMS_FAMILLES)
     assert "paillettes" in jeu.banques               # pas de question : aucun thème décoché ne la retire
     print("1. nombre de traversées, thèmes : ok")
@@ -166,7 +166,7 @@ def main():
     assert "paillettes" not in mots
     for x in mots | {"paillettes"}:
         assert "'paillettes.mot.%s':" % x in rep, x
-    for cle in ("intro.paillettes", "regle.paillettes", "paillettes.place", "paillettes.pris", "paillettes.personne", "paillettes.arrive",
+    for cle in ("paillettes.surprise", "intro.paillettes", "regle.paillettes", "paillettes.place", "paillettes.pris", "paillettes.personne", "paillettes.arrive",
                 "reveal.paillettesPersonne", "reveal.paillettesTous", "reveal.paillettesCertains"):
         assert "'%s':" % cle in rep, cle
     jeu, jt = nouveau(banques)
@@ -195,6 +195,50 @@ def main():
     moy = {k: sum(v) / len(v) for k, v in bilan.items()}
     assert moy["fort"] > moy["moyen"] > moy["nul"] > 0, moy
     print("8. robots (points moyens par manche : %s) : ok" % ", ".join("%s %d" % x for x in moy.items()))
+    # 9. La surprise : tirée au lancement, pas à toutes les parties, une fois au plus, entre deux manches, jamais avec le Hold-up.
+    tires = []
+    for _ in range(600):
+        jeu = server.Jeu(banques, memoire=False)
+        jeu.config = {"manches": 5, "questions": 2, "explications": True}
+        for i in range(4):
+            jeu.rejoindre("H%d" % i, "")
+        jeu.lancer()
+        assert jeu.surprise_apres is None or (0 <= jeu.surprise_apres < 4 and jeu.surprise_apres != jeu.holdup_apres)
+        tires.append(jeu.surprise_apres)
+    part = sum(x is not None for x in tires) / len(tires)
+    assert abs(part - server.P_SURPRISE) < 0.1 and {0, 1, 2, 3} <= set(tires), part
+    jeu.config["manches"] = 1
+    jeu.retour_lobby()
+    assert all(jeu._tirer_surprise() is None for _ in range(50))      # une seule manche : rien entre deux
+    for type_ in ("qcm", "roi", "duo", "carte", "tiroir"):             # la manche d'avant est rendue telle quelle
+        jeu = server.Jeu(banques, memoire=False)
+        jeu.config = {"manches": 6, "questions": 1, "explications": True}
+        jt = [jeu.rejoindre("H%d" % i, "")[0] for i in range(4)]
+        jeu.lancer()
+        jeu.i_manche, jeu.holdup_apres, jeu.surprise_apres = 3, None, 3
+        jeu._intro(type_)
+        aller(jeu, lambda: jeu.phase == "scores", maxi=900)
+        jouees, avant, points = list(jeu.jouees), (jeu.type, jeu.i_q, jeu.rois, jeu.duos, jeu.theme), {i: j["points"] for i, j in jeu.joueurs.items()}
+        aller(jeu, lambda: jeu.phase == "intro")
+        e = jeu.etat(jt[0], "x")["manche"]
+        assert e["type"] == "paillettes" and e["surprise"] and e["numero"] == 4 and e["n_q"] == 1 and not e["impose"]
+        aller(jeu, lambda: jeu.phase == "question")
+        for x in jeu.course["joueurs"].values():
+            x.update(p=0.5)
+        vues = []
+        while jeu.phase != "pause":
+            vues.append(jeu.phase)
+            horloge[0] += 0.05
+            jeu.avancer()
+        assert set(vues) == {"question", "reveal"}, set(vues)         # ni meilleur score, ni classement : droit à la pause
+        assert (jeu.type, jeu.i_q, jeu.rois, jeu.duos, jeu.theme) == avant and jeu.jouees == jouees and jeu.surprise is None
+        assert all(j["points"] > points[i] for i, j in jeu.joueurs.items())
+        assert not jeu.etat(jt[0], "x")["manche"]["surprise"] and jeu.surprise_apres is None
+        for x in jt:
+            jeu.repondre(x, "pret")
+        aller(jeu, lambda: jeu.phase in ("vote", "intro"))
+        assert jeu.i_manche == 4
+    print("9. la surprise : dans %d %% des parties, une fois, puis la partie reprend : ok" % round(100 * part))
     print("Un, deux, trois… Paillettes ! : tout est bon.")
 
 

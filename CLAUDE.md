@@ -227,15 +227,19 @@ seulement, pas en ligne.** À essayer : `python server.py --essai autre`.
 
 ## Un, deux, trois… Paillettes ! (clé "paillettes", 23 décembre 2026)
 Demande du propriétaire, idée 9 d'une liste de 26 donnée en conversation. **Sur `dev` seulement : il l'essaie en local avant toute
-mise en ligne.** Pour l'essayer tout de suite : `python server.py --essai paillettes` (`ESSAI`, marche pour toute clé de MANCHES :
-la partie commence par cette manche ; absent, rien ne change).
-- Saisie `{"type": "course"}`, valeurs « appui » / « lache » (`_repondre_course`) : la seule où l'on répond plusieurs fois. Trois
-  traversées au plus (`n_max`), 48 s. `questions/paillettes.json` ne contient que des noms de traversées.
+mise en ligne.**
+- **Une SURPRISE, plus une manche** (24 décembre, après son essai : « ça doit presque être un happening ») : une seule traversée, une fois
+  par partie au plus et pas à toutes (`P_SURPRISE` = 0,4), entre deux manches, jamais là où tombe le Hold-up (`_tirer_surprise`,
+  `surprise_apres`). `_surprise_debut` range la manche finie dans `self.surprise`, emprunte ses phases (intro → annonce → question → reveal), et
+  `_surprise_fin` la rend, puis pause : ni vote, ni meilleur score, ni classement. État : `manche.surprise`. Réplique `paillettes.surprise`.
+- Pour l'essayer : `python server.py --essai paillettes` : droit à la course (sans générique), puis la partie continue.
+- Saisie `{"type": "course"}`, valeurs « appui » / « lache » (`_repondre_course`) : la seule où l'on répond plusieurs fois. Une
+  traversée, 48 s. `questions/paillettes.json` ne contient que des noms de traversées.
 - Serveur : `self.course` = `compte` (n, genre, mots datés, t_tourne, t_verdict, t_fin) + `joueurs` {p, depuis, pris, rang…}. On
   n'envoie que des évènements : `[p, depuis, pris, rang]`, et télé et téléphone prolongent (`placeCourse`). Les mots partent un par un,
   à leur heure ; **ni le genre du compte ni l'heure du demi-tour ne sont jamais dans l'état** (test 6 de test_paillettes.py).
 - Équité : l'heure d'un geste est celle du téléphone (`ecoule`, bornée comme ailleurs), le verdict tombe `T_RESEAU_COURSE` après
-  la tolérance `MARGE_COURSE` (0,55 / 0,45 / 0,35 s selon la traversée). Pris une seule fois par regard. Pause = tout le monde s'arrête.
+  la tolérance `MARGE_COURSE` (0,55 s ; les deux autres valeurs servaient aux 2e et 3e traversées). Pris une seule fois par regard. Pause = tout le monde s'arrête.
 - `COMPTES` : les façons de compter ; « paillettes » est ajouté à la fin, toujours. Un nouveau mot = sa réplique `paillettes.mot.X`.
 - 3D : `P.course(liste)`, `P.coureur`, `P.reculer`, `P.auDessus` (plateau.js), rangés par `P.course(null)`. Sans 3D : des couloirs.
 - Téléphone : `#course` est un bouton tenu ; `afficher()` ignore `moi.reponse` pour ce type, sinon l'écran serait refait sous le doigt.
@@ -263,7 +267,7 @@ Réglage `lecture`, DÉCOCHÉ par défaut (accueil et menu ⚙, retenu en ligne 
 
 ## État
 Fait et testé en simulation (parties complètes sans erreur, jamais sur de vrais téléphones ni sur l'i5) :
-- 15 manches (avec Lettre par lettre, En duo, Ou l'autre ? et Un, deux, trois… Paillettes !, décrites à part) : QCM Éclair, Vrai ou Faux Express, L'Intrus, Le Menteur, Qui dans le salon ?, QCM à la carte
+- 14 manches (avec Lettre par lettre, En duo et Ou l'autre ?, décrites à part) : QCM Éclair, Vrai ou Faux Express, L'Intrus, Le Menteur, Qui dans le salon ?, QCM à la carte
   (le dernier choisit le thème), Tous contre le roi, Plus ou moins, Chronologie express, Le Tiroir à indices (voir ci-dessous
   pour ces quatre), La Pesée (finale, points doublés). Vote des joueurs entre les manches ;
   en cas d'égalité, tirage au sort animé sur la télé (`vote.egalite`, `T_TIRAGE` dans server.py, `majTirage` dans ecran.html).

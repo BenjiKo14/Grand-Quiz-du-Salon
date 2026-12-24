@@ -28,6 +28,7 @@ import server  # noqa: E402
 
 horloge = [1000.0]
 server.time.time = lambda: horloge[0]
+SURPRISES = []        # la course surprise : (joueurs, manches) de chaque partie où elle est tombée
 HOLDUPS = []          # Le Hold-up : (joueurs, manches, réussi ou non) pour chaque braquage simulé
 POINTS_ROBOTS = {}    # niveau -> points de fin de partie de chaque robot simulé
 REPONSES_ROBOTS = {}  # (niveau, type de manche) -> nombre de réponses (sert au Tiroir, où un robot peut se taire)
@@ -94,7 +95,13 @@ def partie(n_joueurs, manches, questions, banques, robots=()):
         if cle != prec:
             if jeu.phase in ("question", "ecrire"):
                 assert prec[0] == "annonce", "question non annoncée : %s après %s" % (cle, prec)
-            if jeu.phase == "intro":
+            if jeu.phase == "intro" and jeu.surprise:  # la course surprise : une fois au plus, jamais là où tombe le Hold-up
+                assert jeu.type == "paillettes" and prec[0] == "scores" and "surprise" not in phases and not jeu.finale(), (prec, phases)
+                assert jeu.i_manche != jeu.holdup_apres
+                phases.append("surprise")
+                SURPRISES.append((n_joueurs, manches))
+            elif jeu.phase == "intro":
+                assert jeu.type != "paillettes"
                 types.append(jeu.type)
                 mults.append(jeu.mult())
                 assert n_joueurs >= server.MANCHES[jeu.type].get("min_joueurs", 2), "%s à %d joueurs" % (jeu.type, n_joueurs)
@@ -293,6 +300,7 @@ def main():
                   % (nj, nom, min(d), max(d), sum(d) / n, sum(x[2] for x in r) / n, sum(x[3] for x in r) / n, " ".join(vues)))
     print("Le Hold-up : %d braquage(s) dont %d réussi(s) ; jamais à 2 joueurs ni sous 4 manches : %s"
           % (len(HOLDUPS), sum(1 for x in HOLDUPS if x[2]), all(x[0] >= 3 and x[1] >= 4 for x in HOLDUPS)))
+    print("La course surprise : dans %d partie(s)" % len(SURPRISES))
     # Grand groupe : 8, 12 et 20 joueurs (4 robots + faux joueurs), parties Normales et Longues.
     for humains in (4, 8, 16):
         for manches, questions, nom in ((6, 5, "Normale"), (8, 6, "Longue")):

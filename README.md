@@ -87,8 +87,9 @@ python server.py          # sous Windows : double-clic sur lancer.bat
 2. **La première manche** est toujours le QCM Éclair.
 3. **Les manches suivantes** sont votées par les joueurs parmi trois manches tirées au sort, ou parfois imposées par Jean-Mi. À partir de trois joueurs, la voix de la dernière place compte double.
 4. **Le Hold-up**, une fois par partie au plus (à partir de trois joueurs et de quatre manches) : après un classement, la dernière place désigne une cible et l'affronte sur une question. Si elle répond juste et plus vite, elle lui prend 20 % de ses points. À partir de 6 joueurs, un tiers des joueurs braquent (les dernières places), chacun sa cible et sa question, tous en même temps.
-5. **La finale** est La Pesée.
-6. **La remise des prix** sur le podium, puis les prix spéciaux du jury.
+5. **Une surprise, parfois** : entre deux manches, sans prévenir, Jean-Mi lance « Un, deux, trois… Paillettes ! ». Aucune question : le doigt appuyé sur le téléphone, on avance pendant qu'il compte ; à « Paillettes ! », il se retourne, et qui avance encore recule de trois pas. Et il triche en comptant. Une seule course : 300, 250 puis 220 points aux premiers arrivés, 200 aux suivants, et selon la distance pour les autres.
+6. **La finale** est La Pesée.
+7. **La remise des prix** sur le podium, puis les prix spéciaux du jury.
 
 Les points valent de plus en plus cher au fil des manches, jusqu'au double en finale. Entre deux manches,
 la partie attend que tout le monde ait touché « Continuer » sur son téléphone.
@@ -114,7 +115,6 @@ il se change aussi pendant la partie, dans le menu ⚙.
 | **Chronologie express** | Quatre éléments à remettre dans l'ordre sur son téléphone. Tout juste, c'est le gros lot ; sinon, quelques points par élément bien placé. |
 | **Le Tiroir à indices** | Une réponse à deviner, quatre indices qui sortent un par un, du plus obscur au plus évident. Une seule tentative chacun, tapée au clavier : plus on répond tôt, plus ça rapporte (de 250 à 100 points). |
 | **Ou l'autre ?** | Une seule réponse est visible, l'autre est cachée : « Une fourmi… ou l'autre ? » Quand tout le monde a voté, la carte cachée se retourne, puis la bonne réponse s'allume. Le côté caché change à chaque fois. |
-| **Un, deux, trois… Paillettes !** | Aucune question : le doigt appuyé sur le téléphone, on avance pendant que Jean-Mi compte. À « Paillettes ! », il se retourne : qui avance encore recule de trois pas. Et il triche en comptant. Trois traversées ; 300, 250 puis 220 points aux premiers arrivés, 200 aux suivants, et selon la distance pour les autres. |
 | **En duo** | La première place fait équipe avec la dernière, la deuxième avec l'avant-dernière… Chacun répond seul sur son téléphone : même bonne réponse, les deux marquent (au rythme du plus lent) ; même erreur, un petit lot de consolation ; sinon, rien. Avec un nombre pair de joueurs, quatre au moins. |
 | **La Pesée** | Estimer un nombre. Le plus proche gagne gros, les plus loin perdent des points, les autres marquent selon leur précision. |
 

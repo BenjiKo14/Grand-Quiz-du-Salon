@@ -179,6 +179,8 @@ const REPLIQUES = {
   'paillettes.mot.patisserie': ['Pâtisserie !'],
   'paillettes.mot.paillettes': ['PAILLETTES !'],
   'autre.montre': ['Et l\'autre, c\'était…', 'L\'autre, la voilà…', 'Voyons ce que cachait l\'autre…', 'Et derrière l\'autre, il y avait…'],
+  // La course surprise, entre deux manches : dit juste avant « intro.paillettes ».
+  'paillettes.surprise': ['Stop ! On arrête tout ! Surprise !', 'Attendez, attendez… C\'est quoi, cette alarme ? Oh non. Oh si !', 'Personne ne bouge ! Enfin… si, justement.'],
   'paillettes.place': ['En place ! Le pouce sur le bouton. Je me retourne, et surtout… je ne triche pas.', 'Tout le monde sur la ligne ! Je ferme les yeux. Enfin, un.',
     'À vos marques ! Le premier qui me touche gagne. Doucement avec la veste, c\'est une location.'],
   'paillettes.pris': ['Vu ! Trois pas en arrière !', 'Ah ! Ça bougeait, là ! On recule !', 'Je vous ai vus ! En arrière !', 'Pris la main dans le sac ! On recule !', 'Et on croit que je ne vois rien ? En arrière !'],

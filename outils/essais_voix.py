@@ -249,6 +249,7 @@ STYLES_JEU = [
     ('paillettes.mot.atchoum', 'A sudden, loud, comical sneeze'),
     ('paillettes.mot.euh', 'Suddenly lost, hesitating, mumbling to himself, comic, quick'),
     ('paillettes.mot', 'Counting out loud in a children\'s playground game, one very short crisp word, loud and clear, steady pitch, no trailing'),
+    ('paillettes.surprise', 'Bursting in, interrupting everything, wildly excited, a mischievous surprise announcement, fast and loud'),
     ('paillettes.pris', 'Whipping around and catching a cheater red-handed, triumphant, barking the punishment, short'),
     ('paillettes.personne', 'Suspicious, scanning the crowd slowly, muttering, a little disappointed to catch nobody'),
     ('paillettes.arrive', 'Startled, a comical yelp as somebody touches his jacket, mock outrage'),

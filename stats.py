@@ -57,7 +57,7 @@ MIGRATIONS = [
     );
     CREATE TABLE manches (
         id TEXT PRIMARY KEY, partie TEXT, numero INTEGER, type TEXT,
-        choix TEXT,                    -- fixe (1re manche, finale) | vote | impose | seule (une seule possible)
+        choix TEXT,                    -- fixe (1re manche, finale) | vote | impose | seule (une seule possible) | surprise (la course)
         theme TEXT, mult REAL, debut REAL, fin REAL, duree REAL,
         questions_prevues INTEGER, questions_jouees INTEGER,
         points_humains REAL, points_robots REAL,   -- points moyens gagnés dans la manche
@@ -313,7 +313,7 @@ def manche_debut(jeu, impose=False):
     t = time.time()
     case = jeu.plan[jeu.i_manche] if 0 <= jeu.i_manche < len(jeu.plan) else None
     vote = jeu.vote if jeu.vote and jeu.vote.get("choisi") == jeu.type else None
-    choix = "impose" if impose else "vote" if vote else "fixe" if case not in ("vote", "impose") else "seule"
+    choix = "surprise" if jeu.surprise else "impose" if impose else "vote" if vote else "fixe" if case not in ("vote", "impose") else "seule"
     h, r = _compte(jeu)
     p["jouees"].append(jeu.type)
     p["manche"] = {"id": _id(), "debut": t, "numero": jeu.i_manche + 1}

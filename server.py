@@ -96,8 +96,9 @@ MANCHES = {
                 regle="La première place fait équipe avec la dernière, la deuxième avec l'avant-dernière… "
                       "Même bonne réponse que votre duo, sans vous concerter : des points pour les deux. Même erreur : un petit lot."),
     # Un, deux, trois… Paillettes ! : pas de question, une course (voir le bloc « Paillettes » de la classe Jeu). Les « questions »
-    # de questions/paillettes.json sont les noms des traversées. n_max : jamais plus de 3 traversées, quel que soit le réglage.
-    "paillettes": dict(nom="Un, deux, trois… Paillettes !", n=3, n_max=3, t=48, t_reveal=10, t_regle=15,
+    # de questions/paillettes.json sont les noms des traversées. PAS une manche que l'on vote : une surprise entre deux manches, une
+    # seule traversée, pas à toutes les parties (P_SURPRISE, _tirer_surprise ; demande du propriétaire).
+    "paillettes": dict(nom="Un, deux, trois… Paillettes !", n=1, n_max=1, t=48, t_reveal=10, t_regle=15,
                        regle="Gardez le doigt appuyé pour avancer pendant que Jean-Mi compte, le dos tourné. "
                              "À « Paillettes ! », il se retourne : ceux qui bougent encore reculent de trois pas."),
     # Ou l'autre ? : une seule proposition visible, l'autre reste cachée jusqu'à ce que tout le monde ait voté. Banque du QCM : la
@@ -118,10 +119,10 @@ VOTABLES.append("lettres")         # Lettre par lettre
 VOTABLES.append("tiroir")          # Le Tiroir à indices : dès 2 joueurs, jamais en finale
 VOTABLES.append("duo")             # En duo : nombre PAIR de joueurs, 4 au moins
 VOTABLES.append("autre")           # Ou l'autre ? : dès 2 joueurs
-VOTABLES.append("paillettes")      # Un, deux, trois… Paillettes ! : la course, dès 2 joueurs
 MULT_FINALE = 2          # la dernière manche compte double ; les autres montent régulièrement de ×1 à ×2
 P_IMPOSE = 0.35          # chance qu'une manche du milieu soit imposée par le présentateur plutôt que votée
 RECENTS = 4              # une famille de thèmes ne revient pas avant 4 questions, même d'une manche à l'autre (Jeu._varier)
+P_SURPRISE = 0.4         # chance qu'une partie ait sa course surprise (Un, deux, trois… Paillettes !), une fois au plus
 P_INTERMEDE = 0.6        # chance d'un intermède (blague, licorne…) après un classement
 
 T_VOTE = 25
@@ -917,6 +918,8 @@ class Jeu:
         self.holdup = None             # Le Hold-up en cours (braqueur, cible, question, réponses, verdict)
         self.holdup_apres = None       # Le Hold-up : indice de la manche après laquelle il tombe (tiré au lancement), ou None
         self.holdup_fait = False
+        self.surprise = None           # la course surprise en cours (voir _surprise_debut)
+        self.surprise_apres = None     # la manche après laquelle elle tombera, tirée au lancement
         self.course = None             # Paillettes : la traversée en cours (voir _course_debut)
         self.heure_robot = None        # Paillettes : heure prévue de l'action du robot en train de jouer
         self.actions_robots = []       # robots : [heure prévue, id, action] à exécuter pendant la phase en cours
@@ -939,9 +942,9 @@ class Jeu:
 
     # ── réglages de la partie ──
     def _plan(self, tirage=False):
-        """ESSAI : « python server.py --essai paillettes » commence la partie par cette manche, pour l'essayer tout de suite."""
+        """ESSAI : « python server.py --essai autre » commence la partie par cette manche, pour l'essayer tout de suite."""
         plan = self._plan_normal(tirage)
-        return [ESSAI] + plan[1:] if ESSAI in MANCHES else plan
+        return [ESSAI] + plan[1:] if ESSAI in MANCHES and ESSAI != "paillettes" else plan     # la surprise : voir lancer
 
     def _plan_normal(self, tirage):
         if self.config["manches"] <= 1:
@@ -969,7 +972,8 @@ class Jeu:
 
     def _t_intro(self, type_, impose=False):
         """Présentation d'une manche : son annonce puis sa règle, dites en entier par le présentateur."""
-        return ((duree_voix("impose", 5) + 0.6 if impose else 0) + duree_voix("intro." + type_, 5)
+        return ((duree_voix("impose", 5) + 0.6 if impose else 0) + (duree_voix("paillettes.surprise", 4) + 0.6 if type_ == "paillettes" else 0)
+                + duree_voix("intro." + type_, 5)
                 + (duree_voix("regle." + type_, MANCHES[type_].get("t_regle", 9)) if self.config.get("explications", True) else 0) + 3)
 
     def _t_annonce(self, cle):
@@ -1214,6 +1218,8 @@ class Jeu:
         fixe += nv * (T_VOTE + T_RESULTAT_VOTE)         # le vote, puis son résultat avant la présentation
         fixe += (nv + 1) * (P_INTERMEDE * 12 + 8)       # les intermèdes, en moyenne, et la pause « Continuer »
         fixe += T_HOLDUP_ESTIME + self._t_lire() + self._lecture_moyenne("qcm") if self.config["manches"] >= 4 and nj >= 3 else 0   # Le Hold-up
+        if self.config["manches"] >= 2 and "paillettes" in self.banques:       # la course surprise, en moyenne
+            fixe += P_SURPRISE * (self._secondes_manche("paillettes") - self._t_vedette() - T_SCORES)
         court = sum(votables[i % len(votables)] for i in range(nv))
         long_ = sum(votables[-1 - i % len(votables)] for i in range(nv)) + nv * T_TIRAGE   # au pire, égalité à chaque vote
         return int(round((fixe + court) / 60.0)), int(round((fixe + long_) / 60.0))
@@ -1382,6 +1388,7 @@ class Jeu:
         self._remise_a_zero()
         self.plan = self._plan(tirage=True)
         self.holdup_apres = self._tirer_holdup()
+        self.surprise_apres = self._tirer_surprise()
         # Une seule fois par partie (au hasard parmi les votes), la voix de la dernière place compte double
         votes = [i for i, c in enumerate(self.plan) if c == "vote"]
         self.vote_double = random.choice(votes) if votes else None
@@ -1398,6 +1405,10 @@ class Jeu:
         self._phase("ouverture", self.ouverture["fin"] + self.ouverture.get("regie", {}).get("fin", 0) + 9.9)   # 9,9 : le programme et le lancement (voir duree_ouverture)
         if ESSAI in ESSAIS_PODIUM:
             return self._essai_podium(ESSAIS_PODIUM[ESSAI])
+        if ESSAI == "paillettes":                      # droit à la course surprise, puis la partie continue ; jamais compté
+            self.i_manche, self.type, self.surprise_apres = 0, self.plan[0], None
+            self.jouees.append(self.type)
+            return self._surprise_debut()
         stats.partie_debut(self, EN_LIGNE, _ACC)
         return None
 
@@ -1477,6 +1488,8 @@ class Jeu:
     def _fin_manche(self):
         """La manche est finie : gros plan sur son meilleur score, puis le classement (ou la remise des prix)."""
         stats.manche_fin(self)
+        if self.surprise:
+            return self._surprise_fin()
         gains = {j["id"]: j["points"] - self.points_debut_manche.get(j["id"], 0) for j in self.joueurs.values()}
         for j in self.joueurs.values():
             j["stats"]["manche"] = max(j["stats"]["manche"], gains[j["id"]])
@@ -1572,6 +1585,9 @@ class Jeu:
         """De temps en temps, une petite animation avant la manche suivante : jamais deux fois la même dans une partie."""
         if self._holdup_possible():                    # Le Hold-up remplace l'intermède quand il tombe à cet endroit
             return self._holdup_annonce()
+        if self.i_manche == self.surprise_apres and not self.finale():
+            self.surprise_apres = None
+            return self._surprise_debut()
         c = self.classement()
         pts = lambda i: self.joueurs[i]["points"]
         possibles = []
@@ -1594,6 +1610,27 @@ class Jeu:
         if image:
             self.cadeau = {"id": jid, "image": image}
         self._phase("intermede", duree_voix("blague" if genre == "blague" else "intermede." + genre, 9) + 2)
+
+    # La course surprise (Un, deux, trois… Paillettes !) : un happening entre deux manches, pas une manche. Elle emprunte les phases
+    # d'une manche (intro → annonce → question → reveal), puis on passe à la pause, sans meilleur score ni classement.
+    def _tirer_surprise(self):
+        """Au lancement : l'indice de la manche après laquelle elle tombera, ou None (le plus souvent). Jamais là où tombe le Hold-up."""
+        ou = [i for i in range(len(self.plan) - 1) if i != self.holdup_apres]
+        return random.choice(ou) if ou and self._jouable("paillettes") and random.random() < P_SURPRISE else None
+
+    def _surprise_debut(self):
+        garde = ("type", "i_q", "q", "saisie", "resultat", "theme", "themes", "themes_vus", "duel", "rois", "vus_manche", "duos", "impose", "vote")
+        self.intermede = None
+        self.surprise = {k: getattr(self, k) for k in garde}     # la manche qui vient de finir, rendue telle quelle après la course
+        self.vote = None
+        self._intro("paillettes")
+        self.jouees.pop()
+
+    def _surprise_fin(self):
+        for k, v in self.surprise.items():
+            setattr(self, k, v)
+        self.surprise = self.course = None
+        self._pause()
 
     def _pause(self):
         """Entre deux manches, rien n'avance tout seul : ce sont les joueurs qui touchent « Continuer » sur leur téléphone."""
@@ -2548,7 +2585,7 @@ class Jeu:
             m = MANCHES[self.type]
             e["manche"] = {"numero": self.i_manche + 1, "total": len(self.plan), "type": self.type, "nom": m["nom"],
                            "regle": m["regle"], "mult": self.mult(), "i_q": self.i_q + 1, "n_q": self.n_questions(),
-                           "finale": self.finale(), "theme": self.theme, "impose": self.impose,
+                           "finale": self.finale(), "theme": self.theme, "impose": self.impose, "surprise": bool(self.surprise),
                            "explications": self.config.get("explications", True), "rois": list(self.rois)}
             e["manche"]["regle"] = self._regle(self.type)
         if self.phase == "vote" or (self.phase == "intro" and self.vote and self.vote.get("choisi") == self.type):
@@ -3621,6 +3658,7 @@ def main():
     BANQUES = charger_banques()
     if ESSAI:
         print("  Essai       : droit à la remise des prix (%s)" % ESSAI if ESSAI in ESSAIS_PODIUM else
+              "  Essai       : la partie commence par la course surprise" if ESSAI == "paillettes" else
               "  Essai       : la partie commence par « %s »" % MANCHES[ESSAI]["nom"] if ESSAI in MANCHES else
               "  ! --essai %s : manche inconnue (%s)" % (ESSAI, ", ".join(list(MANCHES) + list(ESSAIS_PODIUM))))
     base_stats = stats.configurer(stats.chemin_par_defaut(DONNEES, EN_LIGNE))

@@ -597,7 +597,7 @@ function usageOuverture() {
 const cleEcran = () => cle;
 const CLARI = 'Clari-Minette, en régie';
 // 4 = tout de suite, en coupant la parole ; 3 = à dire absolument, 1 = pour meubler (jamais si une autre réplique est en cours), 2 = le reste.
-const PRIORITES = [[/^autre\.montre/, 4], [/^paillettes\.(pris|arrive)/, 4], [/^(cadeau|coupe)\./, 4], [/^(ouverture|regie|adieu|reveal|menteur|qui|pesee|scores|final|intro|regle|annonce|vedette|impose|blague|intermede|prix|trophee|pause|vote\.debut|vote\.double|vote\.clos|vote\.egalite|theme\.choisi|panne)/, 3], [/^(commentaire|question\.(?!presse|complet))/, 1]];
+const PRIORITES = [[/^autre\.montre/, 4], [/^paillettes\.(pris|arrive)/, 4], [/^(cadeau|coupe)\./, 4], [/^(paillettes\.surprise|ouverture|regie|adieu|reveal|menteur|qui|pesee|scores|final|intro|regle|annonce|vedette|impose|blague|intermede|prix|trophee|pause|vote\.debut|vote\.double|vote\.clos|vote\.egalite|theme\.choisi|panne)/, 3], [/^(commentaire|question\.(?!presse|complet))/, 1]];
 // La variante est choisie parmi les moins entendues. Le tirage est fait D'AVANCE (`prochaines`) : c'est la variante qui sera dite
 // que l'on précharge (préchargement ciblé, voir prechargerVoix plus bas).
 let prochaines = {};
@@ -831,7 +831,7 @@ function prechargerVoix() {
     VOIX_FIN_MANCHE.forEach(c => f.push(c)); if (fin) prix(); else holdup();
   } else {   // vedette, scores, pause, intermède, Hold-up
     VOIX_FIN_MANCHE.forEach(c => f.push(c)); holdup();
-    if (fin) prix();
+    if (fin) prix(); else f.push('paillettes.surprise', 'intro.paillettes');   // la course surprise peut tomber après toute manche
     if (avantFinale) manche('pesee');   // la finale est toujours La Pesée
     else if (!fin) Object.keys(REPLIQUES).filter(c => /^intro\.[a-z]+$/.test(c)).forEach(c => f.push(c));   // manche imposée : connue seulement à son intro
   }
@@ -1138,7 +1138,8 @@ function majMode() {
     // le multiplicateur de la manche est dessiné sur l'écran géant (pas en HTML : la caméra bouge, il flotterait au milieu de l'image) ;
     // manche imposée : tant que Jean-Mi dit « pas de vote », l'écran l'affiche, puis passe à la manche
     const x = seq.filter(e => e[2] <= tPresentation()).pop(), badge = m.mult > 1 ? 'POINTS ×' + nb(m.mult) + ' !' : '';
-    if (m.impose && x && x[0] === 'impose') une('impose' + m.numero, () => P.ecran('PAS DE VOTE !', ['Jean-Mi choisit la manche !'], { badge }));
+    if (m.surprise && x && x[0] === 'paillettes.surprise') une('surprise', () => { P.ecran('SURPRISE !', [], { size: 60, geant: true, top: '#e0102a', bottom: '#4a0012' }); P.confettis(2, 3.2, 2.4); });
+    else if (m.impose && x && x[0] === 'impose') une('impose' + m.numero, () => P.ecran('PAS DE VOTE !', ['Jean-Mi choisit la manche !'], { badge }));
     else if (m.type === 'duo' && etat.duo) une('ecran' + m.numero, () => P.ecran(m.nom.toUpperCase(), lignesDuosEcran(), etat.duo.duos.length <= 3 ? { size: 60, step: 80, badge } : { size: 46, step: 62, badge }));   // les paires
     else une('ecran' + m.numero, () => P.ecran(m.nom.toUpperCase(), couper(m.regle, 38), { size: 46, step: 62, badge }));
     // Jean-Mi annonce la manche face caméra, puis on regarde l'écran du plateau pendant qu'il lit la règle.
@@ -1199,8 +1200,9 @@ function majBandeau() {
   else if (etat.phase === 'pause') bandeau.innerHTML = 'Le Grand Quiz du Salon · <b>pause</b>';
   else if (etat.phase === 'intermede') bandeau.innerHTML = 'Le Grand Quiz du Salon · <b>entracte</b>';
   else if (etat.phase === 'vote' || (etat.phase === 'intro' && votePasFini())) bandeau.innerHTML = 'Manche ' + etat.vote.numero + ' / ' + etat.manches_prevues + ' · <b>le vote</b>';
+  else if (m && m.surprise) bandeau.innerHTML = 'Le Grand Quiz du Salon · <b>⚡ surprise !</b>' + (m.mult > 1 ? ' · <b>points ×' + nb(m.mult) + '</b>' : '');
   else if (m) bandeau.innerHTML = 'Manche ' + m.numero + ' / ' + m.total + ' · <b>' + esc(m.nom) + (m.theme ? ' — ' + esc(m.theme) : '') + '</b>' +
-    (['question', 'ecrire', 'reveal'].includes(etat.phase) ? (m.type === 'paillettes' ? ' · traversée ' : ' · question ') + m.i_q + ' / ' + m.n_q : '') + (m.mult > 1 ? ' · <b>points ×' + nb(m.mult) + '</b>' : '');
+    (['question', 'ecrire', 'reveal'].includes(etat.phase) ? ' · question ' + m.i_q + ' / ' + m.n_q : '') + (m.mult > 1 ? ' · <b>points ×' + nb(m.mult) + '</b>' : '');
 }
 
 // ───────── salle d'attente ─────────
@@ -1316,10 +1318,11 @@ function vueIntro() {
     else { une('clos' + m.numero, () => Son.jouer('bonne', 0.5)); dire('vote.clos', m.numero); }
     return;
   }
+  if (m.surprise) une('alarme', () => { Son.bruit('demitour', 0.8); Son.jouer('cymbale', 0.7); });
   // en 3D, « pas de vote » et le « Points ×… » sont sur l'écran géant du plateau (majMode) : un titre HTML chevaucherait le décor
   const impose = m.impose && !avec3D ? '<h1 id="impose">Pas de vote : Jean-Mi choisit !</h1>' : '';
   if (avec3D) vue.innerHTML = '';
-  else vue.innerHTML = impose + '<div class="petit" style="font-size:3.4vh">' + (m.finale ? 'La finale' : 'Manche ' + m.numero + ' sur ' + m.total) + '</div><div class="manche-nom">' + esc(m.nom) +
+  else vue.innerHTML = impose + '<div class="petit" style="font-size:3.4vh">' + (m.surprise ? '⚡ Surprise !' : m.finale ? 'La finale' : 'Manche ' + m.numero + ' sur ' + m.total) + '</div><div class="manche-nom">' + esc(m.nom) +
     '</div><div class="q moyen" style="max-width:70vw">' + esc(m.regle) + '</div>' + (m.mult > 1 ? '<div class="double">Points ×' + nb(m.mult) + ' !</div>' : '') +
     (m.type === 'duo' && etat.duo ? duosHTML(' grand') : '');
   direIntro();
@@ -1339,7 +1342,7 @@ function direSuite(cles, g, t) {
 }
 function sequenceIntro() {
   const m = etat.manche, t = m.type + (m.type === 'roi' && (m.rois || []).length > 1 ? 'Tiers' : '');   // plusieurs rois : sous-titres seuls
-  const cles = (m.impose ? ['impose'] : []).concat(['intro.' + t], m.explications === false ? [] : ['regle.' + t]);
+  const cles = (m.surprise ? ['paillettes.surprise'] : m.impose ? ['impose'] : []).concat(['intro.' + t], m.explications === false ? [] : ['regle.' + t]);
   return suite(cles, m.numero + (etat.debut | 0));
 }
 function tPresentation() { const v = etat.vote; return (maintenant() - (v && v.t_intro ? v.t_intro : etat.debut)) * (etat.acc || 1); }
@@ -1364,7 +1367,7 @@ function majIntro() {
 // ───────── annonces : avant chaque question, Jean-Mi prévient de ce qui arrive ─────────
 function vueAnnonce() {
   const a = etat.annonce, m = etat.manche;
-  const titre = m.type === 'paillettes' ? 'Traversée ' + m.i_q + ' <small>/ ' + m.n_q + '</small>' : a.genre === 'ecrire' ? '✍️ À vous de mentir !' : a.genre === 'voter' ? '🔎 Trouvez la vérité !' : 'Question ' + m.i_q + ' <small>/ ' + m.n_q + '</small>';
+  const titre = m.type === 'paillettes' ? 'À vos marques !' : a.genre === 'ecrire' ? '✍️ À vous de mentir !' : a.genre === 'voter' ? '🔎 Trouvez la vérité !' : 'Question ' + m.i_q + ' <small>/ ' + m.n_q + '</small>';
   const sous = a.genre === 'ecrire' ? 'Écrivez une fausse réponse sur votre téléphone' : a.genre === 'voter' ? 'Touchez la réponse que vous croyez vraie' : CONSIGNES[m.type] || '';
   vue.innerHTML = '<div class="petit" style="font-size:3.4vh">' + esc(m.nom) + (m.theme ? ' — ' + esc(m.theme) : '') + '</div><div class="annonce-titre">' + titre + '</div><div class="consigne">' + esc(sous) + '</div>' +
     (m.type === 'duo' && etat.duo ? duosHTML('') : '') +
@@ -1673,12 +1676,12 @@ function majPlateauCourse() {   // appelé par majMode : installe la course sur 
   P.course(ordreCourse().map(j => ({ id: j.id, couleur: j.couleur }))); P.placeHoteCourse(); P.plan('course', false, 3.2);
   const c = etat.phase === 'question' && etat.course;
   P.h.cache = !!(c && !c.tourne); P.h.tourne = c && c.tourne ? 2.75 : -0.25; P.h.parle = false;
-  if (etat.phase === 'annonce') une('coEcran' + etat.manche.i_q, () => { ecranCourse('Un, deux, trois…', 'Traversée ' + etat.manche.i_q + ' sur ' + etat.manche.n_q); etat.joueurs.forEach(j => P.coureur(j.id, 0, false, false)); });
+  if (etat.phase === 'annonce') une('coEcran' + etat.manche.i_q, () => { ecranCourse('Un, deux, trois…', 'À vos marques !'); etat.joueurs.forEach(j => P.coureur(j.id, 0, false, false)); });
 }
 function vueCourse() {
-  const js = ordreCourse(), q = etat.manche;
+  const js = ordreCourse();
   Object.assign(CO, { cle, mots: 0, compte: 0, pris: {}, vus: {}, rangs: {}, regarde: false, tourne: false });
-  vue.innerHTML = '<div id="coRouge"></div><div class="co-tete"><span>Traversée ' + q.i_q + '/' + q.n_q + ' : <b>' + esc(etat.question.texte) + '</b></span><div class="temps"><b id="barre"></b></div></div>' +
+  vue.innerHTML = '<div id="coRouge"></div><div class="co-tete"><span><b>' + esc(etat.question.texte) + '</b></span><div class="temps"><b id="barre"></b></div></div>' +
     (avec3D ? js.map(j => '<div class="co-nom" data-j="' + j.id + '" style="--c:' + j.couleur + ';visibility:hidden">' + nomJ(j) + '<em>−3 pas !</em></div>').join('')
       : '<div class="co-mot" id="coMot"></div><div class="co-pistes" style="height:' + Math.min(56, js.length * 9) + 'vh">' + js.map(j => '<div class="piste"><div class="co-av" data-a="' + j.id + '">' + avatarSVG(j.avatar, j.couleur) + '</div></div>').join('') + '</div>');
   vue.querySelectorAll('.co-nom').forEach(e => { CO.vus[e.dataset.j] = e; }); vue.querySelectorAll('.co-av').forEach(e => { CO.vus['a' + e.dataset.a] = e; });
