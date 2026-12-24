@@ -232,3 +232,8 @@ Le projet est distribué sous **licence MIT** : voir le fichier [LICENSE](LICENS
 Il embarque deux bibliothèques, elles aussi sous licence MIT : [three.js](https://threejs.org/) et
 [qrcode-generator](https://github.com/kazuhikoarase/qrcode-generator). La plupart des drapeaux viennent de
 [flag-icons](https://github.com/lipis/flag-icons), sous licence MIT aussi (`web/images/LICENCE-drapeaux.txt`).
+
+## Crédits
+
+Les questions lues à voix haute utilisent la voix « Ninon » de [Phonon](https://github.com/gradium-ai/xn-ptts), de Gradium, sous licence
+[CC BY-NC 4.0](https://creativecommons.org/licenses/by-nc/4.0/deed.fr) : usage non commercial seulement. Volume et silences retouchés.
