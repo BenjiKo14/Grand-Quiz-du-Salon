@@ -121,6 +121,7 @@ VOTABLES.append("autre")           # Ou l'autre ? : dès 2 joueurs
 VOTABLES.append("paillettes")      # Un, deux, trois… Paillettes ! : la course, dès 2 joueurs
 MULT_FINALE = 2          # la dernière manche compte double ; les autres montent régulièrement de ×1 à ×2
 P_IMPOSE = 0.35          # chance qu'une manche du milieu soit imposée par le présentateur plutôt que votée
+RECENTS = 4              # une famille de thèmes ne revient pas avant 4 questions, même d'une manche à l'autre (Jeu._varier)
 P_INTERMEDE = 0.6        # chance d'un intermède (blague, licorne…) après un classement
 
 T_VOTE = 25
@@ -626,6 +627,7 @@ SANS_THEMES = ("qui", "paillettes")        # « Qui dans le salon ? » parle des
 OBLIGATOIRES = ("qcm", "pesee")   # première manche et finale : jamais retirées (voir Jeu.banques)
 
 
+@functools.lru_cache(maxsize=4096)
 def forme_theme(t):
     """« Géographie », « geographie », « GÉOGRAPHIE  » -> « geographie »."""
     t = unicodedata.normalize("NFD", str(t or "").lower())
@@ -642,11 +644,15 @@ def familles(q):
     viennent de questions/themes.json : {empreinte: [familles]}, écrit par des agents, à compléter pour toute question neuve."""
     if not isinstance(q, dict):
         return [FAMILLE_DEFAUT]
-    plus = q.get("_plus") or []
-    if q.get("_bible"):
+    return list(_familles(q.get("theme"), bool(q.get("_bible")), tuple(q.get("_plus") or ())))
+
+
+@functools.lru_cache(maxsize=4096)
+def _familles(theme, bible, plus):
+    if bible:
         tete = ["Bible"]
-    elif q.get("theme"):
-        tete = [_FAMILLE_DE.get(forme_theme(q["theme"]), FAMILLE_DEFAUT)]
+    elif theme:
+        tete = [_FAMILLE_DE.get(forme_theme(theme), FAMILLE_DEFAUT)]
     else:
         tete = [] if plus else [FAMILLE_DEFAUT]
     return tete + [f for f in plus if f not in tete]
@@ -655,6 +661,25 @@ def familles(q):
 def famille(q):
     """La famille principale (pour ranger, pas pour filtrer : voir familles)."""
     return familles(q)[0]
+
+
+@functools.lru_cache(maxsize=20000)
+def _tournure(texte, entier):
+    mots = re.findall(r"[a-z0-9]+", forme_theme.__wrapped__(texte))
+    if not mots or entier:
+        return " ".join(mots)
+    if mots[0] in ("combien", "comment"):
+        return mots[0]
+    if mots[0] in ("quel", "quelle", "quels", "quelles") and mots[1:2] in (["est"], ["sont"], ["etait"], ["etaient"]):
+        return "quel est"
+    return " ".join(mots[:3 if mots[0] in ("en", "a", "de", "dans", "au", "sur", "du", "par", "avec", "pour", "chez", "selon") else 2])
+
+
+def tournure(q):
+    """Le « style » d'une question, pour ne pas en enchaîner deux pareilles : « En quelle année… », « Combien… », « Comment… »,
+    « Un personnage… » (Tiroir). Énoncés tout faits (Plus ou moins, Chronologie : « Lequel est le plus haut ? ») : l'énoncé entier.
+    "" : pas d'énoncé (L'Intrus)."""
+    return _tournure(q.get("q") or q.get("categorie") or "", "ordre" in q or "b" in q) if isinstance(q, dict) else ""
 
 
 def banques_distinctes(banques):
@@ -688,7 +713,12 @@ def identite(q):
 
 
 def empreinte(q):
-    return hashlib.md5(identite(q).encode("utf-8")).hexdigest()[:10]
+    return _empreinte(identite(q))
+
+
+@functools.lru_cache(maxsize=20000)                    # recalculée pour toute la banque à chaque tirage
+def _empreinte(texte):
+    return hashlib.md5(texte.encode("utf-8")).hexdigest()[:10]
 
 
 def deja_valide(d):
@@ -831,7 +861,9 @@ class Jeu:
         self.trophees = None           # prix spéciaux (un par joueur), montrés après le podium
         self.modes_vus = []            # Lettre par lettre : derniers modes de dévoilement tirés
         self.prets = set()             # joueurs qui ont touché « Continuer » pendant la pause entre deux manches
-        self.themes_vus = set()        # thèmes déjà sortis dans la manche en cours
+        self.themes_vus = set()        # familles de thèmes déjà sorties dans la manche en cours (voir _varier)
+        self.derniers_themes = []      # familles des dernières questions de la partie, d'une manche à l'autre, la plus récente à la fin
+        self.tournures = []            # leurs tournures (« En quelle année… »)
         self.theme = None              # thème choisi pour le QCM à la carte
         self.themes = None
         self.decideur = None           # celui qui choisit le thème
@@ -1579,13 +1611,44 @@ class Jeu:
         if self.theme:
             banque = self._par_theme().get(self.theme, banque)
         restantes = self._fraiches(cle, banque)
-        if not self.theme:                             # pas deux fois le même thème dans une manche
-            varies = [q for q in restantes if q.get("theme") not in self.themes_vus]
-            restantes = varies or restantes
-        q = random.choice(restantes)
-        if isinstance(q, dict) and q.get("theme"):
-            self.themes_vus.add(q["theme"])
+        q = random.choice(restantes) if type_ in SANS_THEMES else self._varier(restantes, bool(self.theme))
         self._marquer(cle, q)
+        return q
+
+    def _varier(self, questions, theme_choisi=False):
+        """Une question au hasard, mais variée (demande du propriétaire, 24 décembre 2026 : « souvent deux questions à la suite dans le
+        même thème »). D'abord le thème : parmi les familles jamais sorties dans la manche ni dans les RECENTS dernières questions de
+        la partie, une au hasard, les petites familles comme les grandes ou presque (une question compte pour TOUTES ses familles : voir familles).
+        Puis la tournure : si possible une qui n'est pas parmi les dernières. Quand toutes les familles sont sorties (longue
+        manche, thèmes décochés), celles sorties il y a le plus longtemps. Thème choisi par un joueur : seule la tournure varie."""
+        if not theme_choisi:
+            groupes = {}                               # {familles: questions}, pour ne pas tout reparcourir à chaque critère
+            for q in questions:
+                groupes.setdefault(tuple(familles(q)), []).append(q)
+            recents = set().union(*self.derniers_themes[-RECENTS:])
+            for exclus in (self.themes_vus | recents, self.themes_vus):
+                libres = [f for f in groupes if exclus.isdisjoint(f)]
+                if libres:
+                    break
+            else:
+                passe = self.derniers_themes[::-1]     # âge d'une famille : combien de questions depuis sa dernière sortie
+                age = {f: next((k for k, x in enumerate(passe) if f in x), 999) for f in NOMS_FAMILLES}
+                ages = {f: min(age[x] for x in f) for f in groupes}
+                libres = [f for f in groupes if ages[f] == max(ages.values())]
+            questions = [q for f in libres for q in groupes[f]]
+        for k in (RECENTS, 1):                         # seulement s'il reste de quoi choisir
+            eviter = set(self.tournures[-k:]) - {""}
+            if eviter:
+                questions = [q for q in questions if tournure(q) not in eviter] or questions
+        if not theme_choisi:
+            n = {}                                     # d'abord la famille, au hasard ; racine du nombre de questions : les petites
+            for q in questions:                        # sortent vraiment, sans s'épuiser en quelques parties
+                n.setdefault(famille(q), []).append(q)
+            questions = random.choices(list(n.values()), [math.sqrt(len(x)) for x in n.values()])[0]
+        q = random.choice(questions)
+        self.themes_vus.update(familles(q))
+        self.derniers_themes.append(set(familles(q)))
+        self.tournures.append(tournure(q))
         return q
 
     def _question(self):
@@ -2574,7 +2637,7 @@ class Jeu:
     def _holdup_question(self, deja=()):
         """Une question de QCM sans image, à 4 propositions, pas déjà posée (ni dans un autre duel) ; marquée comme posée."""
         banque = [q for q in self._questions_holdup() if empreinte(q) not in deja] or self._questions_holdup()
-        brut = random.choice(self._fraiches("qcm", banque))
+        brut = self._varier(self._fraiches("qcm", banque))
         self._marquer("qcm", brut)
         textes = [brut["bonne"]] + list(brut["fausses"])
         ordre = list(range(len(textes)))

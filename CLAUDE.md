@@ -205,6 +205,13 @@ questions par manche), options `--sans-navigateur --sans-memoire --sans-stats`.
     ligne, en bas (la ligne du titre passait sous le bandeau).
 - `IDEES.md` : catalogue d'idées (22 manches, 16 rebondissements, 4 finales) ; réalisés : Tous contre le roi, Plus ou moins, Chronologie express, Le Tiroir à indices, Le Hold-up. En duo (hors catalogue).
 
+## Variété des questions (24 décembre 2026)
+Demande du propriétaire : « souvent deux questions à la suite dans le même style ou le même thème ». `Jeu._varier` choisit la famille de
+thèmes d'abord, la question ensuite : jamais deux fois une même famille dans une manche tant qu'il en reste, ni dans les `RECENTS` (4)
+dernières questions de la partie (d'une manche à l'autre, Hold-up compris), et pas deux tournures pareilles de suite (`tournure`).
+On compare les FAMILLES (toutes celles de la question), jamais le champ `theme` brut. Avant : 59 % des manches de QCM avaient un doublon.
+Toute nouvelle façon de tirer une question doit passer par `_varier`. Test : `outils/test_variete.py`.
+
 ## Ou l'autre ? (clé "autre", 24 décembre 2026)
 Idée du propriétaire : « une fourmi ou "l'autre", qui est une valeur cachée, montrée quand tout le monde a voté ». **Sur `dev`
 seulement, pas en ligne.** À essayer : `python server.py --essai autre`.
