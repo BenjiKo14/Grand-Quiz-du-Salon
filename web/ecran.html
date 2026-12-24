@@ -184,7 +184,7 @@
   /* présentateur */
   #animateur { position: fixed; left: 0; right: 0; bottom: 0; height: 15vh; display: flex; align-items: center; gap: 2vw; padding: 0 3vw; background: #120622; border-top: .6vh solid #ff3d8b; }
   #tete { width: 11vh; height: 11vh; flex: none; }
-  /* « AREUH ! » : l'onomatopée façon manga qui sort de la bouche du Bébé (majBebe). Dessinée en HTML : nette, et rien de plus à calculer en 3D. */
+  /* « AREUH ! » : l'onomatopée façon manga qui sort de la bouche du Bébé, du Chat ou du Chien (majMascottes). Dessinée en HTML : nette, et rien de plus à calculer en 3D. */
   #areuh { position: fixed; left: 0; top: 0; z-index: 20; pointer-events: none; display: none; white-space: nowrap; font-family: 'Luckiest Guy', Impact, 'Arial Black', sans-serif; line-height: 1; }
   #areuh.vu { display: block; }
   #areuh.part { opacity: 0; transition: opacity .35s; }
@@ -664,16 +664,24 @@ function meubler(familles, reste) {
   dire(c, g);
 }
 
-// ───────── le Bébé ─────────
-// De temps en temps, le Bébé dit « areuh » (sons areuh_1…), l'onomatopée lui sort de la bouche, et Jean-Mi craque (réplique
-// « bebe », le plus souvent). Seulement quand le plateau est à l'image et que personne n'est pressé : accueil, pause, écran final ;
-// jamais par-dessus Jean-Mi, jamais pendant une question. Sons au même niveau que les voix, joués à 0,42 (−7,5 dB) : un bébé parle
-// moins fort que Jean-Mi (demande du propriétaire).
-const BEBE_ECRANS = { lobby: [3, 45], pause: [0.3, 1e9], final: [3, 30] };   // [attente avant le premier, puis entre deux] (s)
-const bebe = { cle: '', t: 0, n: 0, id: null, fin: 0 };
-function areuh(id, duree) {   // les lettres partent de la bouche et grossissent en montant, avec quelques cœurs
-  const el = document.getElementById('areuh'), p = P.boucheBebe(id); if (!p) return;
-  const mots = ['AREUH !', 'AREUUUH !', 'AREUH ♥'], m = mots[bebe.n % mots.length], sens = p.x > 0.62 ? -1 : 1;
+// ───────── le Bébé, le Chat, le Chien ─────────
+// De temps en temps, l'un d'eux donne de la voix (sons areuh_1…, miaou_1…, waf_1…), l'onomatopée lui sort de la bouche, et
+// Jean-Mi réagit une fois sur deux. UN SEUL TOUR DE PAROLE POUR TOUS (demande du propriétaire : « pas tout le monde en même temps,
+// ce serait trop relou ») : une intervention au plus par pause, jamais à deux pauses de suite, et pas plus souvent s'ils sont trois ;
+// jamais le même deux fois de suite quand ils sont plusieurs. Seulement quand le plateau est à l'image et que personne n'est
+// pressé : accueil, pause, écran final ; jamais par-dessus Jean-Mi, jamais pendant une question. Sons au même niveau que les
+// voix, joués à 0,42 (−7,5 dB) : ils parlent moins fort que Jean-Mi (demande du propriétaire).
+const MASCOTTES = {
+  [AV_BEBE]: { son: 'areuh', mots: ['AREUH !', 'AREUUUH !', 'AREUH ♥'], replique: 'bebe', duree: 1.3 },
+  [AV_CHAT]: { son: 'miaou', mots: ['MIAOU !', 'MIAAAOU…', 'MIAOU ?'], replique: 'chat', duree: 1.2 },
+  [AV_CHIEN]: { son: 'waf', mots: ['WAF ! WAF !', 'OUAF !', 'WAF ♥'], replique: 'chien', duree: 1 },
+};
+const MASC_ECRANS = { lobby: [3, 45], pause: [0.3, 1e9], final: [3, 45] };   // [attente avant le premier, puis entre deux] (s)
+const P_PAUSE = 0.85;   // chances de parler à une pause, sauf après une pause où l'un d'eux a parlé (jamais) : environ une pause sur deux
+const masc = { cle: '', t: 0, n: 0, id: null, fin: 0, dernier: null, pause: false, duo: false, vus: {} };
+function onomatopee(id, mots, duree) {   // les lettres partent de la bouche et grossissent en montant, avec quelques cœurs
+  const el = document.getElementById('areuh'), p = P.boucheDe(id); if (!p) return;
+  const m = mots[masc.n % mots.length], sens = p.x > 0.62 ? -1 : 1;
   const taille = Math.max(0.03, Math.min(0.05, p.k * 0.27)) * Math.min(innerHeight, innerWidth * 0.5625), lettres = m.split(''), larg = lettres.length * 0.7;
   let h = '', x = sens > 0 ? -larg * 0.35 : -larg * 0.85;   // au-dessus de sa tête (sans cacher les voisins)
  
@@ -684,28 +692,42 @@ function areuh(id, duree) {   // les lettres partent de la bouche et grossissent
   });
   for (let i = 0; i < 3; i++) h += '<span class="coeur" style="font-size:.5em;--t:translate(' + ((i - 1) * 1.5 + 0.2 * sens).toFixed(2) + 'em,' + (-3.6 - i % 2) + 'em) scale(1);animation-delay:' + (0.35 + i * 0.22) + 's">♥</span>';
   el.className = 'vu'; el.style.fontSize = taille + 'px'; el.innerHTML = h;
-  bebe.id = id; bebe.fin = performance.now() + (duree + 0.9) * 1000;
-  suivreBebe();
+  masc.id = id; masc.fin = performance.now() + (duree + 0.9) * 1000;
+  suivreMascotte();
 }
-function suivreBebe() {   // l'onomatopée reste accrochée à la bouche (la caméra bouge)
-  const el = document.getElementById('areuh'), p = bebe.id === null ? null : P.boucheBebe(bebe.id), reste = bebe.fin - performance.now();
-  if (!p || reste < 0) { bebe.id = null; el.className = ''; el.innerHTML = ''; return; }
+function suivreMascotte() {   // l'onomatopée reste accrochée à la bouche (la caméra bouge)
+  const el = document.getElementById('areuh'), p = masc.id === null ? null : P.boucheDe(masc.id), reste = masc.fin - performance.now();
+  if (!p || reste < 0) { masc.id = null; el.className = ''; el.innerHTML = ''; return; }
   el.style.transform = 'translate(' + (p.x * innerWidth).toFixed(1) + 'px,' + (p.y * innerHeight).toFixed(1) + 'px)';
   if (reste < 350) el.className = 'vu part';
-  requestAnimationFrame(suivreBebe);
+  requestAnimationFrame(suivreMascotte);
 }
-function majBebe() {
-  if (!etat || etat.en_pause || !avec3D || !P.areuh || !BEBE_ECRANS[etat.phase] || !document.body.classList.contains('plateau')) return;
-  const j = etat.joueurs.find(x => x.avatar === AV_BEBE); if (!j) return;
-  const c = etat.phase + (etat.phase === 'lobby' ? '' : etat.debut) + j.id, t = performance.now() / 1000, r = BEBE_ECRANS[etat.phase];
-  if (c !== bebe.cle) { bebe.cle = c; bebe.t = t + r[0]; if (etat.phase === 'pause') { if (bebe.pause && Math.random() < 0.5) { bebe.t = 1e9; bebe.pause = false; } } else bebe.pause = false; }   // pas à toutes les pauses : après l'une, une fois sur deux
-  if (t < bebe.t || bebe.id !== null || (Son.actif && (Son.parle() || Son.silence() < 0.4)) || !P.boucheBebe(j.id)) return;
-  bebe.t = t + r[1] * (0.8 + Math.random() * 0.6); bebe.pause = etat.phase === 'pause';
-  const duree = Math.max(1.3, Son.jouer('areuh', 0.42) || 0), n = ++bebe.n, ici = cle;
-  P.areuh(j.id, duree); areuh(j.id, duree);
-  if (n % 4 !== 0) setTimeout(() => { if (cle === ici && etat && !etat.en_pause) dire('bebe', 'b' + n); }, (duree + 0.15) * 1000);   // une fois sur quatre, il le laisse dire
+function majMascottes() {
+  if (!etat) return;
+  if (etat.phase === 'lobby' && masc.phase !== 'lobby') masc.duo = false;   // une nouvelle partie
+  masc.phase = etat.phase;
+  if (etat.en_pause || !avec3D || !P.crier || !MASC_ECRANS[etat.phase] || !document.body.classList.contains('plateau')) return;
+  const la = etat.joueurs.filter(j => MASCOTTES[j.avatar]); if (!la.length) return;
+  const c = etat.phase + (etat.phase === 'lobby' ? '' : etat.debut), t = performance.now() / 1000, r = MASC_ECRANS[etat.phase];
+  if (c !== masc.cle) {
+    masc.cle = c; masc.t = Math.max(t + r[0], etat.phase === 'pause' ? 0 : masc.fin / 1000 + 20);
+    if (etat.phase === 'pause') { if (masc.pause || Math.random() > P_PAUSE) masc.t = 1e9; masc.pause = false; }
+  }
+  if (t < masc.t || masc.id !== null || (Son.actif && (Son.parle() || Son.silence() < 0.4))) return;
+  // qui parle : l'un de ceux qui sont à l'image, pas le dernier qui a parlé, et d'abord ceux qu'on n'a pas encore entendus
+  let choix = la.filter(j => P.boucheDe(j.id));
+  [j => j.id !== masc.dernier, j => !masc.vus[j.id]].forEach(f => { const x = choix.filter(f); if (x.length) choix = x; });
+  if (!choix.length) return;
+  const j = choix[Math.floor(Math.random() * choix.length)], k = MASCOTTES[j.avatar];
+  masc.t = t + r[1] * (1 + Math.random() * 0.4); masc.pause = etat.phase === 'pause'; masc.dernier = j.id; masc.vus[j.id] = 1;
+  const duree = Math.max(k.duree, Son.jouer(k.son, 0.42) || 0), n = ++masc.n, ici = cle;
+  P.crier(j.id, duree); onomatopee(j.id, k.mots, duree);
+  if (n % 2 === 0) return;   // une fois sur deux, Jean-Mi le laisse dire
+  let rep = k.replique;
+  if (n > 2 && !masc.duo && [AV_CHAT, AV_CHIEN].every(a => la.some(x => x.avatar === a))) { masc.duo = true; rep = 'chatchien'; }   // les deux dans le même salon : une fois par partie
+  setTimeout(() => { if (cle === ici && etat && !etat.en_pause) dire(rep, 'b' + n); }, (duree + 0.15) * 1000);
 }
-setInterval(majBebe, 250);
+setInterval(majMascottes, 250);
 
 // ───────── préchargement ciblé des voix ─────────
 // Au lieu de télécharger les 416 voix (~20 Mo), on ne précharge que la PROCHAINE variante des répliques qui peuvent servir
@@ -735,7 +757,9 @@ function prechargerVoix() {
   const sig = [cle, n, expl, cands.join(',')].join('|');
   if (sig === sigPrecharge) return;
   sigPrecharge = sig;
-  const f = etat.joueurs.some(j => j.avatar === AV_BEBE) ? ['panne', 'bebe'] : ['panne'], fin = m && m.numero >= m.total, avantFinale = m && m.numero === m.total - 1;   // panne : dite quand le serveur ne répond plus
+  const f = ['panne'], fin = m && m.numero >= m.total, avantFinale = m && m.numero === m.total - 1;   // panne : dite quand le serveur ne répond plus
+  etat.joueurs.forEach(j => { if (MASCOTTES[j.avatar]) f.push(MASCOTTES[j.avatar].replique); });
+  if (f.includes('chat') && f.includes('chien')) f.push('chatchien');
   const ouverture = () => {
     f.push('ouverture.voixoff', 'ouverture.nom', 'ouverture.merci', 'ouverture.bienvenue', 'ouverture.candidats');
     f.push(['ouverture.presentation', Math.max(1, Math.min(n, seuil('presentes')))]);

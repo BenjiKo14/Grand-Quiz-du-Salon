@@ -297,8 +297,8 @@ FICHIER_DEJA = DONNEES / "deja_posees.json"
 # Il y a plus d'avatars que de joueurs possibles : chacun a le sien (un avatar pris est refusé). La couleur vient en plus :
 # l'avatar i prend COULEURS[i % 8] si personne ne l'a, sinon la moins utilisée ; au-delà de 8 joueurs elles se répètent.
 COULEURS = ["#ff3d8b", "#18c8b0", "#ffd23f", "#5b8cff", "#ff7a3d", "#a56bff", "#7bd94e", "#f2efe6"]
-N_AVATARS = 25
-AVATAR_BEBE = 20           # Le Bébé (AV_BEBE dans avatars.js) : le tableau jeté ne lui tombe jamais sur la tête
+N_AVATARS = 27
+AVATARS_EPARGNES = (20, 25, 26)   # Le Bébé, le Chat, le Chien (AV_… dans avatars.js) : le tableau jeté ne leur tombe jamais sur la tête
 # Réglages de la partie, modifiables sur l'écran d'accueil et gardés dans config.json.
 # manches : de 1 à 12 (QCM d'ouverture, manches votées ou imposées, finale). questions : de 1 à 12, le même nombre
 # pour toutes les manches, exactement celui qui est affiché (rien d'autre ne le modifie).
@@ -938,7 +938,7 @@ class Jeu:
         c = self.cadeau
         if not c or not ordre or ordre[-1] != c["id"] or c["id"] not in self.joueurs:
             return None
-        pied = [i for i in ordre[:-3] if i in self.scene and i in self.joueurs and self.joueurs[i]["avatar"] != AVATAR_BEBE]
+        pied = [i for i in ordre[:-3] if i in self.scene and i in self.joueurs and self.joueurs[i]["avatar"] not in AVATARS_EPARGNES]
         poids = dict(P_LANCER) if pied else {"coulisse": P_LANCER["coulisse"], "jeanmi": P_LANCER["jeanmi"]}
         issue = random.choices(list(poids), weights=list(poids.values()))[0]
         return {"issue": issue, "cible": random.choice(pied) if issue == "candidat" else None}

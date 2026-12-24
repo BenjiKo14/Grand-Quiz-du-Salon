@@ -334,18 +334,21 @@ window.Plateau = (function () {
     const b = new THREE.Color(peau), fonce = b.r * 0.3 + b.g * 0.59 + b.b * 0.11 < 0.5, m = (c, f) => '#' + b.clone().lerp(new THREE.Color(c), f).getHexString();
     return TEINTS[peau] = { peau, nez: m('#e0703f', fonce ? 0.2 : 0.28), joue: m('#ff6078', fonce ? 0.24 : 0.5), cou: m('#c0683a', 0.18), oreille: m('#ff9a6a', 0.18), levres: fonce ? '#2e0a10' : '#7a2433' };
   }
-  const peauDe = i => { const a = typeof AVATARS !== 'undefined' && AVATARS[i] || {}; return Object.assign({ yeux: a.yeux }, teint(a.peau || PEAU_HOTE)); };
-  const BEBE = typeof AV_BEBE !== 'undefined' ? AV_BEBE : -1;
+  const peauDe = i => { const a = typeof AVATARS !== 'undefined' && AVATARS[i] || {}; return Object.assign({ yeux: a.yeux, animal: i === AV_CHAT ? 'chat' : i === AV_CHIEN ? 'chien' : '' }, teint(a.peau || PEAU_HOTE)); };
+  // Ceux qui sont assis SUR leur pupitre, et qui traversent la course à quatre pattes : le Bébé, le Chat, le Chien.
+  const ASSIS = {}; if (typeof AV_BEBE !== 'undefined') { ASSIS[AV_BEBE] = 'bebe'; ASSIS[AV_CHAT] = 'chat'; ASSIS[AV_CHIEN] = 'chien'; }
+  const POIL = { chat: { poil: '#f08a3c', fonce: '#c25a1a', clair: '#fff3e2' }, chien: { poil: '#f3dcb8', fonce: '#9a5a2c', clair: '#fffaf0' } };
   function visage(hd, k, kb, tn) {   // k : échelle (rayon de la tête / 0,36) ; kb : bouche ouverte agrandie (présentateur)
-    const o = null; kb = kb || 1; tn = tn || teint(PEAU_HOTE);
+    const o = null; kb = kb || 1; tn = tn || teint(PEAU_HOTE); const gy = tn.animal ? 1.22 : 1;
     const v = (geo, col, x, y, z, sorte, cx, cy, extra) => { const m = mesh(geo, toon(col, extra), x * k, y * k, z * k, hd); if (sorte) { m.userData.visage = sorte; m.userData.centre = V3(cx * k, cy * k, z * k).add(o || V3()); } return m; };
     [-1, 1].forEach(s => {
-      v(GEO.oeil, '#fff', s * 0.13, 0.05, 0.305, 1, s * 0.13, 0.05).scale.set(k * 1.05, k * 1.3, k * 0.5);
-      v(GEO.oeil, tn.yeux || '#1b1530', s * 0.127, 0.045, 0.334, 1, s * 0.13, 0.05).scale.set(k * 0.72, k * 0.95, k * 0.3);
-      if (tn.yeux) v(GEO.oeil, '#1b1530', s * 0.127, 0.045, 0.342, 1, s * 0.13, 0.05).scale.set(k * 0.4, k * 0.55, k * 0.26);   // iris de couleur : la pupille par-dessus
+      v(GEO.oeil, '#fff', s * 0.13, 0.05, 0.305, 1, s * 0.13, 0.05).scale.set(k * 1.05 * gy, k * 1.3 * gy, k * 0.5);
+      v(GEO.oeil, tn.yeux || '#1b1530', s * 0.127, 0.045, 0.334, 1, s * 0.13, 0.05).scale.set(k * 0.72 * gy, k * 0.95 * gy, k * 0.3);
+      if (tn.yeux) v(GEO.oeil, '#1b1530', s * 0.127, 0.045, 0.342, 1, s * 0.13, 0.05).scale.set(k * (tn.animal === 'chat' ? 0.26 : 0.4) * gy, k * (tn.animal === 'chat' ? 0.8 : 0.55) * gy, k * 0.26);   // iris de couleur : la pupille par-dessus
       v(GEO.oeil, '#fff', s * 0.127 + 0.022, 0.078, 0.351, 1, s * 0.13, 0.05, { emissiveIntensity: 1 }).scale.setScalar(k * 0.24);
-      v(GEO.joue, tn.joue, s * 0.215, -0.065, 0.262, 0).scale.set(k * 1.1, k * 0.75, k * 0.35);
+      if (!tn.animal) v(GEO.joue, tn.joue, s * 0.215, -0.065, 0.262, 0).scale.set(k * 1.1, k * 0.75, k * 0.35);
     });
+    if (tn.animal) return museau(v, k, tn.animal);          // (ses yeux sont un peu plus grands : voir gy)
     v(GEO.joue, tn.nez, 0, -0.012, 0.352, 0).scale.setScalar(k * 0.9);
     const sm = v(GEO.sourire, tn.levres, 0, -0.085, 0.322, 3, 0, -0.13); sm.rotation.z = Math.PI; sm.scale.setScalar(k);
     // bouche ouverte : fond, dents, langue
@@ -353,7 +356,25 @@ window.Plateau = (function () {
     v(GEO.dents, '#fff', 0, -0.088, 0.338, 2, 0, -0.115, { emissiveIntensity: 0.4 }).scale.setScalar(k);
     v(GEO.joue, '#ff6f7d', 0, -0.185, 0.318, 2, 0, -0.115).scale.set(k * 1.15 * kb, k * 0.6 * kb, k * 0.4);
   }
+  // Le museau d'un animal, à la place du nez et de la bouche. Il avance : la bouche s'ouvre en dessous.
+  function museau(v, k, qui) {
+    const chat = qui === 'chat', p = POIL[qui], t = (m, a, b, c) => { m.scale.set(k * a, k * b, k * c); return m; };
+    [-1, 1].forEach(s => t(v(GEO.gueule, p.clair, s * (chat ? 0.055 : 0.06), -0.105, chat ? 0.3 : 0.32, 0), chat ? 0.78 : 0.92, chat ? 0.62 : 0.78, chat ? 0.72 : 1.05));
+    if (chat) {
+      const n = t(v(GEO.truffe, '#ff7f9c', 0, -0.055, 0.385, 0), 1, 0.8, 0.7); n.rotation.set(Math.PI, 0, 0);
+      [-1, 1].forEach(s => [-0.07, -0.115].forEach((y, i) => { const m = t(v(GEO.poil, '#fff', s * 0.24, y - i * 0.01, 0.33, 0, 0, 0, { emissiveIntensity: 0.5 }), 1, 1, 1); m.rotation.set(0, s * 0.45, Math.PI / 2 + s * (i ? 0.16 : -0.1)); }));
+      [[0, 0.255, 0.255, 0], [-0.085, 0.24, 0.25, 0.12], [0.085, 0.24, 0.25, -0.12]].forEach(q => { const m = t(v(GEO.joue, p.fonce, q[0], q[1], q[2], 0), 0.42, 1.35, 0.5); m.rotation.set(-0.75, 0, q[3]); });
+      [-1, 1].forEach(s => [0.02, -0.06].forEach(y => t(v(GEO.joue, p.fonce, s * 0.325, y, 0.16, 0), 0.35, 0.36, 1.5)));
+    } else t(v(GEO.joue, '#2a1a18', 0, -0.035, 0.43, 0, 0, 0, { brille: 1.2 }), 1.35, 1, 0.85);
+    // fermée : le petit « w » ; ouverte : fond et langue (le chien laisse toujours pendre la sienne)
+    const z = chat ? 0.378 : 0.425;
+    [-1, 1].forEach(s => { const m = v(GEO.babine, '#7a2433', s * 0.042, -0.115, z, 3, 0, -0.13); m.scale.setScalar(k); m.rotation.set(0.25, 0, Math.PI); });
+    t(v(GEO.gueule, '#6b1230', 0, -0.185, chat ? 0.3 : 0.32, 2, 0, -0.15), 0.72, 0.72, 0.72);
+    if (chat) t(v(GEO.joue, '#ff6f7d', 0, -0.225, 0.345, 2, 0, -0.15), 0.9, 0.5, 0.6);
+    else { const l = t(v(GEO.joue, '#ff6f86', 0, -0.225, 0.4, 0), 0.95, 1.7, 0.32); l.rotation.x = -0.12; }
+  }
   const GEO = {
+    truffe: new THREE.ConeGeometry(0.036, 0.05, 8), poil: new THREE.CylinderGeometry(0.006, 0.003, 0.26, 4), babine: new THREE.TorusGeometry(0.042, 0.011, 5, 8, Math.PI),
     oeil: new THREE.SphereGeometry(0.062, 10, 8), joue: new THREE.SphereGeometry(0.05, 8, 6), sourire: new THREE.TorusGeometry(0.095, 0.018, 5, 12, Math.PI),
     gueule: new THREE.SphereGeometry(0.115, 12, 8), dents: boite(0.15, 0.036, 0.02, 0.01),
   };
@@ -540,6 +561,45 @@ window.Plateau = (function () {
     const rangs = rangsTribune(n), r = k < rangs[0] ? 0 : 1, i = k - r * rangs[0], p = surGradin((i - (rangs[0] - 1) / 2 + r * 0.5) * TRIB.pas, r);
     return [p[0], TRIB.rangs[r] + 0.02, p[1]];
   }
+  // Le foulard d'un animal (couleur du joueur) et sa queue ; mat : une matière prête, ou celle qui en fabrique (toon, matTrib).
+  function foulard(parent, mat, y, dz) {
+    mesh(geoAcc('collier'), mat, 0, y, 0.01 + dz, parent).rotation.x = DEMI - 0.12;
+    const f = mesh(geoAcc('foulard'), mat, 0, y - 0.105, 0.225 + dz, parent); f.rotation.set(Math.PI + 0.12, Math.PI, 0); f.scale.set(1.3, 1.05, 0.5);
+  }
+  function faireQueue(qui, mat, parent, x, y, z) {
+    const q = os(x, y, z, parent), p = POIL[qui];
+    if (qui === 'chat') { mesh(geoAcc('queueChat'), mat(p.poil), 0, 0, 0, q); mesh(geoAcc('boutQueue'), mat(p.clair), 0, 0.62, 0.03, q); }
+    else { const m = mesh(geoAcc('queueChien'), mat(p.poil), 0, 0, 0, q); m.rotation.x = Math.PI + 0.5; mesh(geoAcc('boutQueue'), mat(p.clair), 0, 0.27, -0.15, q).scale.setScalar(0.9); }
+    return q;
+  }
+  // À quatre pattes, pour la course : le Bébé rampe, le Chat et le Chien trottent. Le sol est à y = 0, la tête regarde vers +z.
+  // Rend { g, pattes: [avant gauche, avant droite, arrière gauche, arrière droite], queue, tete: [y, z] }.
+  function quatrePattes(qui, col, mat, parent) {
+    const g = new THREE.Group(), bebe = qui === 'bebe', p = POIL[qui] || { poil: col, clair: '#fff' }; parent.add(g);
+    const T = bebe ? { y: 0.4, dos: [0.8, 0.72, 1.25], tete: [0.8, 0.2] } : qui === 'chat' ? { y: 0.55, dos: [0.68, 0.66, 1.4], tete: [0.98, 0.22] } : { y: 0.58, dos: [0.8, 0.78, 1.4], tete: [1.02, 0.24] };
+    mesh(geoAcc('tronc4'), mat(p.poil), 0, T.y, -0.32, g).scale.set(...T.dos);
+    if (bebe) mesh(geoAcc('tronc4'), mat('#fff'), 0, T.y + 0.04, -0.62, g).scale.set(0.92, 0.85, 0.8);                     // la couche
+    else { mesh(geoAcc('tronc4'), mat(p.clair), 0, T.y - 0.06, -0.12, g).scale.set(T.dos[0] * 0.8, T.dos[1] * 0.85, 0.9); foulard(g, mat(col), T.y + 0.2, 0.1); }
+    if (qui === 'chien') mesh(geoAcc('tronc4'), mat(p.fonce), 0.07, T.y + 0.06, -0.42, g).scale.set(0.68, 0.66, 0.7);
+    if (qui === 'chat') [-0.2, -0.38, -0.56].forEach(z => { mesh(geoAcc('gros'), mat(p.fonce), 0, T.y + 0.13, z, g).scale.set(1.35, 0.72, 0.35); });
+    const pattes = [[-1, -0.02], [1, -0.02], [-1, -0.62], [1, -0.62]].map((q, i) => {
+      const l = os(q[0] * (bebe ? 0.2 : 0.14), T.y - 0.06, q[1], g), arr = i > 1;
+      if (bebe) {                                         // il s'appuie sur les mains et sur les genoux
+        mesh(geoAcc('patte'), mat(col), 0, 0, 0, l).scale.set(1.15, arr ? 0.72 : 0.78, 1.15);
+        if (arr) { const j = mesh(geoAcc('patte'), mat(col), 0, -0.24, 0, l); j.rotation.x = DEMI; j.scale.set(1.1, 0.8, 1.1); mesh(geoAcc('chausson'), mat('#fff'), 0, -0.23, -0.3, l).scale.set(0.85, 0.85, 1); }
+        else mesh(geoAcc('main'), mat(peauDe(AV_BEBE).peau), 0, -0.27, 0.05, l).scale.set(1, 0.65, 1.25);
+      } else {
+        mesh(geoAcc('patte'), mat(p.poil), 0, 0, 0, l).scale.set(1.05, (T.y - 0.18) / 0.3, 1.05); mesh(geoAcc('chausson'), mat(p.clair), 0, -T.y + 0.12, 0.035, l).scale.set(0.95, 0.65, 1.2);
+      }
+      return l;
+    });
+    const queue = bebe ? null : faireQueue(qui, mat, g, 0, T.y + 0.1, -0.7);
+    souder(g); return { g, pattes, queue, tete: T.tete };
+  }
+  function animerPattes(c, s, m) {   // s : l'élan du pas (−1 à 1) ; m : 1 il avance, 0 il est figé, une patte en l'air
+    const a = c.assis === 'bebe' ? 0.45 : 0.75;
+    c.quatre.pattes.forEach((l, i) => { l.rotation.x = m * s * (i === 0 || i === 3 ? a : -a) - (1 - m) * (i === (c.assis === 'bebe' ? 1 : 0) ? 1.05 : 0); });
+  }
   function majTribune(liste) {
     Object.values(tribune).forEach(t => scene.remove(t.g));
     tribune = {};
@@ -549,12 +609,16 @@ window.Plateau = (function () {
     if (!geoTrib) geoTrib = { corps: new THREE.SphereGeometry(0.3, 10, 8), tete: new THREE.SphereGeometry(0.25, 12, 9) };
     liste.forEach((j, k) => {
       const p = placeTribune(k, liste.length), g = new THREE.Group(); g.position.set(p[0], p[1], p[2]); scene.add(g); g.lookAt(2.5, p[1], 16);
-      const corps = new THREE.Mesh(geoTrib.corps, matTrib(j.couleur)); corps.position.y = 0.38; corps.scale.set(1, 1.35, 0.85); g.add(corps);
-      const tete = new THREE.Mesh(geoTrib.tete, matTrib(peauDe(j.avatar).peau)); tete.position.y = 0.98; g.add(tete);
+      // celui qui courra à quatre pattes : son corps et sa tête sont deux pièces à part (la course couche l'un et baisse l'autre)
+      const assis = ASSIS[j.avatar] || '', animal = !!assis && assis !== 'bebe', gc = assis ? os(0, 0, 0, g) : g, gt = assis ? os(0, 0.98, 0, g) : g, yt = assis ? 0 : 0.98;
+      const corps = new THREE.Mesh(geoTrib.corps, matTrib(animal ? POIL[assis].poil : j.couleur)); corps.position.y = 0.38; corps.scale.set(1, 1.35, 0.85); gc.add(corps);
+      if (animal) { const f = new THREE.Group(); f.scale.setScalar(0.694); gc.add(f); foulard(f, matTrib(j.couleur), 1.0, 0.06); }
+      const tete = new THREE.Mesh(geoTrib.tete, matTrib(peauDe(j.avatar).peau)); tete.position.y = yt; gt.add(tete);
       // l'accessoire de son avatar, à l'échelle de la petite tête (géométries et matériaux partagés, sans ombre)
-      const hd = new THREE.Group(); hd.position.y = 0.98; hd.scale.setScalar(0.25 / 0.36); g.add(hd); visage(hd, 1, 1, peauDe(j.avatar)); if (j.avatar === BEBE) g.scale.setScalar(0.8);
+      const hd = new THREE.Group(); hd.position.y = yt; hd.scale.setScalar(0.25 / 0.36); gt.add(hd); visage(hd, 1, 1, peauDe(j.avatar)); if (assis) g.scale.setScalar(0.8);
       accessoire(j.avatar, hd, matTrib); souder(g);
-      tribune[j.id] = { g, y: p[1], ph: k * 0.9, saute: 0 };
+      if (assis) g.userData.peau = gt.userData.peau;       // le visage à animer
+      tribune[j.id] = { col: j.couleur, g, y: p[1], ph: k * 0.9, saute: 0, assis, corps4: assis && gc, tete4: assis && gt };
     });
   }
   const lueur = canvasTex(256, 256, (g, w) => {   // de grands rayons doux et un cœur lumineux
@@ -563,7 +627,7 @@ window.Plateau = (function () {
     g.fillStyle = d; for (let i = 0; i < 12; i++) { g.beginPath(); g.moveTo(0, 0); g.arc(0, 0, w / 2, i * Math.PI / 6, i * Math.PI / 6 + 0.27); g.fill(); }
     g.globalAlpha = 0.6; g.beginPath(); g.arc(0, 0, w / 2, 0, 7); g.fill(); g.restore();
   });
-  // ───────── les 25 accessoires (même ordre que AVATARS dans avatars.js) ─────────
+  // ───────── les 27 accessoires (même ordre que AVATARS dans avatars.js) ─────────
   // Repères sur la tête (sphère de rayon 0,36 centrée sur hd) : yeux en (±0,13 ; 0,05 ; 0,33), bouche vers y = -0,08 à -0,18.
   // Rien ne doit descendre devant les yeux (au-dessus de y ≈ 0,11 seulement), ni les cacher d'une caméra un peu haute
   // (visières et bords relevés vers l'avant). Les géométries sont partagées par tous les candidats et la tribune ;
@@ -579,6 +643,12 @@ window.Plateau = (function () {
     poignet: () => new THREE.CylinderGeometry(0.097, 0.1, 0.05, 10), main: () => new THREE.SphereGeometry(0.1, 10, 8), pouce: () => gelule(0.036, 0.034, 0.05, 6),
     corpsBebe: () => tour([[0.001, 1.24], [0.2, 1.245], [0.3, 1.32], [0.31, 1.42], [0.25, 1.55], [0.1, 1.64]], 18), cuisse: () => gelule(0.1, 0.085, 0.16, 10),
     chausson: () => new THREE.SphereGeometry(0.1, 10, 8), siege: () => boite(0.78, 0.09, 0.7, 0.04), dossier: () => boite(0.7, 0.62, 0.08, 0.04), piedChaise: () => new THREE.CylinderGeometry(0.04, 0.05, 1.24, 8), barreau: () => boite(0.8, 0.07, 0.07, 0.02),
+    corpsAnimal: () => tour([[0.001, 1.24], [0.23, 1.245], [0.29, 1.31], [0.27, 1.42], [0.215, 1.54], [0.14, 1.64]], 18), collier: () => new THREE.TorusGeometry(0.205, 0.045, 6, 16),
+    foulard: () => new THREE.ConeGeometry(0.19, 0.26, 3), patte: () => gelule(0.082, 0.07, 0.3, 8), tronc4: () => new THREE.SphereGeometry(0.3, 14, 10),
+    queueChat: () => new THREE.TubeGeometry(new THREE.CatmullRomCurve3([[0, 0, 0], [-0.02, 0.05, -0.12], [0, 0.24, -0.2], [0.02, 0.44, -0.17], [0, 0.58, -0.07], [0, 0.62, 0.03]].map(p => V3(p[0], p[1], p[2]))), 14, 0.052, 7),
+    boutQueue: () => new THREE.SphereGeometry(0.056, 8, 6), queueChien: () => gelule(0.06, 0.035, 0.3, 8),
+    poteau: () => new THREE.CylinderGeometry(0.12, 0.12, 1.06, 12), corde: () => new THREE.TorusGeometry(0.125, 0.02, 5, 14), plateauRond: () => new THREE.CylinderGeometry(0.44, 0.44, 0.08, 20), pelote: () => new THREE.SphereGeometry(0.09, 10, 8),
+    niche: () => boite(0.86, 1.06, 0.74, 0.05), toit: () => boite(1.0, 0.16, 0.88, 0.06), porte: () => new THREE.CircleGeometry(0.25, 20),
     tresse: () => new THREE.SphereGeometry(0.062, 8, 6), bigoudi: () => new THREE.SphereGeometry(0.13, 10, 8),
     sourire: () => new THREE.TorusGeometry(0.1, 0.022, 6, 12, Math.PI),
     couette: () => new THREE.SphereGeometry(0.17, 10, 8),
@@ -626,7 +696,7 @@ window.Plateau = (function () {
   };
   const geoAcc = k => GEO_ACC[k] || (GEO_ACC[k] = GEOS[k]());
   // Hauteur de la couronne du vainqueur au-dessus du centre de la tête : au sommet de l'accessoire.
-  const SOMMET = [0.29, 0.35, 0.29, 0.35, 0.29, 0.6, 0.79, 0.47, 0.29, 0.36, 0.44, 0.72, 0.42, 0.42, 0.33, 0.42, 0.36, 0.4, 0.42, 0.86, 0.42, 0.34, 0.48, 0.44, 0.44];
+  const SOMMET = [0.29, 0.35, 0.29, 0.35, 0.29, 0.6, 0.79, 0.47, 0.29, 0.36, 0.44, 0.72, 0.42, 0.42, 0.33, 0.42, 0.36, 0.4, 0.42, 0.86, 0.42, 0.34, 0.48, 0.44, 0.44, 0.36, 0.33];
   // Chaque accessoire reçoit a(géométrie, couleur, x, y, z, parent?, sorte?) qui pose une pièce et la rend.
   const ACCESSOIRES = [
     // 0 Les Couettes
@@ -694,6 +764,12 @@ window.Plateau = (function () {
     // 24 Les Cheveux longs : noirs et raides, une barrette
     a => { a('dome', '#17131c', 0, 0.12, -0.02); [-1, 1].forEach(s => a('cote', '#17131c', s * 0.3, -0.16, -0.08).scale.set(0.42, 1.3, 0.72)); a('cote', '#17131c', 0, -0.14, -0.22).scale.set(1.05, 1.35, 0.5);
       const b = a('meche', '#ff7a3d', 0.27, 0.27, 0.17); b.scale.set(0.75, 0.24, 0.35); b.rotation.set(0, 0.7, -0.6); },
+    // 25 Le Chat : les oreilles (son museau et ses rayures sont dans museau())
+    a => [-1, 1].forEach(s => { const o = a('oreille', POIL.chat.poil, s * 0.215, 0.37, -0.02); o.rotation.set(0, Math.PI / 4, -s * 0.36); o.scale.set(1.4, 0.95, 1.4);
+      const i = a('oreilleIn', '#ffb3cf', s * 0.208, 0.352, 0.065); i.rotation.set(0, Math.PI / 4, -s * 0.36); i.scale.set(1.35, 1, 1.35); }),
+    // 26 Le Chien : les oreilles tombantes, et une tache autour d'un œil
+    a => { [-1, 1].forEach(s => { const o = a('cote', '#8a4f22', s * 0.375, 0.0, -0.01); o.scale.set(0.3, 0.92, 0.6); o.rotation.z = s * 0.2; a('gros', '#8a4f22', s * 0.27, 0.23, -0.01).scale.set(1.35, 0.75, 1.5); });
+      a('gros', POIL.chien.fonce, 0.15, 0.085, 0.235).scale.set(1.2, 1.45, 0.98); },
   ];
   // Pose l'accessoire i sur la tête hd. mat(couleur, sorte) rend le matériau (sorte « or » : métal doré).
   function accessoire(i, hd, mat) {
@@ -727,7 +803,7 @@ window.Plateau = (function () {
         mesh(geoAcc('plaquePupitre'), new THREE.MeshBasicMaterial({ map: tex }), 0, 0.02, 0.418, pod);
         const guy = new THREE.Group(); guy.position.set(0, 0, -0.75); g.add(guy);
         const tronc = os(0, 0, 0, guy), clair = '#' + coul(col).clone().lerp(new THREE.Color('#ffffff'), 0.5).getHexString();
-        const bebe = j.avatar === BEBE, tn = peauDe(j.avatar), jambettes = [];
+        const assis = ASSIS[j.avatar] || '', bebe = assis === 'bebe', animal = !!assis && !bebe, tn = peauDe(j.avatar), jambettes = []; let queue = null;
         if (bebe) {                                       // tout petit, assis sur le pupitre : même hauteur de tête que les autres
           mesh(geoAcc('corpsBebe'), toon(col, { brille: 0.12 }), 0, 0, 0, tronc).scale.z = 0.92;
           mesh(geoAcc('cote'), toon('#fff'), 0, 1.43, 0.19, tronc).scale.set(0.62, 0.42, 0.36); mesh(geoAcc('gros'), toon('#ff3d8b'), 0, 1.4, 0.285, tronc).scale.set(0.5, 0.45, 0.25);
@@ -736,6 +812,12 @@ window.Plateau = (function () {
             const cu = mesh(geoAcc('cuisse'), toon(col, { brille: 0.12 }), 0, 0, 0, l); cu.rotation.x = -DEMI;
             mesh(geoAcc('chausson'), toon('#fff'), 0, 0.03, 0.27, l).scale.set(0.95, 1.35, 0.85); jambettes.push(l);
           });
+        } else if (animal) {                              // un vrai animal : assis, les pattes de devant bien droites, un foulard à la couleur du joueur
+          const p = POIL[assis];
+          mesh(geoAcc('corpsAnimal'), toon(p.poil), 0, 0, 0, tronc).scale.z = 0.95; mesh(geoAcc('cote'), toon(p.clair), 0, 1.4, 0.115, tronc).scale.set(0.62, 0.78, 0.58);
+          [-1, 1].forEach(sg => { mesh(geoAcc('cote'), toon(assis === 'chien' && sg > 0 ? p.fonce : p.poil), sg * 0.23, 1.34, 0.0, tronc).scale.set(0.42, 0.42, 0.62); mesh(geoAcc('chausson'), toon(p.clair), sg * 0.27, 1.27, 0.2, tronc).scale.set(0.8, 0.5, 1.2); });
+          foulard(tronc, toon(col, { brille: 0.12 }), 1.545, 0);
+          queue = faireQueue(assis, toon, tronc, -0.2, 1.3, -0.1);
         } else {
         mesh(geoAcc('corps'), toon(col, { brille: 0.12 }), 0, 0, 0, tronc).scale.z = 0.9;
         mesh(geoAcc('col'), toon(clair), 0, 1.46, 0, tronc).rotation.x = DEMI;
@@ -745,6 +827,11 @@ window.Plateau = (function () {
         const hd = os(0, 1.85, 0, guy);
         mesh(geoAcc('tete'), toon(tn.peau), 0, 0, 0, hd).scale.set(1, 0.98, 0.98);
         const bras = [-1, 1].map(sg => {
+          if (animal) {                                   // ses pattes de devant : les mêmes bras, en plus petit et en poils
+            const pt = os(sg * 0.13, 1.5, 0.17, guy), co = os(0, -0.27, 0, pt), p = POIL[assis]; pt.scale.setScalar(0.52);
+            mesh(geoAcc('bras'), toon(p.poil), 0, 0, 0, pt); mesh(geoAcc('avantBras'), toon(p.poil), 0, 0, 0, co); mesh(geoAcc('main'), toon(p.clair), 0, -0.22, 0.03, co).scale.set(1.3, 1, 1.45);
+            co.rotation.order = 'XZY'; pt.userData.coude = co; return pt;
+          }
           mesh(geoAcc('oreillette'), toon(tn.oreille), sg * 0.355, 0.0, 0, hd).scale.set(0.6, 1, 0.8);
           const piv = bebe ? os(sg * 0.26, 1.47, 0.05, guy) : os(sg * 0.4, 1.38, 0.05, guy); if (bebe) piv.scale.setScalar(0.62); const av = os(0, -0.27, 0, piv);
           mesh(geoAcc('bras'), toon(col, { brille: 0.12 }), 0, 0, 0, piv); mesh(geoAcc('avantBras'), toon(col, { brille: 0.12 }), 0, 0, 0, av);
@@ -758,7 +845,7 @@ window.Plateau = (function () {
         // Pour le gros plan : son aura (de grands rayons qui tournent).
         const aura = new THREE.Sprite(new THREE.SpriteMaterial({ map: lueur, color: new THREE.Color(col).lerp(new THREE.Color('#ffffff'), 0.35), transparent: true, opacity: 0, depthWrite: false, blending: THREE.AdditiveBlending }));
         aura.position.set(0, 1.75, -1.5); g.add(aura);
-        candidats[j.id] = { bebe, jambettes, g, guy, tronc, bras, tex, col, aura, op: 1, saute: 0, salue: 0, ph: k * 1.3, n: k, texte: '', pod, hd, av: j.avatar, siege: s, ang: [[0, -0.35, 0], [0, 0.35, 0]], joie: 0, r: nouveauRessort(V3()) };
+        candidats[j.id] = { assis, animal, queue, jambettes, g, guy, tronc, bras, tex, col, aura, op: 1, saute: 0, salue: 0, ph: k * 1.3, n: k, texte: '', pod, hd, av: j.avatar, siege: s, ang: [[0, -0.35, 0], [0, 0.35, 0]], joie: 0, r: nouveauRessort(V3()) };
         installer(candidats[j.id]);
       });
       if (PD) placerPodium();   // les candidats viennent d'être refaits : on les remet sur le podium
@@ -778,10 +865,10 @@ window.Plateau = (function () {
   P.salue = (id, duree) => { if (candidats[id]) candidats[id].salue = temps + (duree || 2); else P.saute(id, duree); };
   P.sauteTous = duree => Object.keys(candidats).concat(Object.keys(tribune)).forEach(id => P.saute(id, duree));
   P.enTribune = id => !!tribune[id];
-  // Le Bébé dit « areuh » : sa bouche s'ouvre et il se trémousse pendant `duree`. P.boucheBebe(id) : où est sa bouche sur la page
+  // Le Bébé dit « areuh » : sa bouche s'ouvre et il se trémousse pendant `duree`. P.boucheDe(id) : où est sa bouche sur la page
   // ({ x, y } de 0 à 1, k = taille à l'écran), null hors de l'image. L'onomatopée elle-même est en HTML (majBebe, ecran.html).
-  P.areuh = (id, duree) => { const c = candidats[id]; if (c) { c.areuh = temps + duree; c.areuhT0 = temps; } };
-  P.boucheBebe = id => {
+  P.crier = (id, duree) => { const c = candidats[id]; if (c) { c.cri = temps + duree; c.criT0 = temps; } };
+  P.boucheDe = id => {
     const c = candidats[id]; if (!P.ok || !actif || !c) return null;
     c.hd.updateWorldMatrix(true, false); camera.updateMatrixWorld();
     const p = c.hd.localToWorld(new THREE.Vector3(0, -0.12, 0.36)), d = p.distanceTo(camera.position); p.project(camera);
@@ -817,7 +904,18 @@ window.Plateau = (function () {
   function sansOmbre(o) { o.traverse(m => { m.castShadow = false; m.userData.ombre = false; }); return o; }
 
   // Au pupitre, le bébé est assis dessus (à côté du buzzer) ; sur le podium, il a sa chaise haute.
-  function installer(c) { const la = c.bebe && !PD && !CR; c.guy.position.x = la ? -0.2 : 0; c.guy.position.z = la ? -0.1 : -0.75; }
+  function installer(c) { const la = c.assis && !PD && !CR; c.guy.position.x = la ? -0.2 : 0; c.guy.position.z = la ? -0.1 : -0.75; }
+  function siegeHaut(c, parent) {
+    if (c.assis === 'bebe') return chaiseHaute(c, parent);
+    const bois = toon('#f0c48a', { brille: 0.4 }), col = toon(c.col, { brille: 0.5 });
+    if (c.assis === 'chat') {                             // son arbre à chat : un poteau de corde, un plateau, une pelote
+      mesh(geoAcc('plateauRond'), col, 0, 0.04, 0, parent); mesh(geoAcc('poteau'), bois, 0, 0.6, 0, parent); mesh(geoAcc('plateauRond'), col, 0, 1.19, 0.02, parent);
+      for (let i = 0; i < 9; i++) mesh(geoAcc('corde'), toon(i % 2 ? '#e2ad6c' : '#fbe0b4'), 0, 0.17 + i * 0.11, 0, parent).rotation.x = DEMI;
+      mesh(geoAcc('tige'), toon('#fff'), 0.3, 0.98, 0.22, parent); mesh(geoAcc('pelote'), toon('#ff3d8b'), 0.3, 0.75, 0.22, parent); return;
+    }
+    mesh(geoAcc('niche'), bois, 0, 0.55, 0, parent); mesh(geoAcc('toit'), col, 0, 1.15, 0.02, parent);                     // sa niche : il est assis sur le toit
+    mesh(geoAcc('porte'), toon('#2a1245'), 0, 0.62, 0.378, parent); mesh(boite(0.5, 0.42, 0.012, 0.005), toon('#2a1245'), 0, 0.4, 0.373, parent);
+  }
   function chaiseHaute(c, parent) {
     const bois = toon('#f0c48a', { brille: 0.4 });
     mesh(geoAcc('siege'), toon(c.col, { brille: 0.5 }), 0, 1.195, 0.02, parent); mesh(geoAcc('dossier'), toon(c.col, { brille: 0.5 }), 0, 1.5, -0.39, parent);
@@ -879,7 +977,7 @@ window.Plateau = (function () {
       c.hPod = 0; c.g.rotation.set(0, 0, 0);
       if (!c.jambes) {                                                   // derrière son pupitre il n'avait pas besoin de jambes
         c.jambes = new THREE.Group(); c.guy.add(c.jambes);
-        if (c.bebe) chaiseHaute(c, c.jambes); else [-1, 1].forEach(s => {
+        if (c.assis) siegeHaut(c, c.jambes); else [-1, 1].forEach(s => {
           mesh(new THREE.CylinderGeometry(0.09, 0.08, 0.4, 8), toon('#1c1033'), s * 0.17, 0.22, 0, c.jambes);
           mesh(new THREE.SphereGeometry(0.13, 10, 8), toon('#fff'), s * 0.17, 0.065, 0.07, c.jambes).scale.set(1, 0.5, 1.6);
         });
@@ -1001,7 +1099,7 @@ window.Plateau = (function () {
       const m = PD.med[id], c = candidats[id]; if (!c) return;
       if (m.g.parent !== c.guy) c.guy.add(m.g);
       const e = (reel - m.t0) / 0.7, f = ease(e), s = e < 1 ? 0.5 + 0.5 * f + Math.sin(Math.max(0, e) * Math.PI) * 0.3 : 1;
-      m.g.position.y = (1 - f) * 0.95 + 1.3 * (1 - s) + (c.bebe ? 0.3 : 0); m.g.position.z = c.bebe ? -0.06 : 0; m.g.scale.setScalar(s);
+      m.g.position.y = (1 - f) * 0.95 + 1.3 * (1 - s) + (c.assis ? 0.3 : 0); m.g.position.z = c.assis ? -0.06 : 0; m.g.scale.setScalar(s);
     });
     const q = PD.coupe, c = q && candidats[q.id]; if (!c || reel < q.t0) return;
     const tc = reel - q.t0, a = ease((tc - 2.2) / 0.5), b = ease((tc - 3.0) / 0.5);
@@ -1009,7 +1107,7 @@ window.Plateau = (function () {
     const th = 0.35 + a * 1.1 + b * 1.4 + (b >= 1 ? Math.sin(t * 5) * 0.07 : 0);
     c.bras[1].rotation.set(0, 0, th); droit(c.bras[1]);
     if (b > 0) { c.bras[0].rotation.z = -0.35 - b * (2.2 + Math.sin(t * 9) * 0.25); droit(c.bras[0]); }
-    const main = c.bebe ? vTmp.set(0.4 + 0.33 * Math.sin(th), 1.47 - 0.33 * Math.cos(th), 0.05) : vTmp.set(0.42 + 0.52 * Math.sin(th), 1.4 - 0.52 * Math.cos(th), 0.05);
+    const main = c.animal ? vTmp.set(0.5 + 0.3 * Math.sin(th), 1.6 - 0.3 * Math.cos(th), 0.17) : c.assis ? vTmp.set(0.4 + 0.33 * Math.sin(th), 1.47 - 0.33 * Math.cos(th), 0.05) : vTmp.set(0.42 + 0.52 * Math.sin(th), 1.4 - 0.52 * Math.cos(th), 0.05);
     const S = 1.2;
     if (tc < 3.0) {
       if (coupeG.parent !== scene) scene.add(coupeG);
@@ -1069,7 +1167,9 @@ window.Plateau = (function () {
     else { c.pod.visible = false; installer(c); c.g.rotation.set(0, 0, 0); }
     if (!c.pieds) {
       const hote = petit ? c.g : c.guy; c.pieds = [];
-      if (c.bebe) { const ch = new THREE.Group(); chaiseHaute(c, ch); souder(ch); hote.add(ch); c.pieds.push(ch); }   // le Bébé court… en chaise haute
+      if (c.assis) {                                      // le Bébé rampe, le Chat et le Chien trottent : un corps à quatre pattes prend la place du corps assis
+        c.quatre = quatrePattes(c.assis, c.col, petit ? matTrib : x => toon(x, { brille: 0.12 }), hote); if (petit) c.quatre.g.scale.setScalar(0.694); c.pieds.push(c.quatre.g);
+      }
       else [-1, 1].forEach(s => {
         const l = new THREE.Group(); l.position.set(s * (petit ? 0.12 : 0.17), petit ? 0.1 : 0.42, 0); hote.add(l);
         if (!petit) mesh(new THREE.CylinderGeometry(0.09, 0.08, 0.4, 8), toon('#1c1033'), 0, -0.2, 0, l);
@@ -1077,9 +1177,17 @@ window.Plateau = (function () {
         if (!petit) souder(l); c.pieds.push(l);
       });
     }
-    c.pieds.forEach(x => { x.visible = true; });
+    c.pieds.forEach(x => { x.visible = true; }); coucher(c, true);
+  }
+  // Le corps assis s'efface derrière le corps à quatre pattes (et l'inverse) ; la tête descend à sa place.
+  function coucher(c, oui) {
+    if (!c.quatre) return;
+    const h = c.hd || c.tete4, t = c.quatre.tete, e = c.hd ? 1 : 0.694;
+    (c.hd ? [c.tronc, ...c.bras, ...c.jambettes] : [c.corps4]).forEach(x => { x.visible = !oui; });
+    if (oui) h.position.set(0, t[0] * e, t[1] * e); else h.position.set(0, c.hd ? 1.85 : 0.98, 0);
   }
   function remonter(c) {
+    coucher(c, false);
     if (c.pieds) c.pieds.forEach(x => { x.visible = false; x.rotation.x = 0; });
     if (!c.guy) { c.g.position.copy(c.cr.base.p); c.g.quaternion.copy(c.cr.base.q); c.g.scale.setScalar(c.cr.base.s); delete c.cr; return; }
     delete c.cr; c.pod.visible = true; c.saute = 0; c.guy.rotation.set(0, 0, 0); c.guy.scale.set(1, 1, 1);
@@ -1108,7 +1216,7 @@ window.Plateau = (function () {
   P.reculer = function (id) { const c = figurant(id); if (CR && c && c.cr) c.cr.vol = { t0: reel, de: c.cr.p }; };
   P.auDessus = function (id) {
     const c = figurant(id); if (!P.ok || !actif || !c || !c.cr) return null;
-    const p = c.g.position, h = c.guy ? 2.25 + ((SOMMET[c.av] || 0.29) - 0.29) : 1.95 * c.cr.base.s, v = vTmp.set(p.x, h + (c.cr.haut || 0), c.guy ? p.z - 0.75 : p.z), d = v.distanceTo(camera.position); v.project(camera);
+    const p = c.g.position, h = c.quatre ? (c.quatre.tete[0] + 0.62) * (c.guy ? 1 : 0.694 * c.g.scale.x) : c.guy ? 2.25 + ((SOMMET[c.av] || 0.29) - 0.29) : 1.95 * c.cr.base.s, v = vTmp.set(p.x, h + (c.cr.haut || 0), c.guy ? p.z - 0.75 : p.z), d = v.distanceTo(camera.position); v.project(camera);
     return { x: (v.x + 1) / 2, y: (1 - v.y) / 2, k: 1 / (d * Math.tan(camera.fov * Math.PI / 360)) };
   };
   // Les places de tout le monde, à chaque image. Celui qui avance sautille sur la pointe des pieds ; à l'arrêt, une vraie statue.
@@ -1127,7 +1235,8 @@ window.Plateau = (function () {
       if (!c.guy) {   // les petits de la tribune : ils se dandinent
         const s = Math.sin(q.pas), y = q.elan * Math.abs(s) * 0.12 + (q.arrive ? Math.abs(Math.sin(t * 7 + k)) * 0.35 : 0);
         c.g.position.y += y; c.g.rotation.set(v ? -0.5 * Math.sin(e * Math.PI) : q.elan * 0.12, 0, q.elan * s * 0.12);
-        c.pieds.forEach((l, i) => { l.position.y = 0.1 + q.elan * Math.max(0, i ? s : -s) * 0.12; l.position.z = q.elan * (i ? s : -s) * 0.12; });
+        if (c.quatre) { animerPattes(c, s, Math.max(q.elan, q.arrive ? 1 : 0)); if (c.quatre.queue && (q.marche || q.arrive)) c.quatre.queue.rotation.z = Math.sin(t * (c.assis === 'chien' ? 16 : 3)) * 0.4; }
+        else c.pieds.forEach((l, i) => { l.position.y = 0.1 + q.elan * Math.max(0, i ? s : -s) * 0.12; l.position.z = q.elan * (i ? s : -s) * 0.12; });
         const vi = c.g.userData.peau.material.uniforms.visage.value; vi.y += ((v || q.arrive ? 0.8 : 0) - vi.y) * Math.min(1, dtr * 12); if (q.marche) vi.x = clignement(t, k * 0.77);
         ombre(x, 0, z, 0.95 - y * 0.6, 0.8 - y * 0.5);
       }
@@ -1136,9 +1245,12 @@ window.Plateau = (function () {
   const STATUES = [[[0, -1.5, -0.2], [0, 1.5, -0.2]], [[-1.45, -0.15, -0.2], [0.5, 0.2, -0.9]], [[0, -2.5, -0.5], [-0.3, 0.5, -1.4]], [[-0.4, -0.9, -1.7], [-0.4, 0.9, -1.7]]];   // figé en pleine action
   function animerCoureur(c, t, dtr) {
     const q = c.cr, s = Math.sin(q.pas), m = q.elan, v = q.vol, e = v ? Math.min(1, (reel - v.t0) / 0.75) : 0, k = 1 - Math.exp(-dtr * (q.marche ? 12 : 26));
-    c.guy.position.y = m * Math.abs(s) * 0.12; c.guy.rotation.set(v ? -0.55 * Math.sin(e * Math.PI) : 0.16 * m, 0, m * s * 0.07 * (c.bebe ? 2 : 1)); c.guy.scale.set(1, 1, 1);
-    if (!c.bebe) c.pieds.forEach((l, i) => { l.rotation.x = v ? -0.7 : m * (i ? s : -s) * 0.75 + (1 - m) * (c.n % 2 === i ? -0.35 : 0); });
-    c.jambettes.forEach((l, i) => { l.rotation.x = -0.05 - m * Math.max(0, i ? s : -s) * 0.6; });
+    c.guy.position.y = m * Math.abs(s) * 0.12; c.guy.rotation.set(v ? -0.55 * Math.sin(e * Math.PI) : c.quatre ? 0 : 0.16 * m, c.quatre ? c.biais || 0 : 0, m * s * 0.07); c.guy.scale.set(1, 1, 1);
+    if (c.quatre) {                                       // il se dandine : on voit son derrière d'un côté puis de l'autre
+      if (q.marche) { c.biais = 0.3 + Math.sin(q.pas * 0.5) * 0.3; if (c.quatre.queue) c.quatre.queue.rotation.z = Math.sin(t * (c.assis === 'chien' ? 16 : 3)) * 0.4; }
+      if (v) c.quatre.pattes.forEach((l, i) => { l.rotation.x = Math.sin(t * 24 + i * 1.7) * 1.1; }); else animerPattes(c, s, m);
+    }
+    else c.pieds.forEach((l, i) => { l.rotation.x = v ? -0.7 : m * (i ? s : -s) * 0.75 + (1 - m) * (c.n % 2 === i ? -0.35 : 0); });
     const r = c.hd.rotation; r.x += ((v ? -0.25 : m * 0.05) - r.x) * k; r.y += ((q.marche ? -0.12 + Math.sin(q.pas * 0.35) * 0.25 : r.y) - r.y) * k; r.z += (m * s * 0.05 - r.z) * k;
     const vi = c.hd.userData.peau.material.uniforms.visage.value; if (q.marche) vi.x = clignement(t, c.ph * 0.77); else if (vi.x < 0.5) vi.x = 0; vi.y += ((v ? 0.95 : 0) - vi.y) * k;
     // les bras : à pas de loup, mains en avant ; à l'arrêt, une statue ; en vol, ils moulinent
@@ -1266,7 +1378,7 @@ window.Plateau = (function () {
   function poseTableau(c, nom, t, dtr) {
     const v = POSES[nom], k = nom === 'lance' ? 1 - Math.exp(-dtr * 16) : 1 - Math.exp(-dtr * 7);
     const cible = [v[0], v[1], v[2][0], v[2][1], v[2][2], v[3][0], v[3][1]];
-    if (c.bebe && nom === 'pupitre') { cible[2] = -0.3; cible[3] = 0.04; }                                            // à côté de lui : son visage reste visible
+    if (c.assis && nom === 'pupitre') { cible[2] = -0.3; cible[3] = 0.04; }                                            // à côté de lui : son visage reste visible
     if (nom === 'fier') { cible[1] += Math.sin(t * (fete ? 7 : 5)) * (fete ? 0.4 : 0.15); cible[6] += Math.sin(t * 5) * 0.12; }   // il l'agite
     if (nom === 'calin') cible[6] += Math.sin(t * 4) * 0.12;                                                         // il le berce
     if (!CAD.p) CAD.p = cible.slice(); else CAD.p = CAD.p.map((x, i) => x + (cible[i] - x) * k);
@@ -1466,7 +1578,8 @@ window.Plateau = (function () {
     } else if (fete) { rz = Math.sin(t * 3.4 + ph) * 0.07; }
     if (debout && !saute) y = 0; else if (!saute) y = Math.abs(Math.sin(t * 2 + ph)) * 0.02;
     c.guy.position.y = y; c.guy.rotation.z = rz; const sx = 1 / Math.sqrt(sy); c.guy.scale.set(sx, sy, sx);
-    if (c.bebe) {                                         // assis : il s'écrase et se penche autour du pupitre, pas du sol ; ses jambes gigotent
+    if (c.quatre && CR) { animerPattes(c, Math.sin(t * 9), 0.5 * c.joie); c.biais = 0; }                                    // arrivé : il bondit à quatre pattes
+    else if (c.assis) {                                    // assis : il s'écrase et se penche autour du pupitre, pas du sol ; ses jambes gigotent
       if (!debout) { c.guy.position.y += 1.24 * (1 - sy * Math.cos(rz)); c.guy.position.x = -0.2 + 1.24 * Math.sin(rz); }
       else c.guy.position.y *= 0.4;                       // la chaise haute sautille, pas plus
       const vif = 0.12 + 0.5 * c.joie; c.jambettes.forEach((l, i) => { l.rotation.x = -0.05 - Math.max(0, Math.sin(t * (2.6 + 8 * (c.joie > 0.3)) + ph + i * 2.6)) * vif; });
@@ -1476,10 +1589,22 @@ window.Plateau = (function () {
     hT.set((o < 0.25 ? 0.1 : -0.02) * calme - c.joie * 0.12, (debout ? 0.25 : 1) * calme * (o < 0.45 ? 0 : o < 0.75 ? -0.6 : 0.45), Math.sin(t * 1.3 + ph) * 0.05 + (saute ? Math.sin(t * 9 + ph) * 0.07 : 0));
     const r = ressort(c.r, hT, dtr, 70, 12); c.hd.rotation.set(r.x, r.y, r.z);
     const v = c.hd.userData.peau.material.uniforms.visage.value; v.x = clignement(t, ph * 0.77); v.y += ((c.joie > 0.35 ? 0.72 + 0.2 * Math.sin(t * 8 + ph) : 0) - v.y) * k; v.z = r.y * 0.012;
-    if (c.areuh > t) { v.y = 0.35 + 0.6 * Math.abs(Math.sin((t - c.areuhT0) * 7)); c.hd.rotation.x = -0.16 + Math.sin((t - c.areuhT0) * 7) * 0.06; c.hd.rotation.y *= 0.3; }   // « areuh ! »
+    if (c.cri > t) { v.y = 0.35 + 0.6 * Math.abs(Math.sin((t - c.criT0) * 7)); c.hd.rotation.x = -0.16 + Math.sin((t - c.criT0) * 7) * 0.06; c.hd.rotation.y *= 0.3; }   // « areuh ! »
+    if (c.animal) {
+      const chat = c.assis === 'chat', crie = c.cri > t, e = crie ? (t - c.criT0) / (c.cri - c.criT0) : 0;
+      if (chat && !crie) v.x = Math.max(v.x, 0.42 * (1 - c.joie));                                                         // blasé : les paupières à moitié baissées
+      if (crie && chat) { v.y = Math.sin(Math.min(1, e * 1.15) * Math.PI); v.x = v.y * 0.75; c.hd.rotation.x = -0.28 * v.y; }   // un long miaou, les yeux mi-clos
+      if (crie && !chat) { const w = Math.max(0, Math.sin(e * Math.PI * 4)); v.y = w; c.hd.rotation.x = -0.3 * w; c.guy.position.y += w * 0.09; }   // deux aboiements qui le soulèvent
+      [c.queue, c.quatre && c.quatre.queue].forEach(q => { if (q) q.rotation.z = (q === c.queue ? 0.55 : 0) + (chat ? Math.sin(t * 1.5 + ph) * 0.3 : Math.sin(t * (9 + 9 * c.joie) + ph) * 0.45); });
+    }
     // bras [x, z, coude] : mains posées sur le pupitre, le long du corps sur le podium, en l'air dans la joie
     const pose = debout ? [[0, -0.16, -0.25], [0, 0.16, -0.25]] : [[-0.62, -0.16, -0.95], [-0.62, 0.16, -0.95]];
-    if (c.bebe) { const tape = Math.sin(t * 5.2 + ph) * (Math.sin(t * 0.7 + ph) > 0.35 ? 0.45 : 0.05); pose[0] = [-0.85 + tape, -0.22, -0.35]; pose[1] = [-0.85 + tape, 0.22, -0.35]; }   // par moments, il tape sur ses genoux
+    if (c.assis) { const tape = Math.sin(t * 5.2 + ph) * (Math.sin(t * 0.7 + ph) > 0.35 ? 0.45 : 0.05); pose[0] = [-0.85 + tape, -0.22, -0.35]; pose[1] = [-0.85 + tape, 0.22, -0.35]; }   // par moments, il tape sur ses genoux
+    if (c.animal) {
+      pose[0] = [-0.1, -0.04, 0]; pose[1] = [-0.1, 0.04, 0];
+      const toilette = c.assis === 'chat' && calme > 0.9 && !(c.cri > t) && (t + ph * 5) % 17 < 3;                         // de temps en temps, il se lèche la patte
+      if (toilette) { pose[1] = [-1.95 + Math.sin(t * 8) * 0.18, -0.35, -0.75]; c.hd.rotation.x = 0.22 + Math.sin(t * 8) * 0.07; c.hd.rotation.y = 0.2; v.x = Math.max(v.x, 0.8); }
+    }
     const lev = Math.sin(t * 9.7 + ph) * 0.16;
     if (gagnant) { pose[0] = [0, -2.55 - lev, -0.2]; pose[1] = [0, 2.55 + lev, -0.2]; }
     else if (saute) { if (c.n % 3 === 2) { pose[0] = [-1.9 + Math.sin(t * 13) * 0.5, -0.25, -1.5]; pose[1] = [-1.9 - Math.sin(t * 13) * 0.5, 0.25, -1.5]; } else { pose[0] = [0, -2.6 - lev, -0.35]; pose[1] = [0, 2.6 - lev, -0.35]; } }

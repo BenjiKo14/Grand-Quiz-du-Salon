@@ -48,7 +48,7 @@ questions par manche), options `--sans-navigateur --sans-memoire --sans-stats`.
   Nouvelle version : `git tag v1.1 && git push origin v1.1` (ne jamais modifier une version publiée).
 - `web/ecran.html` : écran télé (vues HTML + orchestration du plateau 3D, sous-titres, générique).
 - `web/plateau.js` : plateau 3D en three.js (décor, présentateur, candidats, public, caméras). Voir « Plateau 3D, version 2 ».
-- `web/telephone.html` : page des joueurs. `web/avatars.js` : les 25 avatars (peau, 2D, `avatarSVG(i, couleur)`) et les récompenses
+- `web/telephone.html` : page des joueurs. `web/avatars.js` : les 27 avatars (peau, 2D, `avatarSVG(i, couleur)`) et les récompenses
   de la remise des prix (`recompense(place, n)`). `web/repliques.js` : toutes les répliques.
 - `questions/*.json` : les banques ; tous les fichiers `type.json` et `type_xxx.json` sont fusionnés au chargement.
 - `web/son.js` : moteur sonore de l'écran télé (Web Audio, préchargement, voix avec priorités, musique de fond par phase, public).
@@ -471,7 +471,7 @@ Fait par un agent, testé par simulation, tests unitaires et Chromium headless (
   au-delà, la « soirée » : `etat.scene` = les `SUR_SCENE` = 6 premiers aux pupitres (figés entre deux manches par
   `_maj_scene`), les autres en tribune (petits avatars simplifiés, `majTribune` dans plateau.js). Tous les seuils sont
   envoyés dans `etat.seuils` (pas de nombre en dur dans les pages).
-- Couleur et avatar découplés : 8 `COULEURS`, 25 avatars (depuis podium-avatars, voir plus bas) : un avatar par joueur,
+- Couleur et avatar découplés : 8 `COULEURS`, 27 avatars (depuis podium-avatars, voir plus bas) : un avatar par joueur,
   la couleur en plus (`_avatar_libre`).
 - Égalités de points : départagées au temps de réponse cumulé (`stats.t_cumul`, sans réponse = tout le chrono) dans
   `classement()`, donc partout (roi, braqueurs, vote, prix).
@@ -523,7 +523,7 @@ Fait par un agent ; testé par `outils/test_stats.py` et `simulation.py` avec la
 
 ## Podium et avatars (branche podium-avatars, 20 décembre 2026, retours du propriétaire après une vraie partie sur sa télé)
 Fait par un agent, testé par les tests unitaires et Chromium headless (planche des avatars, remise des prix à 6 et 12), PAS en vrai.
-- 25 avatars (≥ `MAX_JOUEURS`, voir « Mixité et bébé » ; `N_AVATARS` dans server.py, `AVATARS` + `DECO_AVATARS` dans avatars.js, `ACCESSOIRES` dans plateau.js,
+- 27 avatars (≥ `MAX_JOUEURS`, voir « Mixité et bébé » ; `N_AVATARS` dans server.py, `AVATARS` + `DECO_AVATARS` dans avatars.js, `ACCESSOIRES` dans plateau.js,
   même ordre partout) : chaque joueur a le sien (un avatar pris est refusé, le suivant libre est donné par défaut), la couleur
   vient en plus (`COULEURS[i % 8]` si libre, sinon la moins utilisée). Téléphone : grille de 5 × 5. Les accessoires 3D partagent
   leurs géométries (`geoAcc`) ; la tribune a aussi l'accessoire (réduit, matériaux partagés). `SOMMET` = hauteur de la couronne
@@ -563,14 +563,22 @@ Demande du propriétaire : 3D et animations un peu meilleures, bouche de Jean-Mi
   bébé assis sur le comptoir) : chaque avatar a sa `peau` (`PEAU` dans avatars.js, lue par le 2D ET la 3D ; `teint()` dans plateau.js en
   tire nez, joues, cou, lèvres). Règle : l'origine se lit à la peau et aux cheveux, jamais à un trait forcé ni à un costume.
   5 avatars ajoutés à la fin : Le Bébé (20), Le Papi, La Mamie, Les Tresses, Les Cheveux longs.
-  Le Bébé (`AV_BEBE`, `AVATAR_BEBE` dans server.py) : même hauteur de tête que les autres, donc mêmes caméras ; assis sur son pupitre à
+  Le Bébé (`AV_BEBE`, `AVATARS_EPARGNES` dans server.py) : même hauteur de tête que les autres, donc mêmes caméras ; assis sur son pupitre à
   côté du buzzer (`installer`), en chaise haute sur le podium (`chaiseHaute`), jambes qui gigotent, tétine = pièce « sourire » du visage
   (elle disparaît quand il rit). Le tableau jeté ne le vise jamais (`_lancer_cadeau`).
   Choix du propriétaire : le bébé est blanc, aux yeux bleus (`yeux`), houppette blonde.
-- « Areuh » du Bébé (22 décembre 2026, demande du propriétaire ; 4 sons choisis par lui à l'oreille, joués 7,5 dB sous la voix de Jean-Mi) : `majBebe` (ecran.html) à l'accueil, en
-  pause entre deux manches et à l'écran final seulement (jamais pendant une question ni par-dessus Jean-Mi) : son `areuh_N` (web/sons,
-  Gemini, pas refait par sons_jeu.py), onomatopée HTML `#areuh` accrochée à la bouche (`P.boucheBebe`, `P.areuh`), puis réplique
-  `bebe` 3 fois sur 4. Pas en tribune ni sans 3D. ATTENTION : `P.bouche` existe déjà (ouverture de la bouche de Jean-Mi).
+- Le Chat (`AV_CHAT` 25) et le Chien (`AV_CHIEN` 26), 24 décembre 2026, demande du propriétaire : de vrais animaux assis sur leur pupitre
+  comme le Bébé (`ASSIS`, `c.assis` = 'bebe' | 'chat' | 'chien', `c.animal`), foulard à la couleur du joueur, `museau()` à la place du nez et
+  de la bouche, queue qui bouge, chat blasé (paupières à moitié baissées) qui se lèche la patte. Podium (`siegeHaut`) : arbre à chat,
+  toit de la niche. Course « Paillettes » : le Bébé RAMPE, le Chat et le Chien trottent (`quatrePattes`, `coucher`), même en version simple
+  depuis la tribune. Jamais assommés par le tableau jeté.
+- Cris du Bébé, du Chat et du Chien (`majMascottes`, ecran.html) : UN SEUL TOUR DE PAROLE POUR TOUS (« pas tout le monde en même temps, trop
+  relou »). Au plus une intervention par pause, jamais à deux pauses de suite (2 à 3 par partie, qu'ils soient un ou trois), jamais le même
+  deux fois de suite ; accueil et écran final : 45 s au moins entre deux. Jean-Mi réagit une fois sur deux (`bebe`, `chat`, `chien`, et
+  `chatchien` une fois par partie quand les deux sont là). Jamais pendant une question ni par-dessus Jean-Mi, ni en tribune, ni sans 3D.
+  Sons `areuh_N` (Gemini, choisis à l'oreille par le propriétaire), `miaou_N`, `waf_N` dans web/sons, joués 7,5 dB sous la voix de Jean-Mi, gardés par
+  sons_jeu.py ; onomatopée HTML `#areuh` accrochée à la bouche (`P.boucheDe`, `P.crier`). ATTENTION : `P.bouche` existe déjà (ouverture
+  de la bouche de Jean-Mi). Test : `node outils/test_mascottes.js`.
 - Pouces (demande du propriétaire) : main baissée, pouce côté corps ; main levée, pouce vers la TÊTE. `pouce(z)` fait pivoter la main
   autour du bras (candidats, `droit`), même règle dans `animerHote` pour Jean-Mi.
 - « Jean-Mi lit les règles » se change en cours de partie (menu ⚙, `/api/config {explications}` seul → `_regler_regles`) : décoché

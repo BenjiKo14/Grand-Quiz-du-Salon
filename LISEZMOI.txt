@@ -12,7 +12,7 @@ Lancer le jeu
 Jouer
   1. L'ecran du jeu s'ouvre dans le navigateur de l'ordinateur (a afficher sur la tele).
   2. Chaque joueur scanne le QR code avec son telephone (meme wifi que l'ordinateur),
-     puis choisit son prenom et son avatar (25 avatars, 20 joueurs maximum).
+     puis choisit son prenom et son avatar (27 avatars, 20 joueurs maximum).
   3. On lance la partie depuis l'ecran de l'ordinateur : bouton « Lancer la partie ».
   Au premier lancement, Windows peut demander d'autoriser Python sur le reseau : acceptez,
   sinon les telephones ne pourront pas se connecter.

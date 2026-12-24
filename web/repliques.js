@@ -397,6 +397,14 @@ const REPLIQUES = {
   'bebe': ['Oh là là, mais qu\'il est mignon, ce bébé ! Je fonds.', 'Areuh, areuh… Pardon. Je me suis laissé emporter.',
     'Oooh ! Ce petit « areuh » ! J\'ai le cœur en compote.', 'Areuh ? C\'est votre dernier mot ?',
     'Trop mignon ! À cet âge-là, moi aussi, j\'avais déjà cette coiffure.'],
+  // Le Chat miaule (il snobe Jean-Mi), le Chien aboie (il l'adore) ; « chatchien » : les deux sont là, une fois par partie.
+  'chat': ['Oh, qu\'il est mignon, ce chat ! Il me regarde comme si j\'étais un meuble.', 'Miaou ? Je vais prendre ça pour un compliment.',
+    'Trop chou ! Attention, il fixe ma moumoute… Ce n\'est pas une souris !', 'Ce petit « miaou » ! Je craque… Lui, pas du tout.',
+    'Un miaou ! En langage chat, ça veut dire : « Où est ma gamelle ? »'],
+  'chien': ['Oh, le bon toutou ! Lui, au moins, il rit à mes blagues.', 'Waf ? Exactement ce que j\'allais dire !',
+    'Mais qu\'il est mignon ! Assis… Pas bouger… Ah, il a cassé la télécommande.', 'Ce petit « waf » ! J\'ai le cœur qui remue la queue.',
+    'Voilà mon plus grand fan ! Il mange même mes autographes.'],
+  'chatchien': ['Un chat et un chien dans le même salon… et ce sont les plus sages !', 'Chien et chat sur le même plateau ! Et moi qui croyais présenter un quiz.'],
   // Le premier jette son tableau (licorne ou chaton) pour prendre la coupe : où il atterrit (prix.lancer.issue).
   'cadeau.coulisse': ['Aïe ! Le cadre était d\'époque…', 'Et hop, par-dessus l\'épaule ! Quelqu\'un ramassera.', 'La gloire fait oublier les vieux amis. Adieu, petit tableau !'],
   'cadeau.candidat': ['Oh ! Dommage collatéral ! On applaudit le courage.', 'Aïe, en pleine tête ! Le pied du podium, c\'est dangereux.', 'Bonk ! Ça, c\'est une victoire qui fait mal… aux autres.'],
