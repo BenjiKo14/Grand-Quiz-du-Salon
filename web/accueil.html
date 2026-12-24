@@ -67,9 +67,9 @@ document.getElementById('creer').onclick = async ev => {
     try { deja = JSON.parse(localStorage.getItem('quiz_deja') || '{}') || {}; } catch (e) {}
     let off = [];    // les thèmes décochés sur cette télé (reglerThemes dans ecran.html) : une nouvelle salle les garde décochés
     try { off = JSON.parse(localStorage.getItem('quiz_themes') || '[]') || []; } catch (e) {}
-    let vitesse = 'normale', lecture = false;   // quiz_rythme : l'ancienne clé quiz_vitesse portait les anciens noms
-    try { vitesse = localStorage.getItem('quiz_rythme') || vitesse; lecture = localStorage.getItem('quiz_lecture') === '1'; } catch (e) {}
-    const r = await fetch('/api/salle', { method: 'POST', headers: Object.assign({ 'Content-Type': 'application/json' }, ancien ? { 'X-Quiz-Proprio': ancien } : {}), body: JSON.stringify({ deja: deja, themes_off: off, vitesse: vitesse, lecture: lecture }) });
+    let vitesse = 'normale', lecture = false, anecdotes = false;   // quiz_rythme : l'ancienne clé quiz_vitesse portait les anciens noms
+    try { vitesse = localStorage.getItem('quiz_rythme') || vitesse; lecture = localStorage.getItem('quiz_lecture') === '1'; anecdotes = localStorage.getItem('quiz_anecdotes') === '1'; } catch (e) {}
+    const r = await fetch('/api/salle', { method: 'POST', headers: Object.assign({ 'Content-Type': 'application/json' }, ancien ? { 'X-Quiz-Proprio': ancien } : {}), body: JSON.stringify({ deja: deja, themes_off: off, vitesse: vitesse, lecture: lecture, anecdotes: anecdotes }) });
     const d = await r.json();
     if (d.erreur) { msg.textContent = d.erreur; b.disabled = false; return; }
     try { localStorage.setItem('quiz_proprio', d.proprio); localStorage.setItem('quiz_salle', d.code); } catch (e) {}

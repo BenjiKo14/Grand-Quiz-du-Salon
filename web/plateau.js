@@ -1681,7 +1681,7 @@ window.Plateau = (function () {
   // ───────── la régie : Clari-Minette, qui lit les questions (réglage « lecture ») ─────────
   // Un petit décor à part (x = 60), construit seulement si l'on en a besoin et dessiné seulement quand la caméra y est.
   // P.regie(humeur) : ce qu'elle fait en se croyant hors antenne ('tel', 'dort', 'mange', 'danse', 'cartes'), 'bonsoir' (surprise, elle salue, tablette en main), 'bouton' (elle a
-  // coupé le micro). P.regieLevres : la mesure de sa voix, comme P.h.levres pour le présentateur.
+  // coupé le micro), 'adieu', 'anecdote' (elle raconte, tablette en main). P.regieLevres : la mesure de sa voix, comme P.h.levres pour le présentateur.
   const RX = 60, RG = { g: null, humeur: 'tel', t0: 0, tEcran: -9, tete: nouveauRessort(V3()), corps: nouveauRessort(V3()) };
   PLANS.regie = { pos: [RX + 0.5, 3.0, 6.3], look: [RX + 0.15, 2.45, 0] };
   PLANS.regieGros = { pos: [RX + 0.75, 2.75, 4.3], look: [RX + 0.3, 2.2, 0] };
@@ -1840,7 +1840,7 @@ window.Plateau = (function () {
     if (h === 'tel') rC.set(-0.66, 2.32, 0.4); else if (cache) rC.set(-0.6, 1.0, 0.35); else if (dort) rC.set(-0.3, 1.5, 0.62); else if (danse) rC.set(-0.72, 2.45 + S * 0.25, 0.35);
     else if (h === 'cartes') rC.set(-0.36, 1.62, 0.62); else if (h === 'mange') rC.set(-0.5, 1.38, 0.66); else rC.set(-0.56, 1.6 + Math.sin(t * 2.1) * 0.02, 0.62);
     bouge(B[0], rC, dt, 130, 17, RPLI[0], 0.42, 0.45);
-    RG.tel.visible = tient === 'tel'; RG.jeu.visible = tient === 'cartes'; RG.beignet.visible = tient === 'mange'; RG.tab.visible = h === 'bouton' || h === 'adieu' || (h === 'bonsoir' && r > 0.8);
+    RG.tel.visible = tient === 'tel'; RG.jeu.visible = tient === 'cartes'; RG.beignet.visible = tient === 'mange'; RG.tab.visible = h === 'bouton' || h === 'adieu' || h === 'anecdote' || (h === 'bonsoir' && r > 0.8);
     RG.tel.position.copy(B[0].r.p); RG.tel.position.x -= 0.02; RG.tel.position.y += 0.1; RG.tel.position.z += 0.1; RG.tel.rotation.set(0.1, -0.5, -0.2);
     RG.jeu.position.copy(B[0].r.p); RG.jeu.position.z += 0.1; RG.jeu.rotation.set(-0.2, 0.1, 0.1);
     RG.tab.position.copy(B[0].r.p); RG.tab.position.y += 0.22; RG.tab.position.z += 0.08; RG.tab.rotation.set(-0.25, 0.35, 0.1);
@@ -1854,6 +1854,7 @@ window.Plateau = (function () {
     else if (appuie) rC.set(1.0, 1.52, 0.9);
     else if (h === 'bouton') rC.set(0.34, 2.12, 0.5);                                              // la main devant la bouche : oups
     else if (h === 'adieu') rC.set(0.92 + Math.sin(t * 10) * 0.17, 2.58, 0.34);                    // au revoir
+    else if (h === 'anecdote') rC.set(0.72 + Math.sin(t * 2.7) * 0.1, 2.28 + Math.sin(t * 4.1) * 0.13, 0.55);   // le doigt levé : elle raconte
     else if (r < 0.5) rC.set(0.75, 2.2, 0.45);
     else if (r < 3.1) rC.set(0.95 + Math.sin(t * 11) * 0.16, 2.6, 0.32);                           // coucou
     else rC.set(0.7 + Math.sin(t * 3.1) * 0.12, 1.8 + Math.sin(t * 4.4) * 0.12, 0.65);

@@ -267,6 +267,15 @@ Réglage `lecture`, DÉCOCHÉ par défaut (accueil et menu ⚙, retenu en ligne 
 - Présentation des candidats (même jour) : une tête par seconde (`T_TETE`) et une ou deux blagues sur tout le monde, jamais sur une
   personne ; plus de 8 joueurs : aucune présentation. Test : `outils/test_questions_lues.py`.
 
+## Anecdotes de Clari-Minette : « Le saviez-vous ? », côté télé (25 décembre 2026)
+- `etat.anecdote` {id, jeanmi, clari, voix, jm, cm}, à la révélation seulement. Tout est dans `majAnecdote` (ecran.html, dix fois par seconde,
+  à partir de l'état) : réplique de Jean-Mi, puis `anecdotes/<id>.jm`, puis `<id>.cm`, puis `voix_finie`. Une voix absente (2,5 s), coupée
+  par une pause ou qui ne tient plus avant `etat.fin` est sautée : le texte reste, et `voix_finie` n'est pas envoyée (durée prévue,
+  pour lire). Sans voix : bandeau seul, 2 à 3 s après la bonne réponse (Ou l'autre ? : après le verdict).
+- Le bandeau remplace la bulle, en bas ; la révélation (`.an-cadre`) est réduite pour tenir au-dessus, quelle que soit la manche.
+- Une fois sur deux, avec la voix, la 3D et une réponse simple à écrire : 5 s de régie (`regieAnecdote`, humeur « anecdote » de `P.regie`).
+- Voix Gemini : pas d'`ECLAT` (réservé à `lues/`). Case « Lire les anecdotes » : `majCaseAnecdotes`, localStorage `quiz_anecdotes`, grisée en vitesse rapide.
+
 ## État
 Fait et testé en simulation (parties complètes sans erreur, jamais sur de vrais téléphones ni sur l'i5) :
 - 14 manches (avec Lettre par lettre, En duo et Ou l'autre ?, décrites à part) : QCM Éclair, Vrai ou Faux Express, L'Intrus, Le Menteur, Qui dans le salon ?, QCM à la carte

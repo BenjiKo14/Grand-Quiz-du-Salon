@@ -227,6 +227,8 @@
   #menu button { font: inherit; font-size: 2.4vh; font-weight: bold; border: 0; border-radius: 99vh; padding: 1.2vh 2.4vh; background: #50298c; color: #fff; cursor: pointer; text-align: left; }
   #menu label { display: flex; align-items: center; gap: 1.2vh; font-size: 2.4vh; font-weight: bold; padding: 1vh 2.4vh; border-radius: 99vh; background: #50298c; cursor: pointer; }
   #menu label input { width: 3vh; height: 3vh; margin: 0; flex: none; accent-color: #2ecc71; }
+  .pas-rapide { display: none; font-size: .8em; font-weight: normal; }   /* « Lire les anecdotes » : grisée en vitesse rapide */
+  .grise { opacity: .55; } .grise .pas-rapide { display: inline; }
   #mVitesse span { display: block; font-size: 2.2vh; color: #d9c8ff; margin: 0 0 .8vh 1vh; }
   #mVitesse div { display: flex; gap: .8vh; }
   #menu #mVitesse button { flex: 1; text-align: center; font-size: 2.1vh; padding: 1vh 1.4vh; white-space: nowrap; }
@@ -259,6 +261,22 @@
   body.plateau #bandeau { background: rgba(18,6,34,.55); }
   body.plateau #animateur { background: linear-gradient(transparent, rgba(10,3,25,.9)); border-top: 0; justify-content: center; }
   #teteClari { display: none; width: 11vh; height: 11vh; flex: none; }   /* Clari-Minette lit la question : sa tête à la place de celle de Jean-Mi */
+  /* « Le saviez-vous ? » (etat.anecdote) : le bandeau prend la place de la bulle, en bas ; la révélation, au-dessus, se resserre (majAnecdote) */
+  #anecdote, #anAmpoule, #anBonne { display: none; }
+  body.anecdote #animateur { height: auto; min-height: 20vh; gap: 2vw; padding: 1.4vh 3vw 1.8vh; justify-content: flex-start; background: linear-gradient(#4a1f8c, #2a0f52); border-top: .6vh solid #ffd23f; animation: anMonte .45s cubic-bezier(.2,.9,.3,1); }
+  @keyframes anMonte { from { transform: translateY(100%); } }
+  body.anecdote #bulle { display: none; } body.anecdote #anecdote { display: block; flex: 1; min-width: 0; }
+  body.anecdote #tete, body.anecdote #teteClari { width: 15vh; height: 15vh; }
+  body.anregie #anAmpoule { display: block; flex: none; width: 15vh; font-size: 10vh; line-height: 15vh; text-align: center; }   /* elle est à l'image : pas deux fois */
+  #anecdote .an-tete { display: flex; align-items: center; gap: 1.4vw; margin-bottom: .9vh; font-size: 2.9vh; line-height: 1.2; color: #d9c8ff; }
+  #anecdote .an-tete b { flex: none; background: #ffd23f; color: #2a1245; border-radius: 99vh; padding: .4vh 1.8vh; font-size: 2.7vh; }
+  #anecdote .an-texte { font-size: 3.8vh; font-weight: bold; line-height: 1.22; transition: opacity .3s; }
+  #anecdote.court .an-texte { font-size: 4.6vh; }
+  #anecdote.attend .an-texte { opacity: 0; }   /* Jean-Mi pose sa question : la réponse arrive avec la voix de Clari-Minette */
+  .an-cadre { width: 100%; flex: none; display: flex; flex-direction: column; align-items: center; transition: transform .45s; }
+  /* une brève image de la régie pendant qu'elle parle : la bonne réponse reste écrite en haut */
+  body.anregie #vue { opacity: 0; transition: none; }
+  body.anregie #anBonne { display: block; position: fixed; z-index: 2; top: 8vh; left: 50%; transform: translateX(-50%); max-width: 88vw; background: #18c8b0; color: #06302a; border: .5vh solid #fff; border-radius: 99vh; padding: .8vh 3.4vh; font-size: 4vh; font-weight: bold; text-align: center; }
   body.adieu #vue { visibility: hidden; } body.adieu #vue .boutons-fin { visibility: visible; }   /* la régie en plein écran, on peut toujours rejouer */
   body.clari #tete { display: none; } body.clari #teteClari { display: block; }
   body.plateau #tete, body.plateau #teteClari { display: none; }
@@ -281,6 +299,11 @@
   /* en ligne : le code de la salle, à taper sur le site si on ne scanne pas */
   .code-salle { margin-top: 1.5vh; font-size: 2.4vh; color: #e8dcff; }
   .code-salle b { display: block; font-size: 5.5vh; line-height: 1.1; color: #ffd23f; letter-spacing: .25em; text-shadow: 0 .4vh 0 #b3166b; }
+  @media (min-aspect-ratio: 4/5) {   /* à côté du QR code : toutes les cases des réglages restent au-dessus du sous-titre */
+    body.plateau .p-lobby .lobby > div:first-child { position: relative; }
+    body.plateau .p-lobby .code-salle { position: absolute; left: 23vh; top: 5vh; }
+  }
+  body.plateau #animateur { pointer-events: none; }
   /* écran en portrait (la télé ouverte sur un téléphone) : tout en une colonne qu'on fait défiler, rien ne déborde */
   @media (max-aspect-ratio: 4/5) {
     body.plateau #vue.p-lobby { top: 7vh; right: 0; bottom: 0; left: 0; overflow-y: auto; align-items: stretch; padding: 1vh 4vw 32vh; }
@@ -481,8 +504,10 @@
     <circle cx="40" cy="55" r="3" fill="#16233f"/><circle cx="62" cy="55" r="3" fill="#16233f"/>
     <path id="boucheClari" d="M40 70 Q50 79 60 70 Q50 75 40 70Z" fill="#fff" stroke="#7a2433" stroke-width="2"/><path d="M86 66 Q84 80 66 77" fill="none" stroke="#2b2140" stroke-width="3"/><circle cx="65" cy="77" r="4" fill="#2b2140"/>
   </svg>
+  <div id="anAmpoule">💡</div><div id="anecdote"></div>
   <div id="bulle"><small id="quiParle">Jean-Mi Paillettes</small><span id="dit"></span></div>
 </div>
+<div id="anBonne"></div>
 <div id="carton"></div>
 <button id="passer">Passer »</button>
 <div id="coin"><button id="son">🔊 Cliquez pour le son</button><button id="codeSalle" title="Afficher le QR code en grand"></button><button id="roue" title="Paramètres">⚙</button></div>
@@ -493,6 +518,7 @@
   <div id="mVitesse" class="vitesse"><span>Lecture des résultats</span><div><button data-v="rapide">Rapide</button><button data-v="normale">Normal</button><button data-v="lente">Lent</button></div></div>
   <label id="mRegles"><input type="checkbox" id="mReglesCase">Jean-Mi lit les règles</label>
   <label id="mLecture" style="display:none"><input type="checkbox" id="mLectureCase">Lire les questions à voix haute</label>
+  <label id="mAnecdotes" style="display:none"><input type="checkbox" id="mAnecdotesCase"><span>Lire les anecdotes<small class="pas-rapide"> (pas en vitesse rapide)</small></span></label>
   <button id="mManche">⏭ Finir la manche maintenant</button>
   <button id="mAccueil">↩ Revenir à l'accueil</button>
   <button id="mSalle" style="display:none">✖ Fermer la salle</button>
@@ -654,7 +680,7 @@ Son.surDebut = r => {
   // voix (et non sa fin) : une réplique coupée par la suivante ou par un changement d'écran n'avait pas d'applaudissements.
   if (DEMANDE_APPLAUDIR.test(r.texte || '')) {
     const d = Son.duree(r.id) || 0;
-    setTimeout(() => { if (etat && !etat.en_pause) applaudir(5); }, Math.max(0.3, d - 1.5) * 1000);
+    setTimeout(() => { if (etat && !etat.en_pause) applaudir(anecdoteLue() ? 2 : 5); }, Math.max(0.3, d - 1.5) * 1000);
   }
 };
 // Le public rit après les répliques qui s'y prêtent.
@@ -677,13 +703,17 @@ function voixFinie(r) {
     : p === 'annonce' ? !!etat.annonce && r.cle === etat.annonce.cle
     : p === 'intro' ? !votePasFini() && (sequenceIntro().slice(-1)[0] || [])[0] === r.cle
     : false;
-  if (!ok || voixFinie.d === p + etat.debut) return;
+  if (!ok || anecdoteLue()) return;   // une anecdote suit : c'est la fin de SA voix qui compte (majAnecdote)
+  envoyerVoixFinie(p);
+}
+function envoyerVoixFinie(p) {
+  if (voixFinie.d === p + etat.debut) return;
   voixFinie.d = p + etat.debut;
   envoyer('/api/voix_finie', { phase: p, debut: etat.debut });
 }
 // Le public applaudit quand Jean-Mi le demande (« applaudissez », « bravo »…), pas avant.
 const DEMANDE_APPLAUDIR = /applaudi|tonnerre|bravo|chapeau|ovation/i;
-Son.surFin = r => { voixFinie(r); const meuble = r.cle.indexOf('commentaire') === 0; if (FAIT_RIRE.test(r.cle) && Math.random() < (meuble ? 0.45 : 0.85)) Son.jouer('rires', r.cle.indexOf('ouverture') === 0 ? 0.75 : meuble ? 0.4 : 0.55); };
+Son.surFin = r => { voixFinie(r); const meuble = r.cle.indexOf('commentaire') === 0; if (FAIT_RIRE.test(r.cle) && Math.random() < (meuble ? 0.45 : 0.85)) Son.jouer('rires', r.cle.indexOf('ouverture') === 0 ? 0.75 : meuble ? 0.4 : anecdoteLue() ? 0.25 : 0.55); };
 // Pour ne pas laisser de blanc pendant que les joueurs réfléchissent : un commentaire tout fait,
 // seulement après quelques secondes de silence et s'il reste le temps de le dire.
 let nMeuble = 0;
@@ -896,6 +926,7 @@ function majMenu() {
   if (etat && etat.config) document.getElementById('mReglesCase').checked = etat.config.explications !== false;
   document.getElementById('mLecture').style.display = enJeu && etat.config && etat.config.lecture_possible ? '' : 'none';
   if (etat && etat.config) document.getElementById('mLectureCase').checked = !!etat.config.lecture;
+  majCaseAnecdotes('mAnecdotesCase', 'mAnecdotes', enJeu);
   const p = document.getElementById('mPause');
   p.style.display = enJeu ? '' : 'none';
   p.textContent = etat && etat.en_pause ? '▶ Reprendre' : '⏸ Mettre en pause';
@@ -925,6 +956,13 @@ brancherVitesse();
 // « Lire les questions à voix haute » : décoché par défaut. En ligne, ce navigateur retient le choix (accueil.html).
 function reglerLecture(oui) { if (PROPRIO) try { localStorage.setItem('quiz_lecture', oui ? '1' : ''); } catch (e) {} envoyer('/api/config', { lecture: oui }); }
 document.getElementById('mLectureCase').onchange = e => reglerLecture(e.target.checked);
+// « Lire les anecdotes » : pareil. En vitesse rapide, il n'y en a jamais : la case est grisée et le dit.
+function reglerAnecdotes(oui) { if (PROPRIO) try { localStorage.setItem('quiz_anecdotes', oui ? '1' : ''); } catch (e) {} envoyer('/api/config', { anecdotes: oui }); }
+function majCaseAnecdotes(idCase, idLigne, voir) {
+  const c = (etat && etat.config) || {}, k = document.getElementById(idCase), l = document.getElementById(idLigne);
+  l.style.display = voir && c.anecdotes_possible ? '' : 'none'; k.checked = !!c.anecdotes; k.disabled = c.vitesse === 'rapide'; l.classList.toggle('grise', k.disabled);
+}
+document.getElementById('mAnecdotesCase').onchange = e => reglerAnecdotes(e.target.checked);
 document.getElementById('mReglesCase').onchange = e => envoyer('/api/config', { explications: e.target.checked });
 document.getElementById('mFermer').onclick = () => document.getElementById('menu').classList.remove('ouvert');
 document.getElementById('mSon').onclick = () => reglerSon(!sonVoulu);
@@ -1098,7 +1136,7 @@ function modePlateau() {
   if (!avec3D) return false;
   if (['lobby', 'ouverture', 'vedette', 'scores', 'pause', 'prix', 'trophees', 'final'].includes(etat.phase)) return true;
   // la licorne et le chaton s'affichent d'abord en grand, sans le plateau ; puis Jean-Mi apporte le tableau en 3D (P.remise)
-  if (enCourse()) return true;
+  if (enCourse() || AN.regie > 0) return true;
   if (etat.phase === 'intermede') return !etat.intermede.image || tempsJeu() >= T_IMAGE_CADEAU;
   return etat.phase === 'intro' && !votePasFini();
 }
@@ -1112,7 +1150,8 @@ function majMode() {
   if (!avec3D) return;
   if (mp !== modePrec) {
     modePrec = mp; clearTimeout(arret);
-    if (mp) P.actif(true); else { P.plan('zoomEcran', false, 4); arret = setTimeout(() => P.actif(false), 900); }
+    if (mp) P.actif(true); else if (cam3DRegie()) arret = setTimeout(() => { P.plan('zoomEcran', true); P.actif(false); }, 700);   // retour de la régie : la révélation revient en fondu par-dessus
+    else { P.plan('zoomEcran', false, 4); arret = setTimeout(() => P.actif(false), 900); }
   }
   const surPodium = ['prix', 'trophees', 'final'].includes(etat.phase);
   if (P.podium && !surPodium) P.podium(null);
@@ -1226,6 +1265,7 @@ function vueLobby() {
     '<div class="ligne vitesse"><span>Résultats</span><button data-v="rapide">Rapide</button><button data-v="normale">Normal</button><button data-v="lente">Lent</button></div>' +
     '<label class="ligne" style="cursor:pointer"><span>Jean-Mi lit les règles de chaque manche</span><input type="checkbox" id="cfgE" style="width:3vh;height:3vh"></label>' +
     '<label class="ligne" id="ligneLecture" style="cursor:pointer"><span>Lire les questions à voix haute</span><input type="checkbox" id="cfgL" style="width:3vh;height:3vh"></label>' +
+    '<label class="ligne" id="ligneAnecdotes" style="cursor:pointer"><span>Lire les anecdotes<small class="pas-rapide"> (pas en vitesse rapide)</small></span><input type="checkbox" id="cfgA" style="width:3vh;height:3vh"></label>' +
     '<div class="petit" id="cfgT"></div></div></div>' +
     '<div class="colonne-joueurs"><div class="liste" id="liste"></div><button class="bouton" id="go">Lancer la partie</button></div></div>';
   document.getElementById('go').onclick = () => envoyer('/api/lancer', { regies: regiesVues() });
@@ -1236,6 +1276,7 @@ function vueLobby() {
     envoyer('/api/config', d.m ? { manches: +d.m, questions: +d.q } : { manches: c.manches + (+d.dm || 0), questions: c.questions + (+d.dq || 0) });
   });
   document.getElementById('cfgL').onchange = e => reglerLecture(e.target.checked);
+  document.getElementById('cfgA').onchange = e => reglerAnecdotes(e.target.checked);
   document.getElementById('cfgE').onchange = e => envoyer('/api/config', { explications: e.target.checked });
   brancherVitesse();
   document.getElementById('cfgTh').onclick = () => { document.getElementById('themes').classList.add('ouvert'); majThemes(); };
@@ -1258,8 +1299,9 @@ function majLobby() {
   document.getElementById('cfgR').textContent = c.questions;
   document.getElementById('cfgE').checked = c.explications !== false;
   document.getElementById('cfgL').checked = !!c.lecture; document.getElementById('ligneLecture').style.display = c.lecture_possible ? '' : 'none';
+  majCaseAnecdotes('cfgA', 'ligneAnecdotes', true);
   majVitesse();
-  document.getElementById('cfgT').textContent = 'Durée : ' + (c.minutes_min < c.minutes ? c.minutes_min + ' à ' : '') + c.minutes + ' minutes, selon les manches votées';
+  document.getElementById('cfgT').textContent = 'Durée : ' + (c.minutes_min < c.minutes ? c.minutes_min + ' à ' : '') + c.minutes + ' min, selon les votes';
   vue.querySelectorAll('.presets button').forEach(b => b.classList.toggle('actif', +b.dataset.m === c.manches && +b.dataset.q === c.questions));
   const th = etat.themes, off = c.themes_off || [];
   document.getElementById('cfgTh').textContent = !th || !off.length ? 'Tous les thèmes ✎' : (th.familles.length - off.length) + ' thèmes sur ' + th.familles.length + ' ✎';
@@ -2430,7 +2472,95 @@ function majLecture() {
     Son.ajouter(id, lue[1]);
     Son.dire({ id, cle: 'lecture', prio: 4, qui: CLARI, muetEcran: true, texte: etat.question.texte, valide: () => cle === ici });
   }
-  document.body.classList.toggle('clari', !!(quand && (l || Son.levres(CLARI))));
+  document.body.classList.toggle('clari', !!(quand && (l || Son.levres(CLARI))) || AN.clari);
+}
+
+// ───────── « Le saviez-vous ? » : les anecdotes de Clari-Minette (etat.anecdote, à la révélation seulement) ─────────
+// Jean-Mi commente la réponse, puis (réglage « Lire les anecdotes ») pose sa question, et Clari-Minette répond. Sans voix, le bandeau
+// arrive seul, 2 s après la bonne réponse. Tout est réévalué dix fois par seconde à partir de l'état : une voix absente, trop lente,
+// coupée par la pause ou qui ne tient plus dans le temps restant est sautée, le texte reste. Le bandeau n'attend jamais un son.
+// etape : 0 attend la fin de la réplique de Jean-Mi, 1 sa question, 2 Clari-Minette, 3 dit (ou à lire).
+const AN = { cle: '', etape: 0, t: 0, tVoix: 0, clari: false, regie: 0, regieVoulue: false, tour: Math.random() < 0.5 };
+const T_AN_MUET = 2, T_AN_SON = 2.5, T_AN_REGIE = 5;   // s : arrivée du bandeau sans voix ; attente maximale d'un son ; image de la régie
+function anecdoteLue() { return !!(etat && etat.phase === 'reveal' && etat.anecdote && etat.anecdote.voix); }
+const cam3DRegie = () => AN.regie === -1;
+function bonneReponse() {   // écrite pendant l'image de la régie ; '' : pas une réponse simple (Chrono, Qui dans le salon ?), donc pas de régie
+  const r = etat.resultat || {}, o = ((etat.saisie || {}).options || []).find(x => x.id === (r.options ? (r.options.find(y => y.vrai) || {}).id : r.bonne));
+  return r.reponse || (r.cachee && r.bonne === 1 ? r.cachee : (o && o.texte) || '');
+}
+function direAnecdote(a, qui) {
+  const ici = cle, d = a[qui];
+  AN.t = maintenant(); AN.tVoix = 0;
+  Son.dire({ id: 'anecdotes/' + a.id + '.' + qui, cle: 'anecdote', prio: 3, qui: qui === 'cm' ? CLARI : '', muetEcran: true, texte: '',
+    valide: () => cle === ici && etat.fin - maintenant() > d - 0.3 });   // jamais commencée (ni redite après une pause) si elle serait coupée
+}
+function anecdoteDite(qui) {   // la réplique en cours est finie, ou son fichier n'arrive pas
+  const t = maintenant();
+  if (!AN.tVoix && Son.levres(qui)) AN.tVoix = t;
+  if (!AN.tVoix && t - AN.t > T_AN_SON) { Son.taire('anecdote'); return true; }
+  return !Son.parle();
+}
+function regieAnecdote(oui) {   // une brève image de la régie, puis retour à la révélation
+  if (!!oui === (AN.regie > 0)) return;
+  AN.regie = oui ? maintenant() : -1;
+  if (oui) { P.regie('anecdote'); document.getElementById('anBonne').textContent = '✓ ' + bonneReponse(); }
+  document.body.classList.toggle('anregie', !!oui);
+  majMode(); if (oui) P.plan('regie', true); else AN.regie = 0;
+}
+function fermerAnecdote() {
+  if (!AN.cle) return;
+  Son.taire('anecdote');
+  if (AN.regie > 0) P.plan('zoomEcran', true);   // passée pendant l'image de la régie : l'écran suivant repart du plateau
+  Object.assign(AN, { cle: '', etape: 0, clari: false, regie: 0 });
+  document.body.classList.remove('anecdote', 'anregie', 'clari'); vue.style.bottom = ''; parler('');
+}
+function cadrerAnecdote() {   // la révélation tient au-dessus du bandeau, sans rien perdre : réduite si besoin
+  const c = vue.querySelector('.an-cadre'), h = document.getElementById('animateur').offsetHeight; if (!c) return;
+  vue.style.bottom = h + 'px';
+  const k = Math.min(1, (innerHeight * 0.9 - h) / c.offsetHeight), t = k < 1 ? 'scale(' + k.toFixed(3) + ')' : '';
+  if (c.style.transform !== t) c.style.transform = t;
+}
+function majAnecdote() {
+  const a = etat.phase === 'reveal' && etat.anecdote;
+  if (!a || AN.cle !== cle + '|' + a.id) {
+    fermerAnecdote(); if (!a) return;
+    Object.assign(AN, { cle: cle + '|' + a.id, etape: 0 });
+    const c = document.createElement('div'); c.className = 'an-cadre'; while (vue.firstChild) c.appendChild(vue.firstChild); vue.appendChild(c);
+    if (a.voix) {
+      const ids = ['jm', 'cm'].filter(q => a[q] > 0).map(q => { Son.ajouter('anecdotes/' + a.id + '.' + q, a[q]); return 'v:anecdotes/' + a.id + '.' + q; });
+      Son.precharger(ids, true); Son.preparer(ids);
+      AN.regieVoulue = avec3D && Son.actif && a.cm >= 6 && !!bonneReponse() && (AN.tour = !AN.tour);   // une fois sur deux
+      if (AN.regieVoulue) setTimeout(() => P.regie('anecdote'), 400);   // le décor se construit avant d'en avoir besoin
+    }
+  }
+  if (AN.etape) cadrerAnecdote();
+  if (etat.en_pause || AN.etape === 3) return;
+  const t = maintenant(), lue = a.voix && a.cm > 0 && Son.actif;
+  if (!AN.etape) {
+    const depuis = (t - Math.max(etat.debut, (etat.resultat || {}).t_verdict || 0)) * (etat.acc || 1);   // Ou l'autre ? : après le verdict
+    if (depuis < (lue ? 1.2 : T_AN_MUET) || (lue ? (Son.parle() || Son.silence() < 0.35) && depuis < 9 : Son.parle() && depuis < T_AN_MUET + 1)) return;
+    const reste = etat.fin - t, jm = a.jm > 0 && reste > a.jm + a.cm + 0.5, el = document.getElementById('anecdote');
+    AN.etape = !lue || reste < a.cm ? 3 : jm ? 1 : 2;
+    el.innerHTML = '<div class="an-tete"><b>💡 Le saviez-vous ?</b><span>' + esc(a.jeanmi || CLARI) + '</span></div><div class="an-texte">' + esc(a.clari) + '</div>';
+    el.className = (a.clari.length < 95 ? 'court' : '') + (AN.etape === 1 ? ' attend' : '');
+    AN.clari = AN.etape > 1; document.body.classList.add('anecdote'); document.body.classList.toggle('clari', AN.clari);
+    cadrerAnecdote();
+    if (AN.etape < 3) direAnecdote(a, jm ? 'jm' : 'cm');
+    return;
+  }
+  if (!a.voix) { Son.taire('anecdote'); AN.etape = 3; }   // la case vient d'être décochée : le texte reste
+  else if (AN.etape === 1) {
+    if (!anecdoteDite('') || (Son.actif && Son.silence() < 0.25)) return;
+    AN.etape = 2; direAnecdote(a, 'cm');
+  } else {
+    const dite = anecdoteDite(CLARI);
+    if (dite) {
+      AN.etape = 3;
+      if (Son.actif && AN.tVoix && t - AN.tVoix > a.cm - 0.6) envoyerVoixFinie('reveal');   // pas entendue en entier : le temps prévu, pour lire
+    } else if (AN.regieVoulue && AN.tVoix && !AN.regie) { AN.regieVoulue = false; regieAnecdote(true); }
+  }
+  if (AN.etape === 3 || (AN.regie > 0 && t - AN.regie > Math.min(T_AN_REGIE, a.cm - 2.5))) regieAnecdote(false);
+  AN.clari = true; document.getElementById('anecdote').classList.remove('attend');
 }
 const VUES = { lobby: [vueLobby, majLobby], ouverture: [vueOuverture, null], vote: [vueVote, majVote], intro: [vueIntro, majIntro], theme: [vueTheme, majTheme], ecrire: [vueEcrire, majQuestion],
   question: [vueQuestion, majQuestion], reveal: [vueReveal, majReveal], scores: [vueScores, null], final: [vueFinal, null],
@@ -2443,8 +2573,8 @@ function afficher() {
   majBandeau(); majCoin();
   if (etat.phase !== 'pause') fermerDepart();
   // nouvelle partie (accueil, ou Rejouer : final -> ouverture sans repasser par l'accueil) : les répliques repartent de zéro
-  if (k !== cle) { if (etat.phase !== cle.split('/')[0]) { faits = {}; if (etat.phase === 'reveal' || etat.phase === 'holdup_verdict') garderMemoire(); if (etat.phase === 'lobby' || etat.phase === 'ouverture') { choisies = {}; usage = usageOuverture(); demandees = {}; prochaines = {}; } } cle = k; vue.className = 'p-' + (etat.phase === 'pause' ? 'scores' : etat.phase); v[0](); } else if (v[1]) v[1]();
-  majLecture();
+  if (k !== cle) { fermerAnecdote(); if (etat.phase !== cle.split('/')[0]) { faits = {}; if (etat.phase === 'reveal' || etat.phase === 'holdup_verdict') garderMemoire(); if (etat.phase === 'lobby' || etat.phase === 'ouverture') { choisies = {}; usage = usageOuverture(); demandees = {}; prochaines = {}; } } cle = k; vue.className = 'p-' + (etat.phase === 'pause' ? 'scores' : etat.phase); v[0](); } else if (v[1]) v[1]();
+  majAnecdote(); majLecture();
   majMode();
   ambiance();
   prechargerVoix();
@@ -2502,7 +2632,7 @@ setInterval(() => {
   const b = document.getElementById('barre');
   if (b) b.style.width = Math.max(0, Math.min(100, (etat.fin - maintenant()) / (etat.fin - (etat.t_choix || etat.debut)) * 100)) + '%';
   majLecture();
-  if (etat.phase === 'reveal' && etat.manche) majReveal();
+  if (etat.phase === 'reveal' && etat.manche) { majReveal(); if (AN.cle) majAnecdote(); }
   if (etat.phase === 'question' && etat.manche && etat.manche.type === 'tiroir') { const b = document.getElementById('bareme'); if (b && etat.tiroir) b.innerHTML = baremeTiroir(); }
   if (etat.phase === 'intro') { majIntro(); majMode(); }
   if (etat.phase === 'ouverture') majOuverture();
