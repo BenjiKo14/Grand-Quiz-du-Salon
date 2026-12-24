@@ -1402,8 +1402,10 @@ window.Plateau = (function () {
     podium: { pos: [1.6, 3.5, 12.4], look: [1.6, 1.95, 3] },   // recalculé par P.podium selon le nombre de candidats
   };
   const cam = { pos: new THREE.Vector3(), look: new THREE.Vector3(), posG: new THREE.Vector3(), lookG: new THREE.Vector3(), posI: new THREE.Vector3(), lookI: new THREE.Vector3(), t0: 0, v: 2.6, nom: '' };
+  let coupeFranche = false;   // gros plan pris d'un coup (défilé des candidats) : les autres disparaissent sans fondu
   P.plan = function (nom, instant, vitesse) {
     if (!P.ok || (nom === cam.nom && !instant)) return;
+    if (instant && (nom.indexOf('joueur:') === 0 || cam.nom.indexOf('joueur:') === 0)) coupeFranche = true;
     let s = PLANS[nom];
     if (!s && nom.indexOf('joueur:') === 0 && tribune[nom.slice(7)]) {
       // un joueur de la tribune : cadré sur son gradin (dans la moitié droite, comme aux pupitres)
@@ -1444,6 +1446,172 @@ window.Plateau = (function () {
     cam.posG.fromArray(s.pos); cam.lookG.fromArray(s.look);
     if (instant) { cam.pos.copy(cam.posG); cam.look.copy(cam.lookG); cam.posI.copy(cam.posG); cam.lookI.copy(cam.lookG); }
   };
+
+  // ───────── la régie : Clari-Minette, qui lit les questions (réglage « lecture ») ─────────
+  // Un petit décor à part (x = 60), construit seulement si l'on en a besoin et dessiné seulement quand la caméra y est.
+  // P.regie(humeur) : 'tel' (elle papote au téléphone), 'bonsoir' (surprise, elle salue, tablette en main), 'bouton' (elle a
+  // coupé le micro). P.regieLevres : la mesure de sa voix, comme P.h.levres pour le présentateur.
+  const RX = 60, RG = { g: null, humeur: 'tel', t0: 0, tEcran: -9, tete: nouveauRessort(V3()), corps: nouveauRessort(V3()) };
+  PLANS.regie = { pos: [RX + 0.5, 3.0, 6.3], look: [RX + 0.15, 2.45, 0] };
+  PLANS.regieGros = { pos: [RX + 0.75, 2.75, 4.3], look: [RX + 0.3, 2.2, 0] };
+  const enRegie = () => cam.nom.indexOf('regie') === 0;
+  P.regie = function (humeur) {
+    if (!P.ok) return;
+    if (!RG.g) construireRegie();
+    if (humeur && humeur !== RG.humeur) { RG.humeur = humeur; RG.t0 = temps; }
+  };
+  function dessinerEcrans(g, w, h) {   // le mur d'écrans : une seule image, redessinée quelques fois par seconde
+    const t = temps, L = w / 3, H = h / 2;
+    g.fillStyle = '#120a24'; g.fillRect(0, 0, w, h);
+    const cadre = (i, j, fond, fn) => {
+      const x = i * L + 8, y = j * H + 8, l = L - 16, k = H - 16;
+      g.save(); g.beginPath(); g.rect(x, y, l, k); g.clip(); g.fillStyle = fond; g.fillRect(x, y, l, k); g.translate(x, y); fn(l, k); g.restore();
+    };
+    // la mire
+    cadre(0, 0, '#000', (l, k) => ['#fff', '#ffd23f', '#17c9b2', '#4bd66b', '#ff3d8b', '#e33', '#5b8cff'].forEach((c, n) => { g.fillStyle = c; g.fillRect(n * l / 7, 0, l / 7 + 1, k * 0.72); g.fillStyle = ['#5b8cff', '#111', '#ff3d8b', '#111', '#17c9b2', '#111', '#fff'][n]; g.fillRect(n * l / 7, k * 0.72, l / 7 + 1, k * 0.28); }));
+    // l'antenne : Jean-Mi, en direct (sans le son, quand elle a appuyé)
+    cadre(1, 0, '#7a1fa0', (l, k) => {
+      const x = l / 2 + Math.sin(t * 2) * 8, y = k * 0.52;
+      g.fillStyle = '#cf1766'; g.beginPath(); g.ellipse(x, k * 1.05, l * 0.24, k * 0.34, 0, 0, 7); g.fill();
+      g.fillStyle = '#ffc9a3'; g.beginPath(); g.arc(x, y, k * 0.23, 0, 7); g.fill();
+      g.fillStyle = '#3a1d0c'; g.beginPath(); g.ellipse(x + 4, y - k * 0.21, k * 0.29, k * 0.15, -0.15, 0, 7); g.fill();
+      g.fillStyle = '#1b1530'; [-1, 1].forEach(s => { g.beginPath(); g.arc(x + s * k * 0.08, y - k * 0.01, k * 0.03, 0, 7); g.fill(); });
+      g.fillStyle = '#7a2433'; g.beginPath(); g.ellipse(x, y + k * 0.11, k * 0.07, k * (0.015 + 0.05 * Math.abs(Math.sin(t * 9))), 0, 0, 7); g.fill();
+      const muet = RG.humeur === 'bouton';
+      g.fillStyle = muet || t % 1 < 0.6 ? '#ff2d3f' : '#7a1020'; g.fillRect(8, k - 38, muet ? 124 : 92, 28);
+      g.fillStyle = '#fff'; g.font = 'bold 18px ' + TEXT; g.textAlign = 'left'; g.textBaseline = 'middle'; g.fillText(muet ? 'MICRO OFF' : 'DIRECT', 18, k - 23);
+    });
+    // les niveaux du son
+    cadre(2, 0, '#06281f', (l, k) => { for (let n = 0; n < 12; n++) { const v = 2 + Math.floor(6 * Math.abs(Math.sin(t * (2 + n * 0.37) + n * 1.9))); for (let q = 0; q < v; q++) { g.fillStyle = q > 6 ? '#ff3d3d' : q > 4 ? '#ffd23f' : '#4bd66b'; g.fillRect(10 + n * (l - 20) / 12, k - 14 - q * (k - 24) / 8, (l - 20) / 12 - 4, (k - 24) / 8 - 4); } } });
+    // une réussite : elle joue aux cartes pendant l'émission
+    cadre(0, 1, '#0c7a3e', (l, k) => { for (let n = 0; n < 6; n++) for (let q = 0; q <= n % 4; q++) { const x = 10 + n * (l - 20) / 6, y = 12 + q * 18; g.fillStyle = '#fff'; g.fillRect(x, y, l / 6 - 9, k * 0.42); g.fillStyle = (n + q) % 2 ? '#e33' : '#222'; g.font = 'bold 20px ' + TEXT; g.textAlign = 'left'; g.textBaseline = 'top'; g.fillText(['7♥', 'R♠', '4♦', 'V♣', 'A♥', '9♠'][(n + q * 2) % 6], x + 4, y + 2); } });
+    // un chat
+    cadre(1, 1, '#ffd9a8', (l, k) => {
+      const x = l / 2, y = k * 0.6; g.fillStyle = '#f08a3c';
+      [-1, 1].forEach(s => { g.beginPath(); g.moveTo(x + s * k * 0.32, y - k * 0.48); g.lineTo(x + s * k * 0.33, y - k * 0.05); g.lineTo(x + s * k * 0.05, y - k * 0.26); g.fill(); });
+      g.beginPath(); g.ellipse(x, y, k * 0.36, k * 0.31, 0, 0, 7); g.fill();
+      g.fillStyle = '#1b1530'; const ouvert = t % 3 > 0.25 ? 1 : 0.1; [-1, 1].forEach(s => { g.beginPath(); g.ellipse(x + s * k * 0.14, y - k * 0.05, k * 0.035, k * 0.06 * ouvert + 1, 0, 0, 7); g.fill(); });
+      g.fillStyle = '#ff6078'; g.beginPath(); g.arc(x, y + k * 0.07, k * 0.03, 0, 7); g.fill();
+      g.strokeStyle = '#7a3c10'; g.lineWidth = 2; [-1, 1].forEach(s => [-0.04, 0.03, 0.1].forEach(d => { g.beginPath(); g.moveTo(x + s * k * 0.14, y + k * 0.08 + d * k * 0.4); g.lineTo(x + s * k * 0.48, y + k * 0.05 + d * k); g.stroke(); }));
+    });
+    // le conducteur de l'émission
+    cadre(2, 1, '#fff7dc', (l, k) => { g.fillStyle = '#d81b72'; g.font = 'bold 20px ' + TEXT; g.textAlign = 'left'; g.textBaseline = 'top'; g.fillText('À FAIRE', 14, 10); g.fillStyle = '#2a1245'; g.font = 'bold 17px ' + TEXT;
+      ['✔ Lire les questions', '✔ Nourrir le chat', '✔ Laquer la moumoute', '☐ Demander une prime'].forEach((x, n) => fitLigne(g, x, 14, 40 + n * (k - 48) / 4, l - 24)); });
+  }
+  function fitLigne(g, x, a, b, l) { g.fillText(x, a, b, l); }
+  function construireRegie() {
+    const g = RG.g = new THREE.Group(); g.position.set(RX, 0, 0); scene.add(g);
+    const PEAU = '#f6c19a', CHEV = '#e8562a', laque = { brille: 0.8 }, VEST = '#17b3a4';
+    // ── le décor : murs, mur d'écrans, pupitre ──
+    const d = new THREE.Group(); g.add(d);
+    mesh(new THREE.BoxGeometry(20, 12, 0.2), toon('#2c1a52'), 0, 4, -3.4, d);
+    mesh(new THREE.BoxGeometry(20, 0.1, 9), toon('#1d1038'), 0, 0, 0, d);
+    [-1, 1].forEach(s => { mesh(boite(0.16, 7, 0.16, 0.05), toon('#ff3d8b', { emissiveIntensity: 0.9 }), s * 4.75, 3.5, -3.1, d); mesh(boite(0.16, 7, 0.16, 0.05), toon('#17c9b2', { emissiveIntensity: 0.9 }), s * 5.15, 3.5, -3.1, d); });
+    mesh(boite(8.7, 3.75, 0.3, 0.14), toon('#3b3358', { brille: 0.5 }), 0, 3.78, -2.75, d);
+    mesh(boite(7.6, 0.24, 1.7, 0.1), toon('#6b3fb5', { brille: 0.6 }), 0, 1.18, 1.35, d);
+    mesh(boite(7.6, 1.1, 0.2, 0.08), toon('#4a2a86'), 0, 0.55, 2.1, d);
+    const COUL = ['#ff3d8b', '#ffd23f', '#17c9b2', '#5b8cff'];
+    [-1, 1].forEach(s => {   // deux consoles inclinées : curseurs et boutons lumineux
+      const c = new THREE.Group(); c.position.set(s > 0 ? 2.75 : -2.45, 1.36, 1.35); c.rotation.x = 0.28; d.add(c);
+      mesh(boite(2.2, 0.16, 1.25, 0.05), toon('#241a3d', { brille: 0.4 }), 0, 0, 0, c);
+      for (let k = 0; k < 6; k++) {
+        mesh(new THREE.BoxGeometry(0.05, 0.02, 0.55), toon('#0c0718'), -0.88 + k * 0.35, 0.09, 0.22, c);
+        mesh(boite(0.2, 0.1, 0.12, 0.03), toon(COUL[(k + (s > 0 ? 1 : 0)) % 4], { emissiveIntensity: 0.4 }), -0.88 + k * 0.35, 0.13, 0.4 - 0.36 * hasard(k * 3 + s), c);
+        mesh(GEO.joue, toon(COUL[(k * 3 + 1) % 4], { emissiveIntensity: 0.7 }), -0.88 + k * 0.35, 0.1, -0.35, c).scale.set(1.5, 1, 1.5);
+      }
+    });
+    // le gros bouton rouge, sa plaque, la tasse, le beignet entamé
+    mesh(boite(0.86, 0.14, 0.72, 0.06), toon('#ffd23f', { brille: 0.7 }), 1.0, 1.36, 0.98, d);
+    mesh(new THREE.CylinderGeometry(0.11, 0.13, 0.36, 12), toon('#fff'), -0.98, 1.48, 1.5, d); mesh(new THREE.TorusGeometry(0.08, 0.025, 6, 12), toon('#fff'), -1.12, 1.48, 1.5, d);
+    mesh(new THREE.TorusGeometry(0.13, 0.065, 8, 16, 5.1), toon('#ff8fc0', { brille: 0.6 }), -0.42, 1.37, 1.75, d).rotation.x = Math.PI / 2;
+    mesh(boite(1.06, 0.34, 0.06, 0.05), toon('#ffd23f', { brille: 0.7 }), 1.0, 1.7, 0.56, d); mesh(new THREE.CylinderGeometry(0.03, 0.03, 0.3, 8), toon('#ffd23f'), 1.0, 1.42, 0.56, d);
+    souder(d);
+    const bouton = RG.bouton = os(1.0, 1.43, 0.98, g); mesh(tour([[0.27, 0], [0.27, 0.08], [0.2, 0.17], [0.001, 0.19]], 20), toon('#ff2238', { emissiveIntensity: 0.35, brille: 1 }), 0, 0, 0, bouton); souder(bouton);
+    const plaque = canvasTex(256, 64, (c, w, h) => { c.fillStyle = '#2a1245'; c.fillRect(0, 0, w, h); c.fillStyle = '#ffd23f'; c.textAlign = 'center'; c.textBaseline = 'middle'; fitText(c, 'MICRO JEAN-MI', w - 16, 34, DISPLAY); c.fillText('MICRO JEAN-MI', w / 2, h / 2 + 2); });
+    mesh(new THREE.PlaneGeometry(0.96, 0.24), new THREE.MeshBasicMaterial({ map: plaque }), 1.0, 1.7, 0.6, g);
+    RG.mur = canvasTex(1024, 432, dessinerEcrans);
+    mesh(new THREE.PlaneGeometry(8.4, 3.5), new THREE.MeshBasicMaterial({ map: RG.mur }), 0, 3.78, -2.58, g);
+    // ── Clari-Minette ──
+    const c = RG.c = new THREE.Group(); c.position.set(-0.15, 0, 0.05); g.add(c);
+    const body = RG.body = os(0, 0.12, 0, c);
+    mesh(boite(1.15, 1.7, 0.2, 0.16), toon('#ff5aa5'), 0, 1.75, -0.5, c);                                  // le dossier de sa chaise
+    mesh(tour([[0.001, 0.8], [0.36, 0.85], [0.40, 1.1], [0.36, 1.35], [0.43, 1.65], [0.46, 1.82], [0.40, 1.96], [0.2, 2.06], [0.12, 2.12]], 20), toon(VEST, { brille: 0.5 }), 0, 0, 0, body).scale.z = 0.8;
+    mesh(new THREE.TorusGeometry(0.24, 0.085, 8, 18), toon('#ffd23f'), 0, 2.03, 0.03, body).rotation.x = Math.PI / 2 - 0.2;   // foulard
+    [1.72, 1.52, 1.32].forEach(y => mesh(GEO.joue, toon('#fff', { brille: 1 }), 0, y, 0.345 - (1.72 - y) * 0.12, body).scale.set(0.7, 0.7, 0.5));
+    const head = RG.head = os(0, 2.52, 0, body), tn = Object.assign({ yeux: '#2f9e6b' }, teint(PEAU));
+    mesh(new THREE.SphereGeometry(0.42, 22, 16), toon(PEAU), 0, 0, 0, head).scale.set(0.97, 1.04, 0.96);
+    mesh(new THREE.CylinderGeometry(0.13, 0.16, 0.24, 12), toon(tn.cou), 0, -0.45, -0.02, head);
+    visage(head, 1.16, 1.1, tn);
+    // sa permanente rousse : une calotte et des boules
+    mesh(new THREE.SphereGeometry(0.47, 20, 14, 0, 7, 0, 1.75), toon(CHEV, laque), 0, 0.09, -0.08, head);
+    [[-0.42, 0.12, -0.02, 0.2], [0.42, 0.12, -0.02, 0.2], [-0.47, -0.14, -0.04, 0.2], [0.47, -0.14, -0.04, 0.2], [-0.4, -0.38, -0.08, 0.19], [0.4, -0.38, -0.08, 0.19], [-0.24, 0.42, 0.12, 0.2], [0.05, 0.47, 0.16, 0.21], [0.3, 0.4, 0.1, 0.19], [-0.36, 0.32, 0, 0.19], [0.4, 0.3, -0.02, 0.18], [0, -0.3, -0.36, 0.3], [-0.12, 0.33, 0.33, 0.13], [0.12, 0.34, 0.33, 0.12]]
+      .forEach(p => mesh(new THREE.SphereGeometry(p[3], 12, 9), toon(CHEV, laque), p[0], p[1], p[2], head));
+    // lunettes papillon
+    [-1, 1].forEach(s => { const l = mesh(new THREE.TorusGeometry(0.128, 0.021, 6, 18), toon('#5b2bd6', { brille: 1 }), s * 0.155, 0.05, 0.42, head); l.scale.set(1.08, 0.92, 1); l.rotation.y = s * 0.16;
+      mesh(gelule(0.028, 0.016, 0.1, 6), toon('#5b2bd6', { brille: 1 }), s * 0.26, 0.13, 0.4, head).rotation.z = s * 2.3; });
+    mesh(new THREE.BoxGeometry(0.06, 0.022, 0.02), toon('#5b2bd6'), 0, 0.07, 0.45, head);
+    // le casque à oreilles de chat, son petit micro, les créoles
+    mesh(new THREE.TorusGeometry(0.56, 0.042, 8, 24, Math.PI), toon('#ff3d8b', { brille: 0.8 }), 0, 0.06, -0.02, head);
+    [-1, 1].forEach(s => {
+      const e = mesh(new THREE.CylinderGeometry(0.17, 0.17, 0.13, 18), toon('#ff3d8b', { brille: 0.8 }), s * 0.56, 0, 0, head); e.rotation.z = Math.PI / 2;
+      mesh(new THREE.CylinderGeometry(0.11, 0.11, 0.03, 16), toon('#ffd23f', { emissiveIntensity: 0.6 }), s * 0.64, 0, 0, head).rotation.z = Math.PI / 2;
+      const o = mesh(new THREE.ConeGeometry(0.15, 0.27, 4), toon('#ff3d8b'), s * 0.31, 0.63, -0.02, head); o.rotation.set(0, Math.PI / 4, 0); o.rotation.z = -s * 0.42;
+      const i = mesh(new THREE.ConeGeometry(0.08, 0.17, 4), toon('#ffd0e4', { emissiveIntensity: 0.3 }), s * 0.31, 0.61, 0.07, head); i.rotation.set(0, Math.PI / 4, 0); i.rotation.z = -s * 0.42;
+      mesh(new THREE.TorusGeometry(0.08, 0.014, 5, 14), toon('#ffd23f', { brille: 1 }), s * 0.47, -0.32, 0.12, head);
+    });
+    const tige = mesh(new THREE.TorusGeometry(0.4, 0.017, 5, 14, 1.2), toon('#2b2140'), 0.15, -0.2, 0.06, head); tige.rotation.set(Math.PI / 2 - 0.12, 0, 0.1);
+    mesh(GEO.joue, toon('#2b2140', { brille: 0.6 }), 0.26, -0.24, 0.43, head).scale.set(1.1, 0.9, 0.9);
+    // les bras (main gauche à l'écran : téléphone puis tablette ; l'autre : gestes et bouton)
+    RG.bras = [-1, 1].map(s => {
+      const haut = os(s * 0.47, 1.82, 0, body), bas = os(0, -0.42, 0, haut);
+      mesh(gelule(0.145, 0.115, 0.42, 12), toon(VEST, { brille: 0.5 }), 0, 0, 0, haut); mesh(gelule(0.115, 0.095, 0.3, 12), toon(VEST, { brille: 0.5 }), 0, 0, 0, bas);
+      const m = os(0, -0.45, 0, bas);
+      mesh(new THREE.SphereGeometry(0.105, 12, 9), toon(PEAU), 0, 0, 0, m).scale.set(1, 1.05, 0.72);
+      [-1, 0, 1].forEach(k => mesh(gelule(0.036, 0.03, 0.12, 6), toon(PEAU), k * 0.06, -0.08, 0, m).rotation.z = k * 0.2); mesh(gelule(0.036, 0.03, 0.09, 6), toon(PEAU), -s * 0.08, -0.01, 0.02, m).rotation.z = -s * 1.0;
+      return { haut, bas, main: m, r: nouveauRessort(V3(s * 0.7, 1.2, 0.4)) };
+    });
+    const tel = RG.tel = os(0, 0, 0, body);   // un vieux combiné rose
+    mesh(boite(0.13, 0.62, 0.13, 0.05), toon('#ffd23f', { brille: 0.7 }), 0, 0, 0, tel); [-1, 1].forEach(s => mesh(new THREE.CylinderGeometry(0.13, 0.11, 0.12, 14), toon('#ffd23f', { brille: 0.7 }), 0.08, s * 0.27, 0, tel).rotation.z = Math.PI / 2);
+    const tab = RG.tab = os(0, 0, 0, body);
+    mesh(boite(0.62, 0.84, 0.05, 0.05), toon('#2b2140', { brille: 0.7 }), 0, 0, 0, tab); mesh(etoile(0.13, 0.06, 5, 0.01), toon('#ffd23f', { emissiveIntensity: 0.6 }), 0, 0, 0.035, tab);
+    souder(c);
+  }
+  const rC = V3(), RPLI = [V3(-0.7, -0.7, -0.3), V3(0.7, -0.7, -0.3)];
+  function animerRegie(t, dt) {
+    if (!RG.g) return;
+    RG.g.visible = enRegie(); if (!RG.g.visible) return;
+    if (t - RG.tEcran > 0.2) { RG.tEcran = t; RG.mur.redraw(); }
+    const h = RG.humeur, r = t - RG.t0, lev = P.regieLevres ? P.regieLevres() : null, bo = lev ? lev.o : 0, parle = !!lev;
+    const sursaut = h === 'bonsoir' ? Math.max(0, 1 - Math.abs(r - 0.16) / 0.16) : 0, B = RG.bras;
+    RG.body.position.y = 0.12 + sursaut * 0.2 + Math.sin(t * 2.3) * 0.008;
+    // le corps : de côté au téléphone, de face à l'antenne, penché sur le bouton
+    rC.set(h === 'bouton' ? 0.13 : 0, h === 'tel' ? 0.55 : h === 'bouton' ? 0.18 : 0, h === 'bouton' ? -0.1 : h === 'tel' ? 0.05 : 0);
+    const c = ressort(RG.corps, rC, dt, 90, 13); RG.body.rotation.set(c.x, c.y, c.z);
+    // la tête (h.y > 0 : vers la droite de l'écran)
+    if (h === 'tel') rC.set(0.05 + Math.sin(t * 4.6) * (parle ? 0.07 : 0.02), 0.12 + Math.sin(t * 1.7) * 0.12, 0.12);
+    else if (h === 'bouton') rC.set(r < 0.9 ? 0.16 : -0.02, r < 0.9 ? 0.35 : -0.2, r < 0.9 ? 0 : 0.2);
+    else rC.set(-sursaut * 0.2 + Math.sin(t * 5.1) * (parle ? 0.05 : 0.01), 0.04 + Math.sin(t * 1.9) * 0.08, Math.sin(t * 2.6) * 0.07);
+    const e = ressort(RG.tete, rC, dt, 100, 12); RG.head.rotation.set(e.x, e.y, e.z);
+    const vis = RG.head.userData.peau.material.uniforms.visage.value;
+    vis.x = sursaut || (h === 'bonsoir' && r < 0.9) ? 0 : clignement(t, 0.6); vis.y += (bo - vis.y) * (1 - Math.exp(-dt * 40)); if (vis.y < 0.02) vis.y = 0; vis.w += ((lev ? lev.f : 0) - vis.w) * (1 - Math.exp(-dt * 25));
+    // main gauche de l'image : combiné à l'oreille, puis caché sous le pupitre, puis la tablette
+    const cache = h === 'bonsoir' && r > 0.12 && r < 1.0;
+    if (h === 'tel') rC.set(-0.66, 2.32, 0.4); else if (cache) rC.set(-0.6, 1.0, 0.35); else rC.set(-0.56, 1.6 + Math.sin(t * 2.1) * 0.02, 0.62);
+    bouge(B[0], rC, dt, 130, 17, RPLI[0], 0.42, 0.45);
+    RG.tel.visible = h === 'tel' || (h === 'bonsoir' && r < 0.45); RG.tab.visible = h === 'bouton' || (h === 'bonsoir' && r > 0.8);
+    RG.tel.position.copy(B[0].r.p); RG.tel.position.x -= 0.02; RG.tel.position.y += 0.1; RG.tel.position.z += 0.1; RG.tel.rotation.set(0.1, -0.5, -0.2);
+    RG.tab.position.copy(B[0].r.p); RG.tab.position.y += 0.22; RG.tab.position.z += 0.08; RG.tab.rotation.set(-0.25, 0.35, 0.1);
+    // l'autre main : elle raconte, salue, montre sa tablette, ou écrase le bouton
+    const appuie = h === 'bouton' && r < 0.95;
+    if (h === 'tel') rC.set(0.82 + Math.sin(t * 3.3) * 0.12, 1.72 + Math.sin(t * 5.2) * 0.14, 0.55);
+    else if (appuie) rC.set(1.0, 1.52, 0.9);
+    else if (h === 'bouton') rC.set(0.34, 2.12, 0.5);                                              // la main devant la bouche : oups
+    else if (r < 0.5) rC.set(0.75, 2.2, 0.45);
+    else if (r < 3.1) rC.set(0.95 + Math.sin(t * 11) * 0.16, 2.6, 0.32);                           // coucou
+    else rC.set(0.7 + Math.sin(t * 3.1) * 0.12, 1.8 + Math.sin(t * 4.4) * 0.12, 0.65);
+    bouge(B[1], rC, dt, 150, 18, RPLI[1], 0.42, 0.45);
+    RG.bouton.scale.y = appuie ? 0.45 : 1;
+  }
 
   // ───────── effets ─────────
   P.applaudir = duree => { applaudit = temps + (duree || 3); };
@@ -1517,7 +1685,7 @@ window.Plateau = (function () {
     });
     ombres.count = 0;
     animerHote(t, dtr);
-    const kf = 1 - Math.exp(-dtr * 6);                   // fondus : environ un demi-seconde, même sur une machine lente
+    const kf = coupeFranche ? 1 : 1 - Math.exp(-dtr * 6); coupeFranche = false;                   // fondus : environ un demi-seconde, même sur une machine lente
     Object.keys(candidats).forEach(id => {
       const c = candidats[id];
       // Gros plan : le candidat en vedette garde son aura, les autres disparaissent. Sur le podium : seul P.enAvant cache.
@@ -1538,6 +1706,7 @@ window.Plateau = (function () {
     if (!CR) Object.values(tribune).forEach(c => { const v = c.g.userData.peau.material.uniforms.visage.value; v.x = clignement(t, c.ph * 0.77); v.y += ((c.saute > t ? 0.8 : 0) - v.y) * Math.min(1, dt * 12);
       c.g.position.y = c.y + (c.saute > t ? Math.abs(Math.sin(t * 8 + c.ph)) * 0.4 : Math.abs(Math.sin(t * 2 + c.ph)) * 0.04); });
     if (CR) animerCourse(t, dtr);
+    animerRegie(t, dtr);
     animerTableau(t, dtr);   // avant la coupe : elle a la priorité sur les bras du gagnant
     animerPodium(t);
     animerSuites(t);

@@ -67,13 +67,13 @@ def main():
     assert jeu.fin == fin_prevue
     horloge[0] = debut + jeu.decale + 1.0             # (horloge du jeu = heure - temps passé en pause)
     jeu.voix_finie("reveal", debut)
-    assert abs(jeu.fin - (debut + server.T_REVEAL_MIN)) < 1e-6 and jeu.fin < fin_prevue
+    assert abs(jeu.fin - (debut + server.T_REVEAL_MIN + jeu._t_lire())) < 1e-6 and jeu.fin < fin_prevue
     horloge[0] = debut + jeu.decale + server.T_REVEAL_MIN + 2
     jeu.fin = fin_prevue
     jeu.voix_finie("reveal", debut)
-    assert abs(jeu.fin - (jeu.horloge() + server.T_REVEAL_APRES)) < 1e-6
+    assert abs(jeu.fin - (jeu.horloge() + server.T_REVEAL_APRES + jeu._t_lire())) < 1e-6
     jeu.voix_finie("vedette", debut)                  # pas l'écran en cours : ignoré
-    assert abs(jeu.fin - (jeu.horloge() + server.T_REVEAL_APRES)) < 1e-6
+    assert abs(jeu.fin - (jeu.horloge() + server.T_REVEAL_APRES + jeu._t_lire())) < 1e-6
     print("2 bis. fin de la réaction de Jean-Mi : on enchaîne (minimum respecté) : ok")
 
     # 3. Retour à l'accueil pendant une pause : la pause s'arrête.

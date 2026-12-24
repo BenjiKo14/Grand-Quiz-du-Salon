@@ -258,7 +258,9 @@
   .co-bilan .puce small { color: #d9c8ff; font-weight: normal; font-size: .82em; }
   body.plateau #bandeau { background: rgba(18,6,34,.55); }
   body.plateau #animateur { background: linear-gradient(transparent, rgba(10,3,25,.9)); border-top: 0; justify-content: center; }
-  body.plateau #tete { display: none; }
+  #teteClari { display: none; width: 11vh; height: 11vh; flex: none; }   /* Clari-Minette lit la question : sa tête à la place de celle de Jean-Mi */
+  body.clari #tete { display: none; } body.clari #teteClari { display: block; }
+  body.plateau #tete, body.plateau #teteClari { display: none; }
   body.plateau #bulle { text-align: center; max-width: 80vw; box-shadow: 0 .6vh 0 #ff3d8b; }
   body.plateau #vue.p-lobby, body.plateau #vue.p-scores, body.plateau #vue.p-final, body.plateau #vue.p-intermede { align-items: flex-start; justify-content: flex-start; }
   body.plateau .p-lobby h1 { display: none; }   /* l'écran géant du plateau affiche déjà le titre */
@@ -427,7 +429,6 @@
   .podium.cols { display: grid; grid-template-columns: 1fr 1fr; gap: .8vh 1.6vh; }
   .puce .note { font-size: .75em; color: #ffd23f; margin-left: 1vh; }
   .sep { text-align: center; color: #a892d6; font-size: 2.2vh; line-height: 1; }
-  .tribune-noms { display: flex; flex-wrap: wrap; gap: 1vh; justify-content: center; max-width: 86vw; }
   .liste-prix .puce { animation: pop .35s cubic-bezier(.3,1.6,.5,1) backwards; }
   .bande { display: flex; flex-direction: column; gap: 1.2vh; margin-top: 2vh; width: 80vw; }
   .bande .duo { display: flex; align-items: center; justify-content: center; gap: 2vw; background: rgba(42,18,69,.9); border-radius: 2vh; padding: 1vh 2vh; font-size: 2.8vh; font-weight: bold; }
@@ -449,6 +450,15 @@
     <circle cx="41" cy="56" r="2.2" fill="#16233f"/><circle cx="63" cy="56" r="2.2" fill="#16233f"/>
     <path id="bouche" d="M36 68 Q51 84 66 68Z" fill="#fff" stroke="#7a2b2b" stroke-width="2"/>
   </svg>
+  <svg id="teteClari" viewBox="0 0 100 100" aria-hidden="true">
+    <circle cx="50" cy="50" r="38" fill="#e8562a"/><circle cx="20" cy="66" r="14" fill="#e8562a"/><circle cx="80" cy="66" r="14" fill="#e8562a"/>
+    <path d="M24 24 L22 3 L42 14Z M76 24 L78 3 L58 14Z" fill="#ff3d8b"/>
+    <circle cx="50" cy="57" r="27" fill="#f6c19a"/><path d="M23 50 Q30 24 50 28 Q72 24 77 50 Q64 36 50 38 Q36 36 23 50Z" fill="#e8562a"/>
+    <path d="M13 54 Q14 13 50 13 Q86 13 87 54" fill="none" stroke="#ff3d8b" stroke-width="5"/><rect x="8" y="46" width="13" height="22" rx="6" fill="#ff3d8b"/><rect x="79" y="46" width="13" height="22" rx="6" fill="#ff3d8b"/>
+    <circle cx="39" cy="54" r="9" fill="#fff" stroke="#5b2bd6" stroke-width="3"/><circle cx="61" cy="54" r="9" fill="#fff" stroke="#5b2bd6" stroke-width="3"/><path d="M48 53h4" stroke="#5b2bd6" stroke-width="3"/>
+    <circle cx="40" cy="55" r="3" fill="#16233f"/><circle cx="62" cy="55" r="3" fill="#16233f"/>
+    <path id="boucheClari" d="M40 70 Q50 79 60 70 Q50 75 40 70Z" fill="#fff" stroke="#7a2433" stroke-width="2"/><path d="M86 66 Q84 80 66 77" fill="none" stroke="#2b2140" stroke-width="3"/><circle cx="65" cy="77" r="4" fill="#2b2140"/>
+  </svg>
   <div id="bulle"><small id="quiParle">Jean-Mi Paillettes</small><span id="dit"></span></div>
 </div>
 <div id="carton"></div>
@@ -458,8 +468,9 @@
 <div id="menu"><button class="croix" id="mFermer" title="Fermer">✕</button><h3>Paramètres</h3>
   <button id="mPause">⏸ Mettre en pause</button>
   <button id="mSon"></button>
-  <div id="mVitesse" class="vitesse"><span>Lecture des résultats</span><div><button data-v="normale">Normal</button><button data-v="lente">Lent</button><button data-v="tres_lente">Très lent</button></div></div>
+  <div id="mVitesse" class="vitesse"><span>Lecture des résultats</span><div><button data-v="rapide">Rapide</button><button data-v="normale">Normal</button><button data-v="lente">Lent</button></div></div>
   <label id="mRegles"><input type="checkbox" id="mReglesCase">Jean-Mi lit les règles</label>
+  <label id="mLecture" style="display:none"><input type="checkbox" id="mLectureCase">Lire les questions à voix haute</label>
   <button id="mManche">⏭ Finir la manche maintenant</button>
   <button id="mAccueil">↩ Revenir à l'accueil</button>
   <button id="mSalle" style="display:none">✖ Fermer la salle</button>
@@ -561,6 +572,7 @@ function usageOuverture() {
   return u;
 }
 const cleEcran = () => cle;
+const CLARI = 'Clari-Minette, en régie';
 // 4 = tout de suite, en coupant la parole ; 3 = à dire absolument, 1 = pour meubler (jamais si une autre réplique est en cours), 2 = le reste.
 const PRIORITES = [[/^autre\.montre/, 4], [/^paillettes\.(pris|arrive)/, 4], [/^cadeau\./, 4], [/^(ouverture|reveal|menteur|qui|pesee|scores|final|intro|regle|annonce|vedette|impose|blague|intermede|prix|trophee|pause|vote\.debut|vote\.double|vote\.clos|vote\.egalite|theme\.choisi|panne)/, 3], [/^(commentaire|question\.(?!presse|complet))/, 1]];
 // La variante est choisie parmi les moins entendues. Le tirage est fait D'AVANCE (`prochaines`) : c'est la variante qui sera dite
@@ -605,6 +617,8 @@ let sansVoix = { t0: 0, d: 0 };
 let bouche2D = '';
 setInterval(() => {
   if (document.body.classList.contains('plateau')) return;
+  const clari = document.body.classList.contains('clari');
+  if (clari) { const c = Son.levres(CLARI), v = c ? c.o : 0; document.getElementById('boucheClari').setAttribute('d', v > 0.08 ? 'M41 70 Q50 ' + (69 - v * 2) + ' 59 70 Q50 ' + (73 + v * 14) + ' 41 70Z' : 'M40 70 Q50 79 60 70 Q50 75 40 70Z'); return; }
   const l = P.h.levres(), o = l ? Math.round(l.o * 6) / 6 : 0;
   const d = o ? 'M' + (38 - o * 2) + ' 69 Q51 ' + (66 - o * 3) + ' ' + (64 + o * 2) + ' 69 Q51 ' + (74 + o * 18) + ' ' + (38 - o * 2) + ' 69Z' : 'M37 69 Q51 79 65 69 Q51 75 37 69Z';
   if (d !== bouche2D) document.getElementById('bouche').setAttribute('d', bouche2D = d);
@@ -732,14 +746,14 @@ function prechargerVoix() {
   if (!etat || !Son.duree('lobby.vide.1')) return;   // index des voix pas encore lu
   const p = etat.phase, n = nJ(), m = etat.manche, expl = !etat.config || etat.config.explications !== false;
   const v = etat.vote, cands = v && v.candidats ? v.candidats.map(x => x.id) : [];
-  const sig = [cle, n, expl, cands.join(',')].join('|');
+  const sig = [cle, n, expl, !!(etat.config && etat.config.lecture), cands.join(',')].join('|');
   if (sig === sigPrecharge) return;
   sigPrecharge = sig;
   const f = etat.joueurs.some(j => j.avatar === AV_BEBE) ? ['panne', 'bebe'] : ['panne'], fin = m && m.numero >= m.total, avantFinale = m && m.numero === m.total - 1;   // panne : dite quand le serveur ne répond plus
   const ouverture = () => {
     f.push('ouverture.voixoff', 'ouverture.nom', 'ouverture.merci', 'ouverture.bienvenue', 'ouverture.candidats');
-    f.push(['ouverture.presentation', Math.max(1, Math.min(n, seuil('presentes')))]);
-    if (n > seuil('salon')) f.push('ouverture.tribune');
+    if (seuil('presentes')) f.push(['ouverture.presentation', 2]);
+    if (etat.config && etat.config.lecture) f.push('regie.annonce', 'regie.tel', 'regie.bonsoir', 'regie.coupe', 'regie.oups');
     if (!avec3D) f.push('ouverture.sans3d');
     f.push('ouverture.programme', 'ouverture.prets');
   };
@@ -788,7 +802,8 @@ function prechargerVoix() {
   const id = c => REPLIQUES[c] ? 'v:' + c + '.' + (tirage(c, 1)[0] + 1) : '';
   let prep = [];
   if (p === 'lobby') prep = ['s:musique_generique'].concat(['ouverture.voixoff', 'ouverture.nom', 'ouverture.merci', 'ouverture.bienvenue', 'ouverture.candidats'].map(id));
-  else if (p === 'ouverture') prep = tirage('ouverture.presentation', Math.max(1, Math.min(n, seuil('presentes')))).map(i => 'v:ouverture.presentation.' + (i + 1))
+  else if (p === 'ouverture') prep = ((etat.ouverture || {}).variantes || []).map(i => 'v:ouverture.presentation.' + (i + 1))
+    .concat(((etat.ouverture || {}).regie ? ['regie.annonce', 'regie.tel', 'regie.bonsoir', 'regie.coupe', 'regie.oups'] : []).map(id))
     .concat(['ouverture.programme', 'ouverture.prets', 'intro.qcm'].concat(expl ? ['regle.qcm'] : []).map(id));
   else if (p === 'intro' && m) prep = (expl ? ['regle.' + m.type] : []).concat(['annonce.premiere']).map(id);
   else if (p === 'prix') prep = ids.filter(k => /^v:(prix|cadeau)\./.test(k));
@@ -831,6 +846,8 @@ function majMenu() {
   document.getElementById('mVitesse').style.display = enJeu ? '' : 'none'; majVitesse();
   document.getElementById('mRegles').style.display = enJeu ? '' : 'none';   // à l'accueil, la case est dans les réglages
   if (etat && etat.config) document.getElementById('mReglesCase').checked = etat.config.explications !== false;
+  document.getElementById('mLecture').style.display = enJeu && etat.config && etat.config.lecture_possible ? '' : 'none';
+  if (etat && etat.config) document.getElementById('mLectureCase').checked = !!etat.config.lecture;
   const p = document.getElementById('mPause');
   p.style.display = enJeu ? '' : 'none';
   p.textContent = etat && etat.en_pause ? '▶ Reprendre' : '⏸ Mettre en pause';
@@ -851,12 +868,15 @@ document.getElementById('roue').onclick = () => { document.getElementById('menu'
 function majVitesse() { const v = (etat && etat.config && etat.config.vitesse) || 'normale'; document.querySelectorAll('.vitesse button').forEach(b => b.classList.toggle('actif', b.dataset.v === v)); }
 function brancherVitesse() {
   document.querySelectorAll('.vitesse button').forEach(b => b.onclick = async () => {
-    if (PROPRIO) try { localStorage.setItem('quiz_vitesse', b.dataset.v); } catch (e) {}
+    if (PROPRIO) try { localStorage.setItem('quiz_rythme', b.dataset.v); } catch (e) {}
     document.querySelectorAll('.vitesse button').forEach(x => x.classList.toggle('actif', x.dataset.v === b.dataset.v));
     await envoyer('/api/config', { vitesse: b.dataset.v });
   });
 }
 brancherVitesse();
+// « Lire les questions à voix haute » : décoché par défaut. En ligne, ce navigateur retient le choix (accueil.html).
+function reglerLecture(oui) { if (PROPRIO) try { localStorage.setItem('quiz_lecture', oui ? '1' : ''); } catch (e) {} envoyer('/api/config', { lecture: oui }); }
+document.getElementById('mLectureCase').onchange = e => reglerLecture(e.target.checked);
 document.getElementById('mReglesCase').onchange = e => envoyer('/api/config', { explications: e.target.checked });
 document.getElementById('mFermer').onclick = () => document.getElementById('menu').classList.remove('ouvert');
 document.getElementById('mSon').onclick = () => reglerSon(!sonVoulu);
@@ -927,19 +947,16 @@ const PRESENTATIONS = ['{n} ! On me dit que ça a révisé toute la semaine. On 
   '{n}, déjà dangereux rien qu\'à la coiffure.', '{n} ! Ici pour gagner. Ou pour les chips.', '{n}, légende vivante du canapé.'];
 function tempsJeu() { return (maintenant() - etat.debut) * (etat.acc || 1); }
 function majOuverture() {
-  // Présentations : chaque candidat (salon) ; en soirée, les candidats des pupitres puis un seul plan de la tribune
-  // (n = seuils.presentes, le même calcul que presentes() dans server.py).
-  const t = tempsJeu(), h = Q.h, n = seuil('presentes'), scene = (etat.scene || []).map(joueur).filter(Boolean);
-  const js = n > scene.length ? scene.concat([{ id: 'tribune' }]) : scene;
+  // Les candidats défilent (une tête par seconde) pendant que Jean-Mi fait une ou deux blagues sur tout le monde ; plus de 8
+  // joueurs : pas de défilé. Tout vient du serveur (plan_presentations) : debuts (têtes), blagues et variantes, fin, regie.
+  const t = tempsJeu(), h = Q.h, js = (etat.scene || []).map(joueur).filter(Boolean);
   // Minutage calé sur la durée des voix (web/voix/) ; garder duree_ouverture() de server.py en accord.
-  // Les présentations suivent le plan du serveur (etat.ouverture : variante et début de chacune, calés sur la durée de la
-  // voix) ; sans plan (ancien serveur), 6 s chacune.
-  const o = etat.ouverture, T1 = 8.2, T2 = 12.7, T3 = 18.3, T4 = 25.7, tE = 30.6, PAR = 6, tF = o ? o.fin : tE + PAR * n, T_PROG = 5.4;
-  const iPres = () => o ? Math.max(0, o.debuts.filter(d => t >= d).length - 1) : Math.min(n - 1, Math.floor((t - tE) / PAR));
-  if (o && majOuverture.charge !== etat.debut) { majOuverture.charge = etat.debut; Son.precharger(o.variantes.filter(v => v !== null).map(v => 'v:ouverture.presentation.' + (v + 1)), true); }
-  if (o) o.variantes.forEach((v, i) => { const k = 'ouverture.presentation|' + (i + (etat.debut | 0)); if (v !== null && choisies[k] !== v) { choisies[k] = v; utiliser('ouverture.presentation', v); } });
-  const tribuneVue = document.getElementById('tribuneNoms');
-  if (tribuneVue) tribuneVue.style.display = t >= tE && t < tF && (js[iPres()] || {}).id === 'tribune' ? 'flex' : 'none';
+  const o = etat.ouverture || { debuts: [], blagues: [], variantes: [], fin: 30.6 }, T1 = 8.2, T2 = 12.7, T3 = 18.3, T4 = 25.7, tE = 30.6, tF = o.fin, T_PROG = 5.4, g = o.regie, tR = g ? tF + g.fin : tF;
+  if (majOuverture.charge !== etat.debut) {
+    majOuverture.charge = etat.debut; if (g) Q.regie();   // le décor de la régie se construit pendant le générique
+    Son.precharger(o.variantes.map(v => 'v:ouverture.presentation.' + (v + 1)), true);
+  }
+  o.variantes.forEach((v, i) => { const k = 'ouverture.presentation|' + (i + (etat.debut | 0)); if (choisies[k] !== v) { choisies[k] = v; utiliser('ouverture.presentation', v); } });
   h.court = false; h.brasHaut = false; h.coiffe = 0; h.parle = false; h.tourne = 0;
   let c = null;
   if (t < T1) {
@@ -962,22 +979,39 @@ function majOuverture() {
     une('b', () => { applaudir(2.5); Q.sauteTous && Q.sauteTous(1.6); });
     dire('ouverture.candidats');
   } else if (t < tF) {
-    const i = iPres(); c = js[i]; h.parle = true; h.tourne = 0.8;
-    if (c && c.id === 'tribune') {   // toute la tribune d'un coup (sous-titre seul : réplique à enregistrer)
-      Q.plan('tribune', false, 3); une('trib', () => { Q.sauteTous(2.5); applaudir(3); }); dire('ouverture.tribune', etat.debut | 0); c = null;
-    } else if (c) { Q.plan('joueur:' + c.id, false, 4); une('j' + i, () => { Q.salue(c.id, 3); applaudir(1.8); }); dire('ouverture.presentation', i + (etat.debut | 0)); }
+    const i = o.debuts.filter(d => t >= d).length - 1, fini = t >= o.debuts[o.debuts.length - 1] + (o.debuts[1] - o.debuts[0] || 1.1); h.parle = true; h.tourne = 0.8;
+    c = fini ? null : js[i];
+    if (c) { Q.plan('joueur:' + c.id, cam3D !== c.id); cam3D = c.id; une('j' + i, () => Q.salue(c.id, 1.6)); }
+    else { Q.plan('joueurs', cam3D !== ''); cam3D = ''; une('tous', () => { Q.sauteTous(1.6); applaudir(2.5); }); }
+    const b = o.blagues.filter(d => t >= d).length - 1;
+    if (b >= 0) dire('ouverture.presentation', b + (etat.debut | 0));
+  } else if (t < tR) {
+    majRegie(t - tF, g, h);
   } else {
-    const r = t - tF; h.parle = true; h.brasHaut = r > T_PROG;
-    Q.plan(r < T_PROG ? 'hote' : 'large');
+    const r = t - tR; h.parle = true; h.brasHaut = r > T_PROG;
+    Q.plan(r < T_PROG ? 'hote' : 'large', !!g && r < 0.3);
     if (r > T_PROG + 2.6) une('f', () => { applaudir(4); Q.sauteTous(2.5); });
     dire(r < T_PROG ? 'ouverture.programme' : 'ouverture.prets');
   }
   montrerCarton(c);
 }
+let cam3D = '';   // le candidat montré pendant le défilé (chaque changement est une coupe franche)
+// Les questions seront lues : Jean-Mi présente Clari-Minette, en régie. Elle papote au téléphone, se découvre à l'antenne… puis
+// lui coupe le micro au milieu d'un mot : il continue de parler sans qu'on l'entende. Minutage : plan_regie() de server.py.
+function majRegie(r, g, h) {
+  h.parle = true;
+  const coupe = (nom, k) => { Q.plan(nom, !faits[k]); faits[k] = 1; };
+  if (r < g.tel) { Q.plan('hote'); dire('regie.annonce'); }
+  else if (r < g.bonsoir) { Q.regie('tel'); coupe('regie', 'r1'); dire('regie.tel', 0, CLARI); }
+  else if (r < g.coupe) { Q.regie('bonsoir'); dire('regie.bonsoir', 0, CLARI); }
+  else if (r < g.muet) { coupe('hoteGros', 'r2'); dire('regie.coupe'); }
+  else if (r < g.oups) { une('muet', () => { sansVoix = { t0: performance.now(), d: g.oups - g.muet }; parler('🔇 (micro coupé)'); }); }
+  else { Q.regie('bouton'); coupe('regieGros', 'r3'); if (r > g.oups + 0.35) dire('regie.oups', 0, CLARI); }
+}
+P.regieLevres = () => Son.levres(CLARI);
 function vueOuverture() {
-  const scene = etat.scene || [], trib = etat.joueurs.filter(j => scene.indexOf(j.id) < 0);
-  vue.innerHTML = (avec3D ? '' : '<h1>Le Grand Quiz du Salon</h1><div class="rang">' + etat.joueurs.map(j => puce(j)).join('') + '</div>') +
-    (avec3D && trib.length ? '<div class="tribune-noms" id="tribuneNoms" style="display:none;margin-top:auto"><h1 style="width:100%;font-size:5vh;margin:0">Et dans la tribune…</h1>' + trib.map(j => puce(j, '', 'mini')).join('') + '</div>' : '');
+  cam3D = '';
+  vue.innerHTML = avec3D ? '' : '<h1>Le Grand Quiz du Salon</h1><div class="rang">' + etat.joueurs.map(j => puce(j)).join('') + '</div>';
   majOuverture();
 }
 function couper(texte, max) {   // découpe un texte en lignes pour l'écran du plateau
@@ -1114,8 +1148,9 @@ function vueLobby() {
     '<div class="ligne"><span>Questions par manche</span><button data-dq="-1">−</button><b id="cfgR"></b><button data-dq="1">+</button></div>' +
     '<div class="ligne robots"><span>Robots</span><button data-robot="nul">+ Nul</button><button data-robot="moyen">+ Moyen</button><button data-robot="fort">+ Fort</button></div>' +
     '<div class="ligne"><span>Thèmes</span><button id="cfgTh"></button></div>' +
-    '<div class="ligne vitesse"><span>Résultats</span><button data-v="normale">Normal</button><button data-v="lente">Lent</button><button data-v="tres_lente">Très lent</button></div>' +
+    '<div class="ligne vitesse"><span>Résultats</span><button data-v="rapide">Rapide</button><button data-v="normale">Normal</button><button data-v="lente">Lent</button></div>' +
     '<label class="ligne" style="cursor:pointer"><span>Jean-Mi lit les règles de chaque manche</span><input type="checkbox" id="cfgE" style="width:3vh;height:3vh"></label>' +
+    '<label class="ligne" id="ligneLecture" style="cursor:pointer"><span>Lire les questions à voix haute</span><input type="checkbox" id="cfgL" style="width:3vh;height:3vh"></label>' +
     '<div class="petit" id="cfgT"></div></div></div>' +
     '<div class="colonne-joueurs"><div class="liste" id="liste"></div><button class="bouton" id="go">Lancer la partie</button></div></div>';
   document.getElementById('go').onclick = () => envoyer('/api/lancer');
@@ -1125,6 +1160,7 @@ function vueLobby() {
     const c = etat.config, d = b.dataset;
     envoyer('/api/config', d.m ? { manches: +d.m, questions: +d.q } : { manches: c.manches + (+d.dm || 0), questions: c.questions + (+d.dq || 0) });
   });
+  document.getElementById('cfgL').onchange = e => reglerLecture(e.target.checked);
   document.getElementById('cfgE').onchange = e => envoyer('/api/config', { explications: e.target.checked });
   brancherVitesse();
   document.getElementById('cfgTh').onclick = () => { document.getElementById('themes').classList.add('ouvert'); majThemes(); };
@@ -1146,6 +1182,7 @@ function majLobby() {
   document.getElementById('cfgM').textContent = c.manches;
   document.getElementById('cfgR').textContent = c.questions;
   document.getElementById('cfgE').checked = c.explications !== false;
+  document.getElementById('cfgL').checked = !!c.lecture; document.getElementById('ligneLecture').style.display = c.lecture_possible ? '' : 'none';
   majVitesse();
   document.getElementById('cfgT').textContent = 'Durée : ' + (c.minutes_min < c.minutes ? c.minutes_min + ' à ' : '') + c.minutes + ' minutes, selon les manches votées';
   vue.querySelectorAll('.presets button').forEach(b => b.classList.toggle('actif', +b.dataset.m === c.manches && +b.dataset.q === c.questions));
@@ -2268,6 +2305,14 @@ function majLecture() {
   if (l && !vue.querySelector('.lisez')) { const q = vue.querySelector('.q'); if (q) q.insertAdjacentHTML('afterend', '<div class="lisez">Lisez bien…</div>'); }
   if (!l && vue.classList.contains('lecture')) { vue.classList.add('choix-arrivent'); Son.jouer('tic', 0.6); }
   vue.classList.toggle('lecture', l);
+  // Clari-Minette lit la question (etat.question.lue : [empreinte, durée]), une fois ; Le Menteur : pendant que l'on écrit.
+  const lue = etat.question && etat.question.lue, quand = lue && (etat.phase === 'ecrire' || (etat.phase === 'question' && l));
+  if (quand && majLecture.dite !== etat.debut) {
+    majLecture.dite = etat.debut; const ici = cle, id = 'lues/' + lue[0], z = vue.querySelector('.lisez'); if (z) z.textContent = '🔊 Écoutez bien…';
+    Son.ajouter(id, lue[1]);
+    Son.dire({ id, cle: 'lecture', prio: 4, qui: CLARI, muetEcran: true, texte: etat.question.texte, valide: () => cle === ici });
+  }
+  document.body.classList.toggle('clari', !!(quand && (l || Son.levres(CLARI))));
 }
 const VUES = { lobby: [vueLobby, majLobby], ouverture: [vueOuverture, null], vote: [vueVote, majVote], intro: [vueIntro, majIntro], theme: [vueTheme, majTheme], ecrire: [vueEcrire, majQuestion],
   question: [vueQuestion, majQuestion], reveal: [vueReveal, majReveal], scores: [vueScores, null], final: [vueFinal, null],

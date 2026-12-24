@@ -360,13 +360,14 @@ const Son = (() => {
   api.parle = () => !!enCours || attente.length > 0;
   // Pour la bouche : { o : ouverture, f : forme } tant que Jean-Mi se fait VRAIMENT entendre, sinon null (chargement, silence,
   // voix off du générique : req.qui). Repli <audio> : pas de son décodé, un mouvement tout fait pendant la lecture.
-  api.levres = () => {
-    if (!enCours || !enCours.h || !enCours.entendue || enCours.req.qui) return null;
+  api.levres = qui => {   // qui : celle d'une autre voix que Jean-Mi (Clari-Minette)
+    if (!enCours || !enCours.h || !enCours.entendue || (enCours.req.qui || '') !== (qui || '')) return null;
     return enCours.h.levres ? enCours.h.levres() : api.levresTypes(enCours.h.position());
   };
   api.levresTypes = t => ({ o: Math.max(0, Math.min(1, Math.sin(t * 9.1) * 0.55 + Math.sin(t * 14.7 + 1) * 0.45 + 0.12)), f: 0.5 + 0.5 * Math.sin(t * 6.3) });
   api.silence = () => enCours || attente.length ? 0 : (maintenant() - finVoix) / 1000;   // secondes sans voix
   api.duree = id => voix[id] || 0;
+  api.ajouter = (id, duree) => { voix[id] = duree; };   // une voix hors de index.json (questions lues)
   api.aVoix = id => api.actif && !!voix[id];
 
   // ───────── les sons ponctuels (public, petits effets) ─────────

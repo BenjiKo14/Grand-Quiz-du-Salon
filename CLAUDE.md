@@ -116,9 +116,9 @@ questions par manche), options `--sans-navigateur --sans-memoire --sans-stats`.
     une empreinte disparue ou une question sans thème). « Culture générale », vide, n'est plus montrée. En ligne, la télé
     retient les thèmes décochés (localStorage `quiz_themes`, envoyés à `/api/salle`) : avant, toute nouvelle salle recochait tout.
     QCM Éclair et Pesée sous leur seuil : thème principal seul, puis toute la banque.
-- « Lecture des résultats » (22 décembre 2026, demande du propriétaire) : réglage `vitesse` (`VITESSES` : normale 0, lente +3 s,
-  tres_lente +6 s) sur toute révélation et le verdict du Hold-up, avec ou sans son ; chronos et points inchangés. Accueil et menu
-  ⚙ (`_regler_vitesse`, change la révélation en cours), retenu par la télé en ligne (localStorage `quiz_vitesse`). Test :
+- « Lecture des résultats » (22 décembre 2026, demande du propriétaire) : réglage `vitesse` (`VITESSES` : rapide 0, normale +3 s, par défaut,
+  lente +6 s ; noms décalés d'un cran le 24 décembre 2026, mêmes durées) sur toute révélation et le verdict du Hold-up, avec ou sans son ; chronos et points inchangés. Accueil et menu
+  ⚙ (`_regler_vitesse`, change la révélation en cours), retenu par la télé en ligne (localStorage `quiz_rythme`). Test :
   `outils/test_vitesse.py`. Une manche imposée avant le premier vote n'est pas annoncée « pas de vote » (`deja_vote`).
   Menteur : pas de « quoi » / « qui » au milieu de l'énoncé (le joueur tape sa réponse sans voir de propositions).
   Intrus : un seul intrus défendable. Vérifier aussi matière, pays, époque, animal ou non (retour : « Tour Eiffel » seule en métal
@@ -156,7 +156,7 @@ questions par manche), options `--sans-navigateur --sans-memoire --sans-stats`.
     d'affichage (`T_REVEAL_MIN`, `T_REVEAL_MIN_LIRE`, `MINI_VOIX`). Sans son, les durées prévues restent.
     22 décembre 2026, « plus de temps pour lire » les résultats (pas le vote, qui suffit) : Menteur, révélation au moins 4 s + 1,5 s par proposition
     (`T_LIRE_MENSONGE`), 16 s sans son ; Qui dans le salon ?, révélation au moins 8 s, 11 s sans son.
-    Générique : `plan_presentations` tire la variante de chaque présentation et cale son début sur la durée de CETTE voix
+    Générique : `plan_presentations` tire une ou deux blagues et les cale sur la durée de CES voix, pendant le défilé des têtes
     (`etat.ouverture`, lu par `majOuverture`). Le public applaudit quand une réplique le demande (`DEMANDE_APPLAUDIR`).
   - Pause : `Son.figer` coupe la réplique en cours et vide la file ; `dire()` ne fait rien en pause.
   - Vote : `vote.double_pour` (la manche qui a reçu la voix double) ; la télé écrit « (dont une double) » (5 voix à 4 joueurs).
@@ -243,6 +243,19 @@ la partie commence par cette manche ; absent, rien ne change).
   (24 décembre). Un mot dit seul par la synthèse sort trop long ou sur un autre ton : `un` à `cinq` viennent d'UNE prise (« Un ! Deux !
   Trois ! Quatre ! Cinq ! »), `paillettes` / `paillasson` / `patisserie` d'une autre, puis découpés. Pour en refaire un, refaire toute
   sa prise. Dans le compte rapide, 0,42 s entre deux mots. Jamais essayé sur de vrais téléphones.
+
+## Questions lues à voix haute : Clari-Minette, en régie (24 décembre 2026)
+Réglage `lecture`, DÉCOCHÉ par défaut (accueil et menu ⚙, retenu en ligne : localStorage `quiz_lecture`). Jean-Mi ne lit toujours pas.
+- Voix « Ninon » de Phonon (Gradium, licence CC BY-NC 4.0 : jeu gratuit seulement, à citer), une seule pour les questions et pour
+  Clari-Minette. Pas d'émotions possibles : on joue sur le texte et la ponctuation. `outils/lire_questions.py` fait
+  `web/voix/lues/<empreinte du texte>.mp3` et `index.json` ; une question corrigée est à relire (relancer le script).
+  Phonon sert aussi à Jarvis et ne traite qu'une demande à la fois : lancer une copie (`PHONON_URL`).
+- Serveur : `LUES` (vide : la case n'est pas montrée), `LISIBLES`, `_lue` (figé au début de la question), `_t_question` : la question
+  reste seule le temps de la voix + `APRES_LUE`, puis le chrono part. Le Menteur : lue pendant que l'on écrit. Le Hold-up : pas lu.
+- Générique : `plan_regie()` et `majRegie` (ecran.html) ; décor et personnage : `P.regie` (plateau.js), construit seulement si besoin.
+  `regie.coupe` s'arrête au milieu d'un mot exprès. Pendant une lecture, sa tête (`#teteClari`) remplace celle de Jean-Mi.
+- Présentation des candidats (même jour) : une tête par seconde (`T_TETE`) et une ou deux blagues sur tout le monde, jamais sur une
+  personne ; plus de 8 joueurs : aucune présentation. Test : `outils/test_questions_lues.py`.
 
 ## État
 Fait et testé en simulation (parties complètes sans erreur, jamais sur de vrais téléphones ni sur l'i5) :
@@ -485,10 +498,10 @@ Fait par un agent, testé par simulation, tests unitaires et Chromium headless (
   Qui dans le salon ? : 4 noms tirés dès qu'il y a plus de 4 autres joueurs (donc dès 6 : changement à 6 joueurs).
 - Télé en soirée : révélation résumée au-delà de 8 (`res.rapides` = les 3 plus rapides, nombre de joueurs par réponse),
   classement en deux colonnes jusqu'à 12 puis top 5 + plus belle remontée (`etat.remontee`) + dernier ; générique :
-  les 6 des pupitres puis un plan de la tribune (`presentes(n)`, à garder égal dans `majOuverture`) ; remise des prix :
+  aucune présentation (`presentes(n)`) ; remise des prix :
   places 4+ en liste rapide (`T_LISTE_PRIX`), file d'attente = les candidats des pupitres seulement ; prix spéciaux
   limités à `TROPHEES_MAX_GRAND` = 6. Téléphone : « 12ᵉ/18 » dans l'en-tête.
-- Voix À ENREGISTRER (sous-titres seuls pour l'instant, dans repliques.js) : `ouverture.tribune`, `intro.roiTiers`,
+- Voix À ENREGISTRER (sous-titres seuls pour l'instant, dans repliques.js) : `intro.roiTiers`,
   `regle.roiTiers`, `reveal.roiTiers`, `holdup.annonceTiers`, `holdup.attenteTiers`, `holdup.duelTiers`,
   `holdup.bilanTiers`. Les voix `regle.roi`, `holdup.*` actuelles parlent d'UN roi / UN braqueur.
 - Tests : `test_roi.py` (camp des rois), `test_holdup.py` (duels parallèles), `test_robots.py` (chaque manche à 8, 12,

@@ -43,8 +43,18 @@ const REPLIQUES = {
     'Bienvenue au Grand Quiz du Salon, en direct, en couleurs et en pantoufles !',
     'Bienvenue au Grand Quiz du Salon, le seul jeu télé où la victoire ne dispense pas de vaisselle !'],
   'ouverture.candidats': ['Et voici nos stars du jour. Regardez-moi ces têtes de vainqueurs !'],
-  'ouverture.presentation': ['Regardez-moi cette star ! On me dit que ça a révisé toute la semaine. On m\'a menti.', 'Ah ! Le regard qui tue. Ou le regard de la sieste, on verra.', 'Quelle allure ! Applaudissez tant que ça dure.', 'Attention, danger public : rien qu\'à la coiffure, ça sent la victoire.',
-    'Voilà quelqu\'un qui est là pour gagner. Ou pour les chips.', 'Mesdames et messieurs, une légende vivante du canapé !'],
+  // Pendant que les candidats défilent (une tête par seconde) : une blague sur TOUT LE MONDE, jamais sur une seule personne.
+  'ouverture.presentation': ['Regardez-moi ces têtes de vainqueurs ! Enfin… ces têtes.', 'On me dit que tout le monde a révisé. On m\'a menti.',
+    'Que des légendes vivantes ! Du canapé, mais des légendes.', 'Applaudissez maintenant ! Après les questions, ce sera plus dur.',
+    'Tout ce petit monde vient pour gagner. Ou pour les chips.', 'Ah, ces regards qui tuent ! Ou ces regards de sieste, on verra.',
+    'Quel casting ! On a pris les gens qui passaient.', 'Que de talent, que de charisme ! Et je ne parle que de ma veste.'],
+  // Questions lues à voix haute (case cochée) : Jean-Mi présente son assistante. tel, bonsoir et oups sont dits par Clari-Minette
+  // (voix Ninon de Phonon, comme les questions : outils/lire_questions.py). « regie.coupe » s'arrête net : elle lui coupe le micro.
+  'regie.annonce': ['Ah oui, j\'oubliais ! Ce soir, je suis assisté de Clari-Minette, en régie. C\'est elle qui lit les questions. Moi, j\'ai oublié mes lunettes.'],
+  'regie.tel': ['Et là, je lui dis : Jean-Mi, ta moumoute, on la voit depuis la Lune !'],
+  'regie.bonsoir': ['Oh ! On est à l\'antenne ? Bonsoir ! Moi, je lis les questions. Et je coupe les micros.'],
+  'regie.coupe': ['Elle plaisante ! Jamais elle n\'oserait couper mon mi…'],
+  'regie.oups': ['Oups ! J\'ai glissé.'],
   'ouverture.programme': ['Au programme : des manches, des points à gagner et beaucoup, beaucoup de mauvaise foi.'],
   'ouverture.prets': ['Est-ce que vous êtes prêts ?! C\'est parti !'],
   'ouverture.sans3d': ['Bienvenue au Grand Quiz du Salon ! Est-ce que vous êtes prêts ?'],
@@ -428,7 +438,6 @@ const REPLIQUES = {
 
   // ── Grand groupe (jusqu'à 20 joueurs) : SOUS-TITRES SEULS, voix À ENREGISTRER (essais_voix.py --jeu). Les répliques
   // enregistrées correspondantes parlent d'UN roi ou d'UN braqueur, fausses à partir de 6 joueurs (règle du tiers).
-  'ouverture.tribune': ['Et dans la tribune, le meilleur public du monde ! Marquez des points, et la scène vous attend.'],
   'intro.roiTiers': ['Tous contre le roi ! Les premières places défendent la couronne ensemble, contre tout le reste du salon.'],
   'regle.roiTiers': ['Les premières places contre tout le salon. Une seule réponse par camp : le premier camp qui trouve gagne !'],
   'reveal.roiTiers': ['La couronne tient bon ! Les rois raflent la question.'],

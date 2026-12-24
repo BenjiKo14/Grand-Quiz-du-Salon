@@ -1,4 +1,4 @@
-"""« Lecture des résultats » (réglage « vitesse » : normale, lente, tres_lente), avec une fausse horloge.
+"""« Lecture des résultats » (réglage « vitesse » : rapide, normale, lente), avec une fausse horloge.
 
 Usage : python outils/test_vitesse.py
 Cas : chaque manche garde ses chronos et sa révélation dure 0, 3 ou 6 s de plus, avec ou sans la fin de voix de Jean-Mi ;
@@ -39,7 +39,7 @@ def reveler(banques, type_, vitesse):
 def main():
     with redirect_stdout(io.StringIO()):
         banques = server.charger_banques()
-    assert server.VITESSES == {"normale": 0, "lente": 3, "tres_lente": 6} and server.CONFIG_DEFAUT["vitesse"] == "normale"
+    assert server.VITESSES == {"rapide": 0, "normale": 3, "lente": 6} and server.CONFIG_DEFAUT["vitesse"] == "normale"
 
     for type_, m in server.MANCHES.items():
         for vitesse, plus in server.VITESSES.items():
@@ -54,23 +54,24 @@ def main():
             assert abs((jeu.fin - jeu.debut) * ACC - mini - plus) < 1e-6, (type_, vitesse, (jeu.fin - jeu.debut) * ACC)
     print("1. %d manches : 0, 3 ou 6 s de plus aux résultats, chronos inchangés : ok" % len(server.MANCHES))
 
-    jeu, _ = reveler(banques, "qcm", "normale")
+    jeu, _ = reveler(banques, "qcm", "rapide")
     fin = jeu.fin
-    assert jeu.regler({"vitesse": "tres_lente"}) is None and abs(jeu.fin - fin - 6 / ACC) < 1e-6
-    assert jeu.regler({"vitesse": "lente"}) is None and abs(jeu.fin - fin - 3 / ACC) < 1e-6
-    assert jeu.regler({"vitesse": "lente", "manches": 3}) and jeu.config["manches"] == 6      # le reste est refusé en partie
-    for faux in ("turbo", 3, None, ["lente"], {}):
+    assert jeu.regler({"vitesse": "lente"}) is None and abs(jeu.fin - fin - 6 / ACC) < 1e-6
+    assert jeu.regler({"vitesse": "normale"}) is None and abs(jeu.fin - fin - 3 / ACC) < 1e-6
+    assert jeu.regler({"vitesse": "normale", "manches": 3}) and jeu.config["manches"] == 6      # le reste est refusé en partie
+    for faux in ("turbo", 3, None, ["normale"], {}):
         assert jeu.regler({"vitesse": faux}) == "Réglage illisible.", faux
-    assert jeu.config["vitesse"] == "lente"
+    assert jeu.config["vitesse"] == "normale"
     print("2. changée en pleine partie : la révélation à l'écran suit : ok")
 
     jeu = server.Jeu(banques, memoire=False)
+    assert jeu.config["vitesse"] == "normale"
     court = jeu.minutes_estimees()
-    assert jeu.regler({"vitesse": "tres_lente"}) is None and jeu.minutes_estimees()[1] > court[1]
-    assert jeu.regler({"manches": 4}) is None and jeu.config["vitesse"] == "tres_lente"       # gardée avec les autres réglages
+    assert jeu.regler({"vitesse": "lente"}) is None and jeu.minutes_estimees()[1] > court[1]
+    assert jeu.regler({"manches": 4}) is None and jeu.config["vitesse"] == "lente"       # gardée avec les autres réglages
     server.BANQUES = banques
     salles = server.Salles()
-    for k, (envoye, attendu) in enumerate((("lente", "lente"), (None, "normale"), ("turbo", "normale"), ({"a": 1}, "normale"))):
+    for k, (envoye, attendu) in enumerate((("normale", "normale"), (None, "normale"), ("turbo", "normale"), ({"a": 1}, "normale"), ("rapide", "rapide"), ("tres_lente", "lente"))):
         code = salles.creer("9.9.9.%d" % k, "", None, ["Sport"], envoye)[0]
         assert salles.trouver(code).jeu.config["vitesse"] == attendu and salles.trouver(code).jeu.config["themes_off"] == ["Sport"]
     print("3. durée estimée, réglage gardé, choix retenu d'une salle à l'autre : ok")

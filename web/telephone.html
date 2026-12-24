@@ -348,7 +348,7 @@ let lectureVue = '';   // la question dont on vient d'afficher la lecture (pour 
 function imageQ() { const i = etat.question && etat.question.image; return i ? '<img class="qimg" src="/web/images/' + encodeURIComponent(i) + '" alt="">' : ''; }   // le drapeau de la question, comme sur la télé
 function vueLecture(tete, texte) {
   lectureVue = cle;
-  vue.innerHTML = (tete || '') + imageQ() + '<p class="lisez">Lisez bien…</p><p class="lecture-q">' + esc(texte).replace(/ ([?!:;»])/g, '\u00a0$1') + '</p><p>Les propositions arrivent.</p>';
+  vue.innerHTML = (tete || '') + imageQ() + '<p class="lisez">' + (etat.question && etat.question.lue ? 'Écoutez bien…' : 'Lisez bien…') + '</p><p class="lecture-q">' + esc(texte).replace(/ ([?!:;»])/g, '\u00a0$1') + '</p><p>Les propositions arrivent.</p>';
 }
 function arriver() {   // juste après la lecture : les boutons apparaissent avec une petite animation
   if (!lectureVue) return;

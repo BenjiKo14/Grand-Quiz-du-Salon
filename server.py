@@ -307,8 +307,10 @@ AVATAR_BEBE = 20           # Le Bébé (AV_BEBE dans avatars.js) : le tableau je
 # vitesse : le temps de lire les résultats après chaque question (demande du propriétaire, 22 décembre 2026) : des secondes en
 # plus sur toute révélation, avec ou sans son. Un nombre de secondes et pas un coefficient : +20 % de 4 s ne se verrait pas.
 # Ni les chronos ni les points ne changent. Réglable à l'accueil et en pleine partie (menu ⚙).
-VITESSES = {"normale": 0, "lente": 3, "tres_lente": 6}
-CONFIG_DEFAUT = {"manches": 6, "questions": 5, "explications": True, "themes_off": [], "vitesse": "normale"}       # « Normale »
+# Les noms ont changé le 24 décembre 2026 (l'ancien « Normal » est devenu « Rapide », « Lent » « Normal », « Très lent » « Lent ») ;
+# « Normal » (+ 3 s) est le réglage par défaut. Un ancien config.json qui dit tres_lente est lu comme lente.
+VITESSES = {"rapide": 0, "normale": 3, "lente": 6}
+CONFIG_DEFAUT = {"manches": 6, "questions": 5, "explications": True, "themes_off": [], "vitesse": "normale", "lecture": False}       # « Normale »
 MAXI_REGLAGE = 12
 FICHIER_CONFIG = DONNEES / "config.json"
 N_MAX = int(os.environ.get("QUIZ_N_MAX", "0"))       # > 0 : limite le nombre de questions par manche (démo)
@@ -320,6 +322,24 @@ try:
     VOIX = VOIX if isinstance(VOIX, dict) else {}
 except (OSError, ValueError):
     VOIX = {}
+
+
+# Les questions lues à voix haute (réglage « lecture », 24 décembre 2026) : web/voix/lues/<empreinte du texte>.mp3, faites par
+# outils/lire_questions.py. LUES : {empreinte: durée}. Vide (version à télécharger sans ces sons) : la case n'est pas montrée.
+try:
+    LUES = json.loads((WEB / "voix" / "lues" / "index.json").read_text(encoding="utf-8"))
+    LUES = LUES if isinstance(LUES, dict) else {}
+except (OSError, ValueError):
+    LUES = {}
+LISIBLES = ("qcm", "carte", "roi", "duo", "vf", "autre", "plusmoins", "qui", "chrono", "menteur", "pesee")   # pas Lettre par
+# lettre (le texte se dévoile), ni L'Intrus, le Tiroir et Paillettes (pas de question)
+T_LUE_MOYENNE = 5.0      # secondes, pour l'estimation de la durée
+APRES_LUE = 0.7          # entre la fin de la lecture et les propositions (le temps que le son se charge compris)
+
+
+def empreinte_lue(texte):
+    """Le nom du fichier qui lit ce texte (voir outils/lire_questions.py)."""
+    return hashlib.md5(texte.encode("utf-8")).hexdigest()[:12]
 
 
 @functools.lru_cache(maxsize=None)   # VOIX ne change pas en cours de route ; etat() l'appelle des centaines de fois
@@ -371,37 +391,48 @@ def n_defis(n):
 
 
 def presentes(n):
-    """Générique : nombre de présentations de 6 s. Salon : chaque candidat. Soirée : les SUR_SCENE candidats aux
-    pupitres un par un, puis un seul plan pour toute la tribune (sinon 2 min 40 de présentations à 20)."""
-    return n if n <= PALIER_SALON else SUR_SCENE + 1
+    """Générique : nombre de candidats montrés un par un. Au-delà de PALIER_SALON (8), personne : ce serait trop long."""
+    return n if n <= PALIER_SALON else 0
+
+
+T_TETE = 1.1             # secondes par candidat (propriétaire, 24 décembre 2026 : « une seconde, puis tu passes au suivant »)
 
 
 def plan_presentations(n):
-    """Générique, rythmé par Jean-Mi : pour chaque présentation, la variante de « ouverture.presentation » tirée par le
-    serveur (jamais deux fois la même tant qu'il en reste) et l'heure de début, calée sur la durée de CETTE voix (avant :
-    6 s fixes, d'où des blancs). Rend {"variantes": [...], "debuts": [...], "fin": ...} en secondes depuis le début du
-    générique (la tribune, en soirée, garde 6 s : sous-titre seul)."""
-    t, variantes, debuts, sac = 30.6, [], [], []
-    p = presentes(n)
-    for i in range(p):
-        debuts.append(round(t, 2))
-        if n > PALIER_SALON and i == p - 1:            # la tribune
-            variantes.append(None)
-            t += 6.0
-            continue
-        if not sac:
-            sac = [int(k.rsplit(".", 1)[1]) - 1 for k in VOIX if k.rsplit(".", 1)[0] == "ouverture.presentation"] or [0]
-            random.shuffle(sac)
+    """Générique : les candidats défilent, un toutes les T_TETE secondes, pendant que Jean-Mi dit une ou deux blagues sur TOUT LE
+    MONDE (« ouverture.presentation », jamais deux fois la même) ; après la dernière tête, plan large jusqu'à la fin de la
+    blague. {"variantes": [...], "blagues": [début de chacune], "debuts": [début de chaque tête], "fin"} en secondes depuis le
+    début du générique. Plus de PALIER_SALON joueurs : rien."""
+    t0, p = 30.6, presentes(n)
+    debuts = [round(t0 + i * T_TETE, 2) for i in range(p)]
+    sac = [int(k.rsplit(".", 1)[1]) - 1 for k in VOIX if k.rsplit(".", 1)[0] == "ouverture.presentation"] or [0]
+    random.shuffle(sac)
+    t, variantes, blagues = t0, [], []
+    while p and sac and len(variantes) < 2 and (not variantes or t + 2.5 < t0 + p * T_TETE):
         v = sac.pop()
         variantes.append(v)
-        t += max(3.5, (VOIX.get("ouverture.presentation.%d" % (v + 1)) or 5.4) + APRES_VOIX)
-    return {"variantes": variantes, "debuts": debuts, "fin": round(t, 2)}
+        blagues.append(round(t, 2))
+        t += (VOIX.get("ouverture.presentation.%d" % (v + 1)) or 4.5) + APRES_VOIX
+    return {"variantes": variantes, "blagues": blagues, "debuts": debuts, "fin": round(max(t, t0 + p * T_TETE), 2)}
 
 
-def duree_ouverture(n):
-    """Durée du générique, calée sur les voix : entrée du présentateur (30,6 s), 6 s par présentation (presentes),
-    puis le programme et le lancement (voir majOuverture dans web/ecran.html)."""
-    return 30.6 + 6.0 * presentes(n) + 9.9
+def plan_regie():
+    """Questions lues : Jean-Mi présente Clari-Minette, en régie, qui lui coupe le micro. Début de chaque réplique, en secondes
+    depuis la fin des présentations (voir majRegie dans web/ecran.html)."""
+    d = lambda cle, defaut: duree_voix("regie." + cle, defaut)
+    p = {"tel": d("annonce", 8.5) + 0.3}
+    p["bonsoir"] = p["tel"] + d("tel", 4.5) + 0.5
+    p["coupe"] = p["bonsoir"] + d("bonsoir", 6.3) + 0.3
+    p["muet"] = p["coupe"] + d("coupe", 3.5)
+    p["oups"] = p["muet"] + 1.9
+    p["fin"] = p["oups"] + d("oups", 2.4) + 0.5
+    return {k: round(v, 2) for k, v in p.items()}
+
+
+def duree_ouverture(n, lecture=False):
+    """Durée du générique, calée sur les voix : entrée du présentateur (30,6 s), les candidats (T_TETE chacun, le temps d'une
+    blague au moins), la régie si les questions sont lues, puis le programme et le lancement (voir majOuverture dans web/ecran.html)."""
+    return 30.6 + (max(4.5, T_TETE * presentes(n)) if presentes(n) else 0) + (plan_regie()["fin"] if lecture else 0) + 9.9
 
 
 # ───────────── Banques de questions ─────────────
@@ -979,8 +1010,14 @@ class Jeu:
     def regler(self, d, sauver=True):
         if self.phase_courante() != "lobby" and set(d) == {"explications"}:
             return self._regler_regles(bool(d["explications"]), sauver)
+        if d.get("vitesse") == "tres_lente":           # ancien config.json
+            d = dict(d, vitesse="lente")
         if d.get("vitesse", "normale") not in list(VITESSES):
             return "Réglage illisible."
+        if self.phase_courante() != "lobby" and set(d) == {"lecture"}:   # à partir de la question suivante
+            self.config = dict(self.config, lecture=bool(d["lecture"]))
+            self._sauver_config(sauver)
+            return None
         if self.phase_courante() != "lobby" and set(d) == {"vitesse"}:
             return self._regler_vitesse(d["vitesse"], sauver)
         if self.phase_courante() != "lobby":
@@ -1002,7 +1039,8 @@ class Jeu:
             return "Gardez au moins un thème."
         self.config = {"manches": max(1, min(MAXI_REGLAGE, m)), "questions": max(1, min(MAXI_REGLAGE, q)),
                        "explications": bool(d.get("explications", self.config.get("explications", True))),
-                       "themes_off": off, "vitesse": d.get("vitesse", self.config.get("vitesse", "normale"))}
+                       "themes_off": off, "vitesse": d.get("vitesse", self.config.get("vitesse", "normale")),
+                       "lecture": bool(d.get("lecture", self.config.get("lecture", False)))}
         self.plan = self._plan()
         self._sauver_config(sauver)
         return None
@@ -1020,6 +1058,21 @@ class Jeu:
             self.fin = max(self.fin, fin) if lire else min(self.fin, max(fin, self.horloge() + APRES_VOIX / _ACC))
         self._sauver_config(sauver)
         return None
+
+    def _lit(self):
+        """Les questions sont-elles lues à voix haute (réglage « lecture », et les sons sont là) ?"""
+        return bool(self.config.get("lecture")) and bool(LUES)
+
+    def _lue(self, texte):
+        """(empreinte, durée) de la voix qui lit cette question, ou None."""
+        k = empreinte_lue(texte) if self._lit() and self.type in LISIBLES else None
+        return (k, LUES[k]) if k in LUES else None
+
+    def _t_question(self, texte):
+        """Secondes pendant lesquelles la question est seule à l'écran : le temps de la lire, à voix haute ou non."""
+        if self.q.get("lue"):
+            return self.q["lue"][1] + APRES_LUE
+        return t_lecture(texte) if self.type in LECTURE else 0.0
 
     def _t_lire(self):
         """Secondes ajoutées pour lire les résultats (voir VITESSES)."""
@@ -1100,7 +1153,7 @@ class Jeu:
         m = MANCHES[type_]
         # + 0,6 s par question et 1 s par manche : le délai des écrans, qui sondent le serveur toutes les 400 ms.
         par_q = m["t"] + m.get("t_ecrire", 0) + m["t_reveal"] + self._t_lire() + self._t_annonce("paillettes.place" if type_ == "paillettes" else "annonce.question") + 0.8
-        par_q += self._lecture_moyenne(m.get("banque", type_)) if type_ in LECTURE else 0
+        par_q += T_LUE_MOYENNE if self._lit() and type_ in LISIBLES and type_ != "menteur" else self._lecture_moyenne(m.get("banque", type_)) if type_ in LECTURE else 0
         if type_ == "menteur":
             par_q += self._t_annonce("annonce.ecrire") + self._t_annonce("annonce.voter") - self._t_annonce("annonce.question") + 0.4
         s = self._t_intro(type_) + self._t_vedette() + T_SCORES + 1.5 + self._n(type_) * par_q
@@ -1121,7 +1174,7 @@ class Jeu:
         votables = sorted(self._secondes_manche(t) for t in VOTABLES if self._jouable(t)) or [self._secondes_manche("qcm")]
         nv = self.config["manches"] - 2
         nj = max(2, len(self.joueurs))
-        fixe = duree_ouverture(nj) + self._secondes_manche("qcm") + self._secondes_manche("pesee") - T_SCORES + self._t_prix(nj)[-1] + 8 + 8 * (nj if nj <= PALIER_SALON else TROPHEES_MAX_GRAND)
+        fixe = duree_ouverture(nj, self._lit()) + self._secondes_manche("qcm") + self._secondes_manche("pesee") - T_SCORES + self._t_prix(nj)[-1] + 8 + 8 * (nj if nj <= PALIER_SALON else TROPHEES_MAX_GRAND)
         fixe += nv * (T_VOTE + T_RESULTAT_VOTE)         # le vote, puis son résultat avant la présentation
         fixe += (nv + 1) * (P_INTERMEDE * 12 + 8)       # les intermèdes, en moyenne, et la pause « Continuer »
         fixe += T_HOLDUP_ESTIME + self._t_lire() + self._lecture_moyenne("qcm") if self.config["manches"] >= 4 and nj >= 3 else 0   # Le Hold-up
@@ -1280,7 +1333,9 @@ class Jeu:
         self.n_ouverture = len(self.joueurs)
         self._maj_scene()
         self.ouverture = plan_presentations(self.n_ouverture)
-        self._phase("ouverture", self.ouverture["fin"] + 9.9)   # 9,9 : le programme et le lancement (voir duree_ouverture)
+        if self._lit():
+            self.ouverture["regie"] = plan_regie()
+        self._phase("ouverture", self.ouverture["fin"] + self.ouverture.get("regie", {}).get("fin", 0) + 9.9)   # 9,9 : le programme et le lancement (voir duree_ouverture)
         stats.partie_debut(self, EN_LIGNE, _ACC)
         return None
 
@@ -1732,10 +1787,12 @@ class Jeu:
             forme = brut.get("forme") if _texte(brut.get("forme"), 120) else (
                 "une réponse courte, %s" % ("un seul mot ou deux" if mots <= 2 else "%d mots au plus" % (mots + 1)))
             self.saisie = {"type": "texte", "forme": forme, "max": maxi}
+            q["lue"] = self._lue(q["texte"])            # lue pendant que l'on écrit : rien n'attend
             self.q = q
             return self._phase("ecrire", m["t_ecrire"])
+        q["lue"] = self._lue(q["texte"])               # figé ici : la case décochée en route vaut pour la question suivante
         self.q = q
-        self._phase("question", m["t"], t_lecture(q["texte"]) if self.type in LECTURE else 0.0)
+        self._phase("question", m["t"], self._t_question(q["texte"]))
 
     def _menteur_options(self):
         """Mélange la vraie réponse et les mensonges des joueurs (complétés par des leurres)."""
@@ -2389,7 +2446,7 @@ class Jeu:
             "maintenant": self.horloge(), "en_pause": self.t_pause is not None, "phase": self.phase, "debut": self.debut, "fin": self.fin, "adresse": adresse,
             # apparition des propositions (question et duel du Hold-up) ; avant : la question seule, sans boutons
             "t_choix": self.t_choix if self.phase in ("question", "holdup_duel") else None,
-            "acc": _ACC, "config": dict(self.config, minutes=self.minutes_estimees()[1], minutes_min=self.minutes_estimees()[0], maxi=MAXI_REGLAGE), "n_ouverture": self.n_ouverture, "max_joueurs": MAX_JOUEURS,
+            "acc": _ACC, "config": dict(self.config, lecture_possible=bool(LUES), minutes=self.minutes_estimees()[1], minutes_min=self.minutes_estimees()[0], maxi=MAXI_REGLAGE), "n_ouverture": self.n_ouverture, "max_joueurs": MAX_JOUEURS,
             "joueurs": [{"id": j["id"], "nom": j["nom"], "couleur": j["couleur"], "avatar": j["avatar"], "points": j["points"],
                          "a_repondu": j["reponse"] is not None, "robot": j.get("robot")} for j in self.joueurs.values()],
             "classement": self.classement(),
@@ -2424,7 +2481,7 @@ class Jeu:
                          "egalite": v.get("egalite"), "t_intro": v.get("t_intro"), "double": v.get("double", False), "double_pour": v.get("double_pour"),
                          "numero": self.i_manche + 1}
         if self.q and self.phase in ("ecrire", "question", "reveal"):
-            e["question"] = {"texte": self.q["texte"], "unite": self.q["unite"], "image": self.q.get("image")}
+            e["question"] = {"texte": self.q["texte"], "unite": self.q["unite"], "image": self.q.get("image"), "lue": self.q.get("lue")}
         if self.phase == "annonce":
             e["annonce"] = self.annonce
         if self.phase == "vedette":
@@ -3007,7 +3064,7 @@ def nom_grossier(nom):
 
 
 class Salle:
-    def __init__(self, code, proprio, t, deja=None, themes_off=None, vitesse=None):
+    def __init__(self, code, proprio, t, deja=None, themes_off=None, vitesse=None, lecture=None):
         self.code, self.proprio = code, proprio
         # Rien sur le disque du serveur. Les questions déjà posées sont gardées par le navigateur de la télé (localStorage
         # « quiz_deja ») : il les envoie en créant la salle et les relit par la route « memoire » pendant la partie.
@@ -3017,6 +3074,8 @@ class Salle:
             self.jeu.regler({"themes_off": themes_off}, sauver=False)      # illisible : refusé, tout reste coché
         if vitesse:
             self.jeu.regler({"vitesse": vitesse}, sauver=False)
+        if lecture is True:
+            self.jeu.regler({"lecture": True}, sauver=False)
         self.cree = self.vu = t
 
 
@@ -3034,7 +3093,7 @@ class Salles:
         for ip in [i for i, h in self.creations.items() if all(t - x >= CREATIONS_IP[1] for x in h)]:
             del self.creations[ip]
 
-    def creer(self, ip, ancien="", deja=None, themes_off=None, vitesse=None):
+    def creer(self, ip, ancien="", deja=None, themes_off=None, vitesse=None, lecture=None):
         """Rend (code, jeton, erreur). ancien : le jeton que ce navigateur avait déjà ; sa salle est fermée.
         Le jeton est toujours neuf et tiré par le serveur : un jeton inventé par le client ne sert à rien."""
         t = time.time()
@@ -3053,7 +3112,7 @@ class Salles:
             while not code or code in self.salles:
                 code = "".join(secrets.choice(LETTRES_CODE) for _ in range(LONGUEUR_CODE))
             jeton = secrets.token_urlsafe(24)
-            self.salles[code] = Salle(code, jeton, t, deja, themes_off, vitesse)
+            self.salles[code] = Salle(code, jeton, t, deja, themes_off, vitesse, lecture)
             self.creations[ip] = recentes + [t]
             return code, jeton, None
 
@@ -3405,7 +3464,7 @@ class Requete(BaseHTTPRequestHandler):
     def _post_en_ligne(self, u, d):
         jeton = self.headers.get(EN_TETE_PROPRIO, "") or str(d.get("proprio", "") or "")
         if u.path == "/api/salle":                  # créer une salle (et fermer celle que ce navigateur avait déjà)
-            code, nouveau, err = SALLES.creer(self._ip(), jeton, d.get("deja"), d.get("themes_off"), d.get("vitesse"))
+            code, nouveau, err = SALLES.creer(self._ip(), jeton, d.get("deja"), d.get("themes_off"), d.get("vitesse"), d.get("lecture"))
             if err:
                 return self._json({"erreur": err}, 429 if "connexion" in err else 503)
             return self._json({"ok": True, "code": code, "proprio": nouveau})
