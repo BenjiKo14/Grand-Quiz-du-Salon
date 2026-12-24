@@ -844,7 +844,7 @@ function prechargerVoix() {
     if (etat.prix && etat.prix.lancer) f.push('cadeau.' + etat.prix.lancer.issue);   // le tableau jeté (variante tirée par le serveur : majPrix)
     if (etat.prix && etat.prix.gag) f.push('coupe.' + etat.prix.gag.issue);            // ce que le Chat ou le Chien fait de la coupe
     Object.keys(REPLIQUES).filter(c => c.indexOf('trophee.') === 0).forEach(c => f.push(c));
-    f.push('antenne'); if (etat.config && etat.config.lecture) f.push('adieu.merci', 'adieu.clari');
+    f.push('antenne'); if (etat.config && (etat.config.lecture || clariEntendue)) f.push('adieu.merci', 'adieu.clari');
   };
   const holdup = () => { if (n >= 3 && etat.config && etat.config.manches >= 4) Object.keys(REPLIQUES).filter(c => c.indexOf('holdup.') === 0).forEach(c => f.push(c)); };
   if (p === 'lobby' || p === 'ouverture') {
@@ -1099,13 +1099,15 @@ function majRegie(r, g, h) {
   else if (r < g.oups) { if (g.oups - g.muet > 1) une('muet', () => { sansVoix = { t0: performance.now(), d: g.oups - g.muet }; parler('🔇 (micro coupé)'); }); }
   else { Q.regie('bouton'); coupe('regieGros', 'r3'); if (r > g.oups + 0.35) dit('regie.oups', CLARI); }
 }
-// Écran final, juste après la coupe et les prix spéciaux. Questions lues : Jean-Mi remercie d'abord Clari-Minette, on la voit répondre
+// Écran final, juste après la coupe et les prix spéciaux. Questions lues, ou au moins une anecdote dite (`clariEntendue`) : Jean-Mi remercie d'abord Clari-Minette, on la voit répondre
 // en régie. Ensuite (ou tout de suite si elle n'a pas joué), il remercie tout le monde et rend l'antenne (réplique « antenne »).
 // Rend « regie », « antenne » (caméra sur Jean-Mi) ou '' (voir majMode). `finAntenne` : fin de l'émission, pour majMascottes.
-let finAntenne = 0;
+let finAntenne = 0, clariEntendue = false;
 function adieu() {
   if (!etat || etat.phase !== 'final' || !etat.config || etat.en_pause) return '';
-  const g = etat.debut | 0, d = id => Son.duree(id) || 5, t = tempsJeu(), avec = etat.config.lecture;
+  const g = etat.debut | 0, d = id => Son.duree(id) || 5, t = tempsJeu(), avec = etat.config.lecture || clariEntendue;
+  // sans les questions lues, pas les remerciements qui en parlent (1 et 3)
+  if (avec && !etat.config.lecture && choisies['adieu.merci|' + g] === undefined) choisies['adieu.merci|' + g] = [1, 3, 4][g % 3];
   const i = avec ? variante('adieu.merci', g) : 0, tM = 0.5, tC = tM + d('adieu.merci.' + (i + 1)) + 0.35, tR = tC + d('adieu.clari.' + (i + 1)) + 0.7;
   const tA = avec ? tR : tM, tF = tA + d('antenne.' + (variante('antenne', g) + 1)) + 0.8;
   const la = avec && t >= tC && t < tR;
@@ -2527,6 +2529,7 @@ function majAnecdote() {
     Object.assign(AN, { cle: cle + '|' + a.id, etape: 0 });
     const c = document.createElement('div'); c.className = 'an-cadre'; while (vue.firstChild) c.appendChild(vue.firstChild); vue.appendChild(c);
     if (a.voix) {
+      clariEntendue = true;
       const ids = ['jm', 'cm'].filter(q => a[q] > 0).map(q => { Son.ajouter('anecdotes/' + a.id + '.' + q, a[q]); return 'v:anecdotes/' + a.id + '.' + q; });
       Son.precharger(ids, true); Son.preparer(ids);
       AN.regieVoulue = avec3D && Son.actif && a.cm >= 6 && !!bonneReponse() && (AN.tour = !AN.tour);   // une fois sur deux
@@ -2573,7 +2576,7 @@ function afficher() {
   majBandeau(); majCoin();
   if (etat.phase !== 'pause') fermerDepart();
   // nouvelle partie (accueil, ou Rejouer : final -> ouverture sans repasser par l'accueil) : les répliques repartent de zéro
-  if (k !== cle) { fermerAnecdote(); if (etat.phase !== cle.split('/')[0]) { faits = {}; if (etat.phase === 'reveal' || etat.phase === 'holdup_verdict') garderMemoire(); if (etat.phase === 'lobby' || etat.phase === 'ouverture') { choisies = {}; usage = usageOuverture(); demandees = {}; prochaines = {}; } } cle = k; vue.className = 'p-' + (etat.phase === 'pause' ? 'scores' : etat.phase); v[0](); } else if (v[1]) v[1]();
+  if (k !== cle) { fermerAnecdote(); if (etat.phase !== cle.split('/')[0]) { faits = {}; if (etat.phase === 'reveal' || etat.phase === 'holdup_verdict') garderMemoire(); if (etat.phase === 'lobby' || etat.phase === 'ouverture') { clariEntendue = false; choisies = {}; usage = usageOuverture(); demandees = {}; prochaines = {}; } } cle = k; vue.className = 'p-' + (etat.phase === 'pause' ? 'scores' : etat.phase); v[0](); } else if (v[1]) v[1]();
   majAnecdote(); majLecture();
   majMode();
   ambiance();
