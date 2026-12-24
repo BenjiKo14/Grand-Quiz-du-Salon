@@ -83,8 +83,27 @@ def main():
         jeu.lancer()
         assert ("regie" in jeu.ouverture) == lecture
         durees.append((jeu.fin - jeu.debut) * ACC - jeu.ouverture["fin"])
-    r = server.plan_regie()
-    assert abs(durees[1] - durees[0] - r["fin"]) < 1e-6 and list(r.values()) == sorted(r.values())
+    assert abs(durees[1] - durees[0] - jeu.ouverture["regie"]["fin"]) < 1e-6
+    jeu = server.Jeu(banques, memoire=False)
+    for i in range(3):
+        jeu.rejoindre("H%d" % i, "")
+    jeu.regler({"lecture": True})
+    vus = []
+    for _ in range(server.N_REGIE * 3):
+        assert jeu.lancer() is None
+        vus.append(jeu.ouverture["regie"]["v"])
+        jeu.retour_lobby()
+    n = server.N_REGIE
+    assert n == 6 and all(len(set(vus[k:k + n])) == n for k in range(0, 3 * n, n)) and all(a != b for a, b in zip(vus, vus[1:])), vus
+    for v in range(n):
+        autre = server.Jeu(banques, memoire=False)
+        for i in range(3):
+            autre.rejoindre("H%d" % i, "")
+        autre.regler({"lecture": True})
+        assert autre.lancer([x for x in range(n) if x != v] + ["x", 99, None]) is None and autre.ouverture["regie"]["v"] == v
+        plan = server.plan_regie(v)
+        temps = [plan[k] for k in ("tel", "bonsoir", "coupe", "muet", "oups", "fin")]
+        assert temps == sorted(temps) and temps[-1] < 35, plan
     print("4. générique : une tête par seconde, une ou deux blagues, la régie en plus si les questions sont lues : ok")
 
     server.BANQUES = banques

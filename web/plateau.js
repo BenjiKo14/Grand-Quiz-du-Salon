@@ -1449,7 +1449,7 @@ window.Plateau = (function () {
 
   // ───────── la régie : Clari-Minette, qui lit les questions (réglage « lecture ») ─────────
   // Un petit décor à part (x = 60), construit seulement si l'on en a besoin et dessiné seulement quand la caméra y est.
-  // P.regie(humeur) : 'tel' (elle papote au téléphone), 'bonsoir' (surprise, elle salue, tablette en main), 'bouton' (elle a
+  // P.regie(humeur) : ce qu'elle fait en se croyant hors antenne ('tel', 'dort', 'mange', 'danse', 'cartes'), 'bonsoir' (surprise, elle salue, tablette en main), 'bouton' (elle a
   // coupé le micro). P.regieLevres : la mesure de sa voix, comme P.h.levres pour le présentateur.
   const RX = 60, RG = { g: null, humeur: 'tel', t0: 0, tEcran: -9, tete: nouveauRessort(V3()), corps: nouveauRessort(V3()) };
   PLANS.regie = { pos: [RX + 0.5, 3.0, 6.3], look: [RX + 0.15, 2.45, 0] };
@@ -1458,7 +1458,7 @@ window.Plateau = (function () {
   P.regie = function (humeur) {
     if (!P.ok) return;
     if (!RG.g) construireRegie();
-    if (humeur && humeur !== RG.humeur) { RG.humeur = humeur; RG.t0 = temps; }
+    if (humeur && humeur !== RG.humeur) { RG.avant = RG.humeur; RG.humeur = humeur; RG.t0 = temps; }
   };
   function dessinerEcrans(g, w, h) {   // le mur d'écrans : une seule image, redessinée quelques fois par seconde
     const t = temps, L = w / 3, H = h / 2;
@@ -1574,6 +1574,10 @@ window.Plateau = (function () {
     mesh(boite(0.13, 0.62, 0.13, 0.05), toon('#ffd23f', { brille: 0.7 }), 0, 0, 0, tel); [-1, 1].forEach(s => mesh(new THREE.CylinderGeometry(0.13, 0.11, 0.12, 14), toon('#ffd23f', { brille: 0.7 }), 0.08, s * 0.27, 0, tel).rotation.z = Math.PI / 2);
     const tab = RG.tab = os(0, 0, 0, body);
     mesh(boite(0.62, 0.84, 0.05, 0.05), toon('#2b2140', { brille: 0.7 }), 0, 0, 0, tab); mesh(etoile(0.13, 0.06, 5, 0.01), toon('#ffd23f', { emissiveIntensity: 0.6 }), 0, 0, 0.035, tab);
+    const bei = RG.beignet = os(0, 0, 0, body); mesh(new THREE.TorusGeometry(0.17, 0.085, 10, 20, 5.3), toon('#ff8fc0', { brille: 0.7 }), 0, 0, 0, bei); mesh(new THREE.TorusGeometry(0.17, 0.075, 10, 20, 5.3), toon('#d99a55'), 0, 0, -0.035, bei);
+    for (let k = 0; k < 7; k++) mesh(new THREE.BoxGeometry(0.05, 0.016, 0.016), toon(['#ffd23f', '#17c9b2', '#fff'][k % 3], { emissiveIntensity: 0.4 }), Math.cos(k * 0.72) * 0.17, Math.sin(k * 0.72) * 0.17, 0.085, bei).rotation.z = k * 1.3;
+    const jeu = RG.jeu = os(0, 0, 0, body);   // son jeu de cartes, en éventail (on en voit le dos)
+    for (let k = 0; k < 5; k++) { const p = new THREE.Group(); p.rotation.z = (2 - k) * 0.24; p.position.z = k * 0.012; jeu.add(p); mesh(boite(0.24, 0.36, 0.012, 0.004), toon('#fff'), 0, 0.24, 0, p); mesh(boite(0.19, 0.31, 0.012, 0.004), toon(k % 2 ? '#e33' : '#5b8cff'), 0, 0.24, 0.006, p); }
     souder(c);
   }
   const rC = V3(), RPLI = [V3(-0.7, -0.7, -0.3), V3(0.7, -0.7, -0.3)];
@@ -1582,34 +1586,48 @@ window.Plateau = (function () {
     RG.g.visible = enRegie(); if (!RG.g.visible) return;
     if (t - RG.tEcran > 0.2) { RG.tEcran = t; RG.mur.redraw(); }
     const h = RG.humeur, r = t - RG.t0, lev = P.regieLevres ? P.regieLevres() : null, bo = lev ? lev.o : 0, parle = !!lev;
-    const sursaut = h === 'bonsoir' ? Math.max(0, 1 - Math.abs(r - 0.16) / 0.16) : 0, B = RG.bras;
-    RG.body.position.y = 0.12 + sursaut * 0.2 + Math.sin(t * 2.3) * 0.008;
-    // le corps : de côté au téléphone, de face à l'antenne, penché sur le bouton
-    rC.set(h === 'bouton' ? 0.13 : 0, h === 'tel' ? 0.55 : h === 'bouton' ? 0.18 : 0, h === 'bouton' ? -0.1 : h === 'tel' ? 0.05 : 0);
+    const sursaut = h === 'bonsoir' ? Math.max(0, 1 - Math.abs(r - 0.16) / 0.16) : 0, B = RG.bras, dort = h === 'dort', danse = h === 'danse', S = Math.sin(t * 7);
+    const tient = h === 'bonsoir' && r < 0.45 ? RG.avant : h;   // surprise : elle garde l'objet en main un instant, puis le cache
+    RG.body.position.y = 0.12 + sursaut * 0.2 + Math.sin(t * 2.3) * 0.008 + (danse ? Math.abs(S) * 0.06 : 0);
+    // le corps : de côté au téléphone, affalée sur le pupitre, de face à l'antenne, penchée sur le bouton
+    if (dort) rC.set(0.4 + Math.sin(t * 1.6) * 0.02, 0.1, 0.1); else if (danse) rC.set(0, S * 0.12, S * 0.1); else if (h === 'cartes') rC.set(0.12, 0.2, 0);
+    else rC.set(h === 'bouton' ? 0.13 : 0, h === 'tel' ? 0.55 : h === 'bouton' ? 0.18 : 0, h === 'bouton' ? -0.1 : h === 'tel' ? 0.05 : 0);
     const c = ressort(RG.corps, rC, dt, 90, 13); RG.body.rotation.set(c.x, c.y, c.z);
-    // la tête (h.y > 0 : vers la droite de l'écran)
+    // la tête (y > 0 : vers la droite de l'écran)
     if (h === 'tel') rC.set(0.05 + Math.sin(t * 4.6) * (parle ? 0.07 : 0.02), 0.12 + Math.sin(t * 1.7) * 0.12, 0.12);
+    else if (dort) rC.set(0.05 + Math.sin(t * 1.6) * 0.04, 0.25, 0.55);
+    else if (h === 'mange') rC.set(0.04 + Math.sin(t * 9) * 0.03, -0.1, 0.1);
+    else if (danse) rC.set(-0.12, 0.15 * S, -0.22 * S);
+    else if (h === 'cartes') rC.set(0.24 + Math.sin(t * 2) * 0.03, -0.12 + Math.sin(t * 1.3) * 0.15, 0.05);
     else if (h === 'bouton') rC.set(r < 0.9 ? 0.16 : -0.02, r < 0.9 ? 0.35 : -0.2, r < 0.9 ? 0 : 0.2);
     else rC.set(-sursaut * 0.2 + Math.sin(t * 5.1) * (parle ? 0.05 : 0.01), 0.04 + Math.sin(t * 1.9) * 0.08, Math.sin(t * 2.6) * 0.07);
     const e = ressort(RG.tete, rC, dt, 100, 12); RG.head.rotation.set(e.x, e.y, e.z);
     const vis = RG.head.userData.peau.material.uniforms.visage.value;
-    vis.x = sursaut || (h === 'bonsoir' && r < 0.9) ? 0 : clignement(t, 0.6); vis.y += (bo - vis.y) * (1 - Math.exp(-dt * 40)); if (vis.y < 0.02) vis.y = 0; vis.w += ((lev ? lev.f : 0) - vis.w) * (1 - Math.exp(-dt * 25));
-    // main gauche de l'image : combiné à l'oreille, puis caché sous le pupitre, puis la tablette
+    vis.x = dort || danse ? 1 : sursaut || (h === 'bonsoir' && r < 0.9) ? 0 : clignement(t, 0.6); vis.y += (bo - vis.y) * (1 - Math.exp(-dt * 40)); if (vis.y < 0.02) vis.y = 0; vis.w += ((lev ? lev.f : 0) - vis.w) * (1 - Math.exp(-dt * 25));
+    // main gauche de l'image : ce qu'elle tient, puis cachée sous le pupitre, puis la tablette
     const cache = h === 'bonsoir' && r > 0.12 && r < 1.0;
-    if (h === 'tel') rC.set(-0.66, 2.32, 0.4); else if (cache) rC.set(-0.6, 1.0, 0.35); else rC.set(-0.56, 1.6 + Math.sin(t * 2.1) * 0.02, 0.62);
+    if (h === 'tel') rC.set(-0.66, 2.32, 0.4); else if (cache) rC.set(-0.6, 1.0, 0.35); else if (dort) rC.set(-0.3, 1.5, 0.62); else if (danse) rC.set(-0.72, 2.45 + S * 0.25, 0.35);
+    else if (h === 'cartes') rC.set(-0.36, 1.62, 0.62); else if (h === 'mange') rC.set(-0.5, 1.38, 0.66); else rC.set(-0.56, 1.6 + Math.sin(t * 2.1) * 0.02, 0.62);
     bouge(B[0], rC, dt, 130, 17, RPLI[0], 0.42, 0.45);
-    RG.tel.visible = h === 'tel' || (h === 'bonsoir' && r < 0.45); RG.tab.visible = h === 'bouton' || (h === 'bonsoir' && r > 0.8);
+    RG.tel.visible = tient === 'tel'; RG.jeu.visible = tient === 'cartes'; RG.beignet.visible = tient === 'mange'; RG.tab.visible = h === 'bouton' || h === 'adieu' || (h === 'bonsoir' && r > 0.8);
     RG.tel.position.copy(B[0].r.p); RG.tel.position.x -= 0.02; RG.tel.position.y += 0.1; RG.tel.position.z += 0.1; RG.tel.rotation.set(0.1, -0.5, -0.2);
+    RG.jeu.position.copy(B[0].r.p); RG.jeu.position.z += 0.1; RG.jeu.rotation.set(-0.2, 0.1, 0.1);
     RG.tab.position.copy(B[0].r.p); RG.tab.position.y += 0.22; RG.tab.position.z += 0.08; RG.tab.rotation.set(-0.25, 0.35, 0.1);
-    // l'autre main : elle raconte, salue, montre sa tablette, ou écrase le bouton
-    const appuie = h === 'bouton' && r < 0.95;
+    // l'autre main : elle raconte, mange, abat une carte, salue, montre sa tablette, ou écrase le bouton
+    const appuie = h === 'bouton' && r < 0.95, croque = Math.max(0, Math.sin(t * 2.2));
     if (h === 'tel') rC.set(0.82 + Math.sin(t * 3.3) * 0.12, 1.72 + Math.sin(t * 5.2) * 0.14, 0.55);
+    else if (dort) rC.set(0.36, 1.5, 0.62);
+    else if (danse) rC.set(0.72, 2.45 - S * 0.25, 0.35);
+    else if (h === 'mange') rC.set(0.42 - croque * 0.14, 1.95 + croque * 0.2, 0.68);
+    else if (h === 'cartes') rC.set(0.42, 1.5 + Math.abs(Math.sin(t * 2.6)) * 0.3, 0.72);
     else if (appuie) rC.set(1.0, 1.52, 0.9);
     else if (h === 'bouton') rC.set(0.34, 2.12, 0.5);                                              // la main devant la bouche : oups
+    else if (h === 'adieu') rC.set(0.92 + Math.sin(t * 10) * 0.17, 2.58, 0.34);                    // au revoir
     else if (r < 0.5) rC.set(0.75, 2.2, 0.45);
     else if (r < 3.1) rC.set(0.95 + Math.sin(t * 11) * 0.16, 2.6, 0.32);                           // coucou
     else rC.set(0.7 + Math.sin(t * 3.1) * 0.12, 1.8 + Math.sin(t * 4.4) * 0.12, 0.65);
     bouge(B[1], rC, dt, 150, 18, RPLI[1], 0.42, 0.45);
+    RG.beignet.position.copy(B[1].r.p); RG.beignet.position.y += 0.12; RG.beignet.position.z += 0.1; RG.beignet.rotation.set(0, -0.35, 0.6);
     RG.bouton.scale.y = appuie ? 0.45 : 1;
   }
 

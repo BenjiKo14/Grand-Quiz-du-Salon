@@ -416,17 +416,23 @@ def plan_presentations(n):
     return {"variantes": variantes, "blagues": blagues, "debuts": debuts, "fin": round(max(t, t0 + p * T_TETE), 2)}
 
 
-def plan_regie():
-    """Questions lues : Jean-Mi présente Clari-Minette, en régie, qui lui coupe le micro. Début de chaque réplique, en secondes
-    depuis la fin des présentations (voir majRegie dans web/ecran.html)."""
-    d = lambda cle, defaut: duree_voix("regie." + cle, defaut)
+N_REGIE = max(1, sum(1 for k in VOIX if k.startswith("regie.annonce.")))       # sketchs de Clari-Minette
+
+
+def plan_regie(v=0):
+    """Questions lues : Jean-Mi présente Clari-Minette, en régie, qui trafique son micro (sketch v, voir repliques.js). Début de chaque
+    réplique, en secondes depuis la fin des présentations (voir majRegie dans web/ecran.html)."""
+    d = lambda cle, defaut: VOIX.get("regie.%s.%d" % (cle, v + 1)) or defaut
     p = {"tel": d("annonce", 8.5) + 0.3}
     p["bonsoir"] = p["tel"] + d("tel", 4.5) + 0.5
     p["coupe"] = p["bonsoir"] + d("bonsoir", 6.3) + 0.3
     p["muet"] = p["coupe"] + d("coupe", 3.5)
-    p["oups"] = p["muet"] + 1.9
+    p["oups"] = p["muet"] + (0.3 if v in REGIE_DEFORME else 1.9)     # micro coupé : il continue un moment sans qu'on l'entende
     p["fin"] = p["oups"] + d("oups", 2.4) + 0.5
-    return {k: round(v, 2) for k, v in p.items()}
+    return dict({k: round(x, 2) for k, x in p.items()}, v=v)
+
+
+REGIE_DEFORME = (2, 4)   # sketchs où sa voix est déformée au lieu d'être coupée
 
 
 def duree_ouverture(n, lecture=False):
@@ -876,6 +882,7 @@ class Jeu:
     def _remise_a_zero(self):
         self.pause(False)
         self.n_ouverture = 0
+        self.regies = getattr(self, "regies", [])      # gardés d'une partie à l'autre : sketchs de Clari-Minette déjà joués (voir lancer)
         self.ouverture = None          # générique : présentations calées sur les voix (plan_presentations)
         # lobby | ouverture | vote | intro | theme | annonce | ecrire | question | reveal | vedette | scores | intermede | prix | final
         self.phase = "lobby"
@@ -1319,7 +1326,8 @@ class Jeu:
         self.fin = self.t_choix + duree / _ACC
         self._planifier_robots()
 
-    def lancer(self):
+    def lancer(self, regies=None):
+        """regies : les sketchs de Clari-Minette déjà vus sur cette télé (localStorage « quiz_regie »), du plus ancien au plus récent."""
         if self.phase not in ("lobby", "final"):
             return "La partie est déjà en cours."
         if len(self.joueurs) < 2:
@@ -1334,7 +1342,12 @@ class Jeu:
         self._maj_scene()
         self.ouverture = plan_presentations(self.n_ouverture)
         if self._lit():
-            self.ouverture["regie"] = plan_regie()
+            if not self.regies and isinstance(regies, list):
+                self.regies = [v for v in regies[-20:] if type(v) is int and 0 <= v < N_REGIE]
+            # jamais le même sketch tant qu'il en reste
+            vus = self.regies[-(N_REGIE - 1):] if N_REGIE > 1 else []
+            self.regies.append(random.choice([v for v in range(N_REGIE) if v not in vus]))
+            self.ouverture["regie"] = plan_regie(self.regies[-1])
         self._phase("ouverture", self.ouverture["fin"] + self.ouverture.get("regie", {}).get("fin", 0) + 9.9)   # 9,9 : le programme et le lancement (voir duree_ouverture)
         stats.partie_debut(self, EN_LIGNE, _ACC)
         return None
@@ -3505,7 +3518,7 @@ class Requete(BaseHTTPRequestHandler):
             elif action == "repondre":
                 err = jeu.repondre(d.get("jeton", ""), d.get("valeur", ""), d.get("ecoule"))
             elif action == "lancer":
-                err = jeu.lancer()
+                err = jeu.lancer(d.get("regies"))
             elif action == "config":
                 err = jeu.regler(d)
             elif action == "passer":

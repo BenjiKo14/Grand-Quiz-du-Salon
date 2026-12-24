@@ -106,6 +106,15 @@ VOIX_MINUTE = {
     'ouverture.nom': (VOIX_ANNONCE, 'Deep French TV announcer shouting the name of the star '
                                     'at the climax of the introduction, drawn out, triumphant'),
 }
+VOIX_CLARI = 'fr-fr-podcaster-7'   # Clari-Minette (choix du propriétaire) : la plus proche de la voix Phonon qui lit les questions
+CLARI = ('Clear, bright, high-pitched young female voice, control-room assistant of a TV show, speaking French from France, natural '
+         'and funny; always keep the high pitch. ')
+VOIX_MINUTE.update({
+    'regie.tel': (VOIX_CLARI, CLARI + 'Thinking she is off the air, busy with something silly, chatty'),
+    'regie.bonsoir': (VOIX_CLARI, CLARI + 'Caught off guard: startled, flustered, then a charming bright hello, then sly on the last sentence'),
+    'regie.oups': (VOIX_CLARI, CLARI + 'Fake innocence, giggling, not sorry at all'),
+    'adieu.clari': (VOIX_CLARI, CLARI + 'Warm cheerful goodbye, then a mischievous deadpan punchline'),
+})   # « regie.coupe » : coupée ou déformée au montage, après la synthèse
 ANIM = 'French TV game show host from the 1980s, hammy, speaking French from France. '
 VOIX_MINUTE.update({
     'ouverture.merci': (VOIX_JEAN_MI, ANIM + 'Basking in the applause, falsely modest, then cheeky and greedy for more'),
