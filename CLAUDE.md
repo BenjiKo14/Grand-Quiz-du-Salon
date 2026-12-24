@@ -577,6 +577,10 @@ Demande du propriétaire : 3D et animations un peu meilleures, bouche de Jean-Mi
   moumoute, avec les chances du tableau (`P_JETER`). Le Chien, fair-play, la porte dans sa gueule à la dernière place, qui la garde
   jusqu'au bout ; en soirée, la dernière place est ajoutée à la scène pour la recevoir. `P.surGag('geste' | 'fin')` : sons et réplique.
   Pour la voir tout de suite : `python server.py --essai podium-chat` (ou `podium-chien`), n'importe quels joueurs. Test : `outils/test_coupe.py`.
+- **Quelqu'un s'en va** (demande du propriétaire, 24 décembre 2026) : bouton « Quelqu'un s'en va ? » de l'écran de pause entre deux manches
+  (`ouvrirDepart`, ecran.html), en deux temps. `Jeu.retirer` n'accepte que l'accueil et la phase `pause`, réservé à la télé (`ROUTES_PILOTAGE`) ;
+  il doit rester 2 joueurs, dont un humain. Ses points sont perdus ; son téléphone affiche un au revoir (`vueParti`) et peut revenir à zéro.
+  Les boutons de la pause tiennent sur une ligne : dessous, la bulle de Jean-Mi les couvre. Test : `outils/test_depart.py`.
 - Cris du Bébé, du Chat et du Chien (`majMascottes`, ecran.html) : UN SEUL TOUR DE PAROLE POUR TOUS (« pas tout le monde en même temps, trop
   relou »). Au plus une intervention par pause, jamais à deux pauses de suite (2 à 3 par partie, qu'ils soient un ou trois), jamais le même
   deux fois de suite ; accueil et écran final : 45 s au moins entre deux. Jean-Mi réagit une fois sur deux (`bebe`, `chat`, `chien`, et

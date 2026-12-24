@@ -1259,10 +1259,28 @@ class Jeu:
         return nom
 
     def retirer(self, jid):
-        if self.phase != "lobby" or jid not in self.joueurs:
-            return
+        """POST /api/retirer {"id": …} (la télé seulement) : à l'accueil, ou pendant la pause entre deux manches si quelqu'un s'en va.
+        Jamais pendant une manche : duos, votes et réponses en cours comptent sur lui. Rend une erreur ou None."""
+        if self.phase not in ("lobby", "pause"):
+            return "On retire un joueur entre deux manches, pas pendant."
+        try:
+            jid = int(jid)
+        except (TypeError, ValueError):
+            return "Joueur inconnu."
+        if jid not in self.joueurs:
+            return None                                # déjà parti (double clic)
+        if self.phase == "pause":
+            restent = [j for i, j in self.joueurs.items() if i != jid]
+            if len(restent) < 2:
+                return "Il faut rester au moins 2 joueurs pour continuer."
+            if all(j["robot"] for j in restent):
+                return "Il ne resterait que des robots !"
         del self.joueurs[jid]
         self.jetons = {t: i for t, i in self.jetons.items() if i != jid}
+        self.prets.discard(jid)                        # tous les autres sont prêts : avancer() enchaîne
+        if self.phase == "pause":
+            self._maj_scene()                          # soirée : le suivant du classement prend le pupitre libre
+        return None
 
     def classement(self):
         """Du premier au dernier. À égalité de points : le plus rapide sur l'ensemble de la partie (temps cumulé)."""
@@ -3515,7 +3533,7 @@ class Requete(BaseHTTPRequestHandler):
             elif action == "lobby":
                 jeu.retour_lobby()
             elif action == "retirer":
-                jeu.retirer(d.get("id"))
+                err = jeu.retirer(d.get("id"))
             elif action == "robot":
                 err, extra = jeu.api_robot(d)
             elif action == "memoire":

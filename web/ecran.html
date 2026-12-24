@@ -340,6 +340,27 @@
   #themes .boutons { text-align: center; margin-top: 1.6vh; }
   #themes .boutons button { font: inherit; font-size: 2.6vh; font-weight: bold; border: 0; border-radius: 99vh; padding: 1.2vh 3vh; margin: 0 1vh; background: #50298c; color: #fff; cursor: pointer; }
   #themes .boutons button.oui { background: #ff3d8b; }
+  .deux { display: flex; gap: 1.2vh; margin-top: 2vh; }   /* sur une seule ligne : dessous, la bulle de Jean-Mi les couvrirait */
+  .deux .bouton { font-size: 2.3vh; margin: 0 !important; padding: 1.3vh 2.2vh; white-space: nowrap; }
+  .deux #suite { flex: 1; background: #50298c; box-shadow: 0 .6vh 0 #2a1245; }
+  .deux #partir { font-size: 2vh; background: none; color: #d9c8ff; border: .25vh solid #6b45a8; box-shadow: none; }
+  @media (max-aspect-ratio: 4/5) { .deux { flex-wrap: wrap; } }
+  /* « Quelqu'un s'en va ? » (pause entre deux manches) : même allure que la fenêtre des thèmes */
+  #depart { position: fixed; top: 0; right: 0; bottom: 0; left: 0; z-index: 60; display: none; align-items: center; justify-content: center; background: rgba(10,2,22,.82); }
+  #depart.ouvert { display: flex; }
+  #depart > div { background: #1d0838; border: .5vh solid #ffd23f; border-radius: 3vh; padding: 3vh 4vh; min-width: 60vh; max-width: 86vw; max-height: 88vh; overflow-y: auto; box-sizing: border-box; text-align: center; }
+  #depart h2 { font-size: 3.6vh; margin: 0 0 .6vh; color: #ffd23f; }
+  #depart .petit { margin-bottom: 1.8vh; }
+  #depart .qui { display: grid; grid-template-columns: 1fr 1fr; gap: 1vh 1.4vh; }
+  #depart .qui.trois { grid-template-columns: 1fr 1fr 1fr; }
+  #depart button { font: inherit; font-size: 2.6vh; font-weight: bold; border: 0; border-radius: 99vh; padding: 1.1vh 2.6vh; background: #50298c; color: #fff; cursor: pointer; }
+  #depart .qui button { display: flex; align-items: center; gap: 1.2vh; text-align: left; white-space: nowrap; }
+  #depart .qui button i { width: 2.6vh; height: 2.6vh; border-radius: 50%; flex: none; }
+  #depart .qui button small { margin-left: auto; padding-left: 2vh; color: #b9a6e0; font-size: 2vh; }
+  #depart button:hover, #depart button:focus { outline: .4vh solid #ffd23f; }
+  #depart .boutons { margin-top: 2vh; }
+  #depart .boutons button { margin: 0 1vh; }
+  #depart button.danger { background: #b3166b; }
   @media (max-aspect-ratio: 4/5) { #themes .cases { grid-template-columns: 1fr; } #themes > div { padding: 2.5vh 3vw; max-width: 94vw; } }
   .liste.grille2 { display: grid; grid-template-columns: 1fr 1fr; }
   .liste.grille3 { grid-template-columns: 1fr 1fr 1fr; }
@@ -465,6 +486,7 @@
   <button id="mSalle" style="display:none">✖ Fermer la salle</button>
 </div>
 <div id="enPause"><div><h2>⏸ Pause</h2><p>Le jeu est arrêté. Il reprend exactement où il en était.</p><button id="reprendre">▶ Reprendre</button></div></div>
+<div id="depart"><div></div></div>
 <div id="themes"><div><h2>Thèmes des questions</h2><div class="petit">Un thème décoché ne sera jamais posé, dans aucune manche.</div>
   <div class="cases" id="thCases"></div><div class="avert" id="thAvert"></div>
   <div class="boutons"><button id="thTous">Tout cocher</button><button class="oui" id="thFermer">C'est bon</button></div></div></div>
@@ -1098,7 +1120,7 @@ function ouvrirQr() {
 const fermerQr = () => document.getElementById('grandQr').classList.remove('ouvert');
 document.getElementById('grandQr').onclick = fermerQr;
 document.getElementById('codeSalle').onclick = ouvrirQr;
-document.addEventListener('keydown', e => { if (e.key === 'Escape') fermerQr(); });
+document.addEventListener('keydown', e => { if (e.key === 'Escape') { fermerQr(); fermerDepart(); } });
 function majCoin() {   // en ligne : le code ; sans salle (version locale) : l'adresse à ouvrir
   const b = document.getElementById('codeSalle'), h = etat.salle ? '<span>Code</span><b>' + esc(etat.salle) + '</b>' : '<b style="font-size:2vh;letter-spacing:0">' + adresseCourte() + '</b>';
   if (b.dataset.h !== h) { b.dataset.h = h; b.innerHTML = h; b.style.display = 'flex'; }
@@ -1925,12 +1947,37 @@ function vueScores() {
 }
 // Pause entre deux manches : rien n'avance tant que les joueurs n'ont pas touché « Continuer » sur leur téléphone.
 function vuePause() {
-  vue.innerHTML = '<h1>Prêts pour la suite ?</h1><div class="podium' + largeClassement() + (nJ() > seuil('salon') ? ' serre' : '') + '">' + lignesClassement() + '<div class="petit" style="margin-top:1.5vh">Touchez « Continuer » sur votre téléphone</div><div class="rang" id="rang" style="margin-top:1vh;justify-content:flex-start"></div>' +
-    '<button class="bouton" id="suite" style="font-size:2.4vh;margin-top:2vh;background:#50298c;box-shadow:0 .6vh 0 #2a1245">Continuer sans attendre »</button></div>';
+  vue.innerHTML = '<h1>Prêts pour la suite ?</h1><div class="podium' + largeClassement() + (nJ() > 5 ? ' serre' : '') + '">' + lignesClassement() + '<div class="petit" style="margin-top:1.5vh">Touchez « Continuer » sur votre téléphone</div><div class="rang" id="rang" style="margin-top:1vh;justify-content:flex-start"></div>' +
+    '<div class="deux"><button class="bouton" id="suite">Continuer sans attendre »</button><button class="bouton" id="partir">Quelqu\'un s\'en va ?</button></div></div>';
   document.getElementById('suite').onclick = () => envoyer('/api/passer');
+  document.getElementById('partir').onclick = () => ouvrirDepart(null);
+  vuePause.sig = sigJoueurs();
   majPause();
 }
+// Retirer quelqu'un qui s'en va : seulement ici (la télé, entre deux manches ; le serveur refuse ailleurs), en deux temps pour
+// qu'un clic de travers ne supprime personne.
+const sigJoueurs = () => etat.joueurs.map(j => j.id + j.nom).join('|');
+const fermerDepart = () => document.getElementById('depart').classList.remove('ouvert');
+function ouvrirDepart(id) {
+  const f = document.getElementById('depart'), d = f.firstElementChild, j = id === null ? null : joueur(id);
+  if (j) {
+    d.innerHTML = '<h2>Retirer ' + nomJ(j) + ' du jeu ?</h2><div class="petit">Ses ' + nb(j.points) + ' points seront effacés. La partie continue avec les autres.</div>' +
+      '<div class="boutons"><button id="dNon">Annuler</button><button id="dOui" class="danger">Oui, retirer</button></div>';
+    document.getElementById('dNon').onclick = () => ouvrirDepart(null);
+    document.getElementById('dOui').onclick = () => { fermerDepart(); envoyer('/api/retirer', { id: j.id }); };
+  } else {
+    const assez = nJ() > 2;
+    d.innerHTML = '<h2>Qui s\'en va ?</h2><div class="petit">' + (assez ? 'Touchez un nom pour le retirer du jeu.' : 'À deux, on ne peut retirer personne. Pour arrêter la partie : menu ⚙.') + '</div>' +
+      (assez ? '<div class="qui' + (nJ() > 10 ? ' trois' : '') + '">' + etat.classement.map(joueur).map(x => '<button data-id="' + x.id + '"><i style="background:' + x.couleur + '"></i>' + nomJ(x) + '<small>' + nb(x.points) + ' pts</small></button>').join('') + '</div>' : '') +
+      '<div class="boutons"><button id="dNon">Personne, on continue</button></div>';
+    d.querySelectorAll('.qui button').forEach(b => b.onclick = () => ouvrirDepart(+b.dataset.id));
+    document.getElementById('dNon').onclick = fermerDepart;
+  }
+  f.classList.add('ouvert'); document.getElementById('dNon').focus();
+}
+document.getElementById('depart').onclick = e => { if (e.target.id === 'depart') fermerDepart(); };
 function majPause() {
+  if (vuePause.sig !== sigJoueurs()) return vuePause();   // quelqu'un est parti (ou arrivé) : le classement est refait
   const r = document.getElementById('rang'); if (!r) return;
   r.innerHTML = rangReponses();
   dire('pause', etat.manche.numero + (etat.debut | 0));
@@ -2321,6 +2368,7 @@ function afficher() {
   const k = [etat.phase, m ? m.numero + '.' + m.i_q : '', etat.adresse, etat.vote ? etat.vote.numero : ''].join('/');
   const v = VUES[etat.phase];
   majBandeau(); majCoin();
+  if (etat.phase !== 'pause') fermerDepart();
   // nouvelle partie (accueil, ou Rejouer : final -> ouverture sans repasser par l'accueil) : les répliques repartent de zéro
   if (k !== cle) { if (etat.phase !== cle.split('/')[0]) { faits = {}; if (etat.phase === 'reveal' || etat.phase === 'holdup_verdict') garderMemoire(); if (etat.phase === 'lobby' || etat.phase === 'ouverture') { choisies = {}; usage = usageOuverture(); demandees = {}; prochaines = {}; } } cle = k; vue.className = 'p-' + (etat.phase === 'pause' ? 'scores' : etat.phase); v[0](); } else if (v[1]) v[1]();
   majLecture();
