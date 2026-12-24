@@ -604,7 +604,10 @@ Demande du propriétaire : 3D et animations un peu meilleures, bouche de Jean-Mi
   deux fois de suite ; accueil et écran final : 45 s au moins entre deux. Jean-Mi réagit une fois sur deux (`bebe`, `chat`, `chien`, et
   `chatchien` une fois par partie quand les deux sont là). Jamais pendant une question ni par-dessus Jean-Mi, ni en tribune, ni sans 3D.
   Sons `areuh_N` (Gemini, choisis à l'oreille par le propriétaire), `miaou_N`, `waf_N` dans web/sons, joués 7,5 dB sous la voix de Jean-Mi, gardés par
-  sons_jeu.py ; onomatopée HTML `#areuh` accrochée à la bouche (`P.boucheDe`, `P.crier`). ATTENTION : `P.bouche` existe déjà (ouverture
+  sons_jeu.py. Les 5 miaous et 2 aboiements sont de vrais animaux, choisis à l'oreille par le propriétaire (24 décembre 2026 ; les autres essais
+  ne lui plaisaient pas, ne pas en rajouter sans lui), tous CC0, de freesound.org : miaou_1 461824 (15FPanskaDavid_Matous), miaou_2 668817 (MBPL),
+  miaou_3 412017 (skymary), miaou_4 381761 (killumimati), miaou_5 110011 (tuberatanka), waf_1 583142 (AntumDeluge), waf_2 819516 (WhyNickk).
+  Onomatopée HTML `#areuh` accrochée à la bouche (`P.boucheDe`, `P.crier`). ATTENTION : `P.bouche` existe déjà (ouverture
   de la bouche de Jean-Mi). Test : `node outils/test_mascottes.js`.
 - Pouces (demande du propriétaire) : main baissée, pouce côté corps ; main levée, pouce vers la TÊTE. `pouce(z)` fait pivoter la main
   autour du bras (candidats, `droit`), même règle dans `animerHote` pour Jean-Mi.
