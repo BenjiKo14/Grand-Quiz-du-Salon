@@ -255,6 +255,8 @@ Réglage `lecture`, DÉCOCHÉ par défaut (accueil et menu ⚙, retenu en ligne 
   proches de Ninon ; ne pas en changer. `outils/lire_questions.py` fait
   `web/voix/lues/<empreinte du texte>.mp3` et `index.json` ; une question corrigée est à relire (relancer le script).
   Phonon sert aussi à Jarvis et ne traite qu'une demande à la fois : lancer une copie (`PHONON_URL`).
+- Ninon est aussi forte que Jean-Mi en LUFS mais sourde (9 dB de moins entre 1 et 6 kHz) : le propriétaire la trouvait faible. Le jeu
+  l'éclaircit à la lecture (`ECLAT`, `eclaircir`, son.js), les fichiers ne changent pas ; pas dans le repli `<audio>`. Pour la monter encore : `ECLAT.gain`.
 - Ces 7 464 sons (130 Mo) sont dans le dépôt, donc sur le site, mais PAS dans la version à télécharger (`outils/exe/fabriquer.py`).
 - Serveur : `LUES` (vide : la case n'est pas montrée), `LISIBLES`, `_lue` (figé au début de la question), `_t_question` : la question
   reste seule le temps de la voix + `APRES_LUE`, puis le chrono part. Le Menteur : lue pendant que l'on écrit. Le Hold-up : pas lu.

@@ -225,13 +225,23 @@ const Son = (() => {
     for (let i = 0; i < n; i++) { const v = (o[i] / ref - 0.09) / 0.8; o[i] = v <= 0 ? 0 : Math.min(1, Math.pow(v, 0.7)); }
     return t => { const x = t * 30, i = Math.floor(x); if (i < 0 || i >= n) return { o: 0, f: 0 }; const u = x - i; return { o: o[i] * (1 - u) + o[Math.min(n - 1, i + 1)] * u, f: f[i] }; };
   }
+  // Les questions lues (Clari-Minette) : même volume que Jean-Mi sur le papier (LUFS), mais une voix sourde, 9 dB de moins que lui
+  // au-dessus de 1 kHz : elle paraissait faible, surtout sur une télé. On l'éclaircit à la lecture, sans toucher aux 7 464 fichiers.
+  const ECLAT = { grave: -4, aigu: 8, gain: 1.33 };   // dB sous 220 Hz, dB au-dessus de 1500 Hz, puis +2,5 dB
+  function eclaircir(c, s, vers) {
+    const a = c.createBiquadFilter(), b = c.createBiquadFilter(), g = c.createGain();
+    a.type = 'lowshelf'; a.frequency.value = 220; a.gain.value = ECLAT.grave;
+    b.type = 'highshelf'; b.frequency.value = 1500; b.gain.value = ECLAT.aigu;
+    g.gain.value = ECLAT.gain;
+    s.connect(a); a.connect(b); b.connect(g); g.connect(vers);
+  }
   function lireTampon(buf, o, e, demande) {
     if (o.avant && !o.avant()) return null;
     // Contexte arrêté (navigateur qui bloque, onglet mis en veille) : rien ne sortirait et la fin n'arriverait jamais.
     if (ctx.state !== 'running') { const x = new Error('contexte audio arrêté'); x.name = 'Suspendu'; throw x; }
     const g = ctx.createGain(), s = ctx.createBufferSource();
     g.gain.value = borne(o.volume); g.connect(sortie);
-    s.buffer = buf; s.loop = !!o.boucle; s.connect(g);
+    s.buffer = buf; s.loop = !!o.boucle; if (o.eclat) eclaircir(ctx, s, g); else s.connect(g);
     const off = depart(o, demande, buf.duration), t0 = ctx.currentTime - off;
     let fini = false;
     const h = {
@@ -292,7 +302,7 @@ const Son = (() => {
     enCours = moi;
     // Garde-fou : un fichier qui n'arrive pas ne doit pas bloquer la parole ; on retombe sur le sous-titre seul.
     moi.garde = setTimeout(() => terminer(moi, 'lent'), T_CHARGEMENT);
-    lire('v:' + req.id, { volume: 1, genre: 'voix', avant: () => enCours === moi && voulu && valide(req) }).then(h => {
+    lire('v:' + req.id, { volume: 1, genre: 'voix', eclat: req.id.indexOf('lues/') === 0, avant: () => enCours === moi && voulu && valide(req) }).then(h => {
       if (enCours !== moi) { if (h) h.arreter(0.05); return; }   // coupée, ou repassée dans la file, pendant le chargement
       if (!h) { terminer(moi, null, true); return; }             // l'écran a changé pendant le chargement : on passe à la suite
       moi.h = h; moi.entendue = true; clearTimeout(moi.garde);
