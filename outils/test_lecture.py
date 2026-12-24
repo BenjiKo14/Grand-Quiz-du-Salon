@@ -74,7 +74,7 @@ def valeur(jeu, jid=None):
 
 def tester_revelations(banques):
     """Le Menteur et Qui dans le salon ? : Jean-Mi a fini de parler, mais on laisse le temps de lire qui a inventé quoi."""
-    for type_, n in (("menteur", 3), ("menteur", 6), ("menteur", 9), ("qui", 4), ("qui", 9)):
+    for type_, n in (("menteur", 3), ("menteur", 6), ("menteur", 9), ("qui", 4), ("qui", 8)):
         jeu, jetons, ids = preparer(banques, type_, n)
         while horloge[0] < jeu.t_choix:
             horloge[0] += 0.1

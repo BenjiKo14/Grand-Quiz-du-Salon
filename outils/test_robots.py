@@ -335,16 +335,17 @@ def main():
     print("11. robots jamais pressés par les humains : ok")
 
     # 12. « Qui dans le salon ? » : les robots ne comptent pas, il faut 3 humains.
-    for humains, robots, ok in ((2, ("fort",) * 4, False), (3, (), True), (3, ("nul",), True), (1, ("fort",) * 4, False)):
+    for humains, robots, ok in ((2, ("fort",) * 4, False), (3, (), True), (3, ("nul",), True), (1, ("fort",) * 4, False),
+                               (8, (), True), (4, ("nul",) * 4, True), (9, (), False), (5, ("nul",) * 4, False), (20, (), False)):
         jeu, jt, ids = nouveau(banques, humains=humains, robots=robots)
         assert jeu._jouable("qui", 2) is ok, (humains, robots)
-    print("12. Qui dans le salon : 3 humains au moins, robots non comptés : ok")
+    print("12. Qui dans le salon : 3 humains au moins (robots non comptés), 8 joueurs au plus : ok")
     print("Les robots : toutes les règles sont respectées.")
 
 
 def grand_groupe(banques, n, type_):
     """Une manche de 2 questions à n joueurs : 4 robots « sûrs » + n - 4 faux joueurs qui répondent au hasard (parfois pas).
-    Contrôles : les robots jouent, l'état se fabrique pour chacun, Qui dans le salon ? tire 4 noms, Le Menteur affiche au
+    Contrôles : les robots jouent, l'état se fabrique pour chacun, Qui dans le salon ? propose tous les noms, Le Menteur affiche au
     plus 5 mensonges (jamais le sien sur son téléphone), les 3 plus rapides sont bien triés."""
     jeu, jt, ids = nouveau(banques, humains=n - 4, robots=("sur",) * 4, questions=2)
     assert len(jeu.joueurs) == n and jeu.lancer() is None
@@ -381,8 +382,7 @@ def grand_groupe(banques, n, type_):
             continue
         vu = cle
         if jeu.phase == "question" and type_ == "qui":
-            attendu = min(n, server.SEUIL_QUI) if n - 1 > server.SEUIL_QUI else n
-            assert len(jeu.saisie["options"]) == attendu, (n, len(jeu.saisie["options"]))
+            assert sorted(o["id"] for o in jeu.saisie["options"]) == sorted(jeu.joueurs), n
         if jeu.phase == "question" and type_ == "menteur":
             mensonges = [o for o in jeu.q["options"] if not o["vrai"]]
             ecrits = len({server.normaliser(j["mensonge"]) for j in jeu.joueurs.values() if j["mensonge"]})

@@ -190,9 +190,9 @@ def partie(n_joueurs, manches, questions, banques, robots=()):
             gagnant = jeu.resultat["gagnant"]
             assert len(equipe) == len(couronne) == 1 and (gagnant == "equipe") == (equipe.pop() > 0) and (gagnant == "roi") == (couronne.pop() > 0), (gagnant, g)
         if jeu.phase == "question" and cle != getattr(partie, "vu_q", None):
-            partie.vu_q = cle                   # grand groupe : Qui dans le salon ? à 4 noms, Le Menteur à 5 mensonges
+            partie.vu_q = cle                   # grand groupe : Qui dans le salon ? à 8 au plus et avec tous les noms, Le Menteur à 5 mensonges
             if jeu.type == "qui":
-                assert len(jeu.saisie["options"]) == (server.SEUIL_QUI if n_joueurs - 1 > server.SEUIL_QUI else n_joueurs)
+                assert len(jeu.saisie["options"]) == n_joueurs <= 8
             if jeu.type == "menteur" and n_joueurs > server.SEUIL_MENTEUR:
                 assert sum(not o["vrai"] for o in jeu.q["options"]) <= server.MENSONGES_MAX
             # temps de lecture : la question seule d'abord (manches de server.LECTURE), les propositions ensuite

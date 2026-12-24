@@ -41,7 +41,6 @@ SUR_SCENE = 6
 SEUIL_REVELATION = 8     # au-delà : la révélation résume (joueurs par réponse, les 3 plus rapides) au lieu de « qui a dit quoi »
 SEUIL_MENTEUR = 6        # Le Menteur, au-delà : MENSONGES_MAX mensonges tirés au sort (plus la vérité)
 MENSONGES_MAX = 5
-SEUIL_QUI = 4            # Qui dans le salon ? : plus de SEUIL_QUI autres joueurs -> SEUIL_QUI noms tirés au sort par question
 TIERS = 3                # Tous contre le roi et Le Hold-up : max(1, n // TIERS) défis en parallèle (voir n_defis)
 SEUIL_COLONNES = 12      # classement télé : une colonne jusqu'à PALIER_SALON, deux jusqu'ici, puis un résumé
 TROPHEES_MAX_GRAND = 6   # soirée : seulement les prix spéciaux mérités, au plus autant (sinon 8 s par joueur)
@@ -63,7 +62,8 @@ MANCHES = {
                     regle="Inventez une fausse réponse, puis retrouvez la vraie. Des points pour la vérité "
                           "et pour chaque personne piégée."),
     # min_humains : on vote pour une vraie personne du salon ; les robots ne comptent pas (2 humains + des robots : non).
-    "qui": dict(nom="Qui dans le salon ?", n=4, t=15, t_reveal=11, min_joueurs=3, min_humains=3,
+    # max_joueurs : tous les noms sont toujours proposés ; au-delà de 8, la manche ne se joue pas (demande du propriétaire).
+    "qui": dict(nom="Qui dans le salon ?", n=4, t=15, t_reveal=11, min_joueurs=3, max_joueurs=8, min_humains=3,
                 regle="Votez pour un joueur. Ceux qui votent comme la majorité marquent des points."),
     # Lettre par lettre : QCM dont le texte se dévoile une lettre à la fois (tous les E, puis tous les L…). Chaque question tire
     # au sort ce qui se dévoile : la question, les réponses, ou les deux (DEVOILE_MODES). Tout est lisible vers T_DEVOILE s.
@@ -933,7 +933,7 @@ class Jeu:
         self.vote_double = None         # index (dans plan) du seul vote où la voix du dernier compte double
         self.points_debut_manche = {}
         self.scene = []                # ids aux pupitres (soirée : les SUR_SCENE premiers, figés entre deux manches)
-        self.vus_manche = set()        # Menteur et Qui dans le salon : qui a déjà été tiré au sort dans la manche
+        self.vus_manche = set()        # Menteur : qui a déjà été tiré au sort dans la manche
         for j in self.joueurs.values():
             j.update(points=0, reponse=None, t_reponse=None, mensonge=None, gain=0, stats=stats_neuves())
 
@@ -960,6 +960,8 @@ class Jeu:
         if numero is not None and numero < m.get("min_manche", 1):
             return False
         if m.get("pair") and len(self.joueurs) % 2:       # En duo : personne ne doit rester sans partenaire
+            return False
+        if len(self.joueurs) > m.get("max_joueurs", MAX_JOUEURS):   # Qui dans le salon ? : trop de noms à lire
             return False
         if sum(1 for j in self.joueurs.values() if not j["robot"]) < m.get("min_humains", 0):
             return False
@@ -1852,18 +1854,9 @@ class Jeu:
             q["unite"] = brut.get("unit", "") or ""
             self.saisie = {"type": "nombre", "unite": q["unite"]}
         elif self.type == "qui":
-            # Plus de SEUIL_QUI autres joueurs : SEUIL_QUI noms tirés au sort, en priorité ceux pas encore sortis dans la manche.
-            ids = list(self.joueurs)
-            if len(ids) - 1 > SEUIL_QUI:
-                neufs = [i for i in ids if i not in self.vus_manche]
-                random.shuffle(neufs)
-                pris = neufs[:SEUIL_QUI]
-                pris += random.sample([i for i in ids if i not in pris], SEUIL_QUI - len(pris))
-                self.vus_manche |= set(pris)
-                ids = sorted(pris)
             self.saisie = {"type": "choix", "joueurs": True,
                            "options": [{"id": i, "texte": self.joueurs[i]["nom"], "couleur": self.joueurs[i]["couleur"],
-                                        "avatar": self.joueurs[i]["avatar"]} for i in ids]}
+                                        "avatar": self.joueurs[i]["avatar"]} for i in self.joueurs]}   # tout le monde, toujours
         elif self.type == "menteur":
             # Pour que les mensonges ressemblent à la vraie réponse : même longueur, et une indication de forme.
             modeles = [brut["vrai"]] + list(brut["leurres"])
@@ -2465,7 +2458,7 @@ class Jeu:
             res = {"bonne": self.q["bonne"], "options": opts}
 
         elif self.type == "qui":
-            comptes = {o["id"]: 0 for o in self.saisie["options"]}     # les noms proposés (tous, ou SEUIL_QUI tirés au sort)
+            comptes = {o["id"]: 0 for o in self.saisie["options"]}
             for j in js:
                 if j["reponse"] in comptes:
                     comptes[j["reponse"]] += 1

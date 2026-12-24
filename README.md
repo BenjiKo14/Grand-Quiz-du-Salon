@@ -107,7 +107,7 @@ il se change aussi pendant la partie, dans le menu ⚙.
 | **L'Intrus** | Quatre propositions, aucune question : trois ont un point commun, à vous de trouver l'intrus. L'explication s'affiche à la révélation. |
 | **Lettre par lettre** | Un QCM qui se dévoile lettre par lettre : tantôt la question, tantôt les réponses, tantôt les deux. Répondre avant de tout lire rapporte gros. |
 | **Le Menteur** | Chacun invente une fausse réponse crédible à une question insolite, puis tout le monde cherche la vraie. On marque en la trouvant, et en piégeant les autres. Au-delà de six joueurs, cinq mensonges tirés au sort (à tour de rôle) sont proposés. |
-| **Qui dans le salon ?** | « Qui raconte toujours la même histoire à chaque repas ? » On vote pour un joueur, et ceux qui votent comme la majorité marquent. À partir de trois joueurs ; à partir de six, quatre noms tirés au sort par question. |
+| **Qui dans le salon ?** | « Qui raconte toujours la même histoire à chaque repas ? » On vote pour un joueur, et ceux qui votent comme la majorité marquent. De trois à huit joueurs, et tous les prénoms sont proposés. |
 | **Le QCM à la carte** | Le dernier du classement choisit le thème parmi six. |
 | **Tous contre le roi** | La première place (« le roi ») choisit le thème et joue seule contre tous les autres, réunis en équipe : une seule réponse par camp, la première touchée dans l'équipe engage tout le monde, et le premier camp qui trouve rafle la question (200 points pour le roi, ou pour chaque membre de l'équipe). À partir de six joueurs, le camp des rois compte un tiers des joueurs (les premières places). À partir de trois joueurs et de la manche 4. |
 | **Plus ou moins** | Deux propositions face à face : « Lequel est le plus haut ? » Huit secondes, deux boutons. |

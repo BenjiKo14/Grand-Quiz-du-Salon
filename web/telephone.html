@@ -53,6 +53,8 @@
   .camp.roi { background: #ffd23f; color: #2a1245; }
   .camp.equipe { background: #18c8b0; color: #06302a; }
   .camp.duo { background: #ff3d8b; color: #fff; }   /* En duo : « Ton duo : … » */
+  .choix.deux { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }   /* Qui dans le salon ? : les 8 noms d'un coup d'œil, sans défiler */
+  .choix.deux button { min-width: 0; padding: 8px 12px; font-size: 18px; min-height: 60px; } .choix.deux button .txt { min-width: 0; overflow-wrap: anywhere; }
   .choix.duo { gap: 16px; }
   .choix.duo button { min-height: 22vh; font-size: 27px; justify-content: center; text-align: center; flex-direction: column; gap: 8px; }
   .choix.duo button .txt { flex: none; }
@@ -495,7 +497,7 @@ function vueQuestion() {
     if (rep !== null) { const o = s.options.find(x => x.id === rep);
       vue.innerHTML = '<h1>C\'est noté !</h1><div class="carte"><div class="gros">' + esc(o ? o.texte : '') + '</div></div><p>Regardez la télé.</p>'; marquerDevoile('.rien', '.carte .gros'); return; }
     // Plus ou moins : deux très gros boutons, A en haut, B en bas, qui portent le texte des propositions
-    const autre = etat.manche.type === 'autre', duo = autre || etat.manche.type === 'plusmoins', bt = boutons(s.options, etat.moi.interdit, !s.joueurs && !autre);
+    const autre = etat.manche.type === 'autre', duo = autre || etat.manche.type === 'plusmoins', bt = boutons(s.options, etat.moi.interdit, !s.joueurs && !autre).replace('class="choix"', s.joueurs && s.options.length > 4 ? 'class="choix deux"' : 'class="choix"');
     vue.innerHTML = imageQ() + '<p class="gros" style="font-size:' + (duo ? 24 : 20) + 'px">' + esc(etat.question.texte).replace(/ ([?!:;»])/g, '\u00a0$1') + '</p>' + (duo ? bt.replace('<div class="choix">', '<div class="choix duo' + (autre ? ' autre' : '') + '">') : bt) + '<p id="chrono"></p>';
     marquerDevoile('p.gros', '.choix button .txt');
     return brancher(true);

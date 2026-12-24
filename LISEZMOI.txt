@@ -62,7 +62,7 @@ Les points
   Le Menteur            chacun invente une fausse reponse, puis on cherche la vraie :
                         200 points si on la trouve, 100 points par joueur piege par son mensonge.
   Qui dans le salon ?   on vote pour un joueur ; 100 points si on vote comme la majorite.
-                        Cette manche n'est proposee qu'a partir de 3 joueurs.
+                        Cette manche n'est proposee que de 3 a 8 joueurs.
   QCM a la carte        le dernier du classement choisit le theme parmi 6.
   Tous contre le roi    le premier du classement choisit le theme et joue seul contre tous les autres,
                         reunis en equipe (une reponse par camp ; dans l'equipe, la premiere reponse

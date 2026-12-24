@@ -499,7 +499,8 @@ Fait par un agent, testé par simulation, tests unitaires et Chromium headless (
   braqueur/cible/q/succes/butin restent ceux de duels[0]. De 3 à 5 joueurs, tout est comme avant.
 - Le Menteur au-delà de `SEUIL_MENTEUR` = 6 : `MENSONGES_MAX` = 5 mensonges tirés (à tour de rôle dans la manche) ; un
   mensonge non tiré ne rapporte rien ; son propre mensonge est caché sur son téléphone (`moi.cacher`).
-  Qui dans le salon ? : 4 noms tirés dès qu'il y a plus de 4 autres joueurs (donc dès 6 : changement à 6 joueurs).
+  Qui dans le salon ? : tous les noms, toujours ; pas jouée au-delà de 8 joueurs, robots compris (`max_joueurs`, `_jouable` ; demande du
+  propriétaire, 24 décembre 2026 ; avant : 4 noms tirés au sort dès 6 joueurs).
 - Télé en soirée : révélation résumée au-delà de 8 (`res.rapides` = les 3 plus rapides, nombre de joueurs par réponse),
   classement en deux colonnes jusqu'à 12 puis top 5 + plus belle remontée (`etat.remontee`) + dernier ; générique :
   aucune présentation (`presentes(n)`) ; remise des prix :

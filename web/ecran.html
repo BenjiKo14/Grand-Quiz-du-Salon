@@ -1828,7 +1828,7 @@ function vueRevealPlusMoins() {
 }
 function vueQui() {
   const res = etat.resultat, max = Math.max(1, ...Object.values(res.comptes));
-  const proposes = Object.keys(res.comptes).map(Number).map(joueur).filter(Boolean);   // les noms proposés (4 au plus à 6 joueurs et plus)
+  const proposes = Object.keys(res.comptes).map(Number).map(joueur).filter(Boolean);   // tous les joueurs (8 au plus)
   vue.innerHTML = '<div class="q moyen">' + esc(etat.question.texte) + '</div><div class="barres">' + proposes.sort((a, b) => res.comptes[b.id] - res.comptes[a.id]).map(j =>
     '<div class="barre' + (res.elus.includes(j.id) ? ' elu' : '') + '"><span>' + nomJ(j) + '</span><div style="background:' + j.couleur + ';width:' + (res.comptes[j.id] / max * 40) + 'vw"></div>' + res.comptes[j.id] + '</div>').join('') +
     '</div><div class="rang">' + rangGains() + '</div>';
