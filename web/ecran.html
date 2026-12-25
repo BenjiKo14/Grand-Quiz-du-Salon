@@ -663,15 +663,19 @@ function dire(c, g, qui) {
 // La bouche de Jean-Mi suit sa vraie voix. Réplique sans voix (son coupé, pas enregistrée) : elle bouge le temps de lire le sous-titre.
 let sansVoix = { t0: 0, d: 0 };
 // La petite tête dessinée (écrans de question, ou télé sans 3D) suit la même mesure : bouche fermée quand il se tait.
-let bouche2D = '';
+// 30 fois par seconde comme la 3D (à 15, elle s'ouvrait en retard et ratait des syllabes) ; rien n'est redessiné si rien ne change.
+let bouche2D = '', boucheC2D = '';
 setInterval(() => {
   if (document.body.classList.contains('plateau')) return;
-  const clari = document.body.classList.contains('clari');
-  if (clari) { const c = Son.levres(CLARI), v = c ? c.o : 0; document.getElementById('boucheClari').setAttribute('d', v > 0.08 ? 'M41 70 Q50 ' + (69 - v * 2) + ' 59 70 Q50 ' + (73 + v * 14) + ' 41 70Z' : 'M40 70 Q50 79 60 70 Q50 75 40 70Z'); return; }
-  const l = P.h.levres(), o = l ? Math.round(l.o * 6) / 6 : 0;
+  const clari = document.body.classList.contains('clari'), l = clari ? Son.levres(CLARI) : P.h.levres(), o = l ? Math.round(l.o * 8) / 8 : 0;
+  if (clari) {
+    const c = o ? 'M41 70 Q50 ' + (69 - o * 2) + ' 59 70 Q50 ' + (73 + o * 14) + ' 41 70Z' : 'M40 70 Q50 79 60 70 Q50 75 40 70Z';
+    if (c !== boucheC2D) document.getElementById('boucheClari').setAttribute('d', boucheC2D = c);
+    return;
+  }
   const d = o ? 'M' + (38 - o * 2) + ' 69 Q51 ' + (66 - o * 3) + ' ' + (64 + o * 2) + ' 69 Q51 ' + (74 + o * 18) + ' ' + (38 - o * 2) + ' 69Z' : 'M37 69 Q51 79 65 69 Q51 75 37 69Z';
   if (d !== bouche2D) document.getElementById('bouche').setAttribute('d', bouche2D = d);
-}, 66);
+}, 33);
 Son.surDebut = r => {
   if (r.muetEcran) { sansVoix.d = 0; return parler(''); }   // un mot du compte : l'écran géant l'affiche déjà
   sansVoix = { t0: performance.now(), d: r.qui || Son.levres() ? 0 : Math.min(8, (r.texte || '').length / 15) };

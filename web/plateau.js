@@ -1868,7 +1868,11 @@ window.Plateau = (function () {
   let tConf = -99;
   P.confettis = function (x, y, z) { if (P.ok) { confMat.uniforms.o.value.set(x, y - 0.6, z); tConf = temps; } };
   P.confettisSur = id => { const c = candidats[id]; if (c) P.confettis(c.g.position.x, c.g.position.y + 3.4, c.g.position.z); };
-  P.actif = v => { actif = v; };
+  P.actif = v => {
+    actif = v; if (v || !hostParts) return;
+    // Plus d'image à venir : on lui ferme la bouche, sinon elle resterait figée ouverte et reviendrait ainsi à l'écran suivant.
+    const vis = hostParts.head.userData.peau.material.uniforms.visage.value; vis.y = vis.w = P.bouche = 0;
+  };
 
   // Un candidat : respiration, regards, coudes, sauts avec élan et réception. « joie » (0..1) monte et descend en douceur.
   function animerCandidat(c, id, t, dtr) {

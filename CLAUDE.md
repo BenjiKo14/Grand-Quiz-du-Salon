@@ -602,7 +602,7 @@ Demande du propriétaire : 3D et animations un peu meilleures, bouche de Jean-Mi
 - Visage (`visage()`) : uniforme `visage` = x paupières, y bouche, z regard, w lèvres serrées ; une pièce par tête.
 - Bouche : `Son.levres()` (son.js, `enveloppe` : volume du son décodé, calculé une fois par réplique) → `P.h.levres` (ecran.html) →
   plateau. null = il se tait, bouche fermée et sourire. Voix off (`req.qui`) : jamais. Réplique sans voix : mouvement tout fait le
-  temps de lire le sous-titre (`sansVoix`). La petite tête 2D des écrans de question (`bouche2D`) suit la même mesure. `P.h.parle` ne sert plus que si `P.h.levres` manque. Test : `outils/test_bouche.js`.
+  temps de lire le sous-titre (`sansVoix`). La petite tête 2D des écrans de question (`bouche2D`) suit la même mesure. Elle est mise à jour 30 fois/s (à 15, elle ratait des syllabes) ; `P.actif(false)` ferme la bouche 3D. `P.h.parle` ne sert plus que si `P.h.levres` manque. Test : `outils/test_bouche.js`.
 - Animations : bras articulés du présentateur (`viser` : la main va où on lui dit), gestes `GESTES`, ressorts (`ressort`),
   candidats dans `animerCandidat` (regards, élan et réception des sauts, 3 styles). Les bras tendus (coupe, tableau) passent par `droit()`.
 - Mixité et bébé (22 décembre 2026, demande du propriétaire : des personnes asiatiques, africaines, des jeunes et des vieux, et un
