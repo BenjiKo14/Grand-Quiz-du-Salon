@@ -121,7 +121,12 @@ DECO_AVATARS[29] = ['', ''];
 DECO_AVATARS[30] = ['', ''];
 
 // ── 31 Le Pirate
-DECO_AVATARS[31] = ['', ''];
+DECO_AVATARS[31] = [   // tricorne à tête de mort, cache-œil, barbe rousse, anneau d'or, et le perroquet sur l'épaule
+  '<path d="M23 54 Q22 82 50 88 Q78 82 77 54 Q70 64 61 60 Q50 55 39 60 Q30 64 23 54Z" fill="#8c3a17"/><circle cx="23" cy="63" r="4.6" fill="none" stroke="#ffd23f" stroke-width="2.6"/>' +
+  '<path d="M10 40 Q2 32 8 26 Q26 30 28 12 Q50 -4 72 12 Q74 30 92 26 Q98 32 90 40 Q72 32 50 32 Q28 32 10 40Z" fill="#241a33"/><path d="M9 39 Q28 31 50 31 Q72 31 91 39" fill="none" stroke="#ffd23f" stroke-width="3.4" stroke-linecap="round"/>' +
+  '<circle cx="50" cy="16" r="7" fill="#fff"/><rect x="46" y="20" width="8" height="6" rx="2" fill="#fff"/><circle cx="47.2" cy="16.5" r="1.9" fill="#241a33"/><circle cx="52.8" cy="16.5" r="1.9" fill="#241a33"/>',
+  '<path d="M26 38 L74 58" stroke="#17131c" stroke-width="2.6"/><ellipse cx="60" cy="51" rx="9" ry="8.4" fill="#17131c"/><path d="M42 75 L58 75 L50 84Z" fill="#8c3a17"/>' +
+  '<path d="M84 96 Q90 112 86 118 L79 116 Q80 106 77 98Z" fill="#1f8fe0"/><ellipse cx="84" cy="84" rx="10" ry="14" fill="#e8202c"/><path d="M88 76 Q99 84 91 98 Q85 92 88 76Z" fill="#1f8fe0"/><path d="M89 82 Q96 87 91 94 Q87 90 89 82Z" fill="#ffd23f"/><circle cx="82" cy="68" r="9" fill="#e8202c"/><circle cx="79" cy="67" r="4" fill="#fff"/><circle cx="78.4" cy="67" r="1.9" fill="#17131c"/><path d="M75 68 Q67 69 70 78 Q75 77 77 73Z" fill="#ffc42e"/>'];
 
 // ── 32 L'Astronaute
 DECO_AVATARS[32] = ['', ''];
@@ -130,11 +135,13 @@ DECO_AVATARS[32] = ['', ''];
 DECO_AVATARS[33] = ['', ''];
 
 // ── 34 La Poule
-DECO_AVATARS[34] = ['', ''];
+DECO_AVATARS[34] = [   // la crête, les barbillons, le bec, les ailes
+  '<path d="M36 30 Q28 14 38 12 Q43 12 44 18 Q44 2 52 3 Q59 4 57 17 Q61 9 67 13 Q72 18 64 31Z" fill="#e8202c"/><circle cx="50" cy="50" r="27" fill="#fff6e6"/><path d="M27 88 Q14 98 21 113 Q31 110 34 96Z M73 88 Q86 98 79 113 Q69 110 66 96Z" fill="#f0c896"/><circle cx="32" cy="59" r="4.6" fill="#ffb3a0"/><circle cx="68" cy="59" r="4.6" fill="#ffb3a0"/>',
+  '<ellipse cx="45.5" cy="72" rx="4.6" ry="7" fill="#e8202c"/><ellipse cx="54.5" cy="72" rx="4.6" ry="7" fill="#e8202c"/><path d="M39 60 Q50 51 61 60 Q55 69 50 71 Q45 69 39 60Z" fill="#ff9a1f"/><path d="M39 60 Q50 64 61 60" fill="none" stroke="#c9600a" stroke-width="2.2" stroke-linecap="round"/>'];
 
 function avatarSVG(i, couleur) {
   const a = AVATARS[i] || AVATARS[0], d = DECO_AVATARS[i] || DECO_AVATARS[0];
-  const fonce = a.peau === PEAU.fonce || a.peau === PEAU.brun, bebe = i === AV_BEBE, animal = i === AV_CHAT || i === AV_CHIEN, col = couleur || a.couleur;
+  const fonce = a.peau === PEAU.fonce || a.peau === PEAU.brun, bebe = i === AV_BEBE, animal = i === AV_CHAT || i === AV_CHIEN || i === AV_POULE, col = couleur || a.couleur;
   return '<svg viewBox="-5 -12 110 132" aria-hidden="true">' +
     '<ellipse cx="50" cy="98" rx="' + (bebe || animal ? 25 : 30) + '" ry="24" fill="' + (animal ? a.peau : col) + '"/>' +
     (animal ? '<path d="M27 80 Q50 90 73 80 L69 90 Q60 92 50 108 Q40 92 31 90Z" fill="' + col + '"/>' : '') +   // un animal n'a pas d'habit : un foulard à la couleur du joueur

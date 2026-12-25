@@ -334,10 +334,10 @@ window.Plateau = (function () {
     const b = new THREE.Color(peau), fonce = b.r * 0.3 + b.g * 0.59 + b.b * 0.11 < 0.5, m = (c, f) => '#' + b.clone().lerp(new THREE.Color(c), f).getHexString();
     return TEINTS[peau] = { peau, nez: m('#e0703f', fonce ? 0.2 : 0.28), joue: m('#ff6078', fonce ? 0.24 : 0.5), cou: m('#c0683a', 0.18), oreille: m('#ff9a6a', 0.18), levres: fonce ? '#2e0a10' : '#7a2433' };
   }
-  const peauDe = i => { const a = typeof AVATARS !== 'undefined' && AVATARS[i] || {}; return Object.assign({ yeux: a.yeux, animal: i === AV_CHAT ? 'chat' : i === AV_CHIEN ? 'chien' : '' }, teint(a.peau || PEAU_HOTE)); };
+  const peauDe = i => { const a = typeof AVATARS !== 'undefined' && AVATARS[i] || {}; return Object.assign({ yeux: a.yeux, animal: i === AV_CHAT ? 'chat' : i === AV_CHIEN ? 'chien' : i === AV_POULE ? 'poule' : '' }, teint(a.peau || PEAU_HOTE)); };
   // Ceux qui sont assis SUR leur pupitre, et qui traversent la course à quatre pattes : le Bébé, le Chat, le Chien.
-  const ASSIS = {}; if (typeof AV_BEBE !== 'undefined') { ASSIS[AV_BEBE] = 'bebe'; ASSIS[AV_CHAT] = 'chat'; ASSIS[AV_CHIEN] = 'chien'; }
-  const POIL = { chat: { poil: '#f08a3c', fonce: '#c25a1a', clair: '#fff3e2' }, chien: { poil: '#f3dcb8', fonce: '#9a5a2c', clair: '#fffaf0' } };
+  const ASSIS = {}; if (typeof AV_BEBE !== 'undefined') { ASSIS[AV_BEBE] = 'bebe'; ASSIS[AV_CHAT] = 'chat'; ASSIS[AV_CHIEN] = 'chien'; ASSIS[AV_POULE] = 'poule'; }
+  const POIL = { chat: { poil: '#f08a3c', fonce: '#c25a1a', clair: '#fff3e2' }, chien: { poil: '#f3dcb8', fonce: '#9a5a2c', clair: '#fffaf0' }, poule: { poil: '#fff6e6', fonce: '#f0c896', clair: '#ffffff' } };
   function visage(hd, k, kb, tn) {   // k : échelle (rayon de la tête / 0,36) ; kb : bouche ouverte agrandie (présentateur)
     const o = null; kb = kb || 1; tn = tn || teint(PEAU_HOTE); const gy = tn.animal ? 1.22 : 1;
     const v = (geo, col, x, y, z, sorte, cx, cy, extra) => { const m = mesh(geo, toon(col, extra), x * k, y * k, z * k, hd); if (sorte) { m.userData.visage = sorte; m.userData.centre = V3(cx * k, cy * k, z * k).add(o || V3()); } return m; };
@@ -357,7 +357,15 @@ window.Plateau = (function () {
     v(GEO.joue, '#ff6f7d', 0, -0.185, 0.318, 2, 0, -0.115).scale.set(k * 1.15 * kb, k * 0.6 * kb, k * 0.4);
   }
   // Le museau d'un animal, à la place du nez et de la bouche. Il avance : la bouche s'ouvre en dessous.
+  function bec(v, k) {                                   // la Poule : un bec qui s'ouvre, des barbillons, des joues roses
+    const t = (m, a, b, c) => { m.scale.set(k * a, k * b, k * c); return m; }, J = '#ff9a1f';
+    t(v(GEO.bec, J, 0, -0.05, 0.42, 0), 1.15, 1, 0.72).rotation.x = DEMI + 0.22;
+    t(v(GEO.bec, '#e8780f', 0, -0.09, 0.385, 3, 0, -0.09), 0.85, 0.72, 0.5).rotation.x = DEMI + 0.3;
+    t(v(GEO.gueule, '#6b1230', 0, -0.1, 0.3, 2, 0, -0.09), 0.72, 0.6, 0.6); t(v(GEO.bec, '#e8780f', 0, -0.165, 0.37, 2, 0, -0.09), 0.85, 0.72, 0.5).rotation.x = DEMI + 0.75;
+    [-1, 1].forEach(s => { t(v(GEO.joue, '#e8202c', s * 0.055, -0.22, 0.325, 0), 0.95, 1.65, 0.7); t(v(GEO.joue, '#ffb3a0', s * 0.235, -0.07, 0.25, 0), 1, 0.75, 0.35); });
+  }
   function museau(v, k, qui) {
+    if (qui === 'poule') return bec(v, k);
     const chat = qui === 'chat', p = POIL[qui], t = (m, a, b, c) => { m.scale.set(k * a, k * b, k * c); return m; };
     [-1, 1].forEach(s => t(v(GEO.gueule, p.clair, s * (chat ? 0.055 : 0.06), -0.105, chat ? 0.3 : 0.32, 0), chat ? 0.78 : 0.92, chat ? 0.62 : 0.78, chat ? 0.72 : 1.05));
     if (chat) {
@@ -374,6 +382,7 @@ window.Plateau = (function () {
     else { const l = t(v(GEO.joue, '#ff6f86', 0, -0.225, 0.4, 0), 0.95, 1.7, 0.32); l.rotation.x = -0.12; }
   }
   const GEO = {
+    bec: new THREE.ConeGeometry(0.1, 0.2, 12),
     truffe: new THREE.ConeGeometry(0.036, 0.05, 8), poil: new THREE.CylinderGeometry(0.006, 0.003, 0.26, 4), babine: new THREE.TorusGeometry(0.042, 0.011, 5, 8, Math.PI),
     oeil: new THREE.SphereGeometry(0.062, 10, 8), joue: new THREE.SphereGeometry(0.05, 8, 6), sourire: new THREE.TorusGeometry(0.095, 0.018, 5, 12, Math.PI),
     gueule: new THREE.SphereGeometry(0.115, 12, 8), dents: boite(0.15, 0.036, 0.02, 0.01),
@@ -568,6 +577,7 @@ window.Plateau = (function () {
   }
   function faireQueue(qui, mat, parent, x, y, z) {
     const q = os(x, y, z, parent), p = POIL[qui];
+    if (qui === 'poule') { [-1, 0, 1].forEach(k => { const m = mesh(geoAcc('queue'), mat(k ? p.fonce : p.poil), k * 0.1, 0.14 - Math.abs(k) * 0.03, k ? -0.12 : -0.15, q); m.scale.set(0.55, 1.75, 0.8); m.rotation.set(-0.55, 0, -k * 0.5); }); return q; }
     if (qui === 'chat') { mesh(geoAcc('queueChat'), mat(p.poil), 0, 0, 0, q); mesh(geoAcc('boutQueue'), mat(p.clair), 0, 0.62, 0.03, q); }
     else { const m = mesh(geoAcc('queueChien'), mat(p.poil), 0, 0, 0, q); m.rotation.x = Math.PI + 0.5; mesh(geoAcc('boutQueue'), mat(p.clair), 0, 0.27, -0.15, q).scale.setScalar(0.9); }
     return q;
@@ -576,12 +586,16 @@ window.Plateau = (function () {
   // Rend { g, pattes: [avant gauche, avant droite, arrière gauche, arrière droite], queue, tete: [y, z] }.
   function quatrePattes(qui, col, mat, parent) {
     const g = new THREE.Group(), bebe = qui === 'bebe', p = POIL[qui] || { poil: col, clair: '#fff' }; parent.add(g);
-    const T = bebe ? { y: 0.4, dos: [0.8, 0.72, 1.25], tete: [0.8, 0.2] } : qui === 'chat' ? { y: 0.55, dos: [0.68, 0.66, 1.4], tete: [0.98, 0.22] } : { y: 0.58, dos: [0.8, 0.78, 1.4], tete: [1.02, 0.24] };
+    const T = bebe ? { y: 0.4, dos: [0.8, 0.72, 1.25], tete: [0.8, 0.2] } : qui === 'poule' ? { y: 0.62, dos: [0.98, 0.98, 1.2], tete: [1.17, 0.12] } : qui === 'chat' ? { y: 0.55, dos: [0.68, 0.66, 1.4], tete: [0.98, 0.22] } : { y: 0.58, dos: [0.8, 0.78, 1.4], tete: [1.02, 0.24] };
     mesh(geoAcc('tronc4'), mat(p.poil), 0, T.y, -0.32, g).scale.set(...T.dos);
     if (bebe) mesh(geoAcc('tronc4'), mat('#fff'), 0, T.y + 0.04, -0.62, g).scale.set(0.92, 0.85, 0.8);                     // la couche
     else { mesh(geoAcc('tronc4'), mat(p.clair), 0, T.y - 0.06, -0.12, g).scale.set(T.dos[0] * 0.8, T.dos[1] * 0.85, 0.9); foulard(g, mat(col), T.y + 0.2, 0.1); }
     if (qui === 'chien') mesh(geoAcc('tronc4'), mat(p.fonce), 0.07, T.y + 0.06, -0.42, g).scale.set(0.68, 0.66, 0.7);
     if (qui === 'chat') [-0.2, -0.38, -0.56].forEach(z => { mesh(geoAcc('gros'), mat(p.fonce), 0, T.y + 0.13, z, g).scale.set(1.35, 0.72, 0.35); });
+    if (qui === 'poule') {                                // deux pattes seulement, et les ailes repliées
+      const deux = [-1, 1].map(s => { const l = os(s * 0.14, 0.44, -0.28, g); mesh(geoAcc('tige'), mat('#ff9a1f'), 0, -0.2, 0, l).scale.set(1.7, 0.95, 1.7); [-0.5, 0, 0.5].forEach(a => { const d = mesh(geoAcc('boucle'), mat('#ff9a1f'), a * 0.13, -0.405, 0.08, l); d.scale.set(0.8, 0.7, 2.4); d.rotation.y = a; }); mesh(geoAcc('cote'), mat(p.fonce), s * 0.27, T.y + 0.02, -0.36, g).scale.set(0.28, 0.55, 0.85); return l; });
+      const queue = faireQueue(qui, mat, g, 0, T.y + 0.14, -0.6); souder(g); return { g, pattes: deux, queue, tete: T.tete };
+    }
     const pattes = [[-1, -0.02], [1, -0.02], [-1, -0.62], [1, -0.62]].map((q, i) => {
       const l = os(q[0] * (bebe ? 0.2 : 0.14), T.y - 0.06, q[1], g), arr = i > 1;
       if (bebe) {                                         // il s'appuie sur les mains et sur les genoux
@@ -697,9 +711,31 @@ window.Plateau = (function () {
     colDehors: () => cape([[0.19, 1.44], [0.3, 1.58], [0.43, 1.78]], 1.85, 0.02), colDedans: () => cape([[0.19, 1.44], [0.3, 1.58], [0.43, 1.78]], 1.82, 0), noeud: () => new THREE.ConeGeometry(0.085, 0.17, 12),
     tourBouche: () => new THREE.SphereGeometry(0.366, 20, 6, 0, TOUR, 0, 0.36), etincelle: () => etoile(0.09, 0.04, 5, 0.02),
     manche: () => new THREE.CylinderGeometry(0.03, 0.03, 0.62, 8), fut: () => gelule(0.075, 0.08, 0.42, 10), feuille: () => boite(0.09, 0.42, 0.03, 0.012), banane: () => new THREE.TorusGeometry(0.3, 0.062, 8, 14, 1.7), barre: () => boite(0.024, 0.13, 0.02, 0.008),
+    bec: () => new THREE.ConeGeometry(0.1, 0.2, 12), tonneau: () => tour([[0.001, 0], [0.34, 0.01], [0.4, 0.3], [0.42, 0.57], [0.4, 0.85], [0.35, 1.14], [0.001, 1.15]], 20), cercle: () => new THREE.TorusGeometry(0.385, 0.032, 6, 22), nid: () => new THREE.TorusGeometry(0.33, 0.085, 7, 20),
+    manteau: () => cape([[0.2, 1.5], [0.37, 1.38], [0.43, 1.1], [0.45, 0.82], [0.49, 0.6], [0.56, 0.36]], 2.3, 0.012), dessous: () => boite(0.9, 0.03, 0.48, 0.01),
+    sangle: () => new THREE.TorusGeometry(0.368, 0.015, 5, 24), tricorne: () => tricorne(false), galon: () => tricorne(true), coque: () => coque(), coffre: () => boite(0.98, 0.44, 0.56, 0.03), couvercle: () => new THREE.CylinderGeometry(0.28, 0.28, 0.98, 20, 1, false, 0, Math.PI), ferrure: () => boite(0.09, 0.46, 0.585, 0.015), arcFer: () => new THREE.CylinderGeometry(0.293, 0.293, 0.09, 20, 1, false, 0, Math.PI), anneauCle: () => new THREE.TorusGeometry(0.095, 0.027, 7, 16),
     bouffant: () => new THREE.SphereGeometry(0.21, 12, 10),
   };
   const cape = (pts, demi, plus) => new THREE.LatheGeometry(pts.map(p => new THREE.Vector2(p[0] + plus, p[1])), 24, Math.PI - demi, demi * 2);   // ouverte devant
+  // Le tricorne du Pirate : un bord relevé sur trois côtés (dont devant), trois pointes ; galon : le liseré doré du bord.
+  function tricorne(galon) {
+    const n = 48, bordT = i => { const a = i / n * TOUR, u = Math.pow((1 - Math.cos(3 * a)) / 2, 1.3), r = 0.4 + 0.24 * u; return V3(Math.sin(a) * r, 0.27 - 0.23 * u, Math.cos(a) * r); };   // a = 0 : devant
+    if (galon) return new THREE.TubeGeometry(new THREE.CatmullRomCurve3(Array.from({ length: n }, (x, i) => bordT(i)), true), 72, 0.022, 5, true);
+    const pos = [], idx = []; for (let i = 0; i <= n; i++) { const a = i / n * TOUR, e = bordT(i); pos.push(Math.sin(a) * 0.3, 0, Math.cos(a) * 0.3, e.x * 0.94, e.y * 0.25, e.z * 0.94, e.x, e.y, e.z); }
+    for (let i = 0; i < n; i++) for (let k = 0; k < 2; k++) { const a = i * 3 + k, b = a + 3; idx.push(a, b, a + 1, b, b + 1, a + 1, a, a + 1, b, b, a + 1, b + 1); }
+    let g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.BufferAttribute(new Float32Array(pos), 3)); g.setIndex(idx); g = g.toNonIndexed(); g.computeVertexNormals(); return g;
+  }
+  function coque() {                                      // une demi-coquille au bord en dents de scie
+    const g = new THREE.SphereGeometry(0.2, 20, 7, 0, TOUR, 0, 1.75), p = g.attributes.position; for (let i = 0; i < p.count; i++) if (i >= p.count - 21) p.setY(i, p.getY(i) + ((i - p.count + 21) % 2 ? 0.075 : -0.02)); g.computeVertexNormals(); return g;
+  }
+  // Le perroquet : m(géométrie, couleur, x, y, z, échelles) ; ses pattes sont à y = 0, il regarde vers +z.
+  function plumage(m) {
+    const R = '#e8202c'; m('gros', R, 0, 0.21, 0, 1.45, 1.95, 1.4); m('gros', '#ffd23f', 0, 0.2, 0.055, 1.05, 1.4, 1.0); m('gros', R, 0, 0.45, 0.02, 1.35, 1.3, 1.3);
+    [-1, 1].forEach(s => { m('bouton', '#fff', s * 0.085, 0.475, 0.1, 1.15, 1.25, 0.7); m('boucle', '#17131c', s * 0.093, 0.475, 0.13, 0.85, 0.95, 0.6); m('boucle', '#7a5a2a', s * 0.05, 0.02, 0.04, 1, 0.8, 1.6); });
+    m('gros', '#ffc42e', 0, 0.435, 0.15, 0.62, 0.7, 0.8); m('bouton', '#e8920f', 0, 0.37, 0.18, 0.8, 1, 0.75);
+    m('meche', '#1f8fe0', 0, -0.02, -0.17, 0.6, 2.1, 0.4).rotation.x = 0.55; m('meche', '#ffd23f', 0, 0.02, -0.16, 0.8, 1.4, 0.4).rotation.x = 0.55; [-1, 0, 1].forEach(k => { m('meche', k ? R : '#ffd23f', k * 0.04, 0.6, -0.03, 0.28, 0.8, 0.35).rotation.set(-0.4, 0, -k * 0.5); });
+  }
+  function aileronPerroquet(m, s) { m('meche', '#e8202c', s * 0.02, -0.03, 0, 0.45, 0.95, 1.05); m('meche', '#ffd23f', s * 0.03, -0.1, -0.02, 0.42, 1.0, 0.95); m('meche', '#1f8fe0', s * 0.035, -0.18, -0.04, 0.4, 1.15, 0.8); }
   const geoAcc = k => GEO_ACC[k] || (GEO_ACC[k] = GEOS[k]());
   // Hauteur de la couronne du vainqueur au-dessus du centre de la tête : au sommet de l'accessoire.
   const SOMMET = [0.29, 0.35, 0.29, 0.35, 0.29, 0.6, 0.79, 0.47, 0.29, 0.36, 0.44, 0.72, 0.42, 0.42, 0.33, 0.42, 0.36, 0.4, 0.42, 0.86, 0.42, 0.34, 0.48, 0.44, 0.44, 0.36, 0.33, 0.52, 0.85];
@@ -798,7 +834,16 @@ window.Plateau = (function () {
   ACCESSOIRES[30] = a => { a('dome', '#1d100a', 0, 0.1, -0.045); }; SOMMET[30] = 0.29;
 
   // ── 31 Le Pirate
-  ACCESSOIRES[31] = a => { a('dome', '#1d100a', 0, 0.1, -0.045); }; SOMMET[31] = 0.29;
+  ACCESSOIRES[31] = a => { const N = '#241a33', R = '#8c3a17', O = '#ffd23f';
+    a('dome', R, 0, 0.06, -0.05); [-1, 1].forEach(s => a('cote', R, s * 0.27, -0.12, -0.1).scale.set(0.46, 0.9, 0.75));
+    a('barbe', R, 0, -0.27, 0.12).scale.set(1.12, 0.78, 0.74); [-1, 1].forEach(s => { const m = a('meche', R, s * 0.085, -0.055, 0.34); m.scale.set(1.05, 0.4, 0.45); m.rotation.z = -s * 0.4; });
+    [-0.09, 0.09].forEach(x => { [0, 1].forEach(k => a('tresse', R, x, -0.5 - k * 0.07, 0.26).scale.setScalar(0.85 - k * 0.15)); a('bouton', O, x, -0.62, 0.26, null, 'or').scale.setScalar(0.8); });
+    a('cote', '#17131c', 0.133, 0.05, 0.325).scale.set(0.33, 0.31, 0.21); const l = a('sangle', '#17131c', 0, 0.09, 0); l.rotation.set(DEMI, 0.33, 0);
+    a('chouchou', O, -0.385, -0.12, 0.02, null, 'or').scale.setScalar(0.72);
+    const g = a.groupe(0, 0.24, -0.02, 0, -0.1); a('melon', N, 0, 0, 0, g).scale.set(1.12, 0.92, 1.12); a('tricorne', N, 0, 0, 0, g); a('galon', O, 0, 0, 0, g, 'or');
+    a('gros', '#fff', 0, 0.19, 0.4, g).scale.set(0.95, 0.85, 0.35); a('bouton', '#fff', 0, 0.1, 0.4, g).scale.set(1.1, 0.8, 0.6); [-1, 1].forEach(s => { a('boucle', N, s * 0.037, 0.185, 0.43, g).scale.setScalar(0.72); const os1 = a('tige', '#fff', 0, 0.105, 0.385, g); os1.scale.set(1.3, 0.75, 1.3); os1.rotation.z = s * 1.15; });
+    if (a.petit) { const p = a.groupe(-0.52, -0.42, 0, 0.1); plumage((k, col, x, y, z, b, h, d) => { const o = a(k, col, x, y, z, p); o.scale.set(b, h, d); return o; }); [-1, 1].forEach(s => aileronPerroquet((k, col, x, y, z, b, h, d) => { const o = a(k, col, s * 0.13 + x, 0.3 + y, z, p); o.scale.set(b, h, d); return o; }, s)); }
+  }; SOMMET[31] = 0.5;
 
   // ── 32 L'Astronaute
   ACCESSOIRES[32] = a => { a('dome', '#1d100a', 0, 0.1, -0.045); }; SOMMET[32] = 0.29;
@@ -807,20 +852,22 @@ window.Plateau = (function () {
   ACCESSOIRES[33] = a => { a('dome', '#1d100a', 0, 0.1, -0.045); }; SOMMET[33] = 0.29;
 
   // ── 34 La Poule
-  ACCESSOIRES[34] = a => { a('dome', '#1d100a', 0, 0.1, -0.045); }; SOMMET[34] = 0.29;
+  ACCESSOIRES[34] = a => [[0.4, 0.13, 0.95], [0.47, -0.02, 1.2], [0.38, -0.17, 1]].forEach(q => a('gros', '#e8202c', 0, q[0], q[1]).scale.set(0.62, 1.15 * q[2], 0.95)); SOMMET[34] = 0.42;
 
   // Pose l'accessoire i sur la tête hd. mat(couleur, sorte) rend le matériau (sorte « or » : métal doré).
   function accessoire(i, hd, mat) {
     const a = (k, col, x, y, z, parent, sorte) => mesh(geoAcc(k), mat(col, sorte), x, y, z, parent || hd);
     a.groupe = (x, y, z, rz, rx) => { const g = new THREE.Group(); g.position.set(x, y, z); g.rotation.set(rx || 0, 0, rz || 0); hd.add(g); return g; };
-    (ACCESSOIRES[i] || ACCESSOIRES[0])(a); return a;
+    a.petit = mat === matTrib; (ACCESSOIRES[i] || ACCESSOIRES[0])(a); return a;
   }
   // ───────── le Clown et le Magicien (demande du propriétaire, 25 décembre 2026) ─────────
   // Leurs coiffures sont dans ACCESSOIRES (27, 28) ; ici, ce qu'ils portent sur un vrai corps (aux pupitres, sur le podium), puis les
   // objets du Clown et le lapin. Tout est construit une fois et réutilisé.
   const AV_C = typeof AV_CLOWN === 'undefined' ? -1 : AV_CLOWN, AV_M = typeof AV_MAGICIEN === 'undefined' ? -1 : AV_MAGICIEN;
-  const manche3D = (av, col) => av === AV_M ? '#1a1826' : col, gant = (av, peau) => av === AV_M || av === AV_C ? '#fff' : peau;
+  const AV_P = typeof AV_PIRATE === 'undefined' ? -1 : AV_PIRATE;
+  const manche3D = (av, col) => av === AV_P ? '#28407a' : av === AV_M ? '#1a1826' : col, gant = (av, peau) => av === AV_M || av === AV_C ? '#fff' : peau;
   function soulier(av, parent, x, y, z) {                 // de grandes chaussures rouges, des souliers vernis, ou les baskets de tout le monde
+    if (av === AV_P) { mesh(geoAcc('fut'), toon('#4a2413', { brille: 0.4 }), x, y + 0.24, z - 0.07, parent).scale.set(1.45, 0.62, 1.45); mesh(geoAcc('cercle'), toon('#6b3820'), x, y + 0.24, z - 0.07, parent).scale.set(0.33, 0.33, 1); parent.children[parent.children.length - 1].rotation.x = DEMI; mesh(geoAcc('basket'), toon('#4a2413', { brille: 0.4 }), x, y, z, parent).scale.set(1.05, 0.55, 1.65); return; }   // des bottes
     const cl = av === AV_C; mesh(geoAcc('basket'), toon(cl ? '#e0202a' : av === AV_M ? '#17151f' : '#fff', { brille: cl || av === AV_M ? 0.6 : 0 }), x * (cl ? 1.18 : 1), y + (cl ? 0.02 : 0), z + (cl ? 0.09 : 0), parent).scale.set(cl ? 1.35 : 1, cl ? 0.78 : 0.5, cl ? 2.3 : 1.6);
   }
   const COSTUMES = {};                                    // avatar : (m, clair, tronc) => ce qu'il porte sur le corps (voir les numéros)
@@ -901,9 +948,10 @@ window.Plateau = (function () {
         } else if (animal) {                              // un vrai animal : assis, les pattes de devant bien droites, un foulard à la couleur du joueur
           const p = POIL[assis];
           mesh(geoAcc('corpsAnimal'), toon(p.poil), 0, 0, 0, tronc).scale.z = 0.95; mesh(geoAcc('cote'), toon(p.clair), 0, 1.4, 0.115, tronc).scale.set(0.62, 0.78, 0.58);
-          [-1, 1].forEach(sg => { mesh(geoAcc('cote'), toon(assis === 'chien' && sg > 0 ? p.fonce : p.poil), sg * 0.23, 1.34, 0.0, tronc).scale.set(0.42, 0.42, 0.62); mesh(geoAcc('chausson'), toon(p.clair), sg * 0.27, 1.27, 0.2, tronc).scale.set(0.8, 0.5, 1.2); });
+          if (assis === 'poule') { mesh(geoAcc('cote'), toon(p.poil), 0, 1.4, 0, tronc).scale.set(1.1, 0.72, 1.02); [-1, 1].forEach(sg => [-0.6, 0, 0.6].forEach(a => { const d = mesh(geoAcc('boucle'), toon('#ff9a1f'), sg * 0.13 + a * 0.06, 1.265, 0.33, tronc); d.scale.set(0.8, 0.7, 2.2); d.rotation.y = a; })); }
+          else [-1, 1].forEach(sg => { mesh(geoAcc('cote'), toon(assis === 'chien' && sg > 0 ? p.fonce : p.poil), sg * 0.23, 1.34, 0.0, tronc).scale.set(0.42, 0.42, 0.62); mesh(geoAcc('chausson'), toon(p.clair), sg * 0.27, 1.27, 0.2, tronc).scale.set(0.8, 0.5, 1.2); });
           foulard(tronc, toon(col, { brille: 0.12 }), 1.545, 0);
-          queue = faireQueue(assis, toon, tronc, -0.2, 1.3, -0.1);
+          queue = assis === 'poule' ? faireQueue(assis, toon, tronc, 0, 1.45, -0.2) : faireQueue(assis, toon, tronc, -0.2, 1.3, -0.1);
         } else {
         mesh(geoAcc('corps'), toon(col, { brille: 0.12 }), 0, 0, 0, tronc).scale.z = 0.9;
         mesh(geoAcc('col'), toon(clair), 0, 1.46, 0, tronc).rotation.x = DEMI;
@@ -913,6 +961,11 @@ window.Plateau = (function () {
         const hd = os(0, 1.85, 0, guy);
         mesh(geoAcc('tete'), toon(tn.peau), 0, 0, 0, hd).scale.set(1, 0.98, 0.98);
         const bras = [-1, 1].map(sg => {
+          if (assis === 'poule') {                        // ses ailes : trois grandes plumes en éventail
+            const pt = os(sg * 0.26, 1.52, 0.0, guy), co = os(0, 0, 0, pt), p = POIL.poule;
+            mesh(geoAcc('cote'), toon(p.poil), sg * 0.03, -0.13, -0.02, pt).scale.set(0.24, 0.62, 0.6); [0, 1, 2].forEach(k => { const f = mesh(geoAcc('meche'), toon(k === 1 ? p.poil : p.fonce), sg * 0.045, -0.29 + k * 0.035, 0.07 - k * 0.09, pt); f.scale.set(0.4, 1.25, 0.62); f.rotation.x = k * 0.3 - 0.1; });
+            pt.userData.coude = co; return pt;
+          }
           if (animal) {                                   // ses pattes de devant : les mêmes bras, en plus petit et en poils
             const pt = os(sg * 0.13, 1.5, 0.17, guy), co = os(0, -0.27, 0, pt), p = POIL[assis]; pt.scale.setScalar(0.52);
             mesh(geoAcc('bras'), toon(p.poil), 0, 0, 0, pt); mesh(geoAcc('avantBras'), toon(p.poil), 0, 0, 0, co); mesh(geoAcc('main'), toon(p.clair), 0, -0.22, 0.03, co).scale.set(1.3, 1, 1.45);
@@ -994,6 +1047,11 @@ window.Plateau = (function () {
   function siegeHaut(c, parent) {
     if (c.assis === 'bebe') return chaiseHaute(c, parent);
     const bois = toon('#f0c48a', { brille: 0.4 }), col = toon(c.col, { brille: 0.5 });
+    if (c.assis === 'poule') {                            // un nid de paille sur un tonneau
+      mesh(geoAcc('tonneau'), toon('#a8642e', { brille: 0.3 }), 0, 0, 0, parent); [0.17, 0.98].forEach(y => mesh(geoAcc('cercle'), col, 0, y, 0, parent).rotation.x = DEMI);
+      [[1.16, 1, '#d9a441'], [1.26, 1.08, '#f3dc94']].forEach(q => { const n = mesh(geoAcc('nid'), toon(q[2]), 0, q[0], 0, parent); n.rotation.x = DEMI; n.scale.set(q[1], q[1], 0.9); });
+      for (let k = 0; k < 14; k++) { const a = k * TOUR / 14, b = mesh(geoAcc('tige'), toon(k % 2 ? '#fbeab0' : '#c9922a'), Math.cos(a) * 0.4, 1.23 + (k % 3) * 0.03, Math.sin(a) * 0.4, parent); b.scale.set(0.8, 0.75, 0.8); b.rotation.set(DEMI + (k % 3 - 1) * 0.35, 0, a + 0.5 * (k % 2 ? 1 : -1)); } return;
+    }
     if (c.assis === 'chat') {                             // son arbre à chat : un poteau de corde, un plateau, une pelote
       mesh(geoAcc('plateauRond'), col, 0, 0.04, 0, parent); mesh(geoAcc('poteau'), bois, 0, 0.6, 0, parent); mesh(geoAcc('plateauRond'), col, 0, 1.19, 0.02, parent);
       for (let i = 0; i < 9; i++) mesh(geoAcc('corde'), toon(i % 2 ? '#e2ad6c' : '#fbe0b4'), 0, 0.17 + i * 0.11, 0, parent).rotation.x = DEMI;
@@ -1222,7 +1280,7 @@ window.Plateau = (function () {
   }
   // Où est la coupe dans la main d'un candidat dont le bras droit est levé de th (repère c.guy).
   const S_COUPE = 1.2;
-  const mainCoupe = (c, th, v) => c.animal ? v.set(0.5 + 0.3 * Math.sin(th), 1.6 - 0.3 * Math.cos(th), 0.17) : c.assis ? v.set(0.4 + 0.33 * Math.sin(th), 1.47 - 0.33 * Math.cos(th), 0.05) : v.set(0.42 + 0.52 * Math.sin(th), 1.4 - 0.52 * Math.cos(th), 0.05);
+  const mainCoupe = (c, th, v) => c.assis === 'poule' ? v.set(0.3 + 0.42 * Math.sin(th), 1.5 - 0.34 * Math.cos(th), 0.1) : c.animal ? v.set(0.5 + 0.3 * Math.sin(th), 1.6 - 0.3 * Math.cos(th), 0.17) : c.assis ? v.set(0.4 + 0.33 * Math.sin(th), 1.47 - 0.33 * Math.cos(th), 0.05) : v.set(0.42 + 0.52 * Math.sin(th), 1.4 - 0.52 * Math.cos(th), 0.05);
 
   // ───────── ce que le Chat, le Chien, le Clown et le Magicien font de la coupe (demande du propriétaire) ─────────
   // P.coupe(id, retard, lancer, gag), gag = etat.prix.gag :
@@ -1497,7 +1555,124 @@ window.Plateau = (function () {
   // ══════ fin Le Robot ══════
 
   // ══════ 31 Le Pirate ══════
-  NUMEROS.pirate = { duree: () => 3, anime(q, G, c, tg, t) { tenir(c, 2.85, t); if (tg > 3) dire1(G, 'fin', G.tard); }, ranger(G) {} };
+  // Un perroquet sur l'épaule gauche. Il gagne : il met la coupe sous clé dans son coffre… et le perroquet lui vole la clé. Course
+  // autour du plateau (devant les autres, derrière Jean-Mi), puis l'oiseau se pose sur la moumoute, la clé au bec, et y reste.
+  // Événements : 'coffre' (il tombe du ciel), 'clac' (le couvercle), 'cle' (elle tourne), 'vol' (« krôa ! »), 'saut', 'cogne'.
+  COSTUMES[AV_P] = (m, clair, tronc) => {
+    m('cote', '#fff', 0, 1.2, 0.2, 0.55, 0.9, 0.56); [1.4, 1.3, 1.2].forEach((y, k) => m('meche', '#fff', 0, y, 0.33 + k * 0.03, 1.25 - k * 0.15, 0.55, 0.6));      // le jabot
+    const b = m('bande2', '#4a2413', 0, 0.78, 0, 1.03, 1.45, 0.94); b.material.side = THREE.DoubleSide; const o = m('cadre', '#ffd23f', 0, 0.78, 0.405, 0.95, 0.95, 0.8, { brille: 1 }); o.rotation.z = Math.PI / 4;
+const mt = m('manteau', '#28407a', 0, 0, 0, 1, 1, 0.94, { brille: 0.3 }); mt.material.side = THREE.DoubleSide; [-1, 1].forEach(q => [1.24, 1.04, 0.84, 0.64].forEach(y => m('bouton', '#ffd23f', q * (0.335 + (1.24 - y) * 0.06), y, 0.29 + (1.24 - y) * 0.09, 0.8, 0.8, 0.6, { brille: 1 })));   // le grand manteau, ouvert devant
+    const g = os(-0.56, 1.5, 0.02, tronc); tronc.userData.perroquet = g; g.rotation.y = 0.25;
+    const piece = q => (k, col, x, y, z, a, h, d) => { const f = mesh(geoAcc(k), toon(col, { brille: 0.35 }), x, y, z, q); f.scale.set(a, h, d); return f; };
+    plumage(piece(g)); g.userData.ailes = [-1, 1].map(q => { const l = os(q * 0.13, 0.31, -0.01, g); aileronPerroquet(piece(l), q); return l; });
+  };
+  const battre = (g, z) => g.userData.ailes.forEach((l, i) => { l.rotation.z = (i ? 1 : -1) * z; });
+  function perroquetPose(c, t) {                          // sur l'épaule : il se dandine ; si le bras se lève, il volette au-dessus
+    const g = c.tronc.userData.perroquet; if (g.parent !== c.tronc) return;
+    const h = Math.max(0, Math.min(1, (-c.bras[0].rotation.z - 1.0) / 0.8)); g.userData.h = (g.userData.h || 0) + (h - (g.userData.h || 0)) * 0.15; const v = g.userData.h;
+    g.position.set(-0.56 - v * 0.12, 1.5 + v * (0.62 + Math.sin(t * 6) * 0.06), 0.02); g.rotation.set(0, 0.25 + Math.sin(t * 0.9 + c.ph) * 0.3, Math.sin(t * 2.3 + c.ph) * 0.07); battre(g, v > 0.05 ? v * (1.35 + Math.sin(t * 30) * 0.8) : Math.max(0, Math.sin(t * 1.1 + c.ph) - 0.93) * 9);
+  }
+  function construireCoffre() {
+    if (RESERVE.coffre) return RESERVE.coffre;
+    const g = new THREE.Group(), B = '#8a4a20', O = '#ffd23f', or = { brille: 1 }, m = (k, col, x, y, z, p, ex) => mesh(geoAcc(k), toon(col, ex), x, y, z, p || g);
+    m('coffre', B, 0, 0.22, 0); m('dessous', '#2a1208', 0, 0.436, 0); [[-0.26, 0.05], [0.02, 0.1], [0.28, 0.02], [0.14, -0.12], [-0.14, -0.1]].forEach(q => m('gros', O, q[0], 0.43, q[1], g, or).scale.set(1.3, 0.5, 1.1)); [-0.36, 0.36].forEach(x => m('ferrure', O, x, 0.225, 0, g, or));
+    const l = os(0, 0.44, -0.28, g); g.userData.couvercle = l; m('dessous', '#5a2c12', 0, 0.005, 0.28, l); m('couvercle', '#a35a28', 0, 0, 0.28, l).rotation.set(0, 0, DEMI); [-0.36, 0.36].forEach(x => { m('arcFer', O, x, 0, 0.28, l, or).rotation.set(0, 0, DEMI); });
+    const s = m('ecouteur', O, 0, 0.4, 0.285, g, or); s.rotation.x = DEMI; s.scale.set(0.95, 0.5, 1.15); m('boucle', '#241a33', 0, 0.42, 0.315).scale.setScalar(0.9); m('barre', '#241a33', 0, 0.375, 0.312).scale.set(1, 0.6, 1);
+    souder(g); scene.add(g); return RESERVE.coffre = g;
+  }
+  OBJETS.cle = m => { const O = '#ffd23f', b = { brille: 1 }; m('anneauCle', O, 0, 0.3, 0, 1, 1, 1, b); m('manche', O, 0, 0.04, 0, 0.75, 0.68, 0.75, b); m('barre', O, 0.05, -0.12, 0, 3.6, 0.42, 2, b); m('barre', O, 0.045, -0.02, 0, 3, 0.36, 2, b); };   // origine : au milieu ; l'anneau en haut
+  const T_PIR = { coffre: 0.75, pose: 1.25, ferme: 2.15, cle: 2.55, brandit: 3.35, vol: 4.05, saute: 4.75, court: 5.35 };
+  function trajetPirate(q) {                              // le chemin de la course, et l'heure de chaque moment
+    const n = Math.min(8, PD.ids.filter(i => candidats[i]).length), R = n > 3 ? Math.min(5.2, POD.x + 3.15 + (n - 4) * 1.25) : 2.9, z = POD.z, H = POD_HOTE;
+    const C = new THREE.CatmullRomCurve3([[POD.x, z + 1.75], [(POD.x + R) / 2, z + 1.7], [R, z + 2.1], [R + 0.2, z + 3.0], [R - 1.2, z + 3.45], [-1.2, z + 3.0], [H[0] - 0.1, z + 2.1], [H[0] - 1.25, z + 0.6], [H[0] - 0.6, z - 1.15], [H[0] + 0.75, z - 1.1], [H[0] + 1.3, z + 0.3], [H[0] + 0.95, z + 1.35]].map(p => V3(p[0], 0, p[1])));
+    const L = C.getLength(), d = L / 4.5, fin = T_PIR.court + d + 0.55; return { C, L, d, arrive: T_PIR.court + d, fin, renonce: fin + 2.6, remonte: fin + 4.4 };
+  }
+  const surTete = v => { host.updateMatrixWorld(true); return hostParts.head.localToWorld(v.set(0.02, 0.93, 0.2)); };
+  NUMEROS.pirate = {
+    duree: q => trajetPirate(q).fin,
+    anime(q, G, c, tg, t) {
+      const pq = c.tronc.userData.perroquet, hd = c.hd, vis = hd.userData.peau.material.uniforms.visage.value;
+      if (!G.T) {
+        G.T = trajetPirate(q); G.c = c; G.x = c.fin.x; G.h = c.fin.h; G.z = c.fin.z; plansGag(c); G.co = construireCoffre(); G.cle = objet('cle');
+        PLANS.gagCoffre = { pos: [G.x - 0.5, G.h + 2.7, POD.z + 5.4], look: [G.x, G.h + 1.25, POD.z] };
+        if (!c.pieds) { c.pieds = []; deuxPieds(c, false, c.guy); } c.pieds.forEach(p => { p.visible = false; });
+      }
+      const T = G.T, co = G.co, cle = G.cle, l = co.userData.couvercle, bruit = (quoi, h) => { if (tg >= h) dire1(G, quoi, G.tard || tg > h + 1); };
+      cadrer(G, tg < 0.5 ? 'gagJongle' : tg < T_PIR.vol + 0.35 ? 'gagCoffre' : tg < T.fin + 0.4 ? 'gagLarge' : tg < T.fin + 5.2 ? 'gagHote' : 'podium', tg > T.fin ? 5 : 4);
+      c.saute = 0; c.joie = 0; c.guy.position.y = 0; c.guy.rotation.set(0, 0, 0); c.guy.scale.set(1, 1, 1); hd.rotation.set(0, 0, 0); vis.y = 0;
+      const recul = ease((tg - 0.45) / 0.3) * 0.33, main = V3(), S = 1.1;
+      // le coffre tombe du ciel, s'ouvre, avale la coupe, se referme
+      const tombe = Math.min(1, Math.max(0, (tg - 0.45) / (T_PIR.coffre - 0.45))), r = tg - T_PIR.coffre;
+      sur(co, scene); co.visible = tg > 0.45; co.position.set(G.x, G.h + (1 - tombe * tombe) * 5 + (r > 0 ? Math.abs(Math.sin(r * 10)) * 0.22 * Math.exp(-r * 6) : 0), G.z + 0.42); co.rotation.set(0, 0, r > 0 ? Math.sin(r * 22) * 0.07 * Math.exp(-r * 6) : 0); co.scale.set(1, 1, 1);
+      const ouvre = ease((r - 0.05) / 0.25) * (1 - Math.pow(Math.min(1, Math.max(0, (tg - T_PIR.ferme + 0.15) / 0.15)), 2)); l.rotation.x = -1.95 * ouvre;
+      if (tg > 0.45) bruit('geste', 0.45); bruit('coffre', T_PIR.coffre); bruit('clac', T_PIR.ferme); bruit('cle', T_PIR.cle + 0.3); bruit('numero', T_PIR.brandit + 0.05); bruit('vol', T_PIR.vol);
+      if (tg < T_PIR.ferme) {
+        const v = ease((tg - T_PIR.pose) / 0.55); sur(coupeG, c.guy);
+        c.g.position.z = G.z + 0.75 - recul;
+        const th = LEVE - ease((tg - 0.1) / 0.4) * 0.5 * (1 - v) - v * 1.9; c.bras[1].rotation.set(-1.0 * v, 0, th * (1 - 0.6 * v)); if (v) c.bras[1].userData.coude.rotation.set(-0.35 * v, 0, 0); else droit(c.bras[1]);
+        mainCoupe(c, th, coupeG.position); coupeG.position.lerp(vTmp.set(0, 0.08, 0.42 + recul), v); coupeG.position.y += Math.sin(v * Math.PI) * 0.45; coupeG.rotation.set(0, 0, -0.28 * (1 - v)); coupeG.scale.setScalar(S_COUPE - 0.35 * v);
+        if (tg < T_PIR.pose) { hd.rotation.y = 0.55 * Math.sin(Math.min(1, tg / 1.2) * TOUR); if (tg > 0.5 && tg < 1.1) hd.rotation.set(-0.2, 0.15, 0); } else hd.rotation.x = 0.3 * v;   // personne ne regarde ?…
+        if (tg < 0.45) { bras(c, 0, 0, -0.3, -0.2); }
+      } else { coupeG.visible = false; c.g.position.z = G.z + 0.75 - recul; }
+      // la clé : sortie, tournée dans la serrure, brandie
+      cle.visible = false;
+      if (tg >= T_PIR.ferme && tg < T_PIR.vol + 0.12) {
+        const a = ease((tg - T_PIR.ferme - 0.1) / 0.3), b = ease((tg - T_PIR.brandit + 0.15) / 0.3), tourne = Math.max(0, Math.min(1, (tg - T_PIR.cle - 0.15) / 0.55));
+        bras(c, 0, -0.55 * a * (1 - b), -0.3 - 0.6 * b, -0.9 * a * (1 - b) - 0.9 * b); hd.rotation.x = 0.32 * a * (1 - b) - 0.05 * b; vis.y = b * 0.85;
+        const th = 0.35 + 2.3 * b; if (b > 0) { c.bras[1].rotation.set(-0.95 * a * (1 - b), 0, th * b + 0.05); c.bras[1].userData.coude.rotation.set(-0.4 * (1 - b), 0, 0); } else bras(c, 1, -0.95 * a, -0.1, -0.5 * a);
+        c.guy.rotation.x = 0.16 * a * (1 - b); c.guy.updateWorldMatrix(true, false); c.guy.localToWorld(mainCoupe(c, th, main)); main.y += 0.3;
+        sur(cle, scene); cle.visible = a > 0; cle.scale.setScalar(S * (0.3 + 0.7 * a)); vTmp.set(G.x, G.h + 0.42, G.z + 0.98);
+        if (b < 1) { cle.position.copy(vTmp).lerp(main, b); cle.rotation.set(DEMI * (1 - b), tourne * TOUR * (1 - b), 0); cle.rotation.order = 'XYZ'; } else { cle.position.copy(main); cle.rotation.set(0, Math.sin(t * 5) * 0.5, 0); }
+        G.main = main.clone();
+      }
+      // le perroquet
+      if (tg >= T_PIR.vol - 0.55) {
+        const P0 = V3(G.x - 0.5, G.h + 1.55, G.z - 0.1), M = V3(G.x + 0.62, G.h + 2.35, G.z), av = Math.max(0, tg - T_PIR.court) * 4.5 + 1.7, sP = Math.min(1, av / T.L);
+        sur(pq, scene); let y = 0, e;
+        if (tg < T_PIR.vol) { e = ease((tg - T_PIR.vol + 0.55) / 0.55); arc(pq, P0, M, e, 0.55); pq.rotation.set(0.25, DEMI * 0.8, 0); }
+        else if (tg < T_PIR.court) { e = ease((tg - T_PIR.vol) / (T_PIR.court - T_PIR.vol)); vTmp2.copy(T.C.getPointAt(Math.min(1, 1.7 / T.L))).setY(2.35); arc(pq, M, vTmp2, e, 0.9); pq.rotation.set(0.2, 1.2 + e * 5.5, 0); }                   // un tour pour le narguer
+        else {
+          const u = T.C.getPointAt(sP), d = T.C.getTangentAt(sP), z = Math.max(0, tg - (T.fin - 0.6)) / 0.6; y = 2.35 + Math.sin(tg * 5) * 0.22;
+          pq.position.set(u.x, y, u.z); pq.rotation.set(0.35, Math.atan2(d.x, d.z), Math.sin(tg * 2.6) * 0.25);
+          if (z > 0) { e = ease(z); surTete(vTmp2); pq.position.lerp(vTmp2, e); pq.position.y += Math.sin(Math.min(1, z) * Math.PI) * 0.55; pq.rotation.x *= 1 - e; pq.rotation.z *= 1 - e; pq.rotation.y = 0.35 * e + pq.rotation.y * (1 - e); }
+        }
+        const pose = tg - T.fin; if (pose >= 0) { sur(pq, hostParts.head); pq.position.set(0.02, 0.93, 0.2); pq.rotation.set(0, 0.35 + Math.sin(t * 0.8) * 0.35, Math.sin(t * 2.6) * 0.09); battre(pq, Math.max(1.6 * Math.exp(-pose * 3), Math.max(0, Math.sin(t * 1.3) - 0.85) * 7)); }
+        else battre(pq, 1.45 + Math.sin(t * 32) * 0.95);
+        const dodu = 1.15 + 0.15 * ease((tg - T_PIR.vol) / 0.5); pq.scale.setScalar(dodu);
+        if (tg >= T_PIR.vol) { sur(cle, pq); cle.scale.setScalar(0.82); cle.position.set(0.02, 0.36, 0.25); cle.rotation.set(0.1, 0, DEMI + Math.sin(t * 7) * 0.08); }
+      }
+      // le Pirate
+      if (tg >= T_PIR.vol && tg < T_PIR.saute) {                    // hé ! ma clé !
+        const e = ease((tg - T_PIR.vol) / 0.25); hd.rotation.set(-0.4 * e, tg < T_PIR.vol + 0.35 ? 0.4 : 0.7 * Math.sin((tg - T_PIR.vol) * 5), 0); vis.y = e; c.guy.position.y = Math.abs(Math.sin((tg - T_PIR.vol) * 9)) * 0.12;
+        c.bras[1].rotation.set(0, 0, 2.65); droit(c.bras[1]); bras(c, 0, 0, -2.3 * e, -0.2);
+      }
+      const court = tg >= T_PIR.saute && tg < T.remonte + 0.7; c.jambes.visible = !court; c.pieds.forEach(p => { p.visible = court; }); c.hPod = court ? 0 : G.h;
+      if (court) {
+        const bat = Math.sin(tg * 15), allure = m => { c.pieds.forEach((p, i) => { p.rotation.x = m * (i ? bat : -bat) * 1.0; }); c.guy.position.y = m * Math.abs(bat) * 0.14; c.guy.rotation.x = 0.2 * m; c.guy.rotation.z = m * bat * 0.07; };
+        const tendu = () => { const w = Math.sin(tg * 11) * 0.3; bras(c, 0, -2.1 + w, -0.25, -0.25); bras(c, 1, -2.1 - w, 0.25, -0.25); hd.rotation.x = -0.3; vis.y = 0.6 + 0.4 * Math.sin(tg * 9); };
+        const A = V3(G.x, G.h, G.z - 0.33), B = T.C.getPointAt(0), F = T.C.getPointAt(1), cap = Math.atan2(POD_HOTE[0] - F.x, POD_HOTE[1] - F.z); let y = 0, p;
+        if (tg < T_PIR.court) { const e = (tg - T_PIR.saute) / (T_PIR.court - T_PIR.saute); p = A.lerp(B, e); y = G.h * (1 - ease(e)) + Math.sin(e * Math.PI) * 1.15; c.guy.rotation.y = 1.0 * e; allure(0.7); tendu(); }
+        else if (tg < T.arrive) { const e = ((tg - T_PIR.court) / T.d), u = T.C.getTangentAt(e); p = T.C.getPointAt(e); allure(1); c.guy.rotation.y = Math.atan2(u.x, u.z); tendu(); }
+        else if (tg < T.renonce) {                          // il saute, il saute… trop haut
+          const f = tg - T.arrive, s = Math.max(0, Math.sin(f * 7.5)); p = F; y = s * 0.55; c.guy.rotation.y = cap; tendu(); c.guy.scale.set(1, 1 + (s ? 0.05 : -0.08 * Math.abs(Math.sin(f * 7.5))), 1); [0, 1, 2].forEach(k => bruit('saut' + k, T.arrive + k * 0.84));
+        } else if (tg < T.remonte) {                        // tant pis : il rentre, tête basse
+          const e = (tg - T.renonce) / (T.remonte - T.renonce); p = F.lerp(B, ease(e)); allure(0.45); c.guy.rotation.y = Math.atan2(B.x - POD_HOTE[0], B.z - POD_HOTE[1]) * Math.min(1, e * 6) + cap * (1 - Math.min(1, e * 6)); hd.rotation.x = 0.4; bras(c, 0, 0.1, -0.1, -0.1); bras(c, 1, 0.1, 0.1, -0.1);
+        } else { const e = (tg - T.remonte) / 0.7; p = B.lerp(A, e); y = G.h * ease(e) + Math.sin(e * Math.PI) * 0.8; c.guy.rotation.y = Math.PI * (1 - ease((e - 0.4) / 0.6)); allure(0.4); }
+        c.g.position.set(p.x, y, p.z + 0.75); if (tg < T.arrive || tg > T.renonce) ombre(p.x, 0, p.z, 1.0, 0.85);
+      } else if (tg >= T.remonte + 0.7) {                   // de retour derrière son coffre… fermé à clé : il tire, il tire
+        c.g.position.set(G.x, G.h, G.z + 0.42); const u = (tg - T.remonte - 0.7) % 4.2; vis.y = 0;
+        if (u < 2.1) { const f = Math.sin(u * 13) * Math.min(1, u * 3); c.guy.rotation.x = 0.28; bras(c, 0, -0.85, -0.02, -0.35); bras(c, 1, -0.85, 0.02, -0.35); c.guy.position.y = Math.abs(f) * 0.05; hd.rotation.set(-0.15, 0, f * 0.12); vis.x = Math.max(vis.x, 0.75); co.position.y += Math.abs(f) * 0.05; co.rotation.z = f * 0.05; if (u < 0.1) G.dit.cogne = false; else dire1(G, 'cogne', G.tard); }
+        else { bras(c, 0, 0, -0.75, -1.9); bras(c, 1, 0, 0.75, -1.9); hd.rotation.set(0.05, -0.5, 0.12); }                                                                    // … puis il fusille l'oiseau du regard
+      }
+      if (tg >= T.fin) dire1(G, 'fin', G.tard);
+      // Jean-Mi le suit des yeux ; l'oiseau sur la tête, il lève les siens
+      if (tg > T_PIR.vol && tg < T.fin && tg > 1) { const dx = pq.position.x - host.position.x, dz = pq.position.z - host.position.z; let a = Math.atan2(dx, dz) - host.rotation.y; if (a > Math.PI) a -= TOUR; if (a < -Math.PI) a += TOUR; if (pq.parent === scene) { hostParts.head.rotation.y = Math.max(-0.9, Math.min(0.9, a)); hostParts.head.rotation.x = -0.12; } }
+    },
+    ranger(G) {
+      const c = G.c; if (!c) return; const p = c.tronc.userData.perroquet; c.tronc.add(p); p.position.set(-0.56, 1.5, 0.02); p.rotation.set(0, 0.25, 0); p.scale.setScalar(1);
+      scene.add(coupeG); c.jambes.visible = true; if (!CR) c.pieds.forEach(x => { x.visible = false; x.rotation.x = 0; }); c.guy.rotation.set(0, 0, 0); if (c.fin) poser(c, c.fin.x, c.fin.z, c.fin.h, c.fin.marche);
+    },
+  };
   // ══════ fin Le Pirate ══════
 
   // ══════ 32 L'Astronaute ══════
@@ -1509,7 +1684,78 @@ window.Plateau = (function () {
   // ══════ fin Le Ninja ══════
 
   // ══════ 34 La Poule ══════
-  NUMEROS.poule = { duree: () => 3, anime(q, G, c, tg, t) { tenir(c, 2.85, t); if (tg > 3) dire1(G, 'fin', G.tard); }, ranger(G) {} };
+  // Elle gagne : elle s'installe dans la coupe et la couve, très sérieusement. Ça tremble… ça saute : un œuf en or, et un poussin,
+  // la coquille sur la tête. Elle le montre, dans la coupe au bout de son aile.
+  // Événements : 'assise', 'tremble', 'pop' (elle s'envole), 'crac', 'piou' (juste avant 'fin').
+  OBJETS.oeuf = m => { m('gros', '#fffaf0', 0, 0, 0, 2.0, 2.55, 2.0, { brille: 0.8 }); for (let k = 0; k < 11; k++) { const y = (k - 5) * 0.042, r = Math.sqrt(1 - y * y / 0.065) * 0.2, a = k * 2.4; m('bouton', '#ffc21f', Math.sin(a) * r, y, Math.cos(a) * r, 0.55, 0.55, 0.55, { brille: 1 }); } };   // blanc à pois d'or
+  OBJETS.coquilleBas = m => { m('coque', '#fffaf0', 0, 0, 0, 1.02, -1.02, 1.02, { brille: 0.8 }); for (let k = 0; k < 7; k++) m('bouton', '#ffc21f', Math.sin(k * 0.9) * 0.185, -0.07 - (k % 2) * 0.03, Math.cos(k * 0.9) * 0.185, 0.55, 0.55, 0.55); };
+  OBJETS.poussin = m => {                                 // origine : sous lui
+    const J = '#ffe02e', b = { emissiveIntensity: 0.12 }; m('gros', J, 0, 0.16, 0, 1.85, 1.6, 1.75, b); m('gros', J, 0, 0.4, 0.02, 1.6, 1.5, 1.5, b); m('oreilleIn', '#ff8a1f', 0, 0.37, 0.19, 0.75, 0.6, 0.55).rotation.x = DEMI;
+    [-1, 1].forEach(s => { m('bouton', '#1b1530', s * 0.07, 0.425, 0.145, 0.75, 0.95, 0.5); m('boucle', '#fff', s * 0.07 + 0.012, 0.445, 0.168, 0.36, 0.36, 0.3, { emissiveIntensity: 1 }); m('boucle', '#ff9a8a', s * 0.12, 0.37, 0.12, 0.9, 0.6, 0.4); const a = m('gros', '#ffc61a', s * 0.185, 0.2, 0, 0.45, 0.95, 0.85); a.rotation.z = s * 0.45; });
+    const c = m('coque', '#fffaf0', 0.015, 0.475, -0.01, 0.92, 0.85, 0.92, { brille: 0.8 }); c.rotation.set(-0.12, 0, -0.16); [[0.02, 0.63, 0.1], [-0.11, 0.57, 0.11], [0.13, 0.55, 0.11]].forEach(p => m('bouton', '#ffc21f', p[0], p[1], p[2], 0.55));
+  };
+  const T_POU = { saute: 0.95, assise: 1.35, tremble: 4.7, pop: 6.3, crac: 7.15, eclot: 7.75, fin: 8.3, pose: 8.9 };
+  const NB_PLUMES = 9;
+  const hauteurPoule = (c, y, q) => {                     // elle seule (son nid ne bouge pas)
+    c.tronc.position.y = y; c.hd.position.y = 1.85 + y; c.bras.forEach(b => { b.position.y = 1.52 + y; }); const m = PD && q && PD.med[q.id]; if (m) m.g.position.y += y;
+  };
+  NUMEROS.poule = {
+    duree: () => T_POU.fin,
+    anime(q, G, c, tg, t) {
+      const hd = c.hd, vis = hd.userData.peau.material.uniforms.visage.value, bruit = (quoi, h) => { if (tg >= h) dire1(G, quoi, G.tard || tg > h + 1); };
+      if (!G.oeuf) { G.oeuf = objet('oeuf'); G.bas = objet('coquilleBas'); G.pou = objet('poussin'); G.c = c; plansGag(c); const x = c.fin.x, h = c.fin.h;
+        PLANS.gagNid = { pos: [x - 0.35, h + 2.35, POD.z + 5.1], look: [x, h + 1.75, POD.z] }; PLANS.gagPoussin = { pos: [x + 0.35, h + 2.6, POD.z + 5.0], look: [x - 0.05, h + 2.3, POD.z] };
+        G.pl = []; for (let k = 0; k < NB_PLUMES; k++) { const n = 'plume' + k; if (!OBJETS[n]) OBJETS[n] = m => m('meche', k % 3 ? '#ffffff' : '#f0c896', 0, 0, 0, 0.55, 1.35, 0.16); G.pl.push(objet(n)); } }
+      cadrer(G, tg < T_POU.pop + 0.15 ? 'gagNid' : tg < T_POU.crac - 0.1 ? 'gagJongle' : tg < T_POU.fin + 2.6 ? 'gagPoussin' : tg < T_POU.fin + 5.6 ? 'gagHote' : 'podium', 4);
+      bruit('geste', T_POU.saute); bruit('assise', T_POU.assise); bruit('numero', 2.7); bruit('tremble', T_POU.tremble); bruit('pop', T_POU.pop); bruit('crac', T_POU.crac); bruit('piou', T_POU.eclot); bruit('fin', T_POU.fin);
+      c.saute = 0; c.joie = 0; c.guy.position.y = 0; c.guy.rotation.set(0, 0, 0); c.guy.scale.set(1, 1, 1); c.tronc.scale.set(1, 1, 1); c.tronc.rotation.set(0, 0, 0); hd.rotation.set(0, 0, 0); vis.y = 0;
+      const ailes = z => c.bras.forEach((b, i) => { b.rotation.set(0, 0, (i ? 1 : -1) * z); }), saccade = (f, a) => { const k = Math.floor(t * f), e = ease((t * f - k) / 0.25), g = n => (hasard(n * 13 + 5) - 0.5) * 2 * a; return g(k - 1) + (g(k) - g(k - 1)) * e; };
+      const DANS = V3(0, 0.78, 0), th = LEVE, haut = 0.27; let y = 0, coupe = 1;                   // DANS : la coupe calée au fond du nid
+      const quitte = ease((tg - T_POU.pose) / 0.55);
+      if (tg < T_POU.assise) {                                 // elle l'examine d'un œil, puis de l'autre… et hop, dessous
+        const e = ease((tg - T_POU.saute + 0.1) / 0.3), s = (tg - T_POU.saute + 0.1) / (T_POU.assise - T_POU.saute + 0.1), f = Math.max(0, Math.min(1, s)); coupe = e;
+        c.bras[1].rotation.set(0, 0, th - 0.75 * ease(tg / 0.3) * (1 - e) - (th - 0.5) * e); c.bras[0].rotation.set(0, 0, -0.1 - e * 1.6 - (e ? Math.sin(t * 34) * 0.6 : 0)); if (e) c.bras[1].rotation.z = 1.6 + Math.sin(t * 34) * 0.6;
+        y = Math.sin(f * Math.PI) * 1.05 + haut * f; if (tg < T_POU.saute - 0.1) { hd.rotation.set(-0.12, 0.75, tg < 0.45 ? 0.3 : -0.35); }
+      } else if (tg < T_POU.pop) {
+        const f = tg - T_POU.assise, g = ease((tg - T_POU.tremble) / (T_POU.pop - T_POU.tremble)), rem = f < 1.35 ? Math.sin(f * 14) * (1 - f / 1.35) : tg < T_POU.tremble ? 0.35 * Math.sin(f * 2.2) : 0, tr = g > 0 ? Math.sin(t * 58) : 0;   // elle se cale bien au fond
+        y = haut - 0.1 * Math.abs(rem) + Math.abs(Math.sin(t * 21)) * 0.16 * g * g; const gonfle = 1.14 + 0.03 * Math.sin(t * 2.4) + 0.12 * g;
+        c.tronc.scale.set(gonfle, 1, gonfle); c.tronc.rotation.set(0, rem * 0.3, 0); c.guy.rotation.z = rem * 0.09 + tr * 0.035 * g; c.guy.position.x = tr * 0.025 * g;
+        ailes(0.5 + 0.1 * Math.abs(rem) + g * 0.35 + tr * 0.12 * g);
+        if (g > 0) { hd.rotation.set(-0.1 * g, 0, tr * 0.06); vis.y = g; vis.x = 0; }
+        else if (f < 1.35) { hd.rotation.set(0.05, rem * 0.25, 0); vis.x = Math.max(vis.x, 0.25); }
+        else { const m = f - 1.35, cote = m < 0.7 ? 0.95 : m < 1.35 ? -0.95 : 0; G.cou = (G.cou || 0) + (cote - (G.cou || 0)) * 0.35; hd.rotation.set(m > 1.35 ? 0.1 : 0, G.cou, -G.cou * 0.12); vis.x = Math.max(vis.x, m < 1.35 ? 0.38 : 0.88); }   // on ne regarde pas ! … puis elle médite
+      } else if (tg < T_POU.pose) {                            // hop ! Elle volette au-dessus et regarde ce qui se passe dessous
+        const f = tg - T_POU.pop, m = ease(f / 0.35); y = haut + m * 1.2 + Math.sin(t * 7) * 0.08; c.tronc.rotation.x = -0.1; ailes(1.65 + Math.sin(t * 36) * 0.85); hd.rotation.set(0.62 * ease((f - 0.3) / 0.3), 0, Math.sin(t * 3) * 0.12); vis.y = f < 0.5 ? 1 : 0.35;
+        c.guy.rotation.z = -0.06; const dx = -0.62 * ease((tg - T_POU.crac + 0.5) / 0.5); c.tronc.position.x = dx; hd.position.x = dx; c.bras.forEach((b, i) => { b.position.x = (i ? 0.26 : -0.26) + dx; });
+      } else {                                             // elle se rassoit, la coupe et le poussin au bout de l'aile, très fière
+        const dx = -0.62 * (1 - quitte); y = (haut + 1.2) * (1 - quitte); c.tronc.position.x = dx; hd.position.x = dx; c.bras.forEach((b, i) => { b.position.x = (i ? 0.26 : -0.26) + dx; });
+        if (quitte < 1) ailes(1.5 + Math.sin(t * 36) * 0.8); else { c.bras[1].rotation.set(0, 0, 2.55 + Math.sin(t * 4) * 0.05); c.bras[0].rotation.set(0, 0, -0.35 - Math.abs(Math.sin(t * 5)) * 0.4); c.tronc.scale.set(1.1, 1.02, 1.1); hd.rotation.set(-0.06, saccade(1.1, 0.5) + 0.2, saccade(1.1, 0.15)); vis.y = Math.max(0, Math.sin(t * 9)) * (Math.sin(t * 1.7) > 0 ? 0.7 : 0); }
+      }
+      hauteurPoule(c, y, q); if (tg >= T_POU.pop && PD.med[q.id]) PD.med[q.id].g.position.x = c.tronc.position.x;
+      // la coupe : dans son aile, dans le nid, de nouveau dans son aile
+      sur(coupeG, c.guy); coupeG.scale.setScalar(S_COUPE); const tremble = tg > T_POU.tremble && tg < T_POU.pop ? Math.sin(t * 47) * 0.05 * ease((tg - T_POU.tremble) / 1.2) : tg >= T_POU.pop && tg < T_POU.eclot ? Math.sin(tg * 26) * 0.07 : 0;
+      if (tg < T_POU.assise) { mainCoupe(c, th - 0.75 * ease(tg / 0.3), coupeG.position); coupeG.position.lerp(DANS, coupe); coupeG.rotation.set(0, 0, -0.28 * (1 - coupe)); }
+      else { mainCoupe(c, 2.55, vTmp); vTmp.x += 0.12; const sort = tg >= T_POU.pop ? 0.33 * ease((tg - T_POU.pop) / 0.25) : 0; coupeG.position.copy(DANS); coupeG.position.y += sort; coupeG.position.lerp(vTmp, quitte); coupeG.position.y += Math.sin(quitte * Math.PI) * 0.35; coupeG.rotation.set(0, 0, tremble * (1 - quitte) - 0.12 * quitte); }
+      // l'œuf, puis le poussin (repère de la coupe : son bord est à 0,73)
+      const f = tg - T_POU.pop, cr = tg - T_POU.crac, ec = tg - T_POU.eclot; G.oeuf.visible = G.bas.visible = G.pou.visible = false;
+      if (f >= 0 && ec < 0) { sur(G.oeuf, coupeG); const e = ease(f / 0.3); G.oeuf.position.set(0, 0.45 + 0.42 * e + Math.sin(Math.min(1, f / 0.5) * Math.PI) * 0.35, 0); G.oeuf.rotation.set(0, 0.3, cr > 0 ? Math.sin(cr * 40) * (0.12 + cr * 0.3) : Math.sin(f * 9) * 0.1); const g = 1 + (cr > 0 ? 0.12 * cr / 0.6 : 0); G.oeuf.scale.setScalar(g); }
+      if (ec >= 0) {
+        const e = ease(ec / 0.25), b = Math.exp(-ec * 4) * Math.sin(ec * 18); sur(G.bas, coupeG); G.bas.position.set(0, 0.8, 0); G.bas.rotation.set(0, 0, 0); G.bas.scale.setScalar(1); sur(G.pou, coupeG);
+        G.pou.position.set(0, 0.62 + 0.12 * e + Math.sin(Math.min(1, ec / 0.4) * Math.PI) * 0.3 + Math.abs(Math.sin(t * 6)) * 0.035, 0); G.pou.rotation.set(0, tg > T_POU.pose ? Math.sin(t * 1.3) * 0.45 : 0.1, Math.sin(t * 6) * 0.07); G.pou.scale.set(e * (1 - b * 0.15), e * (1 + b * 0.25), e * (1 - b * 0.15));
+        if (!G.ecl) { G.ecl = true; if (!G.tard && ec < 0.5) { coupeG.updateWorldMatrix(true, false); etincelles(coupeG.localToWorld(V3(0, 1.0, 0))); } }
+      }
+      animerEtincelles();
+      G.pl.forEach((p, k) => {                             // les plumes : elles jaillissent, puis tombent en se balançant
+        const e = f - 0.02 * k; p.visible = e > 0 && e < 4.2; if (!p.visible) return; if (p.parent !== scene) scene.add(p); const a = k * 2.4, r = (0.5 + (k % 3) * 0.35) * (1 - Math.exp(-e * 4)); p.scale.setScalar(1);
+        p.position.set(c.fin.x + Math.cos(a) * r + Math.sin(e * 3 + k) * 0.22, Math.max(c.fin.h + 0.05, c.fin.h + 1.7 + 1.3 * (1 - Math.exp(-e * 4)) - e * 0.72), c.fin.z + 0.35 + Math.sin(a) * r * 0.6); p.rotation.set(Math.sin(e * 3 + k) * 0.8, k + e, Math.cos(e * 3 + k) * 1.1);
+      });
+      if (tg > T_POU.pose + 0.6 && !G.fete) { G.fete = true; if (!G.tard) feter(c); }
+    },
+    ranger(G) {
+      const c = G.c; if (!c) return; c.tronc.position.set(0, 0, 0); c.tronc.scale.set(1, 1, 1); c.tronc.rotation.set(0, 0, 0); c.hd.position.set(0, c.couche ? c.quatre.tete[0] : 1.85, c.couche ? c.quatre.tete[1] : 0); c.guy.position.x = 0; c.guy.rotation.set(0, 0, 0); installer(c);
+      c.bras.forEach((b, i) => { b.position.set(i ? 0.26 : -0.26, 1.52, 0); });
+    },
+  };
   // ══════ fin La Poule ══════
 
   // ───────── la course (Un, deux, trois… Paillettes !) ─────────
@@ -1542,6 +1788,14 @@ window.Plateau = (function () {
       const m = new THREE.Mesh(new THREE.PlaneGeometry(q[0], q[1]).rotateX(-Math.PI / 2), new THREE.MeshBasicMaterial(q[4] ? { map: q[4] } : { color: '#fff' })); m.position.set(q[2], 0.035, q[3]); lignesG.add(m);
     });
   }
+  function deuxPieds(c, petit, hote) {
+    [-1, 1].forEach(s => {
+      const l = new THREE.Group(); l.position.set(s * (petit ? 0.12 : 0.17), petit ? 0.1 : 0.42, 0); hote.add(l);
+      if (!petit) mesh(new THREE.CylinderGeometry(0.09, 0.08, 0.4, 8), toon('#1c1033'), 0, -0.2, 0, l);
+      if (petit) mesh(new THREE.SphereGeometry(0.1, 10, 8), matTrib('#fff'), 0, -0.07, 0.07, l).scale.set(1, 0.5, 1.6); else soulier(c.av, l, 0, -0.355, 0.07);
+      if (!petit) souder(l); c.pieds.push(l);
+    });
+  }
   function descendre(c, id) {   // quitte son pupitre (ou la tribune) : debout, deux pieds qui marchent
     const petit = !c.guy;
     c.cr = { p: 0, marche: false, arrive: false, vol: null, x: null, pas: hasard(+id || 1) * 6, elan: 0, base: petit ? { p: c.g.position.clone(), q: c.g.quaternion.clone(), s: c.g.scale.x } : null };
@@ -1552,12 +1806,7 @@ window.Plateau = (function () {
       if (c.assis) {                                      // le Bébé rampe, le Chat et le Chien trottent : un corps à quatre pattes prend la place du corps assis
         c.pieds.push(quatreDe(c).g);
       }
-      else [-1, 1].forEach(s => {
-        const l = new THREE.Group(); l.position.set(s * (petit ? 0.12 : 0.17), petit ? 0.1 : 0.42, 0); hote.add(l);
-        if (!petit) mesh(new THREE.CylinderGeometry(0.09, 0.08, 0.4, 8), toon('#1c1033'), 0, -0.2, 0, l);
-        if (petit) mesh(new THREE.SphereGeometry(0.1, 10, 8), matTrib('#fff'), 0, -0.07, 0.07, l).scale.set(1, 0.5, 1.6); else soulier(c.av, l, 0, -0.355, 0.07);
-        if (!petit) souder(l); c.pieds.push(l);
-      });
+      else deuxPieds(c, petit, hote);
     }
     c.pieds.forEach(x => { x.visible = true; }); coucher(c, true);
   }
@@ -2174,7 +2423,7 @@ window.Plateau = (function () {
       if (chat && !crie) v.x = Math.max(v.x, 0.42 * (1 - c.joie));                                                         // blasé : les paupières à moitié baissées
       if (crie && chat) { v.y = Math.sin(Math.min(1, e * 1.15) * Math.PI); v.x = v.y * 0.75; c.hd.rotation.x = -0.28 * v.y; }   // un long miaou, les yeux mi-clos
       if (crie && !chat) { const w = Math.max(0, Math.sin(e * Math.PI * 4)); v.y = w; c.hd.rotation.x = -0.3 * w; c.guy.position.y += w * 0.09; }   // deux aboiements qui le soulèvent
-      [c.queue, c.quatre && c.quatre.queue].forEach(q => { if (q) q.rotation.z = (q === c.queue ? 0.55 : 0) + (chat ? Math.sin(t * 1.5 + ph) * 0.3 : Math.sin(t * (9 + 9 * c.joie) + ph) * 0.45); });
+      [c.queue, c.quatre && c.quatre.queue].forEach(q => { if (q) q.rotation.z = (q === c.queue && c.assis !== 'poule' ? 0.55 : 0) + (chat ? Math.sin(t * 1.5 + ph) * 0.3 : Math.sin(t * (9 + 9 * c.joie) + ph) * 0.45); });
     }
     // bras [x, z, coude] : mains posées sur le pupitre, le long du corps sur le podium, en l'air dans la joie
     const pose = debout ? [[0, -0.16, -0.25], [0, 0.16, -0.25]] : [[-0.62, -0.16, -0.95], [-0.62, 0.16, -0.95]];
@@ -2189,6 +2438,7 @@ window.Plateau = (function () {
     else if (saute) { if (c.n % 3 === 2) { pose[0] = [-1.9 + Math.sin(t * 13) * 0.5, -0.25, -1.5]; pose[1] = [-1.9 - Math.sin(t * 13) * 0.5, 0.25, -1.5]; } else { pose[0] = [0, -2.6 - lev, -0.35]; pose[1] = [0, 2.6 - lev, -0.35]; } }
     else if (salut || fete) { pose[1] = [0, 2.35 + Math.sin(t * 8.5 + ph) * 0.2, 0]; pose[1][3] = Math.sin(t * 8.5 + ph - 0.9) * 0.5; }   // l'avant-bras suit le bras avec du retard
     c.bras.forEach((b, i) => { const a = c.ang[i], p = pose[i]; a[0] += (p[0] - a[0]) * k; a[1] += (p[1] - a[1]) * k; a[2] += (p[2] - a[2]) * k; a[3] = (a[3] || 0) + ((p[3] || 0) - (a[3] || 0)) * k; b.rotation.set(a[0], 0, a[1]); b.userData.coude.rotation.set(a[2], pouce(a[1]), a[3]); });
+    if (c.tronc.userData.perroquet) perroquetPose(c, t);
     // son ombre
     if (c.op > 0.5) { const p = c.g.position; if (!debout) { ombre(p.x, 0, p.z, 2.3, 1.9); } else ombre(p.x, c.mv || (PD && c.couche) ? 0 : c.hPod || 0, p.z - 0.75, 1.15 - y * 0.6, 0.95 - y * 0.5); }
   }
