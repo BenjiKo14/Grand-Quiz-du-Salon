@@ -300,7 +300,7 @@ FICHIER_DEJA = DONNEES / "deja_posees.json"
 # Il y a plus d'avatars que de joueurs possibles : chacun a le sien (un avatar pris est refusé). La couleur vient en plus :
 # l'avatar i prend COULEURS[i % 8] si personne ne l'a, sinon la moins utilisée ; au-delà de 8 joueurs elles se répètent.
 COULEURS = ["#ff3d8b", "#18c8b0", "#ffd23f", "#5b8cff", "#ff7a3d", "#a56bff", "#7bd94e", "#f2efe6"]
-N_AVATARS = 29
+N_AVATARS = 35
 AVATARS_EPARGNES = (20, 25, 26)   # Le Bébé, le Chat, le Chien (AV_… dans avatars.js) : le tableau jeté ne leur tombe jamais sur la tête
 # Réglages de la partie, modifiables sur l'écran d'accueil et gardés dans config.json.
 # manches : de 1 à 12 (QCM d'ouverture, manches votées ou imposées, finale). questions : de 1 à 12, le même nombre

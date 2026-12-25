@@ -1,5 +1,5 @@
 // Les 29 avatars du jeu (au moins un par joueur possible) : même ordre que les accessoires 3D de plateau.js (ACCESSOIRES).
-// L'avatar i a la couleur COULEURS[i % 8] de server.py ; chaque joueur a un avatar à lui (N_AVATARS = 29, MAX_JOUEURS = 20)
+// L'avatar i a la couleur COULEURS[i % 8] de server.py ; chaque joueur a un avatar à lui (N_AVATARS = 35, MAX_JOUEURS = 20)
 // et une couleur en plus (8 couleurs, qui se répètent au-delà de 8 joueurs).
 // peau : couleur de peau (3D et 2D) : des gens de partout, de tous les âges. Les origines se lisent à la peau et aux cheveux,
 // JAMAIS à un trait forcé (mêmes yeux pour tout le monde, pas de costume folklorique).
@@ -35,10 +35,18 @@ const AVATARS = [
   { nom: 'Le Chien', couleur: '#ffd23f', peau: '#f3dcb8', yeux: '#5a3218' },
   { nom: 'Le Clown', couleur: '#5b8cff', peau: PEAU.rose },
   { nom: 'Le Magicien', couleur: '#ff7a3d', peau: PEAU.clair },
+  { nom: 'Le Vampire', couleur: '#a56bff', peau: '#e9e4f2' },
+
+  { nom: 'Le Robot', couleur: '#7bd94e', peau: '#c3cbd8' },
+  { nom: 'Le Pirate', couleur: '#f2efe6', peau: PEAU.hale },
+  { nom: 'L\'Astronaute', couleur: '#ff3d8b', peau: PEAU.brun },
+  { nom: 'Le Ninja', couleur: '#18c8b0', peau: PEAU.ambre },
+  { nom: 'La Poule', couleur: '#ffd23f', peau: '#fff6e6' },
 ];
 
 const AV_BEBE = 20;   // Le Bébé : assis SUR son pupitre (plateau.js), jamais assommé par le tableau (AVATARS_EPARGNES dans server.py)
 const AV_CLOWN = 27, AV_MAGICIEN = 28;   // s'ils gagnent : un numéro avec la coupe (plateau.js : gagJongle, gagMagie)
+const AV_VAMPIRE = 29, AV_ROBOT = 30, AV_PIRATE = 31, AV_ASTRONAUTE = 32, AV_NINJA = 33, AV_POULE = 34;   // leurs numéros : NUMEROS dans plateau.js
 const AV_CHAT = 25, AV_CHIEN = 26;   // de vrais animaux, assis sur leur pupitre eux aussi (`animal` dans plateau.js)
 
 // Dessin 2D d'un avatar (téléphone, cartons de présentation). couleur : celle du joueur (sinon celle de l'avatar).
@@ -106,6 +114,24 @@ const DECO_AVATARS = [
   ['<path d="M22 84 L14 60 Q30 66 40 80 L36 120 L16 120Z M78 84 L86 60 Q70 66 60 80 L64 120 L84 120Z" fill="#17151f"/><path d="M25 82 L19 65 Q31 69 40 81Z M75 82 L81 65 Q69 69 60 81Z" fill="#d3142c"/><path d="M42 80 L58 80 L54 112 L46 112Z" fill="#fff"/><circle cx="50" cy="50" r="27" fill="#ffd3b0"/><path d="M22 47 Q20 20 50 20 Q80 20 78 47 Q70 33 50 34 Q30 33 22 47Z" fill="#1d1410"/><rect x="17" y="25" width="66" height="6.5" rx="3.2" fill="#17151f"/><path d="M29 -10 L71 -10 L67 27 L33 27Z" fill="#17151f"/><path d="M32 17 L68 17 L67 25 L33 25Z" fill="#d3142c"/>',
     '<path d="M50 59 Q41 55 33 60 Q27 62 25 55 Q27 66 38 64.5 Q46 64 50 61 Q54 64 62 64.5 Q73 66 75 55 Q73 62 67 60 Q59 55 50 59Z" fill="#1d1410"/><path d="M46 73 L54 73 L50 83Z" fill="#1d1410"/><path d="M50 86 L38 80 L38 92Z M50 86 L62 80 L62 92Z" fill="#d3142c"/><circle cx="50" cy="86" r="3" fill="#a00f22"/>'],
 ];
+// ── 29 Le Vampire
+DECO_AVATARS[29] = ['', ''];
+
+// ── 30 Le Robot
+DECO_AVATARS[30] = ['', ''];
+
+// ── 31 Le Pirate
+DECO_AVATARS[31] = ['', ''];
+
+// ── 32 L'Astronaute
+DECO_AVATARS[32] = ['', ''];
+
+// ── 33 Le Ninja
+DECO_AVATARS[33] = ['', ''];
+
+// ── 34 La Poule
+DECO_AVATARS[34] = ['', ''];
+
 function avatarSVG(i, couleur) {
   const a = AVATARS[i] || AVATARS[0], d = DECO_AVATARS[i] || DECO_AVATARS[0];
   const fonce = a.peau === PEAU.fonce || a.peau === PEAU.brun, bebe = i === AV_BEBE, animal = i === AV_CHAT || i === AV_CHIEN, col = couleur || a.couleur;

@@ -790,6 +790,25 @@ window.Plateau = (function () {
       const b = a('pique', P0, 0, -0.36, 0.27); b.scale.set(0.75, 0.16, 0.6); b.rotation.x = Math.PI - 0.25;
       const g = a.chapeau = a.groupe(0.03, 0.27, 0, -0.1, -0.1), N = '#17151f'; a('bordMagie', N, 0, 0, 0, g); a('rouleau', N, 0, 0, 0, g).rotation.x = DEMI; a('hautMagie', N, 0, 0.28, 0, g); a('fondMagie', '#8a0f30', 0, -0.012, 0, g); a('rubanMagie', '#d3142c', 0, 0.075, 0, g); },
   );
+  // La tête des personnages 29 à 34, et la hauteur de leur sommet (la couronne se pose dessus).
+  // ── 29 Le Vampire
+  ACCESSOIRES[29] = a => { a('dome', '#1d100a', 0, 0.1, -0.045); }; SOMMET[29] = 0.29;
+
+  // ── 30 Le Robot
+  ACCESSOIRES[30] = a => { a('dome', '#1d100a', 0, 0.1, -0.045); }; SOMMET[30] = 0.29;
+
+  // ── 31 Le Pirate
+  ACCESSOIRES[31] = a => { a('dome', '#1d100a', 0, 0.1, -0.045); }; SOMMET[31] = 0.29;
+
+  // ── 32 L'Astronaute
+  ACCESSOIRES[32] = a => { a('dome', '#1d100a', 0, 0.1, -0.045); }; SOMMET[32] = 0.29;
+
+  // ── 33 Le Ninja
+  ACCESSOIRES[33] = a => { a('dome', '#1d100a', 0, 0.1, -0.045); }; SOMMET[33] = 0.29;
+
+  // ── 34 La Poule
+  ACCESSOIRES[34] = a => { a('dome', '#1d100a', 0, 0.1, -0.045); }; SOMMET[34] = 0.29;
+
   // Pose l'accessoire i sur la tête hd. mat(couleur, sorte) rend le matériau (sorte « or » : métal doré).
   function accessoire(i, hd, mat) {
     const a = (k, col, x, y, z, parent, sorte) => mesh(geoAcc(k), mat(col, sorte), x, y, z, parent || hd);
@@ -804,8 +823,10 @@ window.Plateau = (function () {
   function soulier(av, parent, x, y, z) {                 // de grandes chaussures rouges, des souliers vernis, ou les baskets de tout le monde
     const cl = av === AV_C; mesh(geoAcc('basket'), toon(cl ? '#e0202a' : av === AV_M ? '#17151f' : '#fff', { brille: cl || av === AV_M ? 0.6 : 0 }), x * (cl ? 1.18 : 1), y + (cl ? 0.02 : 0), z + (cl ? 0.09 : 0), parent).scale.set(cl ? 1.35 : 1, cl ? 0.78 : 0.5, cl ? 2.3 : 1.6);
   }
+  const COSTUMES = {};                                    // avatar : (m, clair, tronc) => ce qu'il porte sur le corps (voir les numéros)
   function costume(av, clair, tronc) {
     const m = (k, col, x, y, z, a, b, c, ex) => { const o = mesh(geoAcc(k), toon(col, ex), x, y, z, tronc); if (a) o.scale.set(a, b === undefined ? a : b, c === undefined ? a : c); return o; };
+    if (COSTUMES[av]) return COSTUMES[av](m, clair, tronc);
     if (av === AV_M) {
       const cape = os(0, 0, 0, tronc);                    // noire dehors, rouge dedans : à part, elle seule se voit des deux côtés
       [['capeDehors', '#17151f'], ['capeDedans', '#d3142c'], ['colDehors', '#17151f'], ['colDedans', '#d3142c']].forEach(q => { const o = mesh(geoAcc(q[0]), toon(q[1], { brille: 0.5 }), 0, 0, 0, cape); o.material.side = THREE.DoubleSide; });
@@ -1210,6 +1231,7 @@ window.Plateau = (function () {
   //   {genre: 'fairplay', cible}   le Chien saute de sa niche, porte la coupe dans sa gueule à la dernière place, puis retourne chez lui.
   // P.surGag(quoi) : 'geste' (il la jette, il l'offre), puis 'fin' (elle est tombée, elle est donnée) : bruits et réplique (ecran.html).
   // P.tempsGag() : secondes entre le début de P.coupe et 'fin'. Tout se déduit de l'heure : un plateau refait en route s'y retrouve.
+  const NUMEROS = {};
   const T_GAG = 4.6, T_JETTE = 1.7, T_VOL_COUPE = 1.1;
   P.surGag = null;
   const dire1 = (G, quoi, tard) => { if (G.dit[quoi]) return; G.dit[quoi] = true; if (!tard && P.surGag) P.surGag(quoi); };
@@ -1228,6 +1250,7 @@ window.Plateau = (function () {
   function animerGag(q, c, tg, t) {
     const G = q.G || (q.G = { dit: {}, tard: tg > 6 });
     if (couronneG.parent !== c.hd) couronner(c, 1);
+    if (NUMEROS[q.gag.genre]) return NUMEROS[q.gag.genre].anime(q, G, c, tg, t);
     if (q.gag.genre === 'magie') gagMagie(q, G, c, tg, t); else if (q.gag.genre === 'jongle') gagJongle(q, G, c, tg, t); else if (q.gag.genre === 'jette') gagChat(q, G, c, tg, t); else gagChien(q, G, c, tg, t);
   }
   function gagChat(q, G, c, tg, t) {
@@ -1275,7 +1298,7 @@ window.Plateau = (function () {
   // Plateau refait ou podium rangé pendant (ou après) la scène.
   function rangerGag() {
     const q = PD && PD.coupe; if (coupeG) coupeG.visible = true; if (!q || !q.G) return;
-    if (q.gag.genre === 'magie' || q.gag.genre === 'jongle') rangerNumero(q.G); else rentrer(q.G); q.G = null;
+    if (NUMEROS[q.gag.genre]) { NUMEROS[q.gag.genre].ranger(q.G); rangerNumero(q.G); } else if (q.gag.genre === 'magie' || q.gag.genre === 'jongle') rangerNumero(q.G); else rentrer(q.G); q.G = null;
   }
   function gagChien(q, G, c, tg, t) {
     const D = G.D || (G.D = trajetChien(q)), d = candidats[q.gag.cible], ici = (x, y, z, cap) => { c.g.position.set(x, y, z + 0.75); c.guy.rotation.y = cap; };
@@ -1323,7 +1346,7 @@ window.Plateau = (function () {
     x = Math.max(x, 5.2); const gerbe = trib ? x : 0; if (trib) x += 2.0; return { t, gerbe, fin: x + 0.35 };
   }
   const recevants = q => PD.ids.filter(i => candidats[i] && String(i) !== String(q.id)).reverse();
-  const dureeGag = q => q.gag.genre === 'magie' ? tempsMagie(recevants(q).length + 1, Object.keys(tribune).length > 0).fin + 1.0 : F_JONGLE + T_RETOMBE;
+  const dureeGag = q => NUMEROS[q.gag.genre] ? NUMEROS[q.gag.genre].duree(q) : q.gag.genre === 'magie' ? tempsMagie(recevants(q).length + 1, Object.keys(tribune).length > 0).fin + 1.0 : F_JONGLE + T_RETOMBE;
   const bras = (c, i, x, z, k) => { c.bras[i].rotation.set(x, 0, z); c.bras[i].userData.coude.rotation.set(k, 0, 0); };
   const arc = (o, a, b, e, h) => { o.position.lerpVectors(a, b, e); o.position.y += Math.sin(Math.min(1, Math.max(0, e)) * Math.PI) * h; };
   const cadrer = (G, nom, v) => { if (G.plan === nom) return; G.plan = nom; if (!G.tard && (cam.nom === 'podium' || cam.nom.indexOf('gag') === 0)) P.plan(nom, false, v || 4); };
@@ -1461,6 +1484,33 @@ window.Plateau = (function () {
     Object.values(RESERVE).forEach(o => { o.visible = false; if (o.parent !== scene) scene.add(o); }); ECLATS.forEach(m => { m.visible = false; });
     const ch = G.c && G.c.hd.userData.chapeau; if (ch) { G.c.hd.add(ch); ch.position.copy(ch.userData.p); ch.rotation.copy(ch.userData.r); }
   }
+
+  // ───────── les numéros des personnages 29 à 34 ─────────
+  // NUMEROS[genre] = { duree(q) : secondes après T_GAG jusqu'à 'fin' ; anime(q, G, c, tg, t) : à chaque image, tout se déduit de tg ;
+  // ranger(G) : remet en place ce que le numéro a déplacé (les objets de RESERVE sont déjà rangés par rangerNumero) }.
+  // ══════ 29 Le Vampire ══════
+  NUMEROS.vampire = { duree: () => 3, anime(q, G, c, tg, t) { tenir(c, 2.85, t); if (tg > 3) dire1(G, 'fin', G.tard); }, ranger(G) {} };
+  // ══════ fin Le Vampire ══════
+
+  // ══════ 30 Le Robot ══════
+  NUMEROS.robot = { duree: () => 3, anime(q, G, c, tg, t) { tenir(c, 2.85, t); if (tg > 3) dire1(G, 'fin', G.tard); }, ranger(G) {} };
+  // ══════ fin Le Robot ══════
+
+  // ══════ 31 Le Pirate ══════
+  NUMEROS.pirate = { duree: () => 3, anime(q, G, c, tg, t) { tenir(c, 2.85, t); if (tg > 3) dire1(G, 'fin', G.tard); }, ranger(G) {} };
+  // ══════ fin Le Pirate ══════
+
+  // ══════ 32 L'Astronaute ══════
+  NUMEROS.astronaute = { duree: () => 3, anime(q, G, c, tg, t) { tenir(c, 2.85, t); if (tg > 3) dire1(G, 'fin', G.tard); }, ranger(G) {} };
+  // ══════ fin L'Astronaute ══════
+
+  // ══════ 33 Le Ninja ══════
+  NUMEROS.ninja = { duree: () => 3, anime(q, G, c, tg, t) { tenir(c, 2.85, t); if (tg > 3) dire1(G, 'fin', G.tard); }, ranger(G) {} };
+  // ══════ fin Le Ninja ══════
+
+  // ══════ 34 La Poule ══════
+  NUMEROS.poule = { duree: () => 3, anime(q, G, c, tg, t) { tenir(c, 2.85, t); if (tg > 3) dire1(G, 'fin', G.tard); }, ranger(G) {} };
+  // ══════ fin La Poule ══════
 
   // ───────── la course (Un, deux, trois… Paillettes !) ─────────
   // Usage (depuis ecran.html) :
