@@ -611,7 +611,7 @@ window.Plateau = (function () {
       const p = placeTribune(k, liste.length), g = new THREE.Group(); g.position.set(p[0], p[1], p[2]); scene.add(g); g.lookAt(2.5, p[1], 16);
       // celui qui courra à quatre pattes : son corps et sa tête sont deux pièces à part (la course couche l'un et baisse l'autre)
       const assis = ASSIS[j.avatar] || '', animal = !!assis && assis !== 'bebe', gc = assis ? os(0, 0, 0, g) : g, gt = assis ? os(0, 0.98, 0, g) : g, yt = assis ? 0 : 0.98;
-      const corps = new THREE.Mesh(geoTrib.corps, matTrib(animal ? POIL[assis].poil : j.couleur)); corps.position.y = 0.38; corps.scale.set(1, 1.35, 0.85); gc.add(corps);
+      const corps = new THREE.Mesh(geoTrib.corps, matTrib(animal ? POIL[assis].poil : tenue(j.avatar, j.couleur))); corps.position.y = 0.38; corps.scale.set(1, 1.35, 0.85); gc.add(corps);
       if (animal) { const f = new THREE.Group(); f.scale.setScalar(0.694); gc.add(f); foulard(f, matTrib(j.couleur), 1.0, 0.06); }
       const tete = new THREE.Mesh(geoTrib.tete, matTrib(peauDe(j.avatar).peau)); tete.position.y = yt; gt.add(tete);
       // l'accessoire de son avatar, à l'échelle de la petite tête (géométries et matériaux partagés, sans ombre)
@@ -698,6 +698,12 @@ window.Plateau = (function () {
     tourBouche: () => new THREE.SphereGeometry(0.366, 20, 6, 0, TOUR, 0, 0.36), etincelle: () => etoile(0.09, 0.04, 5, 0.02),
     manche: () => new THREE.CylinderGeometry(0.03, 0.03, 0.62, 8), fut: () => gelule(0.075, 0.08, 0.42, 10), feuille: () => boite(0.09, 0.42, 0.03, 0.012), banane: () => new THREE.TorusGeometry(0.3, 0.062, 8, 14, 1.7), barre: () => boite(0.024, 0.13, 0.02, 0.008),
     bouffant: () => new THREE.SphereGeometry(0.21, 12, 10),
+    // le Vampire, le Ninja, la fumée
+    colVDehors: () => cape([[0.19, 1.44], [0.36, 1.62], [0.55, 2.04]], 1.72, 0.02), colVDedans: () => cape([[0.19, 1.44], [0.36, 1.62], [0.55, 2.04]], 1.7, 0),
+    pan: () => new THREE.LatheGeometry([[0.2, 1.9], [0.42, 1.78], [0.6, 1.4], [0.66, 1.0], [0.72, 0.55], [0.86, 0.08]].map(p => new THREE.Vector2(p[0], p[1])), 14, -0.85, 1.7),
+    cagouleHaut: () => new THREE.SphereGeometry(0.412, 22, 8, 0, TOUR, 0, 1.2), cagouleBas: () => new THREE.SphereGeometry(0.412, 22, 9, 0, TOUR, 1.66, Math.PI - 1.66), cagouleTour: () => new THREE.SphereGeometry(0.412, 18, 4, DEMI + 0.82, TOUR - 1.64, 1.15, 0.56),
+    aile: () => { const f = new THREE.Shape(); f.moveTo(0, 0.12); f.quadraticCurveTo(0.35, 0.5, 0.62, 0.52); f.quadraticCurveTo(0.95, 0.3, 1.12, -0.12); f.quadraticCurveTo(0.93, -0.02, 0.78, -0.3); f.quadraticCurveTo(0.6, -0.1, 0.42, -0.36); f.quadraticCurveTo(0.25, -0.12, 0, -0.2); return new THREE.ShapeGeometry(f, 5); },
+    fumee: () => new THREE.SphereGeometry(0.5, 14, 11),
   };
   const cape = (pts, demi, plus) => new THREE.LatheGeometry(pts.map(p => new THREE.Vector2(p[0] + plus, p[1])), 24, Math.PI - demi, demi * 2);   // ouverte devant
   const geoAcc = k => GEO_ACC[k] || (GEO_ACC[k] = GEOS[k]());
@@ -791,8 +797,12 @@ window.Plateau = (function () {
       const g = a.chapeau = a.groupe(0.03, 0.27, 0, -0.1, -0.1), N = '#17151f'; a('bordMagie', N, 0, 0, 0, g); a('rouleau', N, 0, 0, 0, g).rotation.x = DEMI; a('hautMagie', N, 0, 0.28, 0, g); a('fondMagie', '#8a0f30', 0, -0.012, 0, g); a('rubanMagie', '#d3142c', 0, 0.075, 0, g); },
   );
   // La tête des personnages 29 à 34, et la hauteur de leur sommet (la couronne se pose dessus).
-  // ── 29 Le Vampire
-  ACCESSOIRES[29] = a => { a('dome', '#1d100a', 0, 0.1, -0.045); }; SOMMET[29] = 0.29;
+  // ── 29 Le Vampire : cheveux noirs plaqués, en pointe sur le front, oreilles pointues, sourcils levés, deux petites canines
+  ACCESSOIRES[29] = a => { const N = '#1b1424', P1 = '#e9e4f2'; const e = a('dome', N, 0, 0.06, -0.03); e.scale.set(1.03, 1.02, 1.03); e.rotation.x = -0.42;
+    const w = a('pique', N, 0, 0.205, 0.302); w.scale.set(1.7, 0.2, 0.5); w.rotation.x = Math.PI + 0.55;
+    [-1, 1].forEach(s => { a('cote', N, s * 0.3, 0.06, -0.09).scale.set(0.36, 0.6, 0.75); const o = a('pique', P1, s * 0.4, 0.09, 0.0); o.scale.set(0.75, 0.24, 0.45); o.rotation.z = -s * 0.5;
+      const q = a('meche', N, s * 0.14, 0.158, 0.325); q.scale.set(0.68, 0.17, 0.3); q.rotation.z = s * 0.38;
+      const d = a('pique', '#fff', s * 0.062, -0.185, 0.335); d.scale.set(0.27, 0.085, 0.27); d.rotation.x = Math.PI; }); }; SOMMET[29] = 0.36;
 
   // ── 30 Le Robot
   ACCESSOIRES[30] = a => { a('dome', '#1d100a', 0, 0.1, -0.045); }; SOMMET[30] = 0.29;
@@ -803,25 +813,29 @@ window.Plateau = (function () {
   // ── 32 L'Astronaute
   ACCESSOIRES[32] = a => { a('dome', '#1d100a', 0, 0.1, -0.045); }; SOMMET[32] = 0.29;
 
-  // ── 33 Le Ninja
-  ACCESSOIRES[33] = a => { a('dome', '#1d100a', 0, 0.1, -0.045); }; SOMMET[33] = 0.29;
+  // ── 33 Le Ninja : une cagoule noire, on ne voit que ses yeux ; un bandeau à la couleur du joueur, noué derrière
+  ACCESSOIRES[33] = a => { const N = '#22202e'; ['cagouleHaut', 'cagouleTour', 'cagouleBas'].forEach(k => a(k, N, 0, 0, 0));
+    a('bande', a.couleur, 0, 0.2, 0).scale.set(0.955, 0.95, 0.955); a('gros', a.couleur, 0.3, 0.2, -0.24).scale.setScalar(0.7);
+    [[-0.5, 0.42, 0.24], [-1.15, 0.45, 0.12]].forEach(p => { const b = a('feuille', a.couleur, p[1] + 0.03, p[2] - 0.03, -0.3); b.rotation.z = -Math.PI - p[0]; b.rotation.y = 0.3; b.scale.set(1.15, 0.85, 1); });
+    [-1, 1].forEach(s => { const q = a('meche', '#1b1424', s * 0.13, 0.142, 0.345); q.scale.set(0.62, 0.17, 0.3); q.rotation.z = s * 0.3; }); }; SOMMET[33] = 0.4;
 
   // ── 34 La Poule
   ACCESSOIRES[34] = a => { a('dome', '#1d100a', 0, 0.1, -0.045); }; SOMMET[34] = 0.29;
 
   // Pose l'accessoire i sur la tête hd. mat(couleur, sorte) rend le matériau (sorte « or » : métal doré).
-  function accessoire(i, hd, mat) {
+  function accessoire(i, hd, mat, couleur) {                // couleur : celle du joueur (le bandeau du Ninja)
     const a = (k, col, x, y, z, parent, sorte) => mesh(geoAcc(k), mat(col, sorte), x, y, z, parent || hd);
-    a.groupe = (x, y, z, rz, rx) => { const g = new THREE.Group(); g.position.set(x, y, z); g.rotation.set(rx || 0, 0, rz || 0); hd.add(g); return g; };
+    a.couleur = couleur || '#e0202a'; a.groupe = (x, y, z, rz, rx) => { const g = new THREE.Group(); g.position.set(x, y, z); g.rotation.set(rx || 0, 0, rz || 0); hd.add(g); return g; };
     (ACCESSOIRES[i] || ACCESSOIRES[0])(a); return a;
   }
   // ───────── le Clown et le Magicien (demande du propriétaire, 25 décembre 2026) ─────────
   // Leurs coiffures sont dans ACCESSOIRES (27, 28) ; ici, ce qu'ils portent sur un vrai corps (aux pupitres, sur le podium), puis les
   // objets du Clown et le lapin. Tout est construit une fois et réutilisé.
-  const AV_C = typeof AV_CLOWN === 'undefined' ? -1 : AV_CLOWN, AV_M = typeof AV_MAGICIEN === 'undefined' ? -1 : AV_MAGICIEN;
-  const manche3D = (av, col) => av === AV_M ? '#1a1826' : col, gant = (av, peau) => av === AV_M || av === AV_C ? '#fff' : peau;
+  const AV_C = typeof AV_CLOWN === 'undefined' ? -1 : AV_CLOWN, AV_M = typeof AV_MAGICIEN === 'undefined' ? -1 : AV_MAGICIEN, AV_V = typeof AV_VAMPIRE === 'undefined' ? -1 : AV_VAMPIRE;
+  const manche3D = (av, col) => av === AV_M ? '#1a1826' : tenue(av, col), gant = (av, peau) => av === AV_M || av === AV_C ? '#fff' : tenue(av, peau);
+  function tenue(av, col) { return typeof AV_NINJA !== 'undefined' && av === AV_NINJA ? '#22202e' : col; }   // le Ninja : tout en noir
   function soulier(av, parent, x, y, z) {                 // de grandes chaussures rouges, des souliers vernis, ou les baskets de tout le monde
-    const cl = av === AV_C; mesh(geoAcc('basket'), toon(cl ? '#e0202a' : av === AV_M ? '#17151f' : '#fff', { brille: cl || av === AV_M ? 0.6 : 0 }), x * (cl ? 1.18 : 1), y + (cl ? 0.02 : 0), z + (cl ? 0.09 : 0), parent).scale.set(cl ? 1.35 : 1, cl ? 0.78 : 0.5, cl ? 2.3 : 1.6);
+    const cl = av === AV_C; mesh(geoAcc('basket'), toon(cl ? '#e0202a' : av === AV_M || av === AV_V ? '#17151f' : tenue(av, '#fff'), { brille: cl || av === AV_M ? 0.6 : 0 }), x * (cl ? 1.18 : 1), y + (cl ? 0.02 : 0), z + (cl ? 0.09 : 0), parent).scale.set(cl ? 1.35 : 1, cl ? 0.78 : 0.5, cl ? 2.3 : 1.6);
   }
   const COSTUMES = {};                                    // avatar : (m, clair, tronc) => ce qu'il porte sur le corps (voir les numéros)
   function costume(av, clair, tronc) {
@@ -905,9 +919,9 @@ window.Plateau = (function () {
           foulard(tronc, toon(col, { brille: 0.12 }), 1.545, 0);
           queue = faireQueue(assis, toon, tronc, -0.2, 1.3, -0.1);
         } else {
-        mesh(geoAcc('corps'), toon(col, { brille: 0.12 }), 0, 0, 0, tronc).scale.z = 0.9;
-        mesh(geoAcc('col'), toon(clair), 0, 1.46, 0, tronc).rotation.x = DEMI;
-        [1.02, 0.86].forEach(y => mesh(geoAcc('bande2'), toon(clair), 0, y, 0, tronc).scale.set(1, 1, 0.9));
+        mesh(geoAcc('corps'), toon(tenue(j.avatar, col), { brille: 0.12 }), 0, 0, 0, tronc).scale.z = 0.9;
+        mesh(geoAcc('col'), toon(tenue(j.avatar, clair)), 0, 1.46, 0, tronc).rotation.x = DEMI;
+        [1.02, 0.86].forEach(y => mesh(geoAcc('bande2'), toon(tenue(j.avatar, clair) === clair ? clair : y > 1 ? tenue(j.avatar) : col), 0, y, 0, tronc).scale.set(1, 1, 0.9));
         mesh(geoAcc('cou'), toon(tn.cou), 0, 1.52, 0, tronc); costume(j.avatar, clair, tronc);
         }
         const hd = os(0, 1.85, 0, guy);
@@ -921,12 +935,12 @@ window.Plateau = (function () {
           mesh(geoAcc('oreillette'), toon(tn.oreille), sg * 0.355, 0.0, 0, hd).scale.set(0.6, 1, 0.8);
           const piv = bebe ? os(sg * 0.26, 1.47, 0.05, guy) : os(sg * 0.4, 1.38, 0.05, guy); if (bebe) piv.scale.setScalar(0.62); const av = os(0, -0.27, 0, piv);
           mesh(geoAcc('bras'), toon(manche3D(j.avatar, col), { brille: 0.12 }), 0, 0, 0, piv); mesh(geoAcc('avantBras'), toon(manche3D(j.avatar, col), { brille: 0.12 }), 0, 0, 0, av);
-          mesh(geoAcc('poignet'), toon(clair), 0, -0.17, 0, av); mesh(geoAcc('main'), toon(gant(j.avatar, tn.peau)), 0, -0.26, 0, av); mesh(geoAcc('pouce'), toon(gant(j.avatar, tn.peau)), -sg * 0.085, -0.22, 0.04, av).rotation.z = -sg * 0.7;
+          mesh(geoAcc('poignet'), toon(tenue(j.avatar, clair)), 0, -0.17, 0, av); mesh(geoAcc('main'), toon(gant(j.avatar, tn.peau)), 0, -0.26, 0, av); mesh(geoAcc('pouce'), toon(gant(j.avatar, tn.peau)), -sg * 0.085, -0.22, 0.04, av).rotation.z = -sg * 0.7;
           av.rotation.order = 'XZY'; piv.userData.coude = av;   // y = la main pivote autour du bras (voir pouce())
           return piv;
         });
         visage(hd, 1, 1, tn);
-        const chap = accessoire(j.avatar, hd, matCandidat).chapeau; if (chap) { chap.userData = { os: true, p: chap.position.clone(), r: chap.rotation.clone() }; hd.userData.chapeau = chap; }   // il bouge seul
+        const chap = accessoire(j.avatar, hd, matCandidat, col).chapeau; if (chap) { chap.userData = { os: true, p: chap.position.clone(), r: chap.rotation.clone() }; hd.userData.chapeau = chap; }   // il bouge seul
         souder(guy);
         // Pour le gros plan : son aura (de grands rayons qui tournent).
         const aura = new THREE.Sprite(new THREE.SpriteMaterial({ map: lueur, color: new THREE.Color(col).lerp(new THREE.Color('#ffffff'), 0.35), transparent: true, opacity: 0, depthWrite: false, blending: THREE.AdditiveBlending }));
@@ -1159,7 +1173,7 @@ window.Plateau = (function () {
       const dx = POD_HOTE[0] - p.x, dz = POD_HOTE[1] - p.z, d = Math.hypot(dx, dz);
       if (d > 0.03) { const pas = Math.min(d, 4.5 * dt); p.x += dx / d * pas; p.z += dz / d * pas; r.marche = d > 0.15; if (r.marche) r.rot = Math.atan2(dx, dz); }
       r.haut = !!q;
-      const T = q && q.gag && (q.gag.genre === 'magie' || q.gag.genre === 'jongle') ? T_GAG + dureeGag(q) : 0;   // il suit le numéro, bouche bée, puis se retourne vers le public
+      const T = q && q.gag && (NUMEROS[q.gag.genre] || q.gag.genre === 'magie' || q.gag.genre === 'jongle') ? T_GAG + dureeGag(q) : 0;   // il suit le numéro, bouche bée, puis se retourne vers le public
       if (T && !r.marche && tc > T_GAG && tc < T + 0.3) { r.rot = 1.05; r.haut = q.gag.genre === 'jongle' && Math.sin(tc * 1.4) > 0; }
     }
     return r;
@@ -1250,7 +1264,7 @@ window.Plateau = (function () {
   function animerGag(q, c, tg, t) {
     const G = q.G || (q.G = { dit: {}, tard: tg > 6 });
     if (couronneG.parent !== c.hd) couronner(c, 1);
-    if (NUMEROS[q.gag.genre]) return NUMEROS[q.gag.genre].anime(q, G, c, tg, t);
+    animerFumee(); if (NUMEROS[q.gag.genre]) return NUMEROS[q.gag.genre].anime(q, G, c, tg, t);
     if (q.gag.genre === 'magie') gagMagie(q, G, c, tg, t); else if (q.gag.genre === 'jongle') gagJongle(q, G, c, tg, t); else if (q.gag.genre === 'jette') gagChat(q, G, c, tg, t); else gagChien(q, G, c, tg, t);
   }
   function gagChat(q, G, c, tg, t) {
@@ -1364,6 +1378,21 @@ window.Plateau = (function () {
   function animerEtincelles() {
     ECLATS.forEach((m, k) => { const e = reel - m.userData.t0; m.visible = e < 0.9; if (!m.visible) return; const p = m.userData.p;
       m.position.set(p.x + Math.cos(k * 0.7) * 1.3 * e, p.y + (1.6 + (k % 3) * 0.7) * e - 2.2 * e * e, p.z + Math.sin(k * 0.7) * 1.1 * e); m.rotation.set(e * 5, e * 7, 0); m.scale.setScalar(1.25 * (1 - e / 0.9) + 0.01); });
+  }
+  // Une bouffée de fumée au point p (20 boules réutilisées, sans transparence : elles gonflent, montent et se dégonflent). Deux bouffées
+  // peuvent se croiser. taille : 1 cache une tête, 2 cache quelqu'un tout entier. Elle vit environ 1,5 s.
+  const FUMEE = []; let nFumee = 0;
+  function fumee(p, taille) {
+    for (let k = 0; k < 20; k++) {
+      const i = nFumee++ % 40; let m = FUMEE[i]; if (!m) { m = FUMEE[i] = sansOmbre(mesh(geoAcc('fumee'), toon(['#ffffff', '#efe6fb', '#d9cdf0'][i % 3], { emissiveIntensity: 0.35 }), 0, 0, 0, scene)); m.userData.p = V3(); }
+      const u = m.userData; u.p.copy(p); u.t0 = reel + (k % 5) * 0.02; u.s = taille || 1; u.k = k; m.visible = false;
+    }
+  }
+  function animerFumee() {
+    FUMEE.forEach(m => { const u = m.userData, e = (reel - u.t0) / 1.45, k = u.k; m.visible = e > 0 && e < 1; if (!m.visible) return;
+      const a = k * 2.4, o = 1 - Math.pow(1 - Math.min(1, e * 1.25), 3), h = (k + 0.5) / 20 - 0.5, r = (0.14 + 0.32 * hasard(k * 13 + 1)) * o;
+      m.position.set(u.p.x + Math.cos(a) * r * u.s, u.p.y + (h * 1.25 * o + 0.4 * e * e) * u.s, u.p.z + (Math.sin(a) * r * 0.8 + 0.12) * u.s);
+      m.scale.setScalar(u.s * (0.34 + 0.3 * hasard(k * 5 + 2)) * ease(e / 0.11) * (1 - ease((e - 0.3 - 0.25 * hasard(k * 3)) / 0.45)) + 0.001); });
   }
   const sur = (o, parent) => { if (o.parent !== parent) parent.add(o); o.visible = true; };
   const LEVE = 2.85;                                      // le bras de qui brandit sa coupe
@@ -1481,7 +1510,7 @@ window.Plateau = (function () {
   }
   // Tout ce que ces deux numéros ont sorti retourne dans la réserve, et le chapeau sur la tête.
   function rangerNumero(G) {
-    Object.values(RESERVE).forEach(o => { o.visible = false; if (o.parent !== scene) scene.add(o); }); ECLATS.forEach(m => { m.visible = false; });
+    Object.values(RESERVE).forEach(o => { o.visible = false; if (o.parent !== scene) scene.add(o); }); ECLATS.concat(FUMEE).forEach(m => { m.visible = false; });
     const ch = G.c && G.c.hd.userData.chapeau; if (ch) { G.c.hd.add(ch); ch.position.copy(ch.userData.p); ch.rotation.copy(ch.userData.r); }
   }
 
@@ -1489,7 +1518,100 @@ window.Plateau = (function () {
   // NUMEROS[genre] = { duree(q) : secondes après T_GAG jusqu'à 'fin' ; anime(q, G, c, tg, t) : à chaque image, tout se déduit de tg ;
   // ranger(G) : remet en place ce que le numéro a déplacé (les objets de RESERVE sont déjà rangés par rangerNumero) }.
   // ══════ 29 Le Vampire ══════
-  NUMEROS.vampire = { duree: () => 3, anime(q, G, c, tg, t) { tenir(c, 2.85, t); if (tg > 3) dire1(G, 'fin', G.tard); }, ranger(G) {} };
+  // Il pose la coupe, s'enveloppe dans sa cape et tourne : pouf, une chauve-souris. Elle s'accroche à la coupe, trop lourde, zigzague, rase la
+  // tête de Jean-Mi, s'épuise et tombe derrière le podium. Un silence… et une main brandit la coupe. Il réapparaît sur sa marche un peu après.
+  COSTUMES[AV_V] = (m, clair, tronc) => {
+    const cap = os(0, 0, 0, tronc);
+    [['capeDehors', '#1b1424'], ['capeDedans', '#b3122e'], ['colVDehors', '#1b1424'], ['colVDedans', '#b3122e']].forEach(q => { mesh(geoAcc(q[0]), toon(q[1], { brille: 0.4 }), 0, 0, 0, cap).material.side = THREE.DoubleSide; });
+    m('cote', '#fff', 0, 1.18, 0.2, 0.5, 0.95, 0.56); [-1, 1].forEach(s => { m('noeud', '#d3142c', s * 0.09, 1.43, 0.32, 1, 1, 0.6, { brille: 0.8 }).rotation.z = s * DEMI; });   // le plastron et son nœud
+    m('bouton', '#ffd23f', 0, 1.43, 0.36, 0.9, 0.9, 0.7, { brille: 1.2 }); m('bande2', '#1b1424', 0, 0.86, 0, 1.03, 1.1, 0.94);
+  };
+  function chauveSouris() {                               // sa tête de vampire, en tout petit et tout rond ; ses deux ailes battent
+    if (RESERVE.chauve) return RESERVE.chauve;
+    const g = new THREE.Group(), N = '#3a2a58', P1 = '#e9e4f2', m = (k, col, x, y, z, a, b, c, ex) => { const o = mesh(geoAcc(k), toon(col, ex), x, y, z, g); o.scale.set(a, b, c); return o; };
+    m('cote', N, 0, 0, 0, 1.05, 1.08, 0.95); m('cote', P1, 0, -0.03, 0.1, 0.86, 0.78, 0.72); m('pique', N, 0, 0.17, 0.295, 1.3, 0.17, 0.4).rotation.x = Math.PI + 0.45;
+    [-1, 1].forEach(s => { m('oreille', N, s * 0.19, 0.36, 0, 0.95, 1.15, 0.7).rotation.z = -s * 0.32; m('oreilleIn', '#ff9dbb', s * 0.185, 0.34, 0.06, 0.9, 1.15, 0.5).rotation.z = -s * 0.32;
+      m('gros', '#fff', s * 0.105, 0.03, 0.27, 0.9, 1.05, 0.5); m('bouton', '#d3142c', s * 0.095, 0.02, 0.316, 0.95, 1.1, 0.5); m('boucle', '#1b1530', s * 0.09, 0.02, 0.338, 0.75, 0.85, 0.4); m('boucle', '#fff', s * 0.09 + 0.02, 0.045, 0.35, 0.3, 0.3, 0.3, { emissiveIntensity: 1 });
+      m('meche', N, s * 0.11, 0.135, 0.29, 0.75, 0.2, 0.3).rotation.z = -s * 0.35; m('pique', '#fff', s * 0.05, -0.145, 0.3, 0.32, 0.1, 0.32).rotation.x = Math.PI; m('bouton', '#ff9dbb', s * 0.19, -0.07, 0.262, 1, 0.7, 0.4);
+      m('tige', N, s * 0.16, -0.36, 0.02, 1.5, 0.45, 1.5); m('gros', N, s * 0.17, -0.45, 0.04, 0.55, 0.4, 0.7); });
+    m('meche', '#7a2433', 0, -0.1, 0.305, 0.75, 0.2, 0.25);
+    g.userData.ailes = [-1, 1].map(s => { const a = os(s * 0.22, 0.04, -0.06, g); const q = mesh(geoAcc('aile'), toon('#5b3f8c', { brille: 0.3 }), 0, 0, 0, a); q.material.side = THREE.DoubleSide; q.scale.set(s, 1, 1);
+      [[0.62, 0.52, 0.8], [0.78, -0.28, 0.85], [0.42, -0.34, 0.54]].forEach((p, k) => { const b = mesh(geoAcc('tige'), toon(N), s * p[0] / 2, 0.1 + p[1] / 2 - 0.05, 0.012, a); b.scale.set(1.2, p[2] * 2.6, 1.2); b.rotation.z = -s * Math.atan2(p[0], p[1] - 0.1); b.scale.y = Math.hypot(p[0], p[1] - 0.1) / 0.38; b.position.set(s * p[0] / 2, 0.1 + (p[1] - 0.1) / 2, 0.012); }); return a; });
+    souder(g); g.visible = false; scene.add(g); return RESERVE.chauve = g;
+  }
+  function mainVampire() {
+    if (RESERVE.mainV) return RESERVE.mainV;
+    const g = new THREE.Group(), m = (k, col, y, a, b) => { const o = mesh(geoAcc(k), toon(col), 0, y, 0, g); o.scale.set(a, b, a); return o; };
+    m('bras', '#1b1424', -0.1, 1.25, 1.7); m('poignet', '#fff', -0.02, 1.75, 1.3); m('poignet', '#b3122e', -0.08, 1.7, 1); m('main', '#e9e4f2', 0.09, 1.45, 1.4); const p = m('pouce', '#e9e4f2', 0.16, 1.5, 1.4); p.position.set(-0.12, 0.14, 0.05); p.rotation.z = 0.5;
+    souder(g); g.visible = false; scene.add(g); return RESERVE.mainV = g;
+  }
+  const VA = { pose: 0.75, voile: 1.15, tour: 1.7, pouf: 2.35, prend: 3.35, part: 4.9, frole: 6.35, bout: 8.2, choc: 8.75, main: 10.0, fin: 10.45, retour: 16.2 };
+  function trajetVampire(P0, tete) {                      // le vol de la chauve-souris, coupe aux pattes (heures en fraction de part → bout)
+    return new THREE.CatmullRomCurve3([P0, V3(P0.x + 0.75, P0.y + 0.75, 4.3), V3(P0.x - 0.9, P0.y + 0.35, 4.6), V3(P0.x - 1.9, P0.y + 1.0, 4.5), tete, V3(tete.x - 0.5, tete.y + 0.95, 3.9), V3(P0.x - 1.6, P0.y + 1.45, 4.5), V3(P0.x + 1.0, P0.y + 1.0, 4.2), V3(P0.x + 1.0, P0.y + 1.7, 2.6), V3(P0.x - 0.45, P0.y + 1.55, 1.75)]);
+  }
+  NUMEROS.vampire = {
+    duree: () => VA.fin,
+    anime(q, G, c, tg, t) {
+      const H = c.fin.h, X = c.fin.x, Z = c.fin.z, hd = c.hd, vis = hd.userData.peau.material.uniforms.visage.value, chauve = chauveSouris(), mainV = mainVampire();
+      if (!G.c) { G.c = c; plansGag(c); const T = V3(POD_HOTE[0] + 0.1, 4.5, POD_HOTE[1] + 0.15); G.sol = V3(X + 0.42, H, Z + 0.36); G.traj = trajetVampire(V3(G.sol.x, H + 1.35, G.sol.z), T);
+        G.pans = [-1, 1].map(s => { const k = 'pan' + s; if (!RESERVE[k]) { RESERVE[k] = mesh(geoAcc('pan'), toon(s > 0 ? '#1b1424' : '#241a30', { brille: 0.4 }), 0, 0, 0, scene); RESERVE[k].material.side = THREE.DoubleSide; } return RESERVE[k]; }); }
+      const ici = tg < VA.pouf + 0.24 || tg >= VA.retour + 0.24; c.guy.visible = ici; c.saute = 0; c.joie = 0; c.guy.position.y = 0; c.guy.rotation.set(0, 0, 0); c.guy.scale.set(1, 1, 1);
+      cadrer(G, tg < VA.prend - 0.3 ? 'gagChapeau' : tg < VA.part - 0.2 ? 'gagJongle' : tg < VA.fin + 1.5 ? 'gagLarge' : tg < VA.fin + 5.2 ? 'gagHote' : 'podium', tg < VA.fin ? 4 : 5);
+      G.pans.forEach(p => { p.visible = false; }); chauve.visible = mainV.visible = false;
+      if (tg >= VA.retour) {                              // de retour sur sa marche, comme si de rien n'était
+        if (!G.dit.retour) { dire1(G, 'retour', G.tard); if (!G.tard) fumee(V3(X, H + 1.2, Z), 2); }
+        if (ici) { tenir(c, LEVE + Math.sin(t * 5) * 0.07, t); vis.y = 0.6; c.joie = 0.5; hd.rotation.set(-0.05, 0, 0.1 * Math.sin(t * 3)); } else coupeG.visible = false;
+        if (ici) coupeG.visible = true; return;
+      }
+      if (tg < VA.pouf + 0.24) {                          // il la pose, un sourire à canines, la cape, la vrille
+        const b = ease(tg / VA.pose), v = ease((tg - VA.voile) / 0.5), r = Math.max(0, Math.min(tg, VA.pouf) - VA.tour) / (VA.pouf - VA.tour);
+        bras(c, 1, -0.75 * Math.sin(b * Math.PI * 0.5) * (1 - v), LEVE * (1 - b) + 0.3 * b - 0.2 * v, -0.35 * b * (1 - v)); bras(c, 0, -0.9 * Math.sin(v * Math.PI), -0.2 + 0.1 * v, -1.2 * Math.sin(v * Math.PI));
+        c.guy.scale.y = 1 - 0.12 * Math.sin(Math.min(1, tg / VA.pose / 1.15) * Math.PI); hd.rotation.set(0.3 * Math.sin(b * Math.PI), 0.1, 0); vis.y = 0.45 * b * (1 - v); vis.x = 0.25 * v;
+        c.guy.rotation.y = r * r * TOUR * 2; if (tg > VA.voile) dire1(G, 'geste', G.tard);
+        if (coupeG.parent !== scene) scene.add(coupeG); c.guy.updateWorldMatrix(true, false);
+        coupeG.position.copy(c.guy.localToWorld(mainCoupe(c, LEVE, vTmp))).lerp(G.sol, b); coupeG.position.z += Math.sin(b * Math.PI) * 0.25; coupeG.rotation.set(0, 0, -0.28 * (1 - b)); coupeG.scale.setScalar(S_COUPE);
+        if (v > 0) G.pans.forEach((p, i) => { sur(p, c.guy); p.rotation.set(0, (i ? 1 : -1) * (2.3 - 1.62 * v), 0); const k = 0.96 + i * 0.03; p.scale.set(k, 0.55 + 0.45 * v, k); p.position.y = 0.02; });
+      }
+      if (tg < VA.pouf) return;
+      if (!G.dit.pouf) { dire1(G, 'pouf', G.tard); if (!G.tard && tg < VA.pouf + 1) fumee(V3(X, H + 1.1, Z + 0.15), 2.2); }
+      if (tg > VA.pouf + 0.7) dire1(G, 'numero', G.tard);
+      if (coupeG.parent !== scene) scene.add(coupeG); coupeG.visible = true; coupeG.scale.setScalar(S_COUPE);
+      const corps = chauve.position, ailes = chauve.userData.ailes, PEND = 1.32; let batt = 15, ecart = 0.75, rz = 0, ry = 0;
+      if (tg < VA.bout) { sur(chauve, scene); chauve.scale.setScalar(1.25 * ease((tg - VA.pouf - 0.25) / 0.25) + 0.001); }
+      if (tg < VA.prend) {                                // elle sort de la fumée, repère la coupe et descend dessus
+        const e = ease((tg - VA.pouf - 0.75) / (VA.prend - VA.pouf - 0.75)), h = ease((tg - VA.pouf) / 0.6);
+        corps.set(X - 0.1 + (G.sol.x - X + 0.1) * e, H + 1.3 + 1.05 * h * (1 - e) + (PEND - 1.3) * e + Math.sin(tg * 9) * 0.06, Z + 0.55 + (G.sol.z - Z - 0.55) * e); rz = Math.sin(tg * 6) * 0.12;
+        coupeG.position.copy(G.sol); coupeG.rotation.set(0, 0, 0);
+      } else if (tg < VA.part) {                          // hisse… et ho : elle la soulève d'un rien, deux fois, et la lâche presque
+        const u = (tg - VA.prend) / (VA.part - VA.prend), f = Math.pow(Math.max(0, Math.sin(u * Math.PI * 3)), 0.8) * (u > 0.66 ? 0 : 0.2) + (u > 0.66 ? 0 : 0), w = Math.sin(tg * 38) * 0.035; batt = 34; ecart = 1.0; dire1(G, 'hisse', G.tard);
+        corps.set(G.sol.x + w, H + PEND + f, G.sol.z); rz = w * 3; coupeG.position.set(G.sol.x + w * 0.6, H + f, G.sol.z); coupeG.rotation.set(0, 0, Math.sin(tg * 21) * 0.1 * (f > 0.02 ? 1 : 0.35));
+      } else if (tg < VA.bout) {
+        const e = (tg - VA.part) / (VA.bout - VA.part), e2 = e < 0.2 ? e * e * 2.5 : e * 1.125 - 0.125, d = V3(); batt = 26; G.traj.getPoint(Math.min(1, e2), corps); G.traj.getTangent(Math.min(1, e2), d);
+        const agite = Math.sin(tg * 11) * 0.09; corps.y += agite; corps.x += Math.sin(tg * 7.3) * 0.08; rz = -d.x * 0.35 + Math.sin(tg * 13) * 0.12; ry = d.x * 0.5;
+        const bal = -d.x * 0.5 + Math.sin(tg * 8) * 0.18; coupeG.position.set(corps.x + Math.sin(bal) * PEND, corps.y - Math.cos(bal) * PEND, corps.z); coupeG.rotation.set(0, 0, bal);
+        const p = Math.exp(-Math.pow((tg - VA.frole) / 0.33, 2)); // Jean-Mi plonge sous la coupe
+        const o = hostParts; o.body.position.y -= 0.42 * p; o.body.rotation.x += 0.5 * p; o.head.rotation.x += 0.35 * p; o.banane.rotation.x -= 0.5 * Math.exp(-Math.pow((tg - VA.frole - 0.25) / 0.3, 2)) * Math.cos(tg * 22); o.jambes.forEach(j => { j.scale.y = 1 - 0.3 * p; j.position.y -= 0.32 * p; });
+        if (p > 0.5) dire1(G, 'frole', G.tard);
+      } else if (tg < VA.choc) {                          // plus de forces : elle reste en l'air un instant… et tombe derrière
+        const e = (tg - VA.bout) / (VA.choc - VA.bout), k = e < 0.35 ? 0 : (e - 0.35) / 0.65; G.traj.getPoint(1, corps); corps.y -= k * k * 4.4; corps.z = 1.75; rz = k * 3; batt = e < 0.35 ? 2 : 40; ecart = 1.2;
+        sur(chauve, scene); chauve.scale.setScalar(1.25); coupeG.position.set(corps.x, corps.y - PEND, corps.z); coupeG.rotation.set(0, 0, -k * 2); dire1(G, 'chute', G.tard);
+      } else {
+        if (!G.dit.tombe) { dire1(G, 'tombe', G.tard); if (!G.tard) { fumee(V3(X, H + 0.15, 1.95), 1.5); etincelles(V3(X, H + 0.5, 2.1)); } }
+        coupeG.visible = false;
+        if (tg > VA.main) {                               // … une main, puis la coupe, bien haut
+          const e = (tg - VA.main) / 0.45, u = ease(e) + Math.sin(Math.min(1, e) * Math.PI) * 0.18, bal = tg > VA.fin ? Math.sin(t * 6) * 0.14 : 0; sur(mainV, scene); coupeG.visible = true;
+          mainV.position.set(X, H - 0.95 + 1.5 * u, 2.12); mainV.rotation.set(0, 0, bal); mainV.scale.setScalar(1.5); mainV.updateMatrixWorld(true);
+          coupeG.position.copy(mainV.localToWorld(vTmp.set(0, 0.13, 0))); coupeG.rotation.set(0, 0, bal); coupeG.scale.setScalar(S_COUPE * 1.05);
+        }
+        if (tg >= VA.fin) { if (!G.fete) { G.fete = true; if (!G.tard) feter(c); } dire1(G, 'fin', G.tard); }
+        animerEtincelles(); return;
+      }
+      const b = Math.sin(tg * batt); ailes.forEach((a, i) => { const s = i ? 1 : -1; a.rotation.set(0, -s * 0.25 - s * b * 0.25, s * (0.12 + b * ecart * 0.75)); });
+      chauve.rotation.set(0, ry, rz);
+      sur(couronneG, chauve); couronneG.position.set(0, 0.3, 0); couronneG.rotation.set(0, 0, 0.16); couronneG.scale.setScalar(0.72);   // elle a gardé la couronne
+    },
+    ranger(G) { const c = G.c; if (!c) return; c.guy.visible = true; c.guy.rotation.y = 0; if (hostParts.jambes) hostParts.jambes.forEach(j => { j.scale.y = 1; }); if (RESERVE.chauve && couronneG.parent === RESERVE.chauve) couronner(c, 1); },
+  };
   // ══════ fin Le Vampire ══════
 
   // ══════ 30 Le Robot ══════
@@ -1505,7 +1627,36 @@ window.Plateau = (function () {
   // ══════ fin L'Astronaute ══════
 
   // ══════ 33 Le Ninja ══════
-  NUMEROS.ninja = { duree: () => 3, anime(q, G, c, tg, t) { tenir(c, 2.85, t); if (tg > 3) dire1(G, 'fin', G.tard); }, ranger(G) {} };
+  // Volontairement tout simple (demande du propriétaire) : une boule au sol, un écran de fumée, et il a disparu avec la coupe (et la couronne, et la
+  // médaille). Sa marche reste vide jusqu'à l'écran final, où il revient saluer.
+  COSTUMES[typeof AV_NINJA === 'undefined' ? -1 : AV_NINJA] = m => { const N = '#2f2c40'; [-1, 1].forEach(s => { const r = m('feuille', N, s * 0.09, 1.25, 0.33, 1.3, 0.95, 1); r.rotation.set(-0.22, 0, s * 0.5); }); m('gros', '#3b3750', 0, 0.94, 0.4, 0.8, 0.6, 0.5); };
+  const NI = { sort: 0.8, jette: 1.45, sol: 1.65, parti: 1.95, fin: 3.7 };
+  NUMEROS.ninja = {
+    duree: () => NI.fin,
+    anime(q, G, c, tg, t) {
+      const H = c.fin.h, X = c.fin.x, Z = c.fin.z, hd = c.hd, vis = hd.userData.peau.material.uniforms.visage.value;
+      if (!G.c) { G.c = c; plansGag(c); if (!RESERVE.boule) { RESERVE.boule = mesh(geoAcc('gros'), toon('#ff4b3a', { brille: 1, emissiveIntensity: 0.35 }), 0, 0, 0, scene); } }
+      const boule = RESERVE.boule, revient = !!fete, dedans = tg < NI.parti || revient; boule.visible = false;
+      cadrer(G, tg < NI.sol ? 'gagChapeau' : tg < NI.fin + 0.5 ? 'gagJongle' : tg < NI.fin + 4.4 ? 'gagHote' : 'podium', 5);
+      if (revient && !G.revenu) { G.revenu = true; if (!G.tard && tg > NI.parti) fumee(V3(X, H + 1.2, Z), 2.2); }
+      c.guy.visible = coupeG.visible = dedans; if (!dedans) c.saute = 0;
+      if (revient) return tenir(c, LEVE + Math.sin(t * 5) * 0.07, t);
+      if (tg < NI.parti) {
+        const b = ease(tg / 0.4), l = ease((tg - NI.sort) / 0.3), j = ease((tg - NI.jette) / 0.14); c.saute = 0; c.joie = 0; c.guy.position.y = 0; c.guy.rotation.z = 0; c.guy.scale.set(1, 1 - 0.05 * b - 0.08 * j, 1);
+        tenir(c, LEVE - 0.12 * b, t); hd.rotation.set(0.12 * j, (tg < 0.45 ? -0.75 * ease(tg / 0.2) : tg < NI.sort + 0.1 ? 0.75 : 0.75 * (1 - l)) , 0); vis.y = 0; vis.x = 0.28;   // un œil à gauche, un œil à droite
+        bras(c, 0, -0.5 * l * (1 - j) - 1.0 * j, -0.2 - 2.4 * l * (1 - j) - 0.1 * j, -0.5 * l * (1 - j));
+        if (tg > NI.sort + 0.1) { c.bras[0].updateWorldMatrix(true, true); const main = c.bras[0].userData.coude.localToWorld(V3(0, -0.36, 0.06)), e = (tg - NI.jette - 0.05) / (NI.sol - NI.jette - 0.05); sur(boule, scene); boule.scale.setScalar(1.25);
+          if (e > 0) { if (!G.de) G.de = main.clone(); boule.position.lerpVectors(G.de, vTmp.set(X, H + 0.08, Z + 0.45), Math.min(1, e * e)); boule.visible = e < 1; } else boule.position.copy(main); }
+        if (tg > NI.jette) dire1(G, 'geste', G.tard);
+      }
+      if (tg > NI.sol && !G.dit.pouf) { dire1(G, 'pouf', G.tard); if (!G.tard) { fumee(V3(X, H + 1.15, Z + 0.25), 2.3); fumee(V3(X, H + 1.0, Z + 0.35), 2.7); } }
+      if (tg > NI.parti) {                                // Jean-Mi : la marche, l'autre côté, la marche… plus personne
+        const f = tg - NI.sol - 1.1; if (f > 0 && tg < NI.fin + 0.3) hostParts.head.rotation.y += Math.sin(Math.min(1, f / 1.4) * TOUR) * 0.7;
+        if (tg > NI.fin) dire1(G, 'fin', G.tard);
+      }
+    },
+    ranger(G) { if (G.c) G.c.guy.visible = true; },
+  };
   // ══════ fin Le Ninja ══════
 
   // ══════ 34 La Poule ══════
@@ -2190,7 +2341,7 @@ window.Plateau = (function () {
     else if (salut || fete) { pose[1] = [0, 2.35 + Math.sin(t * 8.5 + ph) * 0.2, 0]; pose[1][3] = Math.sin(t * 8.5 + ph - 0.9) * 0.5; }   // l'avant-bras suit le bras avec du retard
     c.bras.forEach((b, i) => { const a = c.ang[i], p = pose[i]; a[0] += (p[0] - a[0]) * k; a[1] += (p[1] - a[1]) * k; a[2] += (p[2] - a[2]) * k; a[3] = (a[3] || 0) + ((p[3] || 0) - (a[3] || 0)) * k; b.rotation.set(a[0], 0, a[1]); b.userData.coude.rotation.set(a[2], pouce(a[1]), a[3]); });
     // son ombre
-    if (c.op > 0.5) { const p = c.g.position; if (!debout) { ombre(p.x, 0, p.z, 2.3, 1.9); } else ombre(p.x, c.mv || (PD && c.couche) ? 0 : c.hPod || 0, p.z - 0.75, 1.15 - y * 0.6, 0.95 - y * 0.5); }
+    if (c.op > 0.5 && c.guy.visible) { const p = c.g.position; if (!debout) { ombre(p.x, 0, p.z, 2.3, 1.9); } else ombre(p.x, c.mv || (PD && c.couche) ? 0 : c.hPod || 0, p.z - 0.75, 1.15 - y * 0.6, 0.95 - y * 0.5); }
   }
   // La qualité se règle seule : on mesure le temps réel entre deux images et on baisse (ou remonte) la finesse du rendu 3D.
   // Le texte des questions n'est pas concerné : il est en HTML, toujours net.

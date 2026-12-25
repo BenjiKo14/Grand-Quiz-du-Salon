@@ -35,7 +35,7 @@ const AVATARS = [
   { nom: 'Le Chien', couleur: '#ffd23f', peau: '#f3dcb8', yeux: '#5a3218' },
   { nom: 'Le Clown', couleur: '#5b8cff', peau: PEAU.rose },
   { nom: 'Le Magicien', couleur: '#ff7a3d', peau: PEAU.clair },
-  { nom: 'Le Vampire', couleur: '#a56bff', peau: '#e9e4f2' },
+  { nom: 'Le Vampire', couleur: '#a56bff', peau: '#e9e4f2', yeux: '#d3142c' },
 
   { nom: 'Le Robot', couleur: '#7bd94e', peau: '#c3cbd8' },
   { nom: 'Le Pirate', couleur: '#f2efe6', peau: PEAU.hale },
@@ -114,8 +114,9 @@ const DECO_AVATARS = [
   ['<path d="M22 84 L14 60 Q30 66 40 80 L36 120 L16 120Z M78 84 L86 60 Q70 66 60 80 L64 120 L84 120Z" fill="#17151f"/><path d="M25 82 L19 65 Q31 69 40 81Z M75 82 L81 65 Q69 69 60 81Z" fill="#d3142c"/><path d="M42 80 L58 80 L54 112 L46 112Z" fill="#fff"/><circle cx="50" cy="50" r="27" fill="#ffd3b0"/><path d="M22 47 Q20 20 50 20 Q80 20 78 47 Q70 33 50 34 Q30 33 22 47Z" fill="#1d1410"/><rect x="17" y="25" width="66" height="6.5" rx="3.2" fill="#17151f"/><path d="M29 -10 L71 -10 L67 27 L33 27Z" fill="#17151f"/><path d="M32 17 L68 17 L67 25 L33 25Z" fill="#d3142c"/>',
     '<path d="M50 59 Q41 55 33 60 Q27 62 25 55 Q27 66 38 64.5 Q46 64 50 61 Q54 64 62 64.5 Q73 66 75 55 Q73 62 67 60 Q59 55 50 59Z" fill="#1d1410"/><path d="M46 73 L54 73 L50 83Z" fill="#1d1410"/><path d="M50 86 L38 80 L38 92Z M50 86 L62 80 L62 92Z" fill="#d3142c"/><circle cx="50" cy="86" r="3" fill="#a00f22"/>'],
 ];
-// ── 29 Le Vampire
-DECO_AVATARS[29] = ['', ''];
+// ── 29 Le Vampire (cape à grand col, cheveux en pointe sur le front, canines)
+DECO_AVATARS[29] = ['<path d="M24 86 L6 36 Q24 50 32 70 L42 80 L36 122 L14 122Z M76 86 L94 36 Q76 50 68 70 L58 80 L64 122 L86 122Z" fill="#1b1424"/><path d="M27 82 L13 46 Q26 56 32 70 L42 80Z M73 82 L87 46 Q74 56 68 70 L58 80Z" fill="#c4142f"/><circle cx="50" cy="50" r="27" fill="#e9e4f2"/><path d="M42 79 L58 79 L55 106 L45 106Z" fill="#fff"/><path d="M24 50 L17 36 L29 42Z M76 50 L83 36 L71 42Z" fill="#e9e4f2"/><path d="M22.5 48 Q18 18 50 18 Q82 18 77.5 48 Q74 36 62 33 L50 43 L38 33 Q26 36 22.5 48Z" fill="#1b1424"/>',
+  '<path d="M33 40 L46 43 M67 40 L54 43" stroke="#1b1424" stroke-width="3" stroke-linecap="round"/><path d="M42 65 L48 67 L45 74Z M58 65 L52 67 L55 74Z" fill="#fff" stroke="#7a2b2b" stroke-width="1"/><circle cx="50" cy="83" r="4.5" fill="#d3142c"/>'];
 
 // ── 30 Le Robot
 DECO_AVATARS[30] = ['', ''];
@@ -126,8 +127,9 @@ DECO_AVATARS[31] = ['', ''];
 // ── 32 L'Astronaute
 DECO_AVATARS[32] = ['', ''];
 
-// ── 33 Le Ninja
-DECO_AVATARS[33] = ['', ''];
+// ── 33 Le Ninja (tout en noir, on ne voit que ses yeux ; le bandeau et la ceinture prennent la couleur du joueur : currentColor)
+DECO_AVATARS[33] = ['<ellipse cx="50" cy="98" rx="30" ry="24" fill="#22202e"/><path d="M38 78 L50 96 L62 78" fill="none" stroke="#45405c" stroke-width="4"/><path d="M76 34 L96 22 L92 33 L99 40 L80 40Z" fill="currentColor"/><path fill-rule="evenodd" d="M50 21 A29 29 0 1 1 49.9 21Z M28 46 Q50 39 72 46 Q76 52 70 57 Q50 61 30 57 Q24 52 28 46Z" fill="#22202e"/><path d="M22.5 40 Q24 30 30 27 Q50 32 70 27 Q76 30 77.5 40 Q50 45 22.5 40Z" fill="currentColor"/>',
+  '<path d="M31 45 L46 48.5 L46 44 L31 41Z M69 45 L54 48.5 L54 44 L69 41Z" fill="#22202e"/><path d="M33 58.5 Q50 62 67 58.5 L68 74 Q50 84 32 74Z" fill="#22202e"/>'];
 
 // ── 34 La Poule
 DECO_AVATARS[34] = ['', ''];
@@ -135,7 +137,7 @@ DECO_AVATARS[34] = ['', ''];
 function avatarSVG(i, couleur) {
   const a = AVATARS[i] || AVATARS[0], d = DECO_AVATARS[i] || DECO_AVATARS[0];
   const fonce = a.peau === PEAU.fonce || a.peau === PEAU.brun, bebe = i === AV_BEBE, animal = i === AV_CHAT || i === AV_CHIEN, col = couleur || a.couleur;
-  return '<svg viewBox="-5 -12 110 132" aria-hidden="true">' +
+  return '<svg viewBox="-5 -12 110 132" aria-hidden="true" style="color:' + col + '">' +
     '<ellipse cx="50" cy="98" rx="' + (bebe || animal ? 25 : 30) + '" ry="24" fill="' + (animal ? a.peau : col) + '"/>' +
     (animal ? '<path d="M27 80 Q50 90 73 80 L69 90 Q60 92 50 108 Q40 92 31 90Z" fill="' + col + '"/>' : '') +   // un animal n'a pas d'habit : un foulard à la couleur du joueur
     '<circle cx="50" cy="50" r="27" fill="' + a.peau + '"/>' + d[0] +
