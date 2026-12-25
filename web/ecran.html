@@ -623,7 +623,7 @@ function usageOuverture() {
 const cleEcran = () => cle;
 const CLARI = 'Clari-Minette, en régie';
 // 4 = tout de suite, en coupant la parole ; 3 = à dire absolument, 1 = pour meubler (jamais si une autre réplique est en cours), 2 = le reste.
-const PRIORITES = [[/^autre\.montre/, 4], [/^paillettes\.(pris|arrive)/, 4], [/^(cadeau|coupe)\./, 4], [/^(paillettes\.surprise|ouverture|regie|adieu|reveal|menteur|qui|pesee|scores|antenne|intro|regle|annonce|vedette|impose|blague|intermede|prix|trophee|pause|vote\.debut|vote\.double|vote\.clos|vote\.egalite|theme\.choisi|panne)/, 3], [/^(commentaire|question\.(?!presse|complet))/, 1]];
+const PRIORITES = [[/^autre\.montre/, 4], [/^paillettes\.(pris|arrive)/, 4], [/^(cadeau|coupe)\./, 4], [/^numero\./, 3], [/^(paillettes\.surprise|ouverture|regie|adieu|reveal|menteur|qui|pesee|scores|antenne|intro|regle|annonce|vedette|impose|blague|intermede|prix|trophee|pause|vote\.debut|vote\.double|vote\.clos|vote\.egalite|theme\.choisi|panne)/, 3], [/^(commentaire|question\.(?!presse|complet))/, 1]];
 // La variante est choisie parmi les moins entendues. Le tirage est fait D'AVANCE (`prochaines`) : c'est la variante qui sera dite
 // que l'on précharge (préchargement ciblé, voir prechargerVoix plus bas).
 let prochaines = {};
@@ -846,7 +846,7 @@ function prechargerVoix() {
     if (n >= 5) f.push('prix.annonce.pied', 'prix.pied.' + Math.min(3, n - 3));
     f.push('prix.coupe', 'prix.classement', 'trophees.debut');
     if (etat.prix && etat.prix.lancer) f.push('cadeau.' + etat.prix.lancer.issue);   // le tableau jeté (variante tirée par le serveur : majPrix)
-    if (etat.prix && etat.prix.gag) f.push('coupe.' + etat.prix.gag.issue);            // ce que le Chat ou le Chien fait de la coupe
+    if (etat.prix && etat.prix.gag) f.push('coupe.' + etat.prix.gag.issue, 'numero.' + etat.prix.gag.genre);   // ce que le Chat, le Chien, le Clown ou le Magicien fait de la coupe
     Object.keys(REPLIQUES).filter(c => c.indexOf('trophee.') === 0).forEach(c => f.push(c));
     f.push('antenne'); if (etat.config && (etat.config.lecture || clariEntendue)) f.push('adieu.merci', 'adieu.clari');
   };
@@ -2162,7 +2162,7 @@ function lancerCoupe(v) {
   if (!j1 || !P.podium || !avec3D) return;
   const retard = CALAGE_COUPE[v] || 0;
   P.coupe(j1.id, retard, lancer, x.gag);
-  if (x.gag) vuePrix.finCoupe = performance.now() + (retard + P.tempsGag() + ({ public: 1.4, candidat: 2.4, jeanmi: 1.9, fairplay: 2.6 }[x.gag.issue] || 2)) * 1000;
+  if (x.gag) vuePrix.finCoupe = performance.now() + (retard + P.tempsGag() + ({ public: 1.4, candidat: 2.4, jeanmi: 1.9, fairplay: 2.6 }[x.gag.issue] || Math.max(5, (Son.duree('coupe.' + x.gag.issue + '.' + (variante('coupe.' + x.gag.issue, etat.debut | 0) + 1)) || 0) + 0.3))) * 1000;   // Clown, Magicien : Jean-Mi réagit en gros plan, le classement attend sa phrase
     // horloge du plateau : pas de setTimeout, qui partirait en retard sur une machine lente
   // Plan d'ensemble jusqu'au classement, sans regros plan ni carton du gagnant (déjà vu à sa médaille) : demande du propriétaire.
 }
@@ -2174,12 +2174,20 @@ if (avec3D) P.surTableau = issue => {
 };
 // Le Chat jette la coupe, le Chien l'offre à la dernière place (plateau.js : animerGag) : ce qu'on entend, et ce qu'ils en disent.
 function bruitGag(issue) {
-  if (issue === 'fairplay') { Son.jouer('ovation', 0.8); applaudir(5); }
+  if (issue === 'fairplay' || issue === 'magie') { Son.jouer('ovation', 0.8); applaudir(5); }
+  else if (issue === 'jongle') { Son.bruit('plop'); Son.jouer('rires', 0.8); applaudir(6); }   // la ventouse sur la moumoute
   else { Son.bruit('bonk'); Son.jouer(issue === 'public' ? 'acclamations' : 'rires', 0.8); }
 }
 if (avec3D) P.surGag = quoi => {
   const x = etat.prix, gag = x && x.gag; if (!gag || etat.phase !== 'prix') return;
   const id = x.ordre[x.ordre.length - 1];
+  // Le Clown et le Magicien : un bruit à chaque tour, et Jean-Mi qui s'exclame pendant le numéro (numero.*), puis à la fin (coupe.*).
+  if (quoi === 'numero') return dire('numero.' + gag.genre, etat.debut | 0);
+  if (quoi === 'pouf' || quoi === 'attrape') return Son.bruit(quoi, 0.4);
+  if (quoi === 'tombe') return Son.bruit('bonk', 0.25);
+  if (quoi.indexOf('objet:') === 0) { Son.bruit(quoi === 'objet:canard' ? 'pouet' : 'plop', 0.4); if (quoi === 'objet:canard') onomatopee(id, ['POUÊT !'], 1, true); return; }
+  if (quoi === 'geste' && gag.genre === 'jongle') return Son.jouer('acclamations', 0.5);
+  if (quoi === 'fin' && gag.genre === 'magie') onomatopee(id, ['TADAAA !'], 1.6, true);
   if (quoi === 'geste') { if (gag.genre === 'jette') onomatopee(id, ['PFFF…'], 1.2, true); else { Son.jouer('waf', 0.25); onomatopee(id, ['BON JEU !'], 1.6); } return; }
   vuePrix.gag = etat.debut | 0; bruitGag(gag.issue); dire('coupe.' + gag.issue, etat.debut | 0);
 };

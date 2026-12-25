@@ -415,6 +415,16 @@ const Son = (() => {
         });
         g.gain.value = v; return;
       }
+      // « pouf » : une coupe sort du chapeau (souffle et grelots) ; « attrape » : reçue ; « plop » : un objet surgit ; « pouet » : le canard.
+      if (sorte === 'pouf' || sorte === 'attrape' || sorte === 'plop' || sorte === 'pouet') {
+        const note = (type, f0, f1, debut, d, k) => { const o = ctx.createOscillator(), a = ctx.createGain(); o.type = type; o.frequency.setValueAtTime(f0, t + debut); o.frequency.exponentialRampToValueAtTime(f1, t + debut + d); a.gain.setValueAtTime(0.0001, t + debut); a.gain.linearRampToValueAtTime(k, t + debut + 0.012); a.gain.exponentialRampToValueAtTime(0.001, t + debut + d); o.connect(a); a.connect(g); o.start(t + debut); o.stop(t + debut + d + 0.02); };
+        g.gain.value = v;
+        if (sorte === 'pouf') { note('sine', 180, 60, 0, 0.2, 0.9); [1568, 2093, 2637, 3136].forEach((f, i) => note('sine', f, f * 1.01, 0.05 + i * 0.055, 0.3, 0.3)); }
+        else if (sorte === 'attrape') { note('triangle', 1319, 1319, 0, 0.35, 0.5); note('sine', 2637, 2637, 0, 0.25, 0.25); }
+        else if (sorte === 'plop') note('sine', 260, 950, 0, 0.11, 1);
+        else { note('sawtooth', 620, 980, 0, 0.13, 0.35); note('sawtooth', 980, 560, 0.15, 0.2, 0.35); }
+        return;
+      }
       if (sorte === 'bonk') {
         const o = ctx.createOscillator(); o.type = 'sine';
         o.frequency.setValueAtTime(520, t); o.frequency.exponentialRampToValueAtTime(110, t + 0.22);

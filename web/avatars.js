@@ -1,5 +1,5 @@
-// Les 27 avatars du jeu (au moins un par joueur possible) : même ordre que les accessoires 3D de plateau.js (ACCESSOIRES).
-// L'avatar i a la couleur COULEURS[i % 8] de server.py ; chaque joueur a un avatar à lui (N_AVATARS = 27, MAX_JOUEURS = 20)
+// Les 29 avatars du jeu (au moins un par joueur possible) : même ordre que les accessoires 3D de plateau.js (ACCESSOIRES).
+// L'avatar i a la couleur COULEURS[i % 8] de server.py ; chaque joueur a un avatar à lui (N_AVATARS = 29, MAX_JOUEURS = 20)
 // et une couleur en plus (8 couleurs, qui se répètent au-delà de 8 joueurs).
 // peau : couleur de peau (3D et 2D) : des gens de partout, de tous les âges. Les origines se lisent à la peau et aux cheveux,
 // JAMAIS à un trait forcé (mêmes yeux pour tout le monde, pas de costume folklorique).
@@ -33,9 +33,12 @@ const AVATARS = [
   { nom: 'Les Cheveux longs', couleur: '#ff3d8b', peau: PEAU.ambre },
   { nom: 'Le Chat', couleur: '#18c8b0', peau: '#f08a3c', yeux: '#8fd14a' },
   { nom: 'Le Chien', couleur: '#ffd23f', peau: '#f3dcb8', yeux: '#5a3218' },
+  { nom: 'Le Clown', couleur: '#5b8cff', peau: PEAU.rose },
+  { nom: 'Le Magicien', couleur: '#ff7a3d', peau: PEAU.clair },
 ];
 
 const AV_BEBE = 20;   // Le Bébé : assis SUR son pupitre (plateau.js), jamais assommé par le tableau (AVATARS_EPARGNES dans server.py)
+const AV_CLOWN = 27, AV_MAGICIEN = 28;   // s'ils gagnent : un numéro avec la coupe (plateau.js : gagJongle, gagMagie)
 const AV_CHAT = 25, AV_CHIEN = 26;   // de vrais animaux, assis sur leur pupitre eux aussi (`animal` dans plateau.js)
 
 // Dessin 2D d'un avatar (téléphone, cartons de présentation). couleur : celle du joueur (sinon celle de l'avatar).
@@ -96,6 +99,12 @@ const DECO_AVATARS = [
   // Le Chien (une tache sur l'œil, les oreilles tombantes, la langue pendue)
   ['<circle cx="61" cy="47" r="14" fill="#a9672f"/><path d="M29 30 Q12 26 11 48 Q11 70 20 70 Q30 68 29 46Z M71 30 Q88 26 89 48 Q89 70 80 70 Q70 68 71 46Z" fill="#8a4f22"/><ellipse cx="50" cy="64" rx="16" ry="11" fill="#fffaf0"/>',
     '<path d="M44.5 69 L44.5 79 Q50 87 55.5 79 L55.5 69Z" fill="#ff7f93"/><path d="M50 70 L50 78" stroke="#e0566f" stroke-width="1.6"/><path d="M50 62 Q49 70 41 68 M50 62 Q51 70 59 68" fill="none" stroke="#5a2a1a" stroke-width="2.6" stroke-linecap="round"/><ellipse cx="50" cy="58" rx="7" ry="5" fill="#2a1a18"/><ellipse cx="48" cy="56.5" rx="2" ry="1.3" fill="#fff"/>'],
+  // Le Clown (touffes orange, petit chapeau à fleur, nez rouge, collerette)
+  ['<g fill="#ff6a1f"><circle cx="20" cy="38" r="11"/><circle cx="13" cy="49" r="9"/><circle cx="21" cy="57" r="8"/><circle cx="80" cy="38" r="11"/><circle cx="87" cy="49" r="9"/><circle cx="79" cy="57" r="8"/></g><g transform="rotate(12 58 22)"><path d="M42 24 Q42 6 58 6 Q74 6 74 24Z" fill="#18a558"/><rect x="42" y="18" width="32" height="5" fill="#ffd23f"/><rect x="36" y="23" width="44" height="4.5" rx="2.2" fill="#18a558"/><path d="M68 8 L71 -2" stroke="#7bd94e" stroke-width="2.5"/><g fill="#fff"><circle cx="71" cy="-9" r="3.2"/><circle cx="76" cy="-5" r="3.2"/><circle cx="74" cy="1" r="3.2"/><circle cx="68" cy="1" r="3.2"/><circle cx="66" cy="-5" r="3.2"/></g><circle cx="71" cy="-3.5" r="3" fill="#ffd23f"/></g><ellipse cx="50" cy="66" rx="16" ry="9" fill="#fff"/><g stroke="#e8e0f0" stroke-width=".8"><circle cx="30" cy="80" r="6.5" fill="#fff"/><circle cx="70" cy="80" r="6.5" fill="#fff"/><circle cx="40" cy="83" r="6.5" fill="#ffd23f"/><circle cx="60" cy="83" r="6.5" fill="#ffd23f"/><circle cx="50" cy="84.5" r="6.5" fill="#fff"/></g><path d="M34 41 Q39 36 45 41 M55 41 Q61 36 66 41" fill="none" stroke="#2f6fe0" stroke-width="3" stroke-linecap="round"/>',
+    '<circle cx="50" cy="57" r="6.5" fill="#e8152a"/><circle cx="48" cy="55" r="1.8" fill="#fff"/><circle cx="50" cy="100" r="4" fill="#e0202a"/>'],
+  // Le Magicien (haut-de-forme, moustache relevée, barbichette, col de cape rouge, nœud papillon)
+  ['<path d="M22 84 L14 60 Q30 66 40 80 L36 120 L16 120Z M78 84 L86 60 Q70 66 60 80 L64 120 L84 120Z" fill="#17151f"/><path d="M25 82 L19 65 Q31 69 40 81Z M75 82 L81 65 Q69 69 60 81Z" fill="#d3142c"/><path d="M42 80 L58 80 L54 112 L46 112Z" fill="#fff"/><circle cx="50" cy="50" r="27" fill="#ffd3b0"/><path d="M22 47 Q20 20 50 20 Q80 20 78 47 Q70 33 50 34 Q30 33 22 47Z" fill="#1d1410"/><rect x="17" y="25" width="66" height="6.5" rx="3.2" fill="#17151f"/><path d="M29 -10 L71 -10 L67 27 L33 27Z" fill="#17151f"/><path d="M32 17 L68 17 L67 25 L33 25Z" fill="#d3142c"/>',
+    '<path d="M50 59 Q41 55 33 60 Q27 62 25 55 Q27 66 38 64.5 Q46 64 50 61 Q54 64 62 64.5 Q73 66 75 55 Q73 62 67 60 Q59 55 50 59Z" fill="#1d1410"/><path d="M46 73 L54 73 L50 83Z" fill="#1d1410"/><path d="M50 86 L38 80 L38 92Z M50 86 L62 80 L62 92Z" fill="#d3142c"/><circle cx="50" cy="86" r="3" fill="#a00f22"/>'],
 ];
 function avatarSVG(i, couleur) {
   const a = AVATARS[i] || AVATARS[0], d = DECO_AVATARS[i] || DECO_AVATARS[0];

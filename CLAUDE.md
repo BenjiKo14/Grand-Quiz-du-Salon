@@ -48,7 +48,7 @@ questions par manche), options `--sans-navigateur --sans-memoire --sans-stats`.
   Nouvelle version : `git tag v1.1 && git push origin v1.1` (ne jamais modifier une version publiée).
 - `web/ecran.html` : écran télé (vues HTML + orchestration du plateau 3D, sous-titres, générique).
 - `web/plateau.js` : plateau 3D en three.js (décor, présentateur, candidats, public, caméras). Voir « Plateau 3D, version 2 ».
-- `web/telephone.html` : page des joueurs. `web/avatars.js` : les 27 avatars (peau, 2D, `avatarSVG(i, couleur)`) et les récompenses
+- `web/telephone.html` : page des joueurs. `web/avatars.js` : les 29 avatars (peau, 2D, `avatarSVG(i, couleur)`) et les récompenses
   de la remise des prix (`recompense(place, n)`). `web/repliques.js` : toutes les répliques.
 - `questions/*.json` : les banques ; tous les fichiers `type.json` et `type_xxx.json` sont fusionnés au chargement.
 - `web/son.js` : moteur sonore de l'écran télé (Web Audio, préchargement, voix avec priorités, musique de fond par phase, public).
@@ -516,7 +516,7 @@ Fait par un agent, testé par simulation, tests unitaires et Chromium headless (
   au-delà, la « soirée » : `etat.scene` = les `SUR_SCENE` = 6 premiers aux pupitres (figés entre deux manches par
   `_maj_scene`), les autres en tribune (petits avatars simplifiés, `majTribune` dans plateau.js). Tous les seuils sont
   envoyés dans `etat.seuils` (pas de nombre en dur dans les pages).
-- Couleur et avatar découplés : 8 `COULEURS`, 27 avatars (depuis podium-avatars, voir plus bas) : un avatar par joueur,
+- Couleur et avatar découplés : 8 `COULEURS`, 29 avatars (depuis podium-avatars, voir plus bas) : un avatar par joueur,
   la couleur en plus (`_avatar_libre`).
 - Égalités de points : départagées au temps de réponse cumulé (`stats.t_cumul`, sans réponse = tout le chrono) dans
   `classement()`, donc partout (roi, braqueurs, vote, prix).
@@ -569,7 +569,7 @@ Fait par un agent ; testé par `outils/test_stats.py` et `simulation.py` avec la
 
 ## Podium et avatars (branche podium-avatars, 20 décembre 2026, retours du propriétaire après une vraie partie sur sa télé)
 Fait par un agent, testé par les tests unitaires et Chromium headless (planche des avatars, remise des prix à 6 et 12), PAS en vrai.
-- 27 avatars (≥ `MAX_JOUEURS`, voir « Mixité et bébé » ; `N_AVATARS` dans server.py, `AVATARS` + `DECO_AVATARS` dans avatars.js, `ACCESSOIRES` dans plateau.js,
+- 29 avatars (≥ `MAX_JOUEURS`, voir « Mixité et bébé » ; `N_AVATARS` dans server.py, `AVATARS` + `DECO_AVATARS` dans avatars.js, `ACCESSOIRES` dans plateau.js,
   même ordre partout) : chaque joueur a le sien (un avatar pris est refusé, le suivant libre est donné par défaut), la couleur
   vient en plus (`COULEURS[i % 8]` si libre, sinon la moins utilisée). Téléphone : grille de 5 × 5. Les accessoires 3D partagent
   leurs géométries (`geoAcc`) ; la tribune a aussi l'accessoire (réduit, matériaux partagés). `SOMMET` = hauteur de la couronne
@@ -623,6 +623,14 @@ Demande du propriétaire : 3D et animations un peu meilleures, bouche de Jean-Mi
   moumoute, avec les chances du tableau (`P_JETER`). Le Chien, fair-play, la porte dans sa gueule à la dernière place, qui la garde
   jusqu'au bout ; en soirée, la dernière place est ajoutée à la scène pour la recevoir. `P.surGag('geste' | 'fin')` : sons et réplique.
   Pour la voir tout de suite : `python server.py --essai podium-chat` (ou `podium-chien`), n'importe quels joueurs. Test : `outils/test_coupe.py`.
+- **Le Clown (`AV_CLOWN` 27) et le Magicien (`AV_MAGICIEN` 28)**, 25 décembre 2026, demande du propriétaire (visuels choisis par lui : ne pas les changer
+  sans lui ; le Magicien est un prestidigitateur, pas Merlin). Tête dans `ACCESSOIRES`, corps dans `costume()`, le chapeau s'enlève (`hd.userData.chapeau`).
+  S'ils gagnent, un numéro avec la coupe : `gagJongle` (il sort UN objet et le montre AVANT de jongler, puis les autres ; tirage de 3 dans
+  `OBJETS_CLOWN` plus la ventouse, qui finit sur la moumoute, et le canard, sur la couronne) et `gagMagie` (une coupe sortie du chapeau pour chacun, une
+  gerbe pour la tribune, une pour Jean-Mi, et le lapin apporte celle du gagnant). Tout se déduit de l'heure ; objets construits une fois (`RESERVE`),
+  rangés par `rangerNumero`. Jean-Mi suit le numéro des yeux, s'exclame pendant (`numero.*`) et réagit à la fin en gros plan (`coupe.magie`,
+  `coupe.jongle` ; plan `gagHote`) ; le classement attend sa phrase. Bruits synthétisés (`Son.bruit` : pouf, attrape, plop, pouet). Durées :
+  `t_magie` et `T_GAG_COUPE` (server.py) = `tempsMagie` et `F_JONGLE` (plateau.js). Jamais le tableau (`SANS_TABLEAU`). À voir : `--essai podium-clown`, `podium-magicien`.
 - **Quelqu'un s'en va** (demande du propriétaire, 24 décembre 2026) : bouton « Quelqu'un s'en va ? » de l'écran de pause entre deux manches
   (`ouvrirDepart`, ecran.html), en deux temps. `Jeu.retirer` n'accepte que l'accueil et la phase `pause`, réservé à la télé (`ROUTES_PILOTAGE`) ;
   il doit rester 2 joueurs, dont un humain. Ses points sont perdus ; son téléphone affiche un au revoir (`vueParti`) et peut revenir à zéro.

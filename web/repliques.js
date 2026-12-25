@@ -471,6 +471,15 @@ const REPLIQUES = {
   'coupe.jeanmi': ['Aïe ! Je lui donne une coupe, et il ruine la mienne !', 'Ma moumoute ! Avec ma propre coupe ! Ce chat me déteste.'],
   'coupe.fairplay': ['Oh… Il offre la coupe à la dernière place ! Ça, mesdames et messieurs, c\'est du fair-play !', 'Bien joué, bon jeu, sans rancune ! Le chien est vraiment le meilleur ami du candidat.',
     'La coupe pour la dernière place ! J\'ai une poussière dans l\'œil. Dans les deux yeux.'],
+  // Le Clown ou le Magicien a gagné : ce que Jean-Mi en dit PENDANT le numéro (numero.*, court), puis à la fin (coupe.*).
+  'numero.magie': ['Mais… je n\'en avais commandé qu\'une seule !', 'Encore une ?! Mais il y a quoi, dans ce chapeau ?!', 'Et une autre ! Et encore une autre ! Mais d\'où ça sort ?!'],
+  'numero.jongle': ['Hé ! Attention à la coupe ! Elle est encore sous garantie !', 'Mais d\'où sort tout ce bazar ?!', 'Et ça jongle ! Avec ma coupe ! Je ne peux pas regarder !'],
+  'coupe.magie': ['Un lapin ! Et une coupe pour tout le monde ! Bravo, l\'artiste ! Et… la facture, elle est pour qui ?',
+    'Extraordinaire ! Tout le monde a gagné, même moi ! C\'est la première fois !',
+    'Alors là… chapeau ! Vingt ans de télé, et je n\'ai toujours pas compris le truc !'],
+  'coupe.jongle': ['Bravo, quel numéro ! … Pourquoi vous riez ? J\'ai quelque chose sur la tête ?',
+    'Magnifique ! Prodigieux ! Quelle… Mais… c\'est une ventouse ?! Sur MA moumoute ?!',
+    'Du très grand art ! Et la ventouse me va très bien, merci. Je la garde.'],
   'prix.classement': ['Et voici le classement final !', 'Le classement final, avec tous les points. Bravo à tous !'],
 
   // ── prix spéciaux de fin de partie (trophee.<clé> : voir TROPHEES dans server.py) ──

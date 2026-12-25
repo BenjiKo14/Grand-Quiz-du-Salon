@@ -1,4 +1,5 @@
-"""La coupe du Chat (il la jette) et du Chien (il l'offre à la dernière place), et le tableau qu'ils ne reçoivent jamais.
+"""La coupe du Chat (il la jette), du Chien (il l'offre à la dernière place), du Clown (il jongle) et du Magicien (une pour chacun),
+et le tableau qu'ils ne reçoivent jamais.
     python outils/test_coupe.py"""
 import collections
 import pathlib
@@ -9,7 +10,7 @@ sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent.parent))
 import server  # noqa: E402
 
 random.seed(7)
-CHAT, CHIEN = server.AVATAR_CHAT, server.AVATAR_CHIEN
+CHAT, CHIEN, CLOWN, MAGICIEN = server.AVATAR_CHAT, server.AVATAR_CHIEN, server.AVATAR_CLOWN, server.AVATAR_MAGICIEN
 
 
 def partie(n, gagnant, avatars=None):
@@ -35,7 +36,7 @@ def prix(jeu):
 
 # 1. qui fait quoi, de 2 à 20 joueurs
 for n in range(2, 21):
-    for av in (CHAT, CHIEN, 1):
+    for av in (CHAT, CHIEN, CLOWN, MAGICIEN, 1):
         jeu, ids = partie(n, av)
         p = prix(jeu)
         g = p["gag"]
@@ -44,6 +45,12 @@ for n in range(2, 21):
         elif av == CHIEN:
             assert g == {"genre": "fairplay", "issue": "fairplay", "cible": ids[-1]}, g
             assert ids[-1] in jeu.scene, "la dernière place doit être sur scène"
+        elif av == CLOWN:
+            assert g["genre"] == g["issue"] == "jongle" and len(set(g["objets"])) == 5, g
+            assert g["objets"][1] == "ventouse" and g["objets"][3] == "canard" and set(g["objets"]) - {"ventouse", "canard"} <= set(server.OBJETS_CLOWN), g
+            assert "numero.jongle" in p["voix"]
+        elif av == MAGICIEN:
+            assert g == {"genre": "magie", "issue": "magie", "cible": None} and "numero.magie" in p["voix"], g
         else:
             assert g["genre"] == "jette" and g["issue"] in server.P_JETER
             assert (g["cible"] is not None) == (g["issue"] == "candidat")
@@ -67,7 +74,7 @@ jeu, ids = partie(3, CHAT)
 assert all(jeu._gag_coupe(list(reversed(ids)))["issue"] != "candidat" for _ in range(500)), "à 3, personne au pied du podium"
 
 # 3. le tableau : jamais au Chat ni au Chien, même derniers ; toujours possible pour les autres
-for av in (CHAT, CHIEN, 3):
+for av in (CHAT, CHIEN, CLOWN, MAGICIEN, 3):
     recu = 0
     for _ in range(300):
         jeu, ids = partie(4, 1, [2, 5, av])
@@ -75,4 +82,10 @@ for av in (CHAT, CHIEN, 3):
         jeu._apres_scores()
         recu += bool(jeu.cadeau)
     assert (recu > 0) == (av == 3), (av, recu)
-print("OK : coupe du Chat et du Chien", dict(c))
+# 4. chaque objet du Clown est dessiné, et les deux calculs de durée du Magicien (server.py, plateau.js) restent les mêmes
+js = (server.WEB / "plateau.js").read_text(encoding="utf-8")
+for nom in server.OBJETS_CLOWN + ("ventouse", "canard"):
+    assert "    %s: m => {" % nom in js, "objet non dessiné : " + nom
+assert "x += Math.max(0.62, 1.15 - i * 0.14)" in js and "Math.max(x, 5.2)" in js and "x += 2.0" in js, "tempsMagie a changé : revoir t_magie"
+assert server.N_AVATARS == (server.WEB / "avatars.js").read_text(encoding="utf-8").count("{ nom: '"), "N_AVATARS"
+print("OK : coupe du Chat, du Chien, du Clown et du Magicien", dict(c))

@@ -627,7 +627,7 @@ window.Plateau = (function () {
     g.fillStyle = d; for (let i = 0; i < 12; i++) { g.beginPath(); g.moveTo(0, 0); g.arc(0, 0, w / 2, i * Math.PI / 6, i * Math.PI / 6 + 0.27); g.fill(); }
     g.globalAlpha = 0.6; g.beginPath(); g.arc(0, 0, w / 2, 0, 7); g.fill(); g.restore();
   });
-  // ───────── les 27 accessoires (même ordre que AVATARS dans avatars.js) ─────────
+  // ───────── les 29 accessoires (même ordre que AVATARS dans avatars.js) ─────────
   // Repères sur la tête (sphère de rayon 0,36 centrée sur hd) : yeux en (±0,13 ; 0,05 ; 0,33), bouche vers y = -0,08 à -0,18.
   // Rien ne doit descendre devant les yeux (au-dessus de y ≈ 0,11 seulement), ni les cacher d'une caméra un peu haute
   // (visières et bords relevés vers l'avant). Les géométries sont partagées par tous les candidats et la tribune ;
@@ -692,11 +692,17 @@ window.Plateau = (function () {
     beret: () => new THREE.SphereGeometry(0.36, 16, 10),
     queueBeret: () => new THREE.CylinderGeometry(0.02, 0.02, 0.08, 6),
     toque: () => new THREE.CylinderGeometry(0.29, 0.3, 0.2, 18),
+    basket: () => new THREE.SphereGeometry(0.13, 10, 8), hautMagie: () => new THREE.CylinderGeometry(0.3, 0.25, 0.56, 20), bordMagie: () => new THREE.CylinderGeometry(0.38, 0.38, 0.03, 24), rouleau: () => new THREE.TorusGeometry(0.375, 0.032, 7, 24), fondMagie: () => new THREE.CylinderGeometry(0.235, 0.235, 0.02, 20), rubanMagie: () => new THREE.CylinderGeometry(0.272, 0.268, 0.1, 20),
+    capeDehors: () => cape([[0.17, 1.52], [0.36, 1.45], [0.53, 1.3], [0.58, 1.0], [0.66, 0.55], [0.8, 0.1]], 1.62, 0.022), capeDedans: () => cape([[0.17, 1.52], [0.36, 1.45], [0.53, 1.3], [0.58, 1.0], [0.66, 0.55], [0.8, 0.1]], 1.6, 0),
+    colDehors: () => cape([[0.19, 1.44], [0.3, 1.58], [0.43, 1.78]], 1.85, 0.02), colDedans: () => cape([[0.19, 1.44], [0.3, 1.58], [0.43, 1.78]], 1.82, 0), noeud: () => new THREE.ConeGeometry(0.085, 0.17, 12),
+    tourBouche: () => new THREE.SphereGeometry(0.366, 20, 6, 0, TOUR, 0, 0.36), etincelle: () => etoile(0.09, 0.04, 5, 0.02),
+    manche: () => new THREE.CylinderGeometry(0.03, 0.03, 0.62, 8), fut: () => gelule(0.075, 0.08, 0.42, 10), feuille: () => boite(0.09, 0.42, 0.03, 0.012), banane: () => new THREE.TorusGeometry(0.3, 0.062, 8, 14, 1.7), barre: () => boite(0.024, 0.13, 0.02, 0.008),
     bouffant: () => new THREE.SphereGeometry(0.21, 12, 10),
   };
+  const cape = (pts, demi, plus) => new THREE.LatheGeometry(pts.map(p => new THREE.Vector2(p[0] + plus, p[1])), 24, Math.PI - demi, demi * 2);   // ouverte devant
   const geoAcc = k => GEO_ACC[k] || (GEO_ACC[k] = GEOS[k]());
   // Hauteur de la couronne du vainqueur au-dessus du centre de la tête : au sommet de l'accessoire.
-  const SOMMET = [0.29, 0.35, 0.29, 0.35, 0.29, 0.6, 0.79, 0.47, 0.29, 0.36, 0.44, 0.72, 0.42, 0.42, 0.33, 0.42, 0.36, 0.4, 0.42, 0.86, 0.42, 0.34, 0.48, 0.44, 0.44, 0.36, 0.33];
+  const SOMMET = [0.29, 0.35, 0.29, 0.35, 0.29, 0.6, 0.79, 0.47, 0.29, 0.36, 0.44, 0.72, 0.42, 0.42, 0.33, 0.42, 0.36, 0.4, 0.42, 0.86, 0.42, 0.34, 0.48, 0.44, 0.44, 0.36, 0.33, 0.52, 0.85];
   // Chaque accessoire reçoit a(géométrie, couleur, x, y, z, parent?, sorte?) qui pose une pièce et la rend.
   const ACCESSOIRES = [
     // 0 Les Couettes
@@ -771,12 +777,71 @@ window.Plateau = (function () {
     a => { [-1, 1].forEach(s => { const o = a('cote', '#8a4f22', s * 0.375, 0.0, -0.01); o.scale.set(0.3, 0.92, 0.6); o.rotation.z = s * 0.2; a('gros', '#8a4f22', s * 0.27, 0.23, -0.01).scale.set(1.35, 0.75, 1.5); });
       a('gros', POIL.chien.fonce, 0.15, 0.085, 0.235).scale.set(1.2, 1.45, 0.98); },
   ];
+  ACCESSOIRES.push(
+    // 27 Le Clown : des touffes orange, un petit chapeau à fleur, le nez rouge, le tour de la bouche blanc
+    a => { [-1, 1].forEach(s => [[0.36, 0.1, 0, 1.35], [0.45, 0.2, -0.02, 1.15], [0.46, 0.02, -0.03, 1.15], [0.38, 0.24, -0.06, 1.1], [0.4, -0.08, -0.06, 0.95], [0.52, 0.11, -0.04, 1]].forEach(p => a('bigoudi', '#ff6a1f', s * p[0], p[1], p[2]).scale.setScalar(p[3])));
+      const b = a('tourBouche', '#fff', 0, 0, 0); b.rotation.x = DEMI + 0.37; b.scale.x = 1.4; a('gros', '#e8152a', 0, -0.012, 0.4).scale.setScalar(0.92);
+      [-1, 1].forEach(s => { const m = a('meche', '#2f6fe0', s * 0.14, 0.2, 0.295); m.scale.set(0.55, 0.2, 0.3); m.rotation.z = -s * 0.45; });
+      const g = a.groupe(0.1, 0.33, 0.04, -0.3, -0.08); a('melon', '#18a558', 0, 0, 0, g).scale.set(0.75, 0.85, 0.75); a('bordMelon', '#18a558', 0, 0, 0, g).scale.set(0.8, 1, 0.8); a('rubanPaille', '#ffd23f', 0, 0.04, 0, g).scale.set(0.74, 0.8, 0.74); a('tige', '#7bd94e', 0.1, 0.33, 0.05, g).scale.y = 0.6;
+      for (let k = 0; k < 5; k++) a('bouton', '#fff', 0.1 + Math.cos(k * TOUR / 5) * 0.075, 0.46 + Math.sin(k * TOUR / 5) * 0.075, 0.06, g); a('bouton', '#ffd23f', 0.1, 0.46, 0.09, g).scale.setScalar(0.9); },
+    // 28 Le Magicien (un prestidigitateur, pas un enchanteur) : fine moustache relevée, barbichette, haut-de-forme évasé qui s'enlève (a.chapeau)
+    a => { const P0 = '#1d1410'; a('dome', P0, 0, 0.1, -0.045);
+      [-1, 1].forEach(s => { const m = a('meche', P0, s * 0.075, -0.05, 0.34); m.scale.set(0.85, 0.24, 0.35); m.rotation.z = s * 0.25; const q = a('meche', P0, s * 0.165, -0.012, 0.315); q.scale.set(0.42, 0.2, 0.3); q.rotation.z = s * 0.95; });
+      const b = a('pique', P0, 0, -0.36, 0.27); b.scale.set(0.75, 0.16, 0.6); b.rotation.x = Math.PI - 0.25;
+      const g = a.chapeau = a.groupe(0.03, 0.27, 0, -0.1, -0.1), N = '#17151f'; a('bordMagie', N, 0, 0, 0, g); a('rouleau', N, 0, 0, 0, g).rotation.x = DEMI; a('hautMagie', N, 0, 0.28, 0, g); a('fondMagie', '#8a0f30', 0, -0.012, 0, g); a('rubanMagie', '#d3142c', 0, 0.075, 0, g); },
+  );
   // Pose l'accessoire i sur la tête hd. mat(couleur, sorte) rend le matériau (sorte « or » : métal doré).
   function accessoire(i, hd, mat) {
     const a = (k, col, x, y, z, parent, sorte) => mesh(geoAcc(k), mat(col, sorte), x, y, z, parent || hd);
     a.groupe = (x, y, z, rz, rx) => { const g = new THREE.Group(); g.position.set(x, y, z); g.rotation.set(rx || 0, 0, rz || 0); hd.add(g); return g; };
-    (ACCESSOIRES[i] || ACCESSOIRES[0])(a);
+    (ACCESSOIRES[i] || ACCESSOIRES[0])(a); return a;
   }
+  // ───────── le Clown et le Magicien (demande du propriétaire, 25 décembre 2026) ─────────
+  // Leurs coiffures sont dans ACCESSOIRES (27, 28) ; ici, ce qu'ils portent sur un vrai corps (aux pupitres, sur le podium), puis les
+  // objets du Clown et le lapin. Tout est construit une fois et réutilisé.
+  const AV_C = typeof AV_CLOWN === 'undefined' ? -1 : AV_CLOWN, AV_M = typeof AV_MAGICIEN === 'undefined' ? -1 : AV_MAGICIEN;
+  const manche3D = (av, col) => av === AV_M ? '#1a1826' : col, gant = (av, peau) => av === AV_M || av === AV_C ? '#fff' : peau;
+  function soulier(av, parent, x, y, z) {                 // de grandes chaussures rouges, des souliers vernis, ou les baskets de tout le monde
+    const cl = av === AV_C; mesh(geoAcc('basket'), toon(cl ? '#e0202a' : av === AV_M ? '#17151f' : '#fff', { brille: cl || av === AV_M ? 0.6 : 0 }), x * (cl ? 1.18 : 1), y + (cl ? 0.02 : 0), z + (cl ? 0.09 : 0), parent).scale.set(cl ? 1.35 : 1, cl ? 0.78 : 0.5, cl ? 2.3 : 1.6);
+  }
+  function costume(av, clair, tronc) {
+    const m = (k, col, x, y, z, a, b, c, ex) => { const o = mesh(geoAcc(k), toon(col, ex), x, y, z, tronc); if (a) o.scale.set(a, b === undefined ? a : b, c === undefined ? a : c); return o; };
+    if (av === AV_M) {
+      const cape = os(0, 0, 0, tronc);                    // noire dehors, rouge dedans : à part, elle seule se voit des deux côtés
+      [['capeDehors', '#17151f'], ['capeDedans', '#d3142c'], ['colDehors', '#17151f'], ['colDedans', '#d3142c']].forEach(q => { const o = mesh(geoAcc(q[0]), toon(q[1], { brille: 0.5 }), 0, 0, 0, cape); o.material.side = THREE.DoubleSide; });
+      m('cote', '#fff', 0, 1.18, 0.2, 0.5, 0.95, 0.56);
+      [-1, 1].forEach(s => { m('noeud', '#d3142c', s * 0.09, 1.43, 0.3, 1, 1, 0.6, { brille: 0.8 }).rotation.z = s * DEMI; });
+      m('bouton', '#d3142c', 0, 1.43, 0.33, 0.85, 0.85, 0.85, { brille: 1 }); [1.24, 1.1].forEach(y => m('bouton', '#17151f', 0, y, 0.372, 0.5));
+    } else if (av === AV_C) {
+      for (let k = 0; k < 14; k++) m('gros', k % 2 ? '#fff' : '#ffd23f', Math.sin(k * TOUR / 14) * 0.3, 1.47, Math.cos(k * TOUR / 14) * 0.27, 1, 0.62, 1);   // la collerette
+      m('gros', '#e0202a', 0, 1.17, 0.37, 0.85); m('gros', '#e0202a', 0, 0.93, 0.4, 0.85);
+      [[-0.24, 1.12, 0.27], [0.25, 1.05, 0.28], [-0.27, 0.82, 0.29], [0.24, 0.76, 0.31], [-0.37, 0.97, 0.12], [0.38, 0.88, 0.12]].forEach(p => m('gros', clair, p[0], p[1], p[2], 0.62));
+    }
+  }
+  // Ce que le Clown sort de derrière son dos (mêmes noms que OBJETS_CLOWN dans server.py, plus la ventouse et le canard).
+  const OBJETS = {
+    canard: m => { const J = '#ffd21f', b = { brille: 0.8 }; m('gros', J, 0, 0, 0, 1.9, 1.35, 1.6, b); m('gros', J, 0.12, 0.19, 0, 1.2, 1.2, 1.2, b); m('meche', '#ff7a1f', 0.26, 0.18, 0, 0.8, 0.35, 0.7); [-1, 1].forEach(s => m('boucle', '#1b1530', 0.19, 0.23, s * 0.09)); m('oreille', J, -0.19, 0.09, 0).rotation.z = 0.9; },
+    ventouse: m => { m('manche', '#e9b872', 0, 0.22, 0); m('dome', '#e0202a', 0, -0.24, 0, 0.5, 0.5, 0.5, { brille: 0.6 }); m('dome', '#7a0c14', 0, -0.24, 0, 0.47, -0.02, 0.47); m('col', '#c0101c', 0, -0.24, 0, 0.97, 0.97, 0.55).rotation.x = DEMI; },
+    poireau: m => { m('fut', '#f4f6e4', 0, 0.05, 0); m('fut', '#a9d66b', 0, 0.2, 0, 1.1, 0.5, 1.1); [-1, 0, 1].forEach(s => { m('feuille', s ? '#2f8f3c' : '#46b04e', s * 0.09, 0.42, s ? 0 : 0.03).rotation.z = -s * 0.4; }); for (let k = 0; k < 5; k++) m('tige', '#fff', (k - 2) * 0.025, -0.46, 0, 1, 0.3, 1); },
+    poisson: m => { m('gros', '#3aa0ff', 0, 0, 0, 2.5, 1.25, 0.75, { brille: 1.2 }); m('gros', '#dff1ff', 0.02, -0.04, 0, 2.1, 0.95, 0.8, { brille: 1 }); m('oreille', '#2478d0', -0.31, 0, 0, 1.1, 0.7, 0.4).rotation.z = -DEMI; m('oreille', '#2478d0', 0, 0.14, 0, 0.9, 0.5, 0.3); [-1, 1].forEach(s => { m('bouton', '#fff', 0.15, 0.035, s * 0.06); m('boucle', '#1b1530', 0.16, 0.035, s * 0.095, 0.8); }); },
+    poulet: m => { const J = '#ffe07a'; m('gros', J, 0, -0.05, 0, 1.15, 1.9, 1.05, { brille: 0.5 }); m('fut', J, 0, 0.3, 0, 0.7, 0.55, 0.7); m('gros', J, 0, 0.36, 0, 0.9); [0, 1, 2].forEach(k => m('bouton', '#e0202a', -0.05 + k * 0.05, 0.46 - Math.abs(k - 1) * 0.02, 0)); m('oreilleIn', '#ff8a1f', 0, 0.35, 0.13, 0.7, 0.8, 0.7).rotation.x = DEMI;
+      [-1, 1].forEach(s => { m('boucle', '#1b1530', s * 0.05, 0.4, 0.075, 0.8); m('tige', '#ff8a1f', s * 0.06, -0.3, 0, 1.2, 0.6, 1.2); m('bouton', '#ff8a1f', s * 0.06, -0.43, 0.03, 1, 0.4, 1.6); m('gros', '#ffd04a', s * 0.12, 0, 0, 0.35, 1.1, 0.7).rotation.z = s * 0.25; }); },
+    banane: m => { m('banane', '#ffd93b', -0.2, 0, 0, 1, 1, 1, { brille: 0.5 }).rotation.z = -0.85; [-1, 1].forEach(s => m('bouton', '#6b4a1e', -0.2 + 0.3 * Math.cos(0.85), s * 0.3 * Math.sin(0.85), 0, 1.1)); },
+    cactus: m => { m('calotte', '#d2691e', 0, -0.26, 0, 0.62, 0.9, 0.62).rotation.x = Math.PI; m('bande', '#e8833a', 0, -0.15, 0, 0.5, 0.6, 0.5); m('gros', '#3fa84a', 0, 0.09, 0, 1.25, 2.6, 1.25); [-1, 1].forEach(s => { m('gros', '#3fa84a', s * 0.17, 0.06 + s * 0.05, 0, 0.9, 0.5, 0.5); m('gros', '#3fa84a', s * 0.23, 0.14 + s * 0.05, 0, 0.5, 1, 0.5); }); m('gros', '#ff5aa5', 0, 0.36, 0, 0.6, 0.45, 0.6); [[-0.05, 0.2], [0.06, 0.1], [-0.05, 0], [0.05, -0.08]].forEach(p => [-1, 1].forEach(s => m('boucle', '#f4ffe0', p[0], p[1], s * 0.115, 0.45))); },
+    reveil: m => { m('ecouteur', '#e0202a', 0, 0, 0, 1.9, 1.3, 1.9, { brille: 0.7 }).rotation.x = DEMI; m('ecouteur', '#fff', 0, 0, 0.012, 1.6, 1.3, 1.6).rotation.x = DEMI; m('barre', '#1b1530', 0, 0.06, 0.08, 1, 1, 1); m('barre', '#1b1530', 0.045, 0, 0.08, 1, 0.75, 1).rotation.z = -DEMI; [-1, 1].forEach(s => { m('melon', '#ffd23f', s * 0.14, 0.19, 0, 0.33, 0.33, 0.33, { brille: 1 }).rotation.z = -s * 0.6; m('tige', '#1c1033', s * 0.13, -0.23, 0, 1.3, 0.3, 1.3).rotation.z = s * 0.4; }); m('bouton', '#ffd23f', 0, 0.27, 0); },
+    chaussette: m => { const R = ['#e0202a', '#fff']; for (let k = 0; k < 5; k++) m('bande', R[k % 2], 0, 0.3 - k * 0.09, 0, 0.27, 1.02, 0.27); m('gros', R[1], 0.02, -0.15, 0, 1.15, 1.05, 1.05); m('gros', R[0], 0.15, -0.18, 0, 1.3, 0.85, 1); m('gros', R[1], 0.27, -0.18, 0, 0.75, 0.78, 0.92); },
+    saucisson: m => { m('gros', '#8f3a2c', 0, 0, 0, 1.05, 3.1, 1.05, { brille: 0.4 }); [-0.17, 0, 0.17].forEach(y => m('bande', '#f1e2c8', 0, y, 0, 0.275 - Math.abs(y) * 0.1, 0.18, 0.275 - Math.abs(y) * 0.1)); m('bouton', '#f1e2c8', 0, 0.32, 0); m('tige', '#f1e2c8', 0, 0.38, 0, 0.7, 0.3, 0.7); [[0.08, 0.09], [-0.07, -0.08], [0.02, 0.07]].forEach((p, k) => m('boucle', '#f6e6d8', p[0], p[1] - k * 0.06, 0.09, 0.6)); },
+    lapin: m => { const B = '#fff'; m('gros', B, 0, 0, 0, 1.5, 1.4, 1.35); m('gros', B, 0, -0.2, 0, 1.4, 1.7, 1.2); m('boucle', '#ff7f9c', 0, -0.012, 0.155); m('bouton', '#fffdf0', 0, -0.095, 0.13, 0.5, 0.6, 0.4, { emissiveIntensity: 0.4 });
+      [-1, 1].forEach(s => { m('gros', B, s * 0.075, 0.28, -0.01, 0.45, 1.9, 0.35).rotation.z = -s * 0.16; m('gros', '#ffb3cf', s * 0.077, 0.28, 0.02, 0.25, 1.5, 0.22).rotation.z = -s * 0.16; m('boucle', '#1b1530', s * 0.06, 0.03, 0.125); m('bouton', B, s * 0.035, -0.045, 0.125, 0.85); m('gros', B, s * 0.13, -0.13, 0.1, 0.5, 0.45, 0.6); }); },
+  };
+  const RESERVE = {};                                     // objets déjà construits, cachés entre deux parties
+  function objet(nom) {
+    if (RESERVE[nom]) return RESERVE[nom];
+    const g = new THREE.Group();
+    (OBJETS[nom] || OBJETS.poulet)((k, col, x, y, z, a, b, c, ex) => { const o = mesh(geoAcc(k), toon(col, ex), x, y, z, g); if (a) o.scale.set(a, b === undefined ? a : b, c === undefined ? a : c); return o; });
+    souder(g); g.visible = false; scene.add(g); return RESERVE[nom] = g;
+  }
+  const coupeBis = i => RESERVE['coupe' + i] || (RESERVE['coupe' + i] = coupeG.clone());
   const matCandidat = (col, sorte) => { const m = toon(col, { brille: sorte === 'or' ? 1 : 0.25 }); if (sorte === 'or') m.side = THREE.DoubleSide; return m; };
   // liste : [{id, nom, avatar, couleur, ligne, tribune}] ; ceux qui ont « tribune » vont sur les gradins (dans l'ordre donné),
   // les autres aux pupitres (dans l'ordre donné). Tout est refait quand la composition ou l'ordre changent.
@@ -822,7 +887,7 @@ window.Plateau = (function () {
         mesh(geoAcc('corps'), toon(col, { brille: 0.12 }), 0, 0, 0, tronc).scale.z = 0.9;
         mesh(geoAcc('col'), toon(clair), 0, 1.46, 0, tronc).rotation.x = DEMI;
         [1.02, 0.86].forEach(y => mesh(geoAcc('bande2'), toon(clair), 0, y, 0, tronc).scale.set(1, 1, 0.9));
-        mesh(geoAcc('cou'), toon(tn.cou), 0, 1.52, 0, tronc);
+        mesh(geoAcc('cou'), toon(tn.cou), 0, 1.52, 0, tronc); costume(j.avatar, clair, tronc);
         }
         const hd = os(0, 1.85, 0, guy);
         mesh(geoAcc('tete'), toon(tn.peau), 0, 0, 0, hd).scale.set(1, 0.98, 0.98);
@@ -834,13 +899,13 @@ window.Plateau = (function () {
           }
           mesh(geoAcc('oreillette'), toon(tn.oreille), sg * 0.355, 0.0, 0, hd).scale.set(0.6, 1, 0.8);
           const piv = bebe ? os(sg * 0.26, 1.47, 0.05, guy) : os(sg * 0.4, 1.38, 0.05, guy); if (bebe) piv.scale.setScalar(0.62); const av = os(0, -0.27, 0, piv);
-          mesh(geoAcc('bras'), toon(col, { brille: 0.12 }), 0, 0, 0, piv); mesh(geoAcc('avantBras'), toon(col, { brille: 0.12 }), 0, 0, 0, av);
-          mesh(geoAcc('poignet'), toon(clair), 0, -0.17, 0, av); mesh(geoAcc('main'), toon(tn.peau), 0, -0.26, 0, av); mesh(geoAcc('pouce'), toon(tn.peau), -sg * 0.085, -0.22, 0.04, av).rotation.z = -sg * 0.7;
+          mesh(geoAcc('bras'), toon(manche3D(j.avatar, col), { brille: 0.12 }), 0, 0, 0, piv); mesh(geoAcc('avantBras'), toon(manche3D(j.avatar, col), { brille: 0.12 }), 0, 0, 0, av);
+          mesh(geoAcc('poignet'), toon(clair), 0, -0.17, 0, av); mesh(geoAcc('main'), toon(gant(j.avatar, tn.peau)), 0, -0.26, 0, av); mesh(geoAcc('pouce'), toon(gant(j.avatar, tn.peau)), -sg * 0.085, -0.22, 0.04, av).rotation.z = -sg * 0.7;
           av.rotation.order = 'XZY'; piv.userData.coude = av;   // y = la main pivote autour du bras (voir pouce())
           return piv;
         });
         visage(hd, 1, 1, tn);
-        accessoire(j.avatar, hd, matCandidat);
+        const chap = accessoire(j.avatar, hd, matCandidat).chapeau; if (chap) { chap.userData = { os: true, p: chap.position.clone(), r: chap.rotation.clone() }; hd.userData.chapeau = chap; }   // il bouge seul
         souder(guy);
         // Pour le gros plan : son aura (de grands rayons qui tournent).
         const aura = new THREE.Sprite(new THREE.SpriteMaterial({ map: lueur, color: new THREE.Color(col).lerp(new THREE.Color('#ffffff'), 0.35), transparent: true, opacity: 0, depthWrite: false, blending: THREE.AdditiveBlending }));
@@ -979,7 +1044,7 @@ window.Plateau = (function () {
         c.jambes = new THREE.Group(); c.guy.add(c.jambes);
         if (c.assis) siegeHaut(c, c.jambes); else [-1, 1].forEach(s => {
           mesh(new THREE.CylinderGeometry(0.09, 0.08, 0.4, 8), toon('#1c1033'), s * 0.17, 0.22, 0, c.jambes);
-          mesh(new THREE.SphereGeometry(0.13, 10, 8), toon('#fff'), s * 0.17, 0.065, 0.07, c.jambes).scale.set(1, 0.5, 1.6);
+          soulier(c.av, c.jambes, s * 0.17, 0.065, 0.07);
         });
         souder(c.jambes);
         c.plaque = sansOmbre(mesh(new THREE.PlaneGeometry(0.8, 0.6), new THREE.MeshBasicMaterial({ map: c.tex }), 0, 0, 0, c.g));
@@ -1073,6 +1138,8 @@ window.Plateau = (function () {
       const dx = POD_HOTE[0] - p.x, dz = POD_HOTE[1] - p.z, d = Math.hypot(dx, dz);
       if (d > 0.03) { const pas = Math.min(d, 4.5 * dt); p.x += dx / d * pas; p.z += dz / d * pas; r.marche = d > 0.15; if (r.marche) r.rot = Math.atan2(dx, dz); }
       r.haut = !!q;
+      const T = q && q.gag && (q.gag.genre === 'magie' || q.gag.genre === 'jongle') ? T_GAG + dureeGag(q) : 0;   // il suit le numéro, bouche bée, puis se retourne vers le public
+      if (T && !r.marche && tc > T_GAG && tc < T + 0.3) { r.rot = 1.05; r.haut = q.gag.genre === 'jongle' && Math.sin(tc * 1.4) > 0; }
     }
     return r;
   }
@@ -1136,7 +1203,7 @@ window.Plateau = (function () {
   const S_COUPE = 1.2;
   const mainCoupe = (c, th, v) => c.animal ? v.set(0.5 + 0.3 * Math.sin(th), 1.6 - 0.3 * Math.cos(th), 0.17) : c.assis ? v.set(0.4 + 0.33 * Math.sin(th), 1.47 - 0.33 * Math.cos(th), 0.05) : v.set(0.42 + 0.52 * Math.sin(th), 1.4 - 0.52 * Math.cos(th), 0.05);
 
-  // ───────── ce que le Chat et le Chien font de la coupe (demande du propriétaire) ─────────
+  // ───────── ce que le Chat, le Chien, le Clown et le Magicien font de la coupe (demande du propriétaire) ─────────
   // P.coupe(id, retard, lancer, gag), gag = etat.prix.gag :
   //   {genre: 'jette', issue: 'public'|'candidat'|'jeanmi', cible}   le Chat regarde la coupe, détourne la tête et la jette ; elle
   //                       tombe dans le public, sur un candidat (K.-O. comme avec le tableau) ou sur la moumoute. Il se lèche la patte.
@@ -1152,7 +1219,7 @@ window.Plateau = (function () {
     const t1 = 0.55, t2 = t1 + 0.7, t3 = t2 + cours, t4 = t3 + 0.6, t5 = t4 + 1.7, t6 = t5 + cours, t7 = t6 + 0.7;
     return { A, B, C, s, haut: f.h + 1.24, t1, t2, t3, t4, t5, t6, t7 };
   }
-  P.tempsGag = () => { const q = PD && PD.coupe; return !q || !q.gag || !candidats[q.id] || !candidats[q.id].fin ? 0 : T_GAG + (q.gag.genre === 'jette' ? T_JETTE + T_VOL_COUPE : trajetChien(q).t4); };
+  P.tempsGag = () => { const q = PD && PD.coupe; return !q || !q.gag || !candidats[q.id] || !candidats[q.id].fin ? 0 : T_GAG + (q.gag.genre === 'jette' ? T_JETTE + T_VOL_COUPE : q.gag.genre === 'fairplay' ? trajetChien(q).t4 : dureeGag(q)); };
   function tenir(c, th, t) {   // il brandit la coupe de la main droite
     c.bras[1].rotation.set(0, 0, th); droit(c.bras[1]);
     if (coupeG.parent !== c.guy) c.guy.add(coupeG);
@@ -1161,7 +1228,7 @@ window.Plateau = (function () {
   function animerGag(q, c, tg, t) {
     const G = q.G || (q.G = { dit: {}, tard: tg > 6 });
     if (couronneG.parent !== c.hd) couronner(c, 1);
-    if (q.gag.genre === 'jette') gagChat(q, G, c, tg, t); else gagChien(q, G, c, tg, t);
+    if (q.gag.genre === 'magie') gagMagie(q, G, c, tg, t); else if (q.gag.genre === 'jongle') gagJongle(q, G, c, tg, t); else if (q.gag.genre === 'jette') gagChat(q, G, c, tg, t); else gagChien(q, G, c, tg, t);
   }
   function gagChat(q, G, c, tg, t) {
     const r = c.hd.rotation, v = c.hd.userData.peau.material.uniforms.visage.value;
@@ -1208,7 +1275,7 @@ window.Plateau = (function () {
   // Plateau refait ou podium rangé pendant (ou après) la scène.
   function rangerGag() {
     const q = PD && PD.coupe; if (coupeG) coupeG.visible = true; if (!q || !q.G) return;
-    rentrer(q.G); q.G = null;
+    if (q.gag.genre === 'magie' || q.gag.genre === 'jongle') rangerNumero(q.G); else rentrer(q.G); q.G = null;
   }
   function gagChien(q, G, c, tg, t) {
     const D = G.D || (G.D = trajetChien(q)), d = candidats[q.gag.cible], ici = (x, y, z, cap) => { c.g.position.set(x, y, z + 0.75); c.guy.rotation.y = cap; };
@@ -1241,6 +1308,158 @@ window.Plateau = (function () {
     }
     if (!G.dit.fin) { if (!G.tard) { P.confettis(d.g.position.x, d.g.position.y + 3.4, d.g.position.z - 0.75); d.saute = temps + 3; } dire1(G, 'fin', G.tard); }
     tenir(d, th, t);
+  }
+
+  // ───────── les numéros du Clown et du Magicien ─────────
+  //   {genre: 'magie'}    le Magicien lance la coupe à la dernière place, puis en sort une de son chapeau pour chacun, de plus en plus vite
+  //                       (la tribune : une gerbe d'un coup ; Jean-Mi : la dernière). Le chapeau est vide… le lapin lui apporte la sienne.
+  //   {genre: 'jongle', objets}  le Clown sort un premier objet de derrière son dos, le montre, puis jongle ; les autres arrivent un à un. Pour
+  //                       finir : la coupe dans sa main, le canard sur sa couronne, la ventouse sur la moumoute.
+  // Chaque position se déduit de l'heure seule (un plateau refait en route s'y retrouve) ; sauf « geste » et « fin », P.surGag dit aussi
+  // 'numero' (Jean-Mi s'exclame), 'pouf', 'attrape', 'objet:<nom>', 'lance', 'tombe'. Durées : t_magie et T_GAG_COUPE (server.py).
+  const T_JONGLE = 2.1, F_JONGLE = 8.6, T_RETOMBE = 1.0, JONGLE_ORDRE = [0, 3, 1, 4, 2, 5];   // coupe et premier objet : à l'opposé dans la ronde
+  function tempsMagie(n, trib) {                          // n : ceux qui reçoivent une coupe un par un (Jean-Mi compris) ; heures de chaque lancer
+    const t = [0.9]; let x = 3.3; for (let i = 1; i < n; i++) { t.push(x); x += Math.max(0.62, 1.15 - i * 0.14); }
+    x = Math.max(x, 5.2); const gerbe = trib ? x : 0; if (trib) x += 2.0; return { t, gerbe, fin: x + 0.35 };
+  }
+  const recevants = q => PD.ids.filter(i => candidats[i] && String(i) !== String(q.id)).reverse();
+  const dureeGag = q => q.gag.genre === 'magie' ? tempsMagie(recevants(q).length + 1, Object.keys(tribune).length > 0).fin + 1.0 : F_JONGLE + T_RETOMBE;
+  const bras = (c, i, x, z, k) => { c.bras[i].rotation.set(x, 0, z); c.bras[i].userData.coude.rotation.set(k, 0, 0); };
+  const arc = (o, a, b, e, h) => { o.position.lerpVectors(a, b, e); o.position.y += Math.sin(Math.min(1, Math.max(0, e)) * Math.PI) * h; };
+  const cadrer = (G, nom, v) => { if (G.plan === nom) return; G.plan = nom; if (!G.tard && (cam.nom === 'podium' || cam.nom.indexOf('gag') === 0)) P.plan(nom, false, v || 4); };
+  function plansGag(c) {                                  // serrés sur le gagnant, et un ensemble un peu plus reculé pour voir voler les coupes
+    const x = c.fin.x, h = c.fin.h, p = PLANS.podium, R = V3().fromArray(p.pos).sub(V3().fromArray(p.look)).multiplyScalar(1.14);
+    PLANS.gagChapeau = { pos: [x - 0.4, h + 2.65, POD.z + 5.6], look: [x, h + 1.8, POD.z] };
+    PLANS.gagJongle = { pos: [x - 0.3, h + 2.35, POD.z + 7.6], look: [x, h + 2.3, POD.z] };
+    PLANS.gagHote = { pos: [POD_HOTE[0] + 1.0, 3.5, POD.z + 5.6], look: [POD_HOTE[0] + 0.35, 3.1, POD.z - 0.1] };   // Jean-Mi, quand il réagit
+    PLANS.gagLarge = { pos: [p.look[0] + R.x, p.look[1] + 0.7 + R.y, p.look[2] + R.z], look: [p.look[0], p.look[1] + 0.7, p.look[2]] };
+  }
+  const ECLATS = [];                                      // la pincée d'étoiles à chaque tour de magie
+  function etincelles(p) {
+    for (let k = 0; k < 9; k++) { if (!ECLATS[k]) { const m = ECLATS[k] = mesh(geoAcc('etincelle'), vif(['#ffd23f', '#fff', '#ff3d8b'][k % 3], 1), 0, 0, 0, scene); m.userData.p = V3(); sansOmbre(m); } ECLATS[k].userData.p.copy(p); ECLATS[k].userData.t0 = reel; }
+  }
+  function animerEtincelles() {
+    ECLATS.forEach((m, k) => { const e = reel - m.userData.t0; m.visible = e < 0.9; if (!m.visible) return; const p = m.userData.p;
+      m.position.set(p.x + Math.cos(k * 0.7) * 1.3 * e, p.y + (1.6 + (k % 3) * 0.7) * e - 2.2 * e * e, p.z + Math.sin(k * 0.7) * 1.1 * e); m.rotation.set(e * 5, e * 7, 0); m.scale.setScalar(1.25 * (1 - e / 0.9) + 0.01); });
+  }
+  const sur = (o, parent) => { if (o.parent !== parent) parent.add(o); o.visible = true; };
+  const LEVE = 2.85;                                      // le bras de qui brandit sa coupe
+  function garder(c, k, t) {                              // le candidat c brandit SA coupe k
+    const th = LEVE + Math.sin(t * 5 + c.n) * 0.07; c.bras[1].rotation.set(0, 0, th); droit(c.bras[1]);
+    sur(k, c.guy); mainCoupe(c, th, k.position); k.rotation.set(0, 0, -0.28); k.scale.setScalar(S_COUPE); c.joie = 1;
+  }
+  const PUITS = V3(-0.1, 1.45, 0.62), SORTIE = V3(0.35, 2.45, 0.55);   // l'ouverture du chapeau, et la main qui vient d'en sortir une coupe
+  function gagMagie(q, G, c, tg, t) {
+    const hd = c.hd, ch = hd.userData.chapeau, vis = hd.userData.peau.material.uniforms.visage.value;
+    if (!ch) return;
+    if (!G.qui) { G.qui = recevants(q); G.gens = Object.keys(tribune).slice(0, 14); G.T = tempsMagie(G.qui.length + 1, G.gens.length > 0); G.c = c; G.de = []; coupeG.visible = false; plansGag(c); }
+    const T = G.T, monde = p => { c.guy.updateWorldMatrix(true, false); return c.guy.localToWorld(p.clone()); }, regarde = x => Math.max(-0.7, Math.min(0.7, (x - c.g.position.x) * 0.35));
+    cadrer(G, tg < 1.6 ? 'gagLarge' : tg < 2.9 ? 'gagChapeau' : tg < T.fin - 0.1 ? 'gagLarge' : tg < T.fin + 2.7 ? 'gagChapeau' : tg < T.fin + 5.7 ? 'gagHote' : 'podium', 5);
+    c.saute = 0; c.joie = 0.2; c.guy.position.y = 0; c.guy.rotation.z = 0; c.guy.scale.set(1, 1, 1); hd.rotation.set(0.02, 0, 0); vis.y = 0.15;
+    // le chapeau : ôté, retourné, tenu devant lui (la couronne descend d'un étage)
+    const ote = ease((tg - 2.0) / 0.4), pose = ease((tg - 2.35) / 0.45);
+    if (tg < 2.35) sur(ch, hd); else { sur(ch, c.guy); ch.position.set(-0.1 * pose, 2.12 + Math.sin(pose * Math.PI) * 0.35 - 0.77 * pose, 0.05 + 0.57 * pose); ch.rotation.set((Math.PI + 0.32) * pose, 0, 0); couronneG.position.y = 0.34 + 0.45 * (1 - pose); }
+    if (tg < 2.0) bras(c, 0, 0, -0.35, -0.1); else if (tg < 2.8) bras(c, 0, -0.3 * ote * (1 - pose) - 0.72 * pose, -0.35 - 2.3 * ote * (1 - pose) + 0.15 * pose, -0.95 * ote); else bras(c, 0, -0.72, -0.2, -0.95);
+    if (tg > 1.15 && tg < 2.0) { const e = ease((tg - 1.15) / 0.25); bras(c, 1, -0.9 * e, 0.25, -1.3 * e); hd.rotation.set(0.22 * e, 0.35 * e, 0); vis.y = 0; }   // tiens… plus de coupe
+    if (tg > T.t[1] - 0.4) dire1(G, 'numero', G.tard);
+    T.t.forEach((t0, i) => {
+      const k = coupeBis(i), d = i < G.qui.length ? candidats[G.qui[i]] : null, e = (tg - t0) / 0.85;   // d nul : Jean-Mi
+      if (tg < t0) {
+        if (i === 0) {                                    // la vraie coupe : il la baisse, repère la dernière place, et la lance
+          const th = LEVE - ease(tg / 0.4) - 0.5 * ease((tg - 0.65) / 0.22); c.bras[1].rotation.set(0, 0, th); droit(c.bras[1]); sur(k, c.guy); mainCoupe(c, th, k.position); k.rotation.set(0, 0, -0.28); k.scale.setScalar(S_COUPE); hd.rotation.y = 0.6 * ease(tg / 0.4); return;
+        }
+        const p = tg - (t0 - 0.55); if (p < 0) { k.visible = false; return; }
+        if (p < 0.22) { k.visible = false; bras(c, 1, -0.95, -0.35, -0.7); hd.rotation.set(0.38, -0.08, 0); return; }          // la main plonge dans le chapeau…
+        const u = ease((p - 0.22) / 0.33); bras(c, 1, -0.95 - 1.5 * u, -0.35 + 0.35 * u, -0.7 + 0.5 * u); hd.rotation.set(0.38 - 0.55 * u, 0, 0); vis.y = 0.9 * u;
+        if (!G.dit['pouf' + i]) { if (!G.tard) etincelles(monde(PUITS)); G.dit['pouf' + i] = true; if (!G.tard && P.surGag) P.surGag('pouf'); }                                // … et en ressort une coupe
+        sur(k, c.guy); k.position.copy(PUITS); k.position.y -= 0.3; k.position.lerp(SORTIE, u); k.scale.setScalar(S_COUPE * (0.55 + 0.45 * u)); k.rotation.set(0, u * 6, 0); return;
+      }
+      if (e < 1) {                                        // en vol
+        if (!G.de[i]) G.de[i] = monde(i ? SORTIE : mainCoupe(c, LEVE - 1.5, V3()));
+        const but = V3(); if (d) { d.guy.updateWorldMatrix(true, false); d.guy.localToWorld(mainCoupe(d, 2.6, but)); d.bras[1].rotation.set(0, 0, 1.4 + 1.3 * ease(e)); droit(d.bras[1]); d.joie = 0.6; } else { mainHote(but); but.y += 0.1; }
+        sur(k, scene); arc(k, G.de[i], but, e, 1.25); k.rotation.set(0, 0, -(1 - e) * TOUR); k.scale.setScalar(S_COUPE);
+        if (e < 0.45) { bras(c, 1, -1.9 + 0.7 * e, 0.5, -0.1); hd.rotation.y = regarde(but.x); vis.y = 0.5; } return;
+      }
+      if (!G.dit['recu' + i]) { G.dit['recu' + i] = true; if (!G.tard) { if (d) d.saute = temps + 1.1; if (P.surGag) P.surGag('attrape'); } }
+      if (d) garder(d, k, t); else { sur(k, scene); mainHote(k.position); k.position.y += 0.1; k.rotation.set(0, 0, 0); k.scale.setScalar(S_COUPE); }
+    });
+    if (T.gerbe) {                                        // une fontaine de coupes pour la tribune
+      if (tg > T.gerbe - 0.1 && tg < T.gerbe + 1.0) { bras(c, 0, -1.05, -0.2, -0.95); hd.rotation.set(-0.15, 0.5, 0); vis.y = 0.9; }
+      G.gens.forEach((id, i) => {
+        const g = tribune[id], k = coupeBis('t' + i), e = (tg - T.gerbe - i * 0.07) / 0.9; if (!g || e < 0) { k.visible = false; return; }
+        if (i % 4 === 0 && !G.dit['g' + i]) { G.dit['g' + i] = true; if (!G.tard) { etincelles(monde(PUITS)); if (P.surGag) P.surGag('pouf'); } }
+        sur(k, scene); vTmp.set(g.g.position.x, g.g.position.y + 1.28, g.g.position.z);                                 // au-dessus de sa tête : ces petits avatars n'ont pas de bras
+        if (e < 1) { if (!G.puits) G.puits = monde(PUITS); arc(k, G.puits, vTmp, e, 1.9); k.rotation.set(0, 0, -(1 - e) * TOUR); } else { k.position.copy(vTmp); k.rotation.set(0, 0, Math.sin(t * 5 + i) * 0.12); if (!G.dit['t' + i]) { G.dit['t' + i] = true; if (!G.tard) g.saute = temps + 1.5; } }
+        k.scale.setScalar(0.72);
+      });
+    }
+    const lapin = objet('lapin'), der = coupeBis('fin'), f = tg - T.fin;
+    if (f < 0.9) { lapin.visible = der.visible = false; if (f > 0) { hd.rotation.set(0.42, -0.08, 0.06 * Math.sin(f * 14)); vis.y = 0; bras(c, 1, -0.3, 0.2, -0.3); } }   // plus rien ? il cherche au fond
+    else {
+      if (!G.dit.pouf) { G.dit.pouf = true; if (!G.tard) etincelles(monde(PUITS)); if (!G.tard && P.surGag) P.surGag('pouf'); }
+      const u = ease((f - 0.9) / 0.35), pr = ease((f - 1.6) / 0.4); sur(lapin, c.guy); sur(der, c.guy);
+      lapin.position.copy(PUITS); lapin.position.y += -0.3 + 0.52 * u + (u < 1 ? Math.sin(u * Math.PI) * 0.12 : 0); lapin.rotation.set(0, Math.sin(t * 6) * 0.12, 0); lapin.scale.setScalar(1.05);
+      if (pr < 1) { der.position.set(0.02, lapin.position.y + 0.5, PUITS.z); der.position.lerp(mainCoupe(c, LEVE, vTmp), pr); der.rotation.set(0, 0, -0.28 * pr); der.scale.setScalar(0.8 + (S_COUPE - 0.8) * pr); bras(c, 1, -(1 - pr), 0.3 + 2.55 * pr, -0.8 * (1 - pr)); }
+      else { garder(c, der, t); if (!G.fete) { G.fete = true; if (!G.tard) feter(c); } }
+      hd.rotation.set(-0.05, 0, 0); vis.y = 0.85;
+      if (f >= 1.0) dire1(G, 'fin', G.tard);
+    }
+    animerEtincelles();
+  }
+  function feter(c) { P.confettis(c.g.position.x, c.g.position.y + 3.4, c.g.position.z - 0.75); Object.values(candidats).concat(Object.values(tribune)).forEach(x => { if (x !== c) x.saute = temps + 3; }); }
+  function gagJongle(q, G, c, tg, t) {
+    const hd = c.hd, vis = hd.userData.peau.material.uniforms.visage.value, noms = q.gag.objets || ['poulet', 'ventouse', 'poireau', 'canard', 'poisson'], n = 6, TR = 1.8, tj = tg - T_JONGLE;
+    if (!G.o) { G.o = [coupeBis(0)].concat(noms.map(objet)); G.c = c; coupeG.visible = false; plansGag(c); }
+    cadrer(G, tg < F_JONGLE - 0.1 ? 'gagJongle' : tg < F_JONGLE + 1.3 ? 'gagLarge' : tg < F_JONGLE + 5.6 ? 'gagHote' : 'podium', tg < F_JONGLE + 1.3 ? 4 : 5);
+    const danse = ease(tj / 0.4); c.saute = 0; c.joie = 0.2; c.guy.position.y = Math.abs(Math.sin(t * 7)) * 0.05 * danse; c.guy.rotation.z = Math.sin(t * 3.5) * 0.03 * danse; c.guy.scale.set(1, 1, 1); c.g.updateMatrixWorld(true);
+    const o0 = c.guy.getWorldPosition(V3()), S = 1.12, place = (k, v) => {   // la ronde : d'une main à l'autre, en cloche au-dessus de sa tête
+      const u = ((tj / TR + JONGLE_ORDRE[k] / n) % 1 + 1) % 1, h = u < 0.5 ? 1 : -1, e = Math.max(0, ((u % 0.5) * 2 - 0.14) / 0.86);
+      return v.set(o0.x + h * 0.78 * Math.cos(e * Math.PI) * (1 + 0.35 * Math.sin(e * Math.PI)), o0.y + 1.45 + Math.pow(4 * e * (1 - e), 0.8) * 2.2, o0.z + 0.5 + h * 0.14 * Math.sin(e * Math.PI));
+    };
+    // le premier objet est sorti et montré AVANT de jongler (demande du propriétaire) ; les autres entrent dans la ronde un à un
+    const entre = k => k < 2 ? T_JONGLE : T_JONGLE + 0.95 + (k - 1) * 1.0, sort = k => k === 1 ? 0.55 : entre(k) - 0.75, tour3 = k => tg * (2.4 + k * 0.4) + k;
+    let regard = 0;
+    if (tg < F_JONGLE) {
+      if (tj > 0) { const w = Math.sin(tj / TR * TOUR * 3); bras(c, 1, -0.5 + w * 0.2, 0.75, -0.95 - w * 0.25); bras(c, 0, -0.5 - w * 0.2, -0.75, -0.95 + w * 0.25); }
+      else { const e = ease(tg / 0.45); bras(c, 1, -0.5 * e, LEVE + (0.75 - LEVE) * e, -0.95 * e); bras(c, 0, 0, -0.35, -0.1); }
+      G.o.forEach((o, k) => {
+        const s0 = sort(k), te = entre(k), v = place(k, V3()); sur(o, scene); o.scale.setScalar(k ? S : S_COUPE);
+        if (k === 0) {                                    // la coupe : baissée dans sa main droite, puis lancée
+          if (tj < 0) { o.position.copy(c.guy.localToWorld(mainCoupe(c, LEVE, V3()))).lerp(vTmp.set(o0.x + 0.78, o0.y + 1.5, o0.z + 0.5), ease(tg / 0.45)); o.rotation.set(0, 0, -0.28); }
+          else { o.position.copy(v); o.rotation.set(0, 0, Math.sin(tj * 3) * 0.5); } return;
+        }
+        if (tg < s0) { o.visible = false; return; }
+        if (!G.dit['o' + k]) { G.dit['o' + k] = true; if (!G.tard && P.surGag) P.surGag('objet:' + noms[k - 1]); }
+        if (tg >= te) { o.position.copy(v); o.rotation.set(0, 0, tour3(k)); return; }
+        const s = k % 2 ? -1 : 1, p = (tg - s0) / 0.75, u = ease(p / 0.42), w = k === 1 ? ease((tg - te + 0.3) / 0.3) : ease((p - 0.62) / 0.38);
+        o.position.set(o0.x + s * 0.3, o0.y + 1.0, o0.z - 0.35).lerp(vTmp.set(o0.x + s * 0.95, o0.y + 1.95, o0.z + 0.2), u); o.position.x += s * Math.sin(u * Math.PI) * 0.35; o.rotation.set(0, k === 1 ? Math.sin(tg * 5) * 0.4 * (1 - w) : 0, -s * 0.2);   // de derrière son dos, tendu bien haut
+        if (w > 0) { arc(o, vTmp.copy(o.position), v, w, k === 1 ? 0.1 : 0.5); o.rotation.z = tour3(k) * w; }
+        if (w < 0.4) { bras(c, s > 0 ? 1 : 0, 0.55 * (1 - u) - 0.1, s * (0.55 + 1.45 * u), -0.5 * (1 - u) - 0.05); regard = s; }
+      });
+      if (tj > 0) dire1(G, 'geste', G.tard); if (tg > entre(2) + 0.3) dire1(G, 'numero', G.tard);
+      hd.rotation.set(regard || tj < 0 ? 0 : -0.3, regard * 0.5, Math.sin(t * 3.5) * 0.06 * danse); vis.y = 0.55 + 0.3 * Math.sin(t * 6);
+      return;
+    }
+    // tout retombe
+    const f = tg - F_JONGLE, th = LEVE + Math.sin(t * 5) * 0.06, sol = [[-2.6, 1.35], [0.2, 1.7], [-0.9, 1.6]], droits = { poisson: 0.14, cactus: 0.42, reveil: 0.3 }; let nSol = 0;   // droits : posés tels quels (hauteur) ; les autres, couchés
+    c.bras[1].rotation.set(0, 0, th); droit(c.bras[1]); bras(c, 0, 0, -1.75, -0.1); hd.rotation.set(0, f > 1.3 && f < 2.6 ? -0.6 : 0, 0); vis.y = f > 0.6 ? 0.9 : 0.2;
+    if (!G.de) G.de = G.o.map(o => o.visible && !G.tard ? o.position.clone() : V3(o0.x, o0.y + 3, o0.z + 0.5));
+    G.o.forEach((o, k) => {
+      const nom = k ? noms[k - 1] : 'coupe', d = nom === 'coupe' ? 0.6 : nom === 'ventouse' ? T_RETOMBE : 0.85 + k * 0.08, e = Math.min(1, f / d), b = V3(); sur(o, scene); o.scale.setScalar(k ? S : S_COUPE);
+      if (nom === 'coupe') { c.guy.localToWorld(mainCoupe(c, th, b)); o.rotation.set(0, 0, -0.28 * e); }
+      else if (nom === 'canard') { hd.localToWorld(b.set(0.02, (SOMMET[c.av] || 0.4) + 0.4, 0)); o.rotation.set(0, -0.6 * e, (1 - e) * 9); }
+      else if (nom === 'ventouse') { host.updateMatrixWorld(true); o.scale.setScalar(S + 0.35 * e); hostParts.head.localToWorld(b.set(-0.06, 1.27, 0.2)); o.rotation.set(0, 0, (1 - e) * 11 + 0.2 + (e >= 1 ? Math.sin((f - d) * 18) * 0.22 * Math.exp(-(f - d) * 2.2) : 0)); }
+      else { const p = sol[nSol++ % 3]; b.set(o0.x + p[0], droits[nom] || 0.14, o0.z + p[1]); o.rotation.set(0, 0.4, (1 - e) * 9 + (droits[nom] ? 0 : 1.5)); }
+      arc(o, G.de[k], b, e, k ? 0.9 : 0.35);
+      if (e >= 1 && nom !== 'coupe' && nom !== 'canard' && nom !== 'ventouse') { const r = f - d; o.position.y += Math.abs(Math.sin(r * 8)) * 0.35 * Math.exp(-r * 4); dire1(G, 'tombe', G.tard); }
+    });
+    if (f >= T_RETOMBE) dire1(G, 'fin', G.tard);
+    if (f > 1.4 && !G.fete) { G.fete = true; if (!G.tard) feter(c); }
+  }
+  // Tout ce que ces deux numéros ont sorti retourne dans la réserve, et le chapeau sur la tête.
+  function rangerNumero(G) {
+    Object.values(RESERVE).forEach(o => { o.visible = false; if (o.parent !== scene) scene.add(o); }); ECLATS.forEach(m => { m.visible = false; });
+    const ch = G.c && G.c.hd.userData.chapeau; if (ch) { G.c.hd.add(ch); ch.position.copy(ch.userData.p); ch.rotation.copy(ch.userData.r); }
   }
 
   // ───────── la course (Un, deux, trois… Paillettes !) ─────────
@@ -1286,7 +1505,7 @@ window.Plateau = (function () {
       else [-1, 1].forEach(s => {
         const l = new THREE.Group(); l.position.set(s * (petit ? 0.12 : 0.17), petit ? 0.1 : 0.42, 0); hote.add(l);
         if (!petit) mesh(new THREE.CylinderGeometry(0.09, 0.08, 0.4, 8), toon('#1c1033'), 0, -0.2, 0, l);
-        mesh(new THREE.SphereGeometry(petit ? 0.1 : 0.13, 10, 8), petit ? matTrib('#fff') : toon('#fff'), 0, petit ? -0.07 : -0.355, 0.07, l).scale.set(1, 0.5, 1.6);
+        if (petit) mesh(new THREE.SphereGeometry(0.1, 10, 8), matTrib('#fff'), 0, -0.07, 0.07, l).scale.set(1, 0.5, 1.6); else soulier(c.av, l, 0, -0.355, 0.07);
         if (!petit) souder(l); c.pieds.push(l);
       });
     }
