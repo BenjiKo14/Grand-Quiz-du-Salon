@@ -37,7 +37,7 @@ const AVATARS = [
   { nom: 'Le Magicien', couleur: '#ff7a3d', peau: PEAU.clair },
   { nom: 'Le Vampire', couleur: '#a56bff', peau: '#e9e4f2' },
 
-  { nom: 'Le Robot', couleur: '#7bd94e', peau: '#c3cbd8' },
+  { nom: 'Le Robot', couleur: '#7bd94e', peau: '#c3cbd8', yeux: '#39f0ff' },
   { nom: 'Le Pirate', couleur: '#f2efe6', peau: PEAU.hale },
   { nom: 'L\'Astronaute', couleur: '#ff3d8b', peau: PEAU.brun },
   { nom: 'Le Ninja', couleur: '#18c8b0', peau: PEAU.ambre },
@@ -117,14 +117,16 @@ const DECO_AVATARS = [
 // ── 29 Le Vampire
 DECO_AVATARS[29] = ['', ''];
 
-// ── 30 Le Robot
-DECO_AVATARS[30] = ['', ''];
+// ── 30 Le Robot (tête carrée, écran noir aux yeux lumineux, antenne)
+DECO_AVATARS[30] = ['<path d="M50 22 L50 4" stroke="#8b95a8" stroke-width="3.5"/><circle cx="50" cy="1" r="6" fill="#ff3d5a"/><rect x="30" y="80" width="40" height="42" rx="6" fill="#c3cbd8"/><rect x="38" y="98" width="24" height="17" rx="3" fill="#5d6780"/><circle cx="40" cy="90" r="2.8" fill="#ff3d5a"/><circle cx="50" cy="90" r="2.8" fill="#ffd23f"/><circle cx="60" cy="90" r="2.8" fill="#3dff8b"/><rect x="10" y="39" width="10" height="22" rx="4" fill="#ffd23f"/><rect x="80" y="39" width="10" height="22" rx="4" fill="#ffd23f"/><rect x="18" y="20" width="64" height="59" rx="11" fill="#c3cbd8"/><rect x="26" y="29" width="48" height="42" rx="8" fill="#141a33"/>',
+  '<rect x="26" y="29" width="48" height="42" rx="8" fill="#141a33"/><ellipse cx="38.5" cy="46" rx="6" ry="8" fill="#39f0ff"/><ellipse cx="61.5" cy="46" rx="6" ry="8" fill="#39f0ff"/><circle cx="40.5" cy="43" r="2" fill="#fff"/><circle cx="63.5" cy="43" r="2" fill="#fff"/><path d="M41 59 Q50 67 59 59" fill="none" stroke="#39f0ff" stroke-width="3.4" stroke-linecap="round"/>'];
 
 // ── 31 Le Pirate
 DECO_AVATARS[31] = ['', ''];
 
-// ── 32 L'Astronaute
-DECO_AVATARS[32] = ['', ''];
+// ── 32 L'Astronaute (combinaison blanche, casque en bulle)
+DECO_AVATARS[32] = ['<path d="M28 122 L28 98 Q29 82 50 82 Q71 82 72 98 L72 122Z" fill="#f4f6fb"/><rect x="38" y="97" width="24" height="14" rx="3" fill="#cfd7e6"/><circle cx="44" cy="104" r="2.6" fill="#ff3d5a"/><circle cx="50" cy="104" r="2.6" fill="#ffd23f"/><circle cx="56" cy="104" r="2.6" fill="#39c8ff"/><path d="M23 48 Q20 24 36 22 Q50 14 64 22 Q80 24 77 48 Q70 35 50 35 Q30 35 23 48Z" fill="#1d100a"/><path d="M27 62 Q32 70 40 69" fill="none" stroke="#e9edf5" stroke-width="2.4"/><circle cx="41" cy="69" r="2.8" fill="#17131c"/>',
+  '<circle cx="50" cy="48" r="40" fill="#bfe9ff" fill-opacity=".2" stroke="#e6f7ff" stroke-width="4"/><path d="M18 42 Q21 25 35 17" fill="none" stroke="#fff" stroke-width="5" stroke-linecap="round"/><circle cx="43" cy="14.5" r="2.6" fill="#fff"/><rect x="24" y="81" width="52" height="8" rx="4" fill="#cfd7e6"/>'];
 
 // ── 33 Le Ninja
 DECO_AVATARS[33] = ['', ''];
