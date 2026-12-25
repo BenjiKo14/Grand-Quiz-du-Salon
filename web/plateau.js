@@ -1670,7 +1670,8 @@ const mt = m('manteau', '#28407a', 0, 0, 0, 1, 1, 0.94, { brille: 0.3 }); mt.mat
     },
     ranger(G) {
       const c = G.c; if (!c) return; const p = c.tronc.userData.perroquet; c.tronc.add(p); p.position.set(-0.56, 1.5, 0.02); p.rotation.set(0, 0.25, 0); p.scale.setScalar(1);
-      scene.add(coupeG); c.jambes.visible = true; if (!CR) c.pieds.forEach(x => { x.visible = false; x.rotation.x = 0; }); c.guy.rotation.set(0, 0, 0); if (c.fin) poser(c, c.fin.x, c.fin.z, c.fin.h, c.fin.marche);
+      if (coupeG.parent) coupeG.parent.remove(coupeG); if (!CR) c.pieds.forEach(x => { x.visible = false; x.rotation.x = 0; }); c.guy.rotation.set(0, 0, 0);
+      if (c.hPod !== undefined && c.fin) { c.jambes.visible = true; poser(c, c.fin.x, c.fin.z, c.fin.h, c.fin.marche); }   // (podium déjà rangé : il est à son pupitre)
     },
   };
   // ══════ fin Le Pirate ══════
