@@ -1552,6 +1552,7 @@ window.Plateau = (function () {
   NUMEROS.vampire = {
     duree: () => VA.fin,
     anime(q, G, c, tg, t) {
+      if (fete && tg < VA.retour) tg = VA.retour + 1;      // l'écran final n'attend pas : il est déjà revenu saluer
       const H = c.fin.h, X = c.fin.x, Z = c.fin.z, hd = c.hd, vis = hd.userData.peau.material.uniforms.visage.value, chauve = chauveSouris(), mainV = mainVampire();
       if (!G.c) { G.c = c; plansGag(c); const T = V3(POD_HOTE[0] + 0.1, 4.5, POD_HOTE[1] + 0.15); G.sol = V3(X + 0.42, H, Z + 0.36); G.traj = trajetVampire(V3(G.sol.x, H + 1.35, G.sol.z), T);
         G.pans = [-1, 1].map(s => { const k = 'pan' + s; if (!RESERVE[k]) { RESERVE[k] = mesh(geoAcc('pan'), toon(s > 0 ? '#1b1424' : '#241a30', { brille: 0.4 }), 0, 0, 0, scene); RESERVE[k].material.side = THREE.DoubleSide; } return RESERVE[k]; }); }
