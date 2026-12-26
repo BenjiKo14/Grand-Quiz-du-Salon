@@ -19,7 +19,7 @@ window.Plateau = (function () {
     '#ifdef SOUDE', 'attribute vec3 couleur; attribute vec3 mat; attribute vec3 centre;', '#else', 'uniform vec3 uCouleur; uniform vec2 uMat;', '#endif',
     'uniform vec4 visage; varying vec3 vN; varying vec3 vC; varying vec3 vP; varying vec3 vL; varying vec2 vM;',
     'void main() {', ' vec3 p = position;',
-    '#ifdef SOUDE', ' vC = couleur; vM = mat.xy;',
+    '#ifdef SOUDE', ' vC = couleur; vM = mat.xy; if (mat.z > 0.5) vM.x -= 4.0;',   // les yeux et la bouche : jamais dorés (voir « dore »)
     ' if (mat.z > 2.5) p = centre + (p - centre) * (1.0 - visage.y);',
     ' else if (mat.z > 1.5) p = centre + (p - centre) * vec3((0.75 + 0.25 * visage.y) * (1.0 - 0.42 * visage.w), visage.y, min(1.0, visage.y * 4.0));',
     ' else if (mat.z > 0.5) { p.y = centre.y + (p.y - centre.y) * (1.0 - visage.x * 0.92); p.x += visage.z; }',
@@ -27,7 +27,7 @@ window.Plateau = (function () {
     ' vL = p; vec4 w = modelMatrix * vec4(p, 1.0); vP = w.xyz; vN = mat3(modelMatrix) * normal;',
     ' gl_Position = projectionMatrix * viewMatrix * w;', '}'].join('\n');
   const FS = [
-    'uniform float opacite; uniform float uT; varying vec3 vN; varying vec3 vC; varying vec3 vP; varying vec3 vL; varying vec2 vM;',
+    'uniform float opacite; uniform float uT; uniform float dore; varying vec3 vN; varying vec3 vC; varying vec3 vP; varying vec3 vL; varying vec2 vM;',
     'void main() {',
     ' vec3 N = normalize(vN), V = normalize(cameraPosition - vP);', ' if (dot(N, V) < 0.0) N = -N;',
     ' float d = dot(N, vec3(0.36, 0.72, 0.59)), nv = max(dot(N, V), 0.0);',
@@ -40,13 +40,17 @@ window.Plateau = (function () {
     ' c += vec3(1.0, 0.95, 0.85) * s * min(vM.y, 1.0) * 0.75;',
     ' if (vM.y > 1.5) { vec3 g = floor(vL * 26.0); float h = fract(sin(dot(g, vec3(12.9, 78.2, 37.7))) * 4375.5);',   // paillettes
     '  c += mix(vec3(1.0, 0.82, 0.3), vec3(1.0, 0.75, 0.95), h) * pow(max(0.0, sin(h * 40.0 + uT * (1.0 + h * 2.0) + dot(V, vec3(9.0, 14.0, 5.0)))), 14.0) * 0.95; }',
-    ' c = mix(c, vC * 1.05, clamp(vM.x, 0.0, 1.0));',
+    ' float lum = vM.x < -1.5 ? vM.x + 4.0 : vM.x;',
+    ' if (dore > 0.0 && vM.x > -1.5) { vec3 q = floor(vL * 54.0); float k = fract(sin(dot(q, vec3(12.9, 78.2, 37.7))) * 4375.5);',   // couvert de paillettes d'or (dore : la part de la surface)
+    '  if (k < dore) { float e = pow(max(0.0, sin(k * 60.0 + uT * 2.0 + dot(V, vec3(9.0, 14.0, 5.0)))), 10.0); lum = 0.0;',
+    '   c = mix(vec3(0.62, 0.30, 0.03), vec3(1.0, 0.80, 0.20), l) + vec3(1.0, 0.85, 0.45) * (s * 1.1 + r * 0.45 + e * 0.55); } }',
+    ' c = mix(c, vC * 1.05, clamp(lum, 0.0, 1.0));',
     ' gl_FragColor = vec4(c, opacite);', '}'].join('\n');
   const CACHE_COUL = {};
   const coul = c => CACHE_COUL[c] || (CACHE_COUL[c] = new THREE.Color(c));
   function matiere(couleur, lum, brille, soude) {
     const m = new THREE.ShaderMaterial({ vertexShader: VS, fragmentShader: FS, defines: soude ? { SOUDE: 1 } : {},
-      uniforms: { uCouleur: { value: coul(couleur).clone() }, uMat: { value: new THREE.Vector2(lum || 0, brille || 0) }, opacite: { value: 1 }, uT, visage: { value: new THREE.Vector4() } } });
+      uniforms: { uCouleur: { value: coul(couleur).clone() }, uMat: { value: new THREE.Vector2(lum || 0, brille || 0) }, opacite: { value: 1 }, uT, dore: { value: 0 }, visage: { value: new THREE.Vector4() } } });
     m.color = m.uniforms.uCouleur.value; m.lum = lum || 0; m.brille = brille || 0; m.legere = true;
     return m;
   }
@@ -2133,6 +2137,377 @@ const mt = m('manteau', '#28407a', 0, 0, 0, 1, 1, 0.94, { brille: 0.3 }); mt.mat
     },
   };
   // ══════ fin La Poule ══════
+
+  // ───────── les quatre fêtes, pour tous les personnages sans numéro à eux (une chance sur quatre chacune) ─────────
+  // ══════ fête : triomphe ══════
+  // Les autres se rassemblent devant le podium, le gagnant saute dans leurs bras ; hip, hourra ! deux fois ; la troisième, il part trop haut et sort
+  // de l'écran. Tout le monde regarde en l'air… il retombe dans leurs bras, puis la coupe, sur sa tête. Un ou deux joueurs : Jean-Mi donne la main.
+  // P.surGag : 'geste', 'hip' et 'hourra' (trois fois), 'attrape' (à chaque réception), 'disparu', 'numero', 'coupe', 'fin'.
+  const redire = (G, cle, quoi) => { if (G.dit[cle]) return; G.dit[cle] = true; if (!G.tard && P.surGag) P.surGag(quoi); };
+  const TR = { saut: 1.5, recu: 2.1, lance: [2.8, 4.05, 5.65], air: [0.85, 1.05, 2.75], haut: [1.15, 1.9, 9], debout: 8.6, coupe: 9.2, fin: 9.5, descend: 10.0, rentre: 10.35 };
+  const TR_C = { x: POD.x, z: POD.z + 2.35 };             // là où ils le lancent
+  // Les places autour de lui (dx, dz), selon le nombre de porteurs ; de gauche à droite, pour que les chemins ne se croisent pas.
+  const TR_PLACES = [[], [[0.8, -0.35]], [[-0.8, -0.35], [0.8, -0.35]], [[-1.0, -0.2], [0, -0.7], [1.0, -0.2]], [[-1.5, 0.15], [-0.52, -0.6], [0.52, -0.6], [1.5, 0.15]],
+    [[-1.85, 0.4], [-0.98, -0.4], [0, -0.7], [0.98, -0.4], [1.85, 0.4]], [[-1.9, 0.5], [-1.45, -0.45], [-0.5, -0.7], [0.5, -0.7], [1.45, -0.45], [1.9, 0.5]], [[-2.2, 0.5], [-1.7, -0.45], [-0.85, -0.7], [0, -0.75], [0.85, -0.7], [1.7, -0.45], [2.2, 0.5]]];
+  // Déplace un candidat sans emporter sa plaque ; sol : la hauteur de ce qu'il a sous les pieds (son ombre).
+  function mener(d, x, y, z, sol) {
+    const f = d.fin; d.g.position.set(x, y, z + 0.75); d.hPod = sol;
+    if (f.marche) d.plaque.position.set(f.x - x, 0.33 - y, f.z - z - 0.75 + POD.PROF / 2 + 0.012); else d.plaque.position.set(f.x - x, 0.2 - y, f.z - z + 0.05);
+  }
+  // Tourne un corps autour de son ventre, à « mi » de haut, et l'écrase de s.
+  function corps(d, y, rx, ry, rz, mi, s) {
+    const g = d.guy; g.rotation.set(rx, ry, rz); vTmp.set(0, mi, 0).applyEuler(g.rotation); g.position.set(-vTmp.x, y + mi - vTmp.y, -0.75 - vTmp.z); g.scale.set(1 + s * 0.5, 1 - s, 1 + s * 0.5);
+  }
+  const yeux = d => d.hd.userData.peau.material.uniforms.visage.value;
+  const brasFete = (d, g0, g1) => d.animal && d.assis !== 'poule' ? [bras(d, 0, -Math.abs(g0) * 0.85, -0.1, 0), bras(d, 1, -Math.abs(g1) * 0.85, 0.1, 0)] : [g0, g1].forEach((z, k) => { d.bras[k].rotation.set(0, 0, z); droit(d.bras[k]); });
+  function toutPoser() { Object.values(candidats).forEach(d => { if (d.couche) return; d.guy.rotation.set(0, 0, 0); d.guy.scale.set(1, 1, 1); d.guy.position.y = 0; installer(d); if (d.hPod !== undefined && d.fin) poser(d, d.fin.x, d.fin.z, d.fin.h, d.fin.marche); }); }
+  function hoteDroit() { host.position.y = 0; host.rotation.x = host.rotation.z = 0; host.scale.set(1, 1, 1); }
+  // Tout ce qui se déduit de l'heure : la hauteur du gagnant au-dessus des bras, et l'effort des porteurs (accroupis, puis bras tendus).
+  function lancerTriomphe(tg) {
+    let y = 0, k = -1, e = 0, plie = 0;
+    TR.lance.forEach((t0, i) => {
+      const u = (tg - t0) / TR.air[i], el = i === 2 ? 0.4 : 0.28;
+      if (tg > t0 - el && tg < t0) plie = Math.sin((tg - t0 + el) / el * Math.PI * 0.5) * (i === 2 ? 1.5 : 1); else if (tg >= t0 && tg < t0 + 0.12) plie = -0.5 * Math.sin((tg - t0) / 0.12 * Math.PI);
+      if (u >= 0 && u < 1) { k = i; e = u; y = 4 * u * (1 - u) * TR.haut[i]; }
+      if (u >= 1 && u < 1.35) plie = Math.sin((u - 1) / 0.35 * Math.PI) * (i === 2 ? 1.7 : 0.8);
+    });
+    if (tg > TR.recu && tg < TR.recu + 0.3) plie = Math.sin((tg - TR.recu) / 0.3 * Math.PI) * 0.8;
+    return { y: y - Math.max(0, plie) * 0.2, k, e, plie };
+  }
+  NUMEROS.triomphe = {
+    duree: () => TR.fin,
+    hote(r, tg) {
+      const n = PD.ids.filter(i => candidats[i]).length - 1, p = host.position; if (tg < 0.1) return;
+      r.rot = tg < TR.fin - 0.3 || (n < 2 && tg < TR.rentre) ? 1.05 : 0.35; r.haut = tg > TR.recu && tg < TR.fin;
+      if (n > 1) return;                                  // il en manque : Jean-Mi vient porter, à gauche ; tout seul, il le soulève à bout de bras
+      const a = [TR_C.x - (n ? 1.75 : 0.3), TR_C.z - (n ? 0.2 : 0.35)], e = ease((tg - 0.15) / 1.35) * (1 - ease((tg - TR.rentre) / 1.3));
+      p.x = POD_HOTE[0] + (a[0] - POD_HOTE[0]) * e; p.z = POD_HOTE[1] + (a[1] - POD_HOTE[1]) * e; r.marche = e > 0.02 && e < 0.98; r.rot = r.marche ? (tg < 3 ? 1.1 : -1.4) : tg > TR.fin - 0.3 ? 0.3 : 1.05; r.haut = !r.marche && tg > 1.4 && tg < TR.rentre;
+    },
+    anime(q, G, c, tg, t) {
+      const hd = c.hd, vis = yeux(c), bebe = c.assis;
+      if (!G.c) {
+        G.c = c; plansGag(c); const p = PLANS.gagLarge, R = V3().fromArray(p.pos).sub(V3().fromArray(p.look));
+        PLANS.gagTriomphe = { pos: [(p.look[0] + TR_C.x) / 2, p.look[1] + 0.8 + R.y, p.look[2] + R.z * 1.16], look: [(p.look[0] + TR_C.x) / 2 - 0.2, p.look[1] + 0.4, p.look[2]] };
+        PLANS.gagPorte = { pos: [TR_C.x - 1.2, 3.9, TR_C.z + 7.4], look: [TR_C.x - 0.6, 3.25, TR_C.z] };
+        G.eux = PD.ids.filter(i => candidats[i] && String(i) !== String(q.id)).slice(0, 7).sort((a, b) => candidats[a].fin.x - candidats[b].fin.x); G.pl = TR_PLACES[G.eux.length];
+        if (!G.eux.length) { PLANS.gagPorte.pos[2] += 1.6; PLANS.gagPorte.look[1] += 0.45; }
+      }
+      const L = lancerTriomphe(tg), solo = G.eux.length < 2;
+      cadrer(G, tg < TR.debout - 0.1 ? 'gagTriomphe' : tg < TR.rentre + (solo ? 1.0 : 0.75) ? 'gagPorte' : tg < TR.fin + 4.8 ? 'gagHote' : 'podium', tg < 1 ? 5 : 4);
+      const perdu = tg > TR.lance[2] + 0.5 && tg < TR.lance[2] + TR.air[2] - 0.12;   // il est sorti de l'écran
+      // les porteurs : ils accourent, le lancent, lèvent la tête, puis rentrent chez eux
+      G.eux.forEach((id, i) => {
+        const d = candidats[id]; if (!d) return; const f = d.fin, pl = G.pl[i], X = TR_C.x + pl[0], Z = TR_C.z + pl[1], va = Math.min(1, Math.max(0, (tg - 0.12 - i * 0.05) / 1.2)), rv = Math.min(1, Math.max(0, (tg - TR.rentre - i * 0.06) / 1.3)), w = yeux(d);
+        d.saute = 0; d.salue = 0; d.joie = 0;
+        const en = va < 1 ? va : rv > 0 ? 1 - rv : 1, k = ease(en), route = (va > 0 && va < 1) || (rv > 0 && rv < 1);
+        if (en <= 0) { mener(d, f.x, f.h, f.z, f.h); corps(d, 0, 0, 0, 0, 0, 0); if (rv >= 1) d.joie = 1; return; }
+        const affole = perdu && tg > TR.lance[2] + 1.35 ? Math.sin(tg * 6 + i * 1.3) * 0.22 : 0, bond = route ? Math.abs(Math.sin(en * Math.PI * 4)) * 0.26 + (f.h ? Math.sin(Math.min(1, en * 1.6) * Math.PI) * 0.5 : 0) : 0;
+        const haut = f.h * (1 - ease(en * 1.7)) + bond; mener(d, f.x + (X - f.x) * k + affole, Math.max(0, haut), f.z + (Z - f.z) * k, route && en < 0.35 ? f.h : 0);
+        const versLui = Math.atan2(-pl[0], -pl[1] + 1.6) * 0.45, pli = d.assis ? L.plie * 0.05 : L.plie * 0.15;
+        corps(d, d.assis ? Math.max(0, -L.plie) * 0.3 : 0, 0, route ? (va < 1 ? Math.atan2(X - f.x, Z - f.z) : Math.atan2(f.x - X, f.z - Z)) * Math.min(1, 6 * en * (1 - en)) : versLui, affole ? Math.sin(tg * 12 + i) * 0.05 : 0, 0, route ? 0 : pli);
+        if (route) { const g = Math.sin(en * Math.PI * 8) * 0.5; brasFete(d, -0.5 - g * 0.3, 0.5 - g * 0.3); w.y = 0.4; return; }
+        const lev = 2.75 - Math.max(0, L.plie) * 0.55; brasFete(d, -lev, lev);
+        d.hd.rotation.set(tg > TR.fin + 0.6 ? -0.1 : perdu ? -0.62 : -0.38, 0, perdu ? Math.sin(tg * 2 + i) * 0.1 : 0); w.y = perdu ? 0.45 : L.k >= 0 ? 0.95 : 0.4; if (perdu) w.x = 0;
+      });
+      Object.values(tribune).forEach(x => { if (L.k >= 0 && !perdu) x.saute = temps + 0.3; else if (perdu) { x.saute = 0; } });
+      // Jean-Mi : il suit des yeux, et plie avec les autres s'il porte
+      if (tg > TR.recu && tg < TR.fin) { hostParts.head.rotation.x = perdu ? -0.5 : -0.16 - Math.min(0.3, L.y * 0.12); if (solo) host.scale.set(1 + Math.max(0, L.plie) * 0.05, 1 - L.plie * 0.09, 1 + Math.max(0, L.plie) * 0.05); } else host.scale.set(1, 1, 1);
+      // le gagnant
+      c.saute = 0; c.joie = tg > TR.fin ? 1 : 0; vis.y = 0; hd.rotation.set(0, 0, 0);
+      const seul = !G.eux.length, PORTE = seul ? (bebe ? 3.4 : 2.7) : bebe ? 2.2 : 1.42, mi = 1.15, couche = bebe ? 0.12 : DEMI - 0.12, f = c.fin, C = TR_C; coupeG.visible = true;
+      let brandit = LEVE;
+      if (tg < TR.saut) {                                 // il les voit arriver : à gauche, à droite… et il prend son élan
+        const pr = ease((tg - TR.saut + 0.35) / 0.3); mener(c, f.x, f.h, f.z, f.h); corps(c, 0, 0, 0, 0, 0, 0.17 * pr); hd.rotation.set(0.15, Math.sin(tg * 5) * 0.5 * (1 - pr), 0); vis.y = 0.3 + 0.5 * pr; bras(c, 0, 0, -0.5 - 1.8 * pr, -0.2);
+      } else if (tg < TR.recu) {
+        const e = (tg - TR.saut) / (TR.recu - TR.saut); dire1(G, 'geste', G.tard); mener(c, f.x + (C.x - f.x) * e, 0, f.z + (C.z - f.z) * e, e < 0.4 ? f.h : 0);
+        corps(c, f.h + (PORTE - f.h) * e + Math.sin(e * Math.PI) * 1.0, -0.35 * e, 0, couche * ease(e), mi, 0); vis.y = 1; bras(c, 0, 0, -2.6, -0.1);
+      } else if (tg < TR.debout) {
+        const fou = Math.sin(tg * 13), tour = L.k === 1 ? TOUR * ease(L.e) : L.k === 2 ? TOUR * 3 * L.e : 0; redire(G, 'recu', 'attrape'); mener(c, C.x, 0, C.z, 0);
+        corps(c, PORTE + L.y, -0.35, 0, couche + tour + (L.k === 0 ? Math.sin(L.e * TOUR) * 0.25 : 0), mi, 0); c.guy.visible = !perdu;
+        vis.y = L.k >= 0 ? 1 : 0.6; hd.rotation.set(-0.1, 0, L.k < 0 ? Math.sin(tg * 9) * 0.08 : fou * 0.12); bras(c, 0, L.k >= 0 ? fou * 0.5 : 0, -2.3 - 0.4 * Math.sin(tg * 11), -0.2); if (c.jambettes) c.jambettes.forEach((l, i) => { l.rotation.x = -0.3 + Math.sin(tg * 12 + i * 3) * 0.5; });
+        TR.lance.forEach((t0, i) => { if (tg > t0 - (i === 2 ? 0.45 : 0.33)) redire(G, 'hip' + i, 'hip'); if (tg > t0) redire(G, 'hourra' + i, 'hourra'); if (tg > t0 + TR.air[i]) redire(G, 'att' + i, 'attrape'); });
+        if (perdu) {
+          redire(G, 'disparu', 'disparu'); if (!G.brille && tg > TR.lance[2] + 0.75) { G.brille = true; if (!G.tard) etincelles(V3(C.x - 0.3, 6.1, C.z - 1.5)); }
+          if (tg > TR.lance[2] + 0.95) dire1(G, 'numero', G.tard);
+        }
+        if (tg > TR.lance[2] + 0.7) { brandit = 0; coupeG.visible = false; bras(c, 1, -fou * 0.5, 2.3 + 0.4 * Math.sin(tg * 11 + 2), -0.2); }
+      } else {                                            // debout sur leurs mains ; la coupe retombe, pile sur sa tête ; plus tard il remonte sur sa marche
+        const e = ease((tg - TR.debout) / 0.4), pof = tg > TR.coupe ? Math.sin(Math.min(1, (tg - TR.coupe) / 0.3) * Math.PI) : 0, de = Math.min(1, Math.max(0, (tg - TR.descend) / 0.55)), deb = seul ? 3.4 : bebe ? 2.2 : 2.02;
+        c.guy.visible = true; const k = ease(de); mener(c, C.x + (f.x - C.x) * k, 0, C.z + (f.z - C.z) * k, de > 0.6 ? f.h : 0);
+        const y = (PORTE + (deb - PORTE) * e) * (1 - k) + f.h * k + Math.sin(de * Math.PI) * 0.9; brandit = 0;
+        if (de >= 1) { mener(c, f.x, f.h, f.z, f.h); corps(c, Math.abs(Math.sin(t * 6)) * 0.06, 0, 0, 0, 0, 0); } else corps(c, y, -0.35 * (1 - e), 0, couche * (1 - e) + Math.sin(tg * 5) * 0.05 * (1 - k), mi * (1 - e), pof * 0.13);
+        const h = Math.max(0, TR.coupe - tg) / 0.42, S0 = (SOMMET[c.av] || 0.29) - 0.12 + 0.73 * S_COUPE, trav = tg > TR.coupe ? 0.14 + Math.sin((tg - TR.coupe) * 16) * 0.2 * Math.exp(-(tg - TR.coupe) * 5) : 0;
+        const dv = tg > TR.coupe; brasFete(c, -2.5 - Math.sin(t * 8) * 0.2 * dv, 2.5 + Math.sin(t * 8) * 0.2 * dv); vis.y = tg < TR.coupe ? 0.5 : 0.8; hd.rotation.set(tg < TR.coupe ? -0.25 : 0.12 * pof, 0, tg > TR.fin ? Math.sin(t * 4) * 0.05 : 0);
+        if (h < 1) { if (coupeG.parent !== hd) hd.add(coupeG); coupeG.position.set(0, S0 + h * 3.6, 0); coupeG.rotation.set(0, 0, Math.PI + trav + h * 5); coupeG.scale.setScalar(S_COUPE); } else coupeG.visible = false;
+        couronneG.visible = tg < TR.coupe; if (tg > TR.coupe) { dire1(G, 'coupe', G.tard); vis.x = pof; if (!G.fete) { G.fete = true; if (!G.tard) P.confettis(C.x, 5.2, C.z); } }
+      }
+      if (brandit) tenir(c, brandit, t);
+      if (tg > TR.fin) dire1(G, 'fin', G.tard);
+    },
+    ranger(G) { coupeG.visible = couronneG.visible = true; if (G.c) G.c.guy.visible = true; hoteDroit(); toutPoser(); },
+  };
+  // ══════ fin triomphe ══════
+
+  // ══════ fête : danse ══════
+  // Le gagnant invente une danse ridicule, la coupe en guise de maraca ; les autres la copient un par un ; Jean-Mi s'y met le dernier, à contretemps,
+  // et continue tout seul quand la musique s'arrête. P.surGag : 'geste' et 'musique' (elle part), 'copie' (à chaque danseur), 'numero', 'stop', 'fin'.
+  const DA = { go: 0.45, temps: 0.45, copie: 2.3, dernier: 5.0, hote: 5.6, stop: 7.65, vu: 8.95, fin: 9.5 };
+  // Une pose de la danse au temps b (en battements) : figure 0 la poule, 1 la toupie, 2 le twist, 3 la pose finale. a : 0..1, il s'y met.
+  function pasDeDanse(b, fig) {
+    const s = Math.sin(b * Math.PI), u = Math.abs(s), v = Math.sin(b * Math.PI * 2);
+    if (fig === 0) return { y: u * 0.1, ry: s * 0.3, rz: s * 0.2, sy: 0.14 * (1 - u), b0: -0.75 - 0.75 * Math.abs(v), b1: 2.15 + 0.6 * s, hx: 0.3 * v, hy: s * 0.35 };
+    if (fig === 1) return { y: u * 0.3, ry: b * TOUR / 4, rz: 0.12 * s, sy: 0.12 * (1 - u), b0: -1.6 - 0.25 * v, b1: 2.85, hx: -0.15, hy: 0 };
+    if (fig === 2) return { y: 0, ry: s * 0.75, rz: Math.sin(b * Math.PI / 2) * 0.16, sy: 0.1 + 0.09 * Math.sin(b * Math.PI / 2), b0: -1.5 + 0.9 * s, b1: 1.95 + 0.9 * s, hx: 0.1, hy: -s * 0.6 };
+    return { y: 0, ry: 0.25, rz: -0.2, sy: 0.05, b0: -0.75, b1: 2.6, hx: -0.12, hy: 0.35 };
+  }
+  const figure = b => [0, 1, 2, 0][Math.min(3, Math.floor(b / 4))];
+  function danser(d, m, a) {
+    const k = d.assis ? 0.9 : 1; corps(d, (m.y + (d.assis ? m.sy * 0.6 : 0)) * a, 0, m.ry * a, m.rz * a * k, 0, d.assis ? m.sy * 0.25 * a : m.sy * a);
+    d.hd.rotation.set(m.hx * a, m.hy * a, -m.rz * a * 0.7); d.saute = 0; d.salue = 0; d.joie = 0;
+  }
+  NUMEROS.danse = {
+    duree: () => DA.fin,
+    hote(r, tg) {
+      const b = (tg - DA.hote) / DA.temps * 0.8; r.haut = tg > DA.hote && tg < DA.vu && Math.sin(b * 1.7) > -0.3;
+      r.rot = tg < DA.hote ? 1.05 : tg < DA.vu ? 0.35 + Math.sin(b * Math.PI * 0.5 + 1) * 0.75 : 0.35;
+    },
+    anime(q, G, c, tg, t) {
+      const vis = yeux(c), J = hostParts.jambes;
+      if (!G.c) { G.c = c; plansGag(c); G.eux = PD.ids.filter(i => candidats[i] && String(i) !== String(q.id)); }
+      cadrer(G, tg < DA.copie - 0.1 ? 'gagJongle' : tg < DA.stop + 0.25 ? 'gagLarge' : tg < DA.fin + 4.2 ? 'gagHote' : 'podium', 5);
+      const b = Math.max(0, (tg - DA.go) / DA.temps), fini = tg > DA.stop, pose = ease((tg - DA.stop) / 0.12), n = G.eux.length, lache = ease((tg - DA.fin - 0.3) / 0.4);
+      const M = fini ? pasDeDanse(0, 3) : pasDeDanse(b, figure(b));
+      if (tg > DA.go) { dire1(G, 'geste', G.tard); dire1(G, 'musique', G.tard); } if (tg > DA.stop) dire1(G, 'stop', G.tard); if (tg > DA.hote + 0.3) dire1(G, 'numero', G.tard);
+      // le gagnant
+      danser(c, M, (fini ? pose : ease((tg - DA.go) / 0.25)) * (1 - lache)); c.joie = tg > DA.fin ? 1 : 0; vis.y = tg < DA.go ? 0 : 0.45 + 0.4 * Math.abs(Math.sin(b * Math.PI)); vis.x = 0;
+      const a0 = tg < DA.go ? 0 : 1, th = tg < DA.go ? LEVE - 0.7 * ease(tg / DA.go) : lache > 0 ? M.b1 + (LEVE - M.b1) * lache + Math.sin(t * 5) * 0.07 * lache : M.b1; brasFete(c, lache > 0 ? -2.4 - Math.sin(t * 9) * 0.2 : -0.35 + (M.b0 + 0.35) * a0, th); tenir(c, th, t);
+      if (fini && !G.fete) { G.fete = true; if (!G.tard) feterDanse(c); }
+      // les autres : ils le regardent, bouche bée, puis chacun s'y met à son tour
+      G.eux.forEach((id, i) => {
+        const d = candidats[id]; if (!d) return; const s = DA.copie + (n > 1 ? i * (DA.dernier - DA.copie) / (n - 1) : 0.4), w = yeux(d), a = ease((tg - s) / 0.3) * (1 - lache), cote = d.fin.x < c.fin.x ? 1 : -1;
+        if (tg < s || lache >= 1) { if (tg < s) { d.saute = 0; d.joie = 0; d.guy.rotation.set(0, 0, 0); d.hd.rotation.set(-0.08, cote * 0.65 * ease((tg - 0.5) / 0.4), Math.sin(b * Math.PI) * 0.08); w.y = tg > 1 ? 0.25 : 0; } else if (tg < DA.fin + 0.8) installer(d); return; }
+        redire(G, 'copie' + i, 'copie'); danser(d, M, a); brasFete(d, M.b0 * a - 0.16 * (1 - a), M.b1 * a + 0.16 * (1 - a)); w.y = 0.4 + 0.45 * Math.abs(Math.sin(b * Math.PI)); w.x = 0;
+        if (d.jambettes) d.jambettes.forEach((l, k) => { l.rotation.x = -0.3 + Math.sin(b * Math.PI + k * 3) * 0.5; });
+      });
+      Object.values(tribune).forEach((x, i) => { if (tg > DA.copie + 0.8 + i * 0.25 && !fini) x.saute = temps + 0.2; });
+      // Jean-Mi : plus lent, à contretemps ; il danse encore quand tout le monde s'est arrêté… puis il s'en aperçoit
+      const h = (tg - DA.hote) / DA.temps * 0.8 + 0.45, av = ease((tg - DA.hote) / 0.4) * (1 - ease((tg - DA.vu) / 0.12)), z = Math.sin(h * Math.PI), u = Math.abs(z);
+      if (av > 0) { host.position.y = u * 0.2 * av; host.rotation.z = z * 0.17 * av; host.scale.set(1 + (1 - u) * 0.05 * av, 1 - (1 - u) * 0.09 * av, 1 + (1 - u) * 0.05 * av); J.forEach((j, k) => { j.rotation.z = (k ? 1 : -1) * Math.max(0, k ? z : -z) * 0.75 * av; j.rotation.x = -Math.max(0, k ? z : -z) * 0.35 * av; }); hostParts.head.rotation.set(0.1 * av, z * 0.4 * av, -z * 0.22 * av); }
+      else { hoteDroit(); if (tg > DA.vu && tg < DA.fin) { hostParts.head.rotation.set(0.05, 0.75 * Math.sin((tg - DA.vu) / (DA.fin - DA.vu) * Math.PI), 0); hostParts.sourcils.position.y = 0.3; } }
+      if (tg > DA.fin) dire1(G, 'fin', G.tard);
+    },
+    ranger() { coupeG.visible = true; hoteDroit(); hostParts.jambes.forEach(j => { j.rotation.set(0, 0, 0); }); toutPoser(); },
+  };
+  function feterDanse(c) { P.confettis(c.g.position.x, c.g.position.y + 3.4, c.g.position.z - 0.75); }
+  // ══════ fin danse ══════
+
+  // ══════ fête : paillettes ══════
+  // {genre: 'paillettes'}  Il secoue la coupe comme une bouteille de champagne : un jet de paillettes d'or balaie les autres, la tribune, le
+  // public… et finit sur Jean-Mi, doré de la tête aux pieds. Il le reste pour sa réplique (q.gag.replique : sa durée), puis il s'ébroue.
+  // P.surGag : 'geste' (il secoue), 'numero', 'pop' (le jet part), 'touche' (Jean-Mi), 'dore' (statue), 'fin', 'ebroue'. Durée fixe.
+  const PA = { geste: 0.45, pop: 2.6, jm: 4.75, bout: 6.35, fin: 7.6 }, NB_PA = 420;
+  const finPaillettes = q => PA.fin + Math.max(4.6, (q.gag.replique || 4) + 0.6);
+  function dorer(g, v) { if (Math.abs((g.userData.dore || 0) - v) < 0.012 && v > 0 && v < 1 || (g.userData.dore || 0) === v) return; g.userData.dore = v; g.traverse(o => { if (o.isMesh && o.material.uniforms && o.material.uniforms.dore) o.material.uniforms.dore.value = v; }); }
+  function gerbe() {                                      // toutes les paillettes en un seul objet
+    if (RESERVE.gerbe) return RESERVE.gerbe;
+    const m = new THREE.InstancedMesh(new THREE.PlaneGeometry(0.14, 0.14), new THREE.MeshBasicMaterial({ side: THREE.DoubleSide }), NB_PA), C = ['#ffc21f', '#fff0a8', '#ffa200', '#ffdc4a'].map(x => new THREE.Color(x).convertSRGBToLinear());
+    for (let k = 0; k < NB_PA; k++) m.setColorAt(k, C[k % 4]); m.frustumCulled = false; m.visible = false; scene.add(m); return RESERVE.gerbe = m;
+  }
+  const paO = new THREE.Object3D(), paA = V3(), paB = V3();
+  NUMEROS.paillettes = {
+    duree: () => PA.fin,
+    hote(r, tg) {
+      if (fete) { r.rot = 0.4; return; }
+      r.marche = false;
+      if (tg < PA.pop) { r.rot = 1.05; r.haut = tg > 1.5; } else if (tg < PA.jm - 0.2) { r.rot = 1.05; r.haut = Math.sin(tg * 5) > 0; } else if (tg < PA.bout) { r.rot = 0.75; r.haut = true; } else { r.rot = 0.4; r.haut = true; }
+    },
+    vise(G, b, v) {                                       // où le jet tombe à l'instant b
+      const K = G.K; let i = 0; while (i < K.length - 2 && b > K[i + 1][0]) i++;
+      const e = ease((b - K[i][0]) / (K[i + 1][0] - K[i][0])); v.lerpVectors(K[i][1], K[i + 1][1], e);
+      if (b > PA.jm) v.y += Math.sin((b - PA.jm) * 5.5) * 0.95 - 0.35;   // Jean-Mi : de la tête aux pieds
+      return v;
+    },
+    anime(q, G, c, tg, t) {
+      if (fete) tg = Math.max(tg, 60);
+      const hd = c.hd, vis = hd.userData.peau.material.uniforms.visage.value, X = c.fin.x, H = c.fin.h, Z = c.fin.z, g = gerbe(), EB = finPaillettes(q);
+      if (!G.c) {
+        G.c = c; plansGag(c); G.eux = PD.ids.map(i => candidats[i]).filter(d => d && d !== c && d.fin); G.trib = Object.values(tribune);
+        const sol = G.eux.filter(d => !d.fin.marche).sort((a, b) => b.fin.x - a.fin.x), tete = d => V3(d.fin.x, d.fin.h + 1.75, d.fin.z + 0.1), K = [[PA.pop, V3(X + 2.4, H + 3.4, Z + 1)]];
+        sol.forEach((d, i) => { d.tPa = 3.0 + (i + 0.5) * 0.7 / sol.length; K.push([d.tPa, tete(d)]); });
+        if (G.trib.length) K.push([3.85, V3(4.6, 2.0, -0.7)]);
+        K.push([4.02, V3(X + 1.6, 2.4, Z + 7)], [4.2, V3(X - 0.8, 2.4, Z + 7)]);
+        G.eux.filter(d => d.fin.marche).sort((a, b) => b.fin.x - a.fin.x).forEach(d => { d.tPa = d.fin.x > X ? 4.36 : 4.56; K.push([d.tPa, tete(d)]); });
+        K.push([PA.jm, V3(POD_HOTE[0], 2.35, POD_HOTE[1] + 0.3)], [PA.bout + 1, V3(POD_HOTE[0], 2.35, POD_HOTE[1] + 0.3)]); G.K = K;
+      }
+      const bruit = (quoi, h) => { if (tg > h) dire1(G, quoi, G.tard); };
+      cadrer(G, tg < PA.pop - 0.1 ? 'gagJongle' : tg < PA.bout + 0.1 ? 'gagLarge' : tg < EB - 0.5 ? 'gagHote' : 'podium', tg < PA.pop ? 4 : 6);
+      bruit('geste', PA.geste); bruit('numero', 1.45); bruit('pop', PA.pop); bruit('touche', PA.jm); bruit('dore', PA.bout + 0.15);
+      // le gagnant : la coupe à deux mains, il secoue de plus en plus vite, puis il arrose
+      const jet = tg > PA.pop && tg < PA.bout, w = Math.max(0, tg - PA.geste), force = ease(w / 1.6), rend = ease((tg - PA.bout - 0.1) / 0.4);
+      c.saute = 0; c.guy.position.y = 0; c.guy.rotation.set(0, 0, 0); c.guy.scale.set(1, 1, 1); c.joie = tg > PA.pop ? 1 : 0.3;
+      if (rend >= 1) { tenir(c, LEVE + Math.sin(t * 5) * 0.07, t); bras(c, 0, 0, -2.5 - Math.sin(t * 9) * 0.2, -0.2); vis.y = 0.75; }
+      else {
+        const prend = ease(tg / 0.4) * (1 - rend), sec = tg < PA.pop && tg > PA.geste ? Math.sin(w * (9 + w * 5)) * force : 0; let cy = 0, inc = 0;
+        if (tg > PA.pop) { this.vise(G, Math.min(tg, PA.bout), paA); cy = Math.atan2(paA.x - X, paA.z - Z); cy = Math.max(-1.5, Math.min(1.5, cy)); inc = ease((tg - PA.pop) / 0.12) * (1 - rend); cy *= inc; }
+        const recul = jet ? 0.05 * Math.sin(tg * 41) : 0; c.guy.rotation.y = cy; c.guy.rotation.z = sec * 0.07; c.guy.position.y = Math.abs(sec) * 0.1; c.guy.rotation.x = -0.1 * inc;
+        const ha = -0.75 - 0.42 * sec - 0.65 * inc; bras(c, 0, ha * prend, 0.42 * prend - 0.2 * (1 - prend), -0.35 * prend); bras(c, 1, ha * prend, LEVE * (1 - prend) - 0.42 * prend, -0.35 * prend);
+        if (coupeG.parent !== c.guy) c.guy.add(coupeG); mainCoupe(c, LEVE, coupeG.position); paB.set(0.12 * (1 - inc), 0.66 + sec * 0.2 + inc * 0.5, 0.62 + recul); coupeG.position.lerp(paB, prend); coupeG.rotation.set(0.95 * inc, 0, -0.28 - 0.12 * prend * (1 - inc) + 0.28 * inc + sec * 0.2); coupeG.scale.setScalar(S_COUPE);
+        hd.rotation.set(tg < PA.pop ? 0.18 * prend + sec * 0.1 : -0.12, 0, tg < PA.pop ? 0 : Math.sin(tg * 7) * 0.08); vis.x = tg < PA.pop ? 0.35 * force : 0; vis.y = tg < PA.pop ? 0.25 * force : 0.9;
+      }
+      // le jet : chaque paillette naît, vole vers le point visé à sa naissance, rebondit et retombe en papillonnant
+      const L = 1.5, V = 0.42, eb = tg - EB; g.visible = tg > PA.geste + 0.5 && tg < PA.bout + L || eb > 0 && eb < 1.3;
+      if (g.visible) {
+        c.guy.updateWorldMatrix(true, false); const bouche = c.guy.localToWorld(V3(0, 1.75, 1.15)), petit = c.guy.localToWorld(V3(0.4, 1.5, 0.7));
+        for (let k = 0; k < NB_PA; k++) {
+          const a = hasard(k) * TOUR, r = hasard(k + 500), h = hasard(k + 900); let s = 0;
+          if (eb > 0) { const f = eb - r * 0.35; if (f > 0) { const v = 1.2 + 2.2 * h; paO.position.set(POD_HOTE[0] + Math.cos(a) * (0.35 + v * f * 0.8), 0.7 + 2.6 * r + 1.6 * f - 3.4 * f * f, POD_HOTE[1] + Math.sin(a) * (0.35 + v * f * 0.8)); s = paO.position.y > 0.05 ? 1 : 0; } }
+          else {
+            const n = Math.floor((tg - k * L / NB_PA) / L), b = n * L + k * L / NB_PA, f = tg - b;
+            if (b > PA.pop && b < PA.bout) {
+              this.vise(G, b, paB); paB.x += Math.cos(a) * r * 0.55; paB.y += (h - 0.5) * 0.9; paB.z += Math.sin(a) * r * 0.35; const e = Math.min(1, f / V);
+              paO.position.lerpVectors(bouche, paB, e); paO.position.y += Math.sin(e * Math.PI) * 0.5; s = 0.7 + 0.7 * e;
+              if (f > V) { const d = f - V; paO.position.x += Math.cos(a) * d * (0.5 + h); paO.position.z += Math.abs(Math.sin(a)) * d * 0.9; paO.position.y += d * 1.1 * h - d * d * 3.2; s = paO.position.y > 0.05 ? 1.2 : 0; }
+            } else if (b > PA.geste + 0.4 && b < PA.pop && k % 5 === 0 && f < 0.8) { paO.position.set(petit.x + Math.cos(a) * f * 0.7, petit.y + f * 1.6 - f * f * 3, petit.z + Math.sin(a) * f * 0.6); s = 0.8; }   // ça mousse déjà
+          }
+          paO.rotation.set(tg * 9 + k, tg * 7 + k * 2, 0); paO.scale.setScalar(s || 0.0001); paO.updateMatrix(); g.setMatrixAt(k, paO.matrix);
+        }
+        g.instanceMatrix.needsUpdate = true;
+      }
+      // les autres : arrosés, ils se protègent, puis ils sautent de joie, mouchetés d'or
+      const part = 1 - ease((tg - EB) / 0.7);
+      G.eux.forEach(d => {
+        const f = tg - d.tPa, p = f > -0.25 && f < 0.75 ? Math.sin((f + 0.25) * Math.PI) : 0, w = d.hd.userData.peau.material.uniforms.visage.value; dorer(d.guy, Math.max(0, 0.26 * ease(f / 0.3) * part));
+        if (f < 0.75) d.saute = 0; else if (f < 1.6 && !G.tard) d.saute = Math.max(d.saute, temps + 0.4);
+        if (p > 0) { w.x = p; w.y = 0.6 * p; d.guy.rotation.z += (d.fin.x > X ? -1 : 1) * 0.2 * p; if (!d.animal) [0, 1].forEach(k => bras(d, k, -1.9 * p, (k ? -0.35 : 0.35) * p, -0.9 * p)); d.hd.rotation.x = -0.2 * p; }
+        else if (tg < PA.pop && tg > 1.2) { w.y = 0.35; d.hd.rotation.y = Math.max(-0.7, Math.min(0.7, (X - d.fin.x) * 0.5)); }
+      });
+      G.trib.forEach((T, i) => { const f = tg - 3.75 - (i % 5) * 0.05; dorer(T.g, Math.max(0, 0.3 * ease(f / 0.3) * part)); if (f > 0.3 && f < 1.2 && !G.tard) T.saute = temps + 0.3; });
+      // Jean-Mi : il se débat, puis plus rien ne bouge… une statue
+      const o = hostParts, hv = o.head.userData.peau.material.uniforms.visage.value, f = tg - PA.jm; dorer(host, tg > EB + 0.55 ? 0 : Math.max(0, 1.02 * Math.min(1, f / (PA.bout - PA.jm - 0.15)) * part));
+      if (f > -0.1 && tg < PA.bout) { hv.x = 1; hv.y = Math.max(hv.y, 0.55 + 0.3 * Math.sin(tg * 17)); o.body.rotation.z += Math.sin(tg * 13) * 0.1; o.body.rotation.x -= 0.14; o.head.rotation.y += Math.sin(tg * 11) * 0.35; o.banane.rotation.x -= 0.35 + Math.sin(tg * 23) * 0.2; }
+      else if (tg > PA.bout && tg < PA.fin) { const u = tg - PA.bout; o.head.rotation.set(0, 0, 0); o.body.rotation.set(0, 0, 0); hv.x = u < 0.45 || (u > 0.62 && u < 0.7) || (u > 0.8 && u < 0.88) ? 1 : 0; }   // il cligne des yeux, incrédule
+      else if (eb > 0 && eb < 0.75) { o.body.rotation.y += Math.sin(eb * 34) * 0.45; o.head.rotation.y -= Math.sin(eb * 34) * 0.5; o.head.rotation.z += Math.sin(eb * 34 + 1) * 0.2; hv.x = 1; }
+      bruit('fin', PA.fin); bruit('ebroue', EB);
+    },
+    ranger(G) { dorer(host, 0); (G.eux || []).forEach(d => dorer(d.guy, 0)); (G.trib || []).forEach(T => dorer(T.g, 0)); },
+  };
+  // ══════ fin paillettes ══════
+
+  // ══════ fête : photo ══════
+  // {genre: 'photo'}  « Venez ! » : tout le monde se serre autour du gagnant (la tribune devant, Jean-Mi arrive en courant), trois bips, un flash,
+  // et chacun fait sa grimace. La photo est la vraie : UNE image de la scène rendue dans une petite cible, puis affichée sur l'écran du
+  // plateau, encadrée. Elle est posée devant l'écran, dont le contenu ne change pas.
+  // P.surGag : 'geste' (il appelle), 'numero', 'bip0' à 'bip2', 'flash', 'photo' (elle tombe sur l'écran), 'fin', 'range'. Durée fixe.
+  const PH = { geste: 0.3, part: 0.6, la: 2.5, bip: [3.0, 3.6, 4.2], flash: 4.85, photo: 5.75, rentre: 7.3, chez: 8.5, fin: 8.9, range: 15.5 };
+  Object.assign(GEOS, { apBoite: () => boite(0.66, 0.46, 0.3, 0.07), apPied: () => new THREE.CylinderGeometry(0.03, 0.022, 2.1, 7), cadrePhoto: () => boite(10.6, 7.1, 0.12, 0.12), langue: () => boite(0.1, 0.17, 0.035, 0.017) });
+  OBJETS.appareil = m => { const N = '#2b2140'; m('apBoite', N, 0, 0, 0, 1, 1, 1, { brille: 0.7 }); m('ecouteur', '#17131c', 0, 0, -0.22, 1.7, 2, 1.7).rotation.x = DEMI; m('boitier', '#8fd8ff', 0, -0.02, 0.13, 1.15, 1.35, 1, { emissiveIntensity: 0.35 }); m('boitier', '#ff3d8b', 0, 0.28, 0, 0.7, 0.5, 2); m('ecouteur', '#ffd23f', 0.22, 0.25, 0, 0.55, 0.5, 0.55);
+    [[0.24, 0.12], [-0.24, 0.12], [0, -0.28]].forEach(p => { const b = m('apPied', '#ffd23f', p[0] * 1.25, -1.2, p[1] * 1.25); b.rotation.set(-p[1] * 1.05, 0, p[0] * 1.05); }); };
+  OBJETS.lampePhoto = m => { m('bouton', '#ff2020', 0, 0, 0, 1.5, 1.5, 1.5, { emissiveIntensity: 1 }); };
+  [0, 1, 2].forEach(k => { OBJETS['langue' + k] = m => { m('langue', '#ff5f7d', 0, 0, 0).rotation.x = -0.35; }; });
+  let PHOTO = null;                                       // { cible, oeil, cadre, tirage, flash } : construit une seule fois
+  function labo() {
+    if (PHOTO) return PHOTO;
+    const w = 640, h = 360, cible = renderer.capabilities.isWebGL2 ? new THREE.WebGLMultisampleRenderTarget(w, h) : new THREE.WebGLRenderTarget(w, h); cible.texture.encoding = THREE.sRGBEncoding;
+    const cadre = new THREE.Group(); mesh(geoAcc('cadrePhoto'), toon('#fffaf0', { emissiveIntensity: 0.55 }), 0, -0.42, 0, cadre);
+    const tirage = mesh(new THREE.PlaneGeometry(9.8, 5.51), new THREE.MeshBasicMaterial({ map: cible.texture }), 0, 0.14, 0.075, cadre);
+    const mot = canvasTex(768, 96, (g, W, H) => { g.fillStyle = '#fffaf0'; g.fillRect(0, 0, W, H); g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillStyle = '#b3166b'; g.font = 'italic bold 64px ' + TEXT; g.fillText('♥ La photo de famille ♥', W / 2, H / 2 + 4); });
+    mesh(new THREE.PlaneGeometry(8.4, 1.05), new THREE.MeshBasicMaterial({ map: mot }), 0, -3.24, 0.075, cadre); cadre.visible = false; scene.add(cadre);
+    const flash = mesh(new THREE.PlaneGeometry(4, 3), new THREE.MeshBasicMaterial({ color: '#fff', transparent: true, depthTest: false, depthWrite: false }), 0, 0, 0, scene); flash.renderOrder = 99; flash.frustumCulled = false; flash.visible = false;
+    return PHOTO = { cible, oeil: new THREE.PerspectiveCamera(27, w / h, 0.5, 80), cadre, tirage, flash };
+  }
+  NUMEROS.photo = {
+    duree: () => PH.fin,
+    hote(r, tg) {
+      if (fete) { r.rot = 0.4; return; }                  // l'écran final n'attend pas
+      const G = PD && PD.coupe && PD.coupe.G; if (!G || !G.jm) return; const d = [G.jm[0] - POD_HOTE[0], G.jm[1] - POD_HOTE[1]], va = tg > 1.35 && tg < PH.la + 0.1, re = tg > PH.rentre && tg < PH.chez;
+      r.marche = va || re; r.haut = tg > PH.flash - 0.15 && tg < PH.photo || tg > PH.fin; r.rot = va ? Math.atan2(d[0], d[1]) : re ? Math.atan2(-d[0], -d[1]) : tg < 1.35 ? 1.05 : tg < PH.photo ? 0.12 : tg < PH.rentre ? 2.7 : 0.4;
+      this.placeHote(G, tg);
+    },
+    placeHote(G, tg) { const e = tg < 5 ? ease((tg - 1.35) / (PH.la + 0.1 - 1.35)) : 1 - ease((tg - PH.rentre) / (PH.chez - PH.rentre)); host.position.x = POD_HOTE[0] + (G.jm[0] - POD_HOTE[0]) * e; host.position.z = POD_HOTE[1] + (G.jm[1] - POD_HOTE[1]) * e; },
+    prepare(q, G, c) {
+      const X = c.fin.x, eux = PD.ids.map(i => candidats[i]).filter(d => d && d !== c && d.fin), sol = eux.filter(d => !d.fin.marche).sort((a, b) => a.fin.x - b.fin.x), T = Object.values(tribune), pas = sol.length > 4 ? 0.98 : 1.08;
+      G.c = c; plansGag(c); labo(); G.places = eux.filter(d => d.fin.marche).map((d, k) => ({ d, k, x: d.fin.x + (d.fin.x < X ? 0.36 : -0.36), z: d.fin.z + 0.1, h: d.fin.h, pr: 0, cote: d.fin.x < X ? 1 : -1 }));
+      sol.forEach((d, i) => G.places.push({ d, k: i + 2, x: X + 0.15 + (i - (sol.length - 1) / 2) * pas, z: POD.z + 1.75, h: 0, pr: i * 0.13, cote: i < (sol.length - 1) / 2 ? 1 : i > (sol.length - 1) / 2 ? -1 : 0 }));
+      G.jm = sol.length ? [Math.min(X + 0.15 - (sol.length - 1) / 2 * pas - 1.15, X - 1.6), POD.z + 1.7] : [eux.length ? X - 2.25 : X - 1.3, POD.z + 1.35];
+      const pt = Math.min(0.78, 6.6 / Math.max(1, T.length)); G.trib = T.map((o, i) => ({ o, i, q: o.g.quaternion.clone(), de: o.g.position.clone(), a: V3(X - 0.1 + (i - (T.length - 1) / 2) * pt, 0, POD.z + 2.75) }));
+      G.tetes = {}; Object.values(candidats).forEach(d => { G.tetes[d.n] = d.hd.scale.clone(); });
+      // l'œil de l'appareil : tout le groupe, au plus juste
+      const xs = G.places.map(p => p.x).concat([G.jm[0], X], G.trib.map(p => p.a.x)), a = Math.min.apply(null, xs) - 0.6, b = Math.max.apply(null, xs) + 0.6, o = labo().oeil, v = Math.tan(27 * Math.PI / 360), bas = T.length ? 2.55 : 2.72, D = Math.max((b - a) / 2 / (v * 16 / 9), (T.length ? 2.6 : 2.1) / v) + 0.8;
+      o.position.set((a + b) / 2, 3.5, POD.z + 1 + D); o.lookAt((a + b) / 2, bas + (T.length ? 0 : 0.12), POD.z + 1); o.updateMatrixWorld(true);
+      PLANS.gagPhoto = { pos: [(a + b) / 2 + 0.35, 3.5, POD.z + 2.2 + D * 0.72], look: [(a + b) / 2 + 0.35, 2.35, POD.z] }; G.ap = V3((a + b) / 2 + 0.6 + (b - a) * 0.31, 2.15, POD.z + 2.2 + D * 0.72 - 4.0);
+      PLANS.gagEcran = { pos: [0.3, 5.7, POD.z + 4.3], look: [0, 6.0, -11] };
+    },
+    // Tout le monde à l'heure tg (rien d'autre ne compte : la photo est prise en rejouant l'heure du flash).
+    jouer(q, G, c, tg, t) {
+      const gr = tg > PH.flash - 0.12 ? ease((tg - PH.flash + 0.12) / 0.1) * (1 - ease((tg - PH.photo + 0.15) / 0.25)) : 0, vu = ease((tg - PH.photo) / 0.4) * (1 - ease((tg - PH.rentre + 0.1) / 0.3)), pret = tg > PH.la && tg < PH.flash;
+      const face = (d, k, cote) => {                      // la pose, puis la grimace du k-ième
+        const hd = d.hd, v = hd.userData.peau.material.uniforms.visage.value, S = G.tetes[d.n], B = (i, x, z, u) => { if (!d.animal) bras(d, i, x, z, u); }; d.saute = 0; d.salue = 0; d.joie = 0; hd.scale.copy(S);
+        if (pret) { v.x = 0; v.y = 0.3; hd.rotation.set(-0.04, 0, -cote * 0.12 + Math.sin(tg * 2.3 + k) * 0.04); d.guy.rotation.z = -cote * 0.09 + Math.sin(tg * 5 + k * 2) * 0.015; }
+        if (vu > 0) { d.guy.rotation.y = Math.PI * vu * (cote < 0 ? -1 : 1); hd.rotation.set(-0.3 * vu, 0, 0); v.y = 0.6 * vu; }
+        if (!gr) return; const g = k % 6; v.x = 0; v.y = 0; d.guy.rotation.z = -cote * 0.12;
+        if (g === 0) { hd.scale.set(S.x * 1.28, S.y * 0.8, S.z); hd.rotation.set(0, 0, 0.3); v.y = 1; B(0, 0, -2.5, -1.5); B(1, 0, 2.5, -1.5); }                 // la tête écrasée, les bras en l'air
+        else if (g === 1) { v.x = 1; v.y = 0.55; hd.rotation.set(-0.15, 0.2, -0.38); B(1, 0, 2.75, 0); }                                                       // les yeux fermés, évidemment
+        else if (g === 2) { hd.scale.set(S.x * 0.84, S.y * 1.24, S.z); v.y = 1; hd.rotation.set(-0.1, -0.25, 0.12); B(0, -2.6, 0.3, -1.3); B(1, -2.6, -0.3, -1.3); }   // le cri
+        else if (g === 3) { hd.rotation.set(0.05, 0.65, -0.3); v.y = 0.35; B(0, 0, -2.9, 0); B(1, -1.6, -0.2, -0.6); }                                        // il regarde ailleurs
+        else if (g === 4) { hd.scale.set(S.x * 1.12, S.y * 0.88, S.z); hd.rotation.set(0.1, -0.1, 0.45); v.x = 0.55; v.y = 0.8; B(0, 0, -1.9, -2.0); B(1, 0, 1.9, -2.0); }
+        else { hd.rotation.set(-0.35, 0, -0.15); v.x = 0.75; v.y = 1; B(0, 0, -2.2, -0.9); B(1, 0, 2.9, 0); }
+        if (gr < 1) hd.scale.lerp(S, 1 - gr);
+        const l = !d.animal && d.assis !== 'bebe' && g !== 2 && g !== 5 && (g === 3 ? 0 : g === 4 ? 1 : g === 0 ? 2 : -1), o = l !== false && l >= 0 && objet('langue' + l); if (o && !G.lg[l]) { G.lg[l] = true; sur(o, hd); o.position.set(0.02, -0.24, 0.335); o.rotation.set(0, 0, 0); o.scale.setScalar(1.15 * gr + 0.01); }
+      };
+      G.lg = {}; [0, 1, 2].forEach(k => { objet('langue' + k).visible = false; });
+      G.places.forEach(p => {
+        const d = p.d, f = d.fin, D = Math.hypot(p.x - f.x, p.z - f.z), va = Math.min(1, Math.max(0, (tg - PH.part - p.pr) / (PH.la - PH.part - 0.55))), re = Math.min(1, Math.max(0, (tg - PH.rentre - p.pr * 0.5) / (PH.chez - PH.rentre - 0.3))), e = ease(va) - ease(re), bouge = va > 0 && va < 1 || re > 0 && re < 1, sens = re > 0 ? -1 : 1, u = re > 0 ? re : va, sauts = Math.max(1, Math.round(D * 1.3));
+        d.guy.position.y = 0; d.guy.rotation.set(0, 0, 0); d.guy.scale.set(1, 1, 1);
+        d.g.position.set(f.x + (p.x - f.x) * e, f.h + (bouge ? Math.abs(Math.sin(u * Math.PI * sauts)) * (d.assis ? 0.22 : 0.3) : 0), f.z + (p.z - f.z) * e + 0.75); if (d.plaque) d.plaque.visible = f.marche || e < 0.02;
+        face(d, p.k, p.cote);
+        if (bouge) { d.guy.rotation.y = f.marche ? 0 : Math.atan2(sens * (p.x - f.x), sens * (p.z - f.z)) * Math.sin(Math.min(1, u * 1.15) * Math.PI); d.guy.rotation.z = Math.sin(u * Math.PI * sauts * 2) * 0.05; d.joie = 0.6; }
+      });
+      G.trib.forEach(p => {
+        const o = p.o, g = o.g, va = ease((tg - PH.part - (p.i % 6) * 0.08) / 1.35), re = ease((tg - PH.rentre - (p.i % 6) * 0.03) / 1.0), e = va - re, v = g.userData.peau.material.uniforms.visage.value; g.position.lerpVectors(p.de, p.a, e); g.position.y += Math.sin(e * Math.PI) * 1.3 + (pret ? Math.abs(Math.sin(tg * 3 + p.i)) * 0.03 : 0); g.quaternion.copy(p.q); if (e > 0) g.quaternion.slerp(paO.quaternion.set(0, 0, 0, 1), e);
+        if (gr) { g.rotateZ((p.i % 2 ? 1 : -1) * 0.32 * gr); v.y = p.i % 3 ? 1 : 0.3; v.x = p.i % 3 === 1 ? 1 : 0; } if (vu) g.rotateY(Math.PI * vu); if (e > 0.5) ombre(g.position.x, 0, g.position.z, 0.85, 0.7);
+      });
+      // le gagnant, au milieu : il appelle, il pose, la coupe bien haut
+      c.guy.position.y = 0; c.guy.rotation.set(0, 0, 0); c.guy.scale.set(1, 1, 1); const v = c.hd.userData.peau.material.uniforms.visage.value; face(c, 0, 0);
+      tenir(c, LEVE + (gr ? 0 : Math.sin(tg * 5) * 0.05), t); if (tg < PH.la) { const w = Math.sin(tg * 9) * 0.5; bras(c, 0, -0.5, -1.7, -0.9 + w); v.y = 0.75; c.hd.rotation.y = Math.sin(tg * 2.5) * 0.5; c.guy.position.y = Math.abs(Math.sin(tg * 5)) * 0.06; }
+      else if (pret) bras(c, 0, 0, -0.75, -1.9); else if (gr) bras(c, 0, 0, -2.4, -1.6); else if (tg > PH.chez) { bras(c, 0, 0, -2.5 - Math.sin(t * 9) * 0.2, -0.2); v.y = 0.7; c.joie = 1; }
+      // Jean-Mi se penche dans le cadre ; au flash, il a les yeux fermés et la moumoute qui décolle
+      const o = hostParts, hv = o.head.userData.peau.material.uniforms.visage.value, mo = o.moumoute, dc = tg > PH.flash - 0.12 ? Math.max(0, Math.sin(Math.min(1, (tg - PH.flash + 0.12) / 0.95) * Math.PI)) : 0;
+      if (tg > PH.la && tg < PH.photo) { o.body.rotation.set(0, 0, -0.13); o.head.rotation.set(0, 0.05, -0.1); }
+      if (gr) { hv.x = 1; hv.y = 0.9 * gr; o.head.rotation.set(-0.12, 0.1, 0.22); } if (!G.moLibre || dc > 0) { mo.position.y = 0.34 * dc; mo.rotation.z = 0.28 * dc; G.moLibre = dc <= 0; }
+      if (vu) o.head.rotation.x = -0.25;
+      return gr;
+    },
+    anime(q, G, c, tg, t) {
+      if (fete) tg = Math.max(tg, 60);
+      if (!G.c) this.prepare(q, G, c);
+      const L = labo(), ap = objet('appareil'), la = objet('lampePhoto'), bruit = (quoi, h) => { if (tg > h) dire1(G, quoi, G.tard); };
+      if (tg >= PH.flash && !G.prise && tg < PH.range) {  // clic : une seule image, à l'heure exacte du flash
+        G.prise = true; const hp = host.position.clone(), hr = host.rotation.y, n = ombres.count; this.jouer(q, G, c, PH.flash + 0.06, t); this.placeHote(G, PH.flash); host.rotation.y = 0.12;
+        ap.visible = la.visible = L.cadre.visible = L.flash.visible = P.conf.visible = false; ombres.instanceMatrix.needsUpdate = true;
+        const vieux = renderer.getRenderTarget(); renderer.setRenderTarget(L.cible); renderer.render(scene, L.oeil); renderer.setRenderTarget(vieux);
+        host.position.copy(hp); host.rotation.y = hr; ombres.count = n;
+      }
+      cadrer(G, tg < PH.part + 0.2 ? 'gagLarge' : tg < PH.photo - 0.15 ? 'gagPhoto' : tg < PH.chez - 0.25 ? 'gagEcran' : tg < PH.fin + 4.2 ? 'gagHote' : 'podium', tg < PH.photo - 0.2 ? 4 : 6);
+      this.jouer(q, G, c, tg, t);
+      bruit('geste', PH.geste); bruit('numero', 1.3); PH.bip.forEach((h, i) => bruit('bip' + i, h)); bruit('flash', PH.flash); bruit('photo', PH.photo);
+      // l'appareil sur son trépied, et sa lampe rouge
+      const m = ease((tg - 1.0) / 0.5) * (1 - ease((tg - PH.photo) / 0.4)); ap.visible = m > 0.01; sur(ap, scene); ap.visible = m > 0.01; ap.position.set(G.ap.x, G.ap.y - 3.2 * (1 - m), G.ap.z); ap.scale.setScalar(1); ap.rotation.set(0, 0.28, 0);
+      sur(la, scene); la.visible = ap.visible && PH.bip.some(h => tg > h && tg < h + 0.3); la.position.set(G.ap.x - 0.2, G.ap.y + 0.29, G.ap.z + 0.12); la.scale.setScalar(1.4);
+      // un seul flash, doux
+      const e = (tg - PH.flash) / 0.65; L.flash.visible = e >= 0 && e < 1; if (L.flash.visible) { L.flash.material.opacity = 0.72 * (1 - e) * (1 - e); L.flash.quaternion.copy(camera.quaternion); L.flash.position.set(0, 0, -1).applyQuaternion(camera.quaternion).add(camera.position); }
+      // la photo tombe devant l'écran, se balance, et se développe
+      const f = tg - PH.photo, u = tg - PH.range; L.cadre.visible = !!G.prise && f > 0 && u < 0.7;
+      if (L.cadre.visible) { const b = Math.min(1, f / 0.4), z = Math.exp(-Math.max(0, f - 0.4) * 2.2); L.cadre.position.set(0, 6.5 + 7.5 * (1 - b * b) + Math.abs(Math.sin(Math.max(0, f - 0.4) * 9)) * 0.35 * z * (f > 0.4 ? 1 : 0) + 8 * (u > 0 ? ease(u / 0.7) : 0), -10.6); L.cadre.scale.setScalar(1.12); L.cadre.rotation.z = -0.035 + Math.sin(f * 6) * 0.05 * z; L.tirage.material.color.setScalar(0.03 + 0.97 * ease((f - 0.45) / 0.8)); }
+      bruit('fin', PH.fin); bruit('range', PH.range);
+      if (tg > PH.fin && !G.fete) { G.fete = true; if (!G.tard) feter(c); }
+    },
+    ranger(G) {
+      if (!G.c) return; if (PHOTO) PHOTO.cadre.visible = PHOTO.flash.visible = false; remettreMoumoute();
+      G.trib.forEach(p => { p.o.g.position.copy(p.de); p.o.g.quaternion.copy(p.q); });
+      Object.values(candidats).forEach(d => { if (G.tetes[d.n]) d.hd.scale.copy(G.tetes[d.n]); if (d.couche) return; d.guy.position.y = 0; d.guy.rotation.set(0, 0, 0); d.guy.scale.set(1, 1, 1); installer(d); if (d.hPod !== undefined && d.fin) { d.plaque.visible = true; poser(d, d.fin.x, d.fin.z, d.fin.h, d.fin.marche); } });
+    },
+  };
+  // ══════ fin photo ══════
 
   // ───────── la course (Un, deux, trois… Paillettes !) ─────────
   // Usage (depuis ecran.html) :
