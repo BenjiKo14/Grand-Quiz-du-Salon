@@ -1597,7 +1597,7 @@ window.Plateau = (function () {
   // ══════ 29 Le Vampire ══════
   // Il pose la coupe, s'enveloppe dans sa cape et tourne : pouf, une chauve-souris. Elle s'accroche à la coupe, trop lourde, zigzague, rase la
   // tête de Jean-Mi, s'épuise et tombe derrière le podium. Un silence… et une main brandit la coupe. Il réapparaît sur sa marche un peu après.
-  COSTUMES[AV_V] = (m, clair, tronc) => {
+  COSTUMES[29] = (m, clair, tronc) => {
     const cap = os(0, 0, 0, tronc);
     [['capeDehors', '#1b1424'], ['capeDedans', '#b3122e'], ['colVDehors', '#1b1424'], ['colVDedans', '#b3122e']].forEach(q => { mesh(geoAcc(q[0]), toon(q[1], { brille: 0.4 }), 0, 0, 0, cap).material.side = THREE.DoubleSide; });
     m('cote', '#fff', 0, 1.18, 0.2, 0.5, 0.95, 0.56); [-1, 1].forEach(s => { m('noeud', '#d3142c', s * 0.09, 1.43, 0.32, 1, 1, 0.6, { brille: 0.8 }).rotation.z = s * DEMI; });   // le plastron et son nœud
