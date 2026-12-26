@@ -643,7 +643,7 @@ Demande du propriétaire : 3D et animations un peu meilleures, bouche de Jean-Mi
   chacune (`T_FETES`, tirage dans `_gag_coupe`, une fois, envoyé dans `prix.gag`) : `triomphe` (porté et lancé en l'air), `danse`, `paillettes` (Jean-Mi doré), `photo` (une vraie image
   de la scène). Règles du propriétaire : « il y aura toujours quelque chose à la fin » (même seul en scène), mais « quand le gagnant jette déjà son tableau, on garde cette scène-là,
   sans ajouter l'autre » : `_lancer_cadeau` d'abord, `_gag_coupe` ensuite. Les fêtes ne sont PAS dans `SANS_TABLEAU`. Mêmes tables que les numéros (`NUMEROS` de plateau.js,
-  `BRUITS_NUMERO`). « Hip hip hip… hourra ! » : `outils/hourra.py` (foule faite de voix isolées) ; la danse : `Son.danse` (air synthétisé, 133 à la minute, de `musique` à `stop`).
+  `BRUITS_NUMERO`). « Hip hip hip… hourra ! » : `outils/hourra.py` (foule faite de voix isolées ; « hipipip » d'un seul souffle, jamais hip… hip… hip : choix du propriétaire, `A_DIRE` dans essais_voix.py pour Jean-Mi) ; la danse : `Son.danse` (air synthétisé, 133 à la minute, de `musique` à `stop`).
   `numero.triomphe` tient en 1,8 s. À voir : `--essai podium-triomphe` (danse, paillettes, photo) : le premier inscrit gagne ; les `--essai podium-*` acceptent un seul joueur.
   Le Ninja réapparaît si un prix spécial lui revient (`P.revenir`).
   Les plans larges restent devant le public (`Z_PUBLIC`). Sans 3D : pas de fête (`gagMuet`), la coupe toute simple ; la suite n'attend pas le temps de la scène (`voix_finie`).

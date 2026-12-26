@@ -385,6 +385,10 @@ def serrer(chemin):
     os.replace(tmp, chemin)
 
 
+# Dit autrement qu'écrit : « Hip hip hip » d'un seul souffle, « hipipip », jamais hip… hip… hip (demande du propriétaire, prise choisie par lui).
+A_DIRE = {'coupe.triomphe.1': ('Hipipip… aïe ! La coupe aussi, elle est bien redescendue.', '. The first word is one single fast word without any pause')}
+
+
 def voix_du_jeu(cle, seulement=None):
     """Génère dans web/voix/ toutes les répliques de web/repliques.js (ou seulement certaines clés),
     les met au même volume et écrit index.json : {identifiant: durée en secondes}."""
@@ -405,7 +409,8 @@ def voix_du_jeu(cle, seulement=None):
                     if textes.setdefault(ident, texte) == texte:
                         continue
                     print('texte changé', ident)
-                fichier = enregistrer(ident, synthese(cle, MODELE, voix, style, texte), dossier)
+                dit, en_plus = A_DIRE.get(ident, (texte, ''))
+                fichier = enregistrer(ident, synthese(cle, MODELE, voix, style + en_plus, dit), dossier)
                 if not fichier.endswith('.mp3'):
                     sys.exit('Conversion MP3 impossible (ffmpeg absent ?) pour ' + ident)
                 if nom_cle.startswith('paillettes.mot.'):
