@@ -27,6 +27,20 @@
   form button { width: auto; padding: 12px 22px; }
   #msg { min-height: 1.4em; color: #ffd23f; font-weight: bold; }
   small { color: #9d86c9; font-size: 14px; line-height: 1.4; }
+  #avis[hidden], #avis form[hidden] { display: none; }
+  #avis form { flex-direction: column; gap: 12px; }
+  #avis .genres { display: flex; gap: 10px; }
+  #avis .genres label { flex: 1; position: relative; cursor: pointer; }
+  #avis .genres input { position: absolute; top: 0; left: 0; width: 100%; height: 100%; margin: 0; opacity: 0; cursor: pointer; }
+  #avis .genres span { display: block; padding: 11px 6px; border-radius: 14px; border: 3px solid #50298c; color: #d9c8ff; font-size: 16px; font-weight: bold; }
+  #avis .genres input:checked + span { background: #50298c; border-color: #ffd23f; color: #fff; }
+  #avis .genres input:focus-visible + span { outline: 3px solid #fff; }
+  textarea { font: inherit; font-size: 17px; line-height: 1.4; width: 100%; min-height: 110px; resize: vertical; padding: 12px; border-radius: 16px; border: 3px solid #50298c; background: #fff; color: #1a0b2e; }
+  textarea:focus { outline: none; border-color: #ffd23f; }
+  #avis form button { width: 100%; font-size: 19px; }
+  #avis .piege { position: absolute; left: -9999px; }
+  #avisMsg { color: #ffd23f; font-weight: bold; }
+  #avisMsg:empty { display: none; }
 </style>
 </head>
 <body>
@@ -43,6 +57,20 @@
     <h2>📱 Sur votre téléphone</h2>
     <p>Scannez le QR code de la télé, ou tapez le code de la salle :</p>
     <form id="rejoindre"><input id="code" maxlength="4" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="CODE" aria-label="Code de la salle"><button>Jouer</button></form>
+  </div>
+  <div class="carte" id="avis" hidden>
+    <h2>💬 Un avis, une idée ?</h2>
+    <form>
+      <div class="genres">
+        <label><input type="radio" name="genre" value="avis" checked><span>Un commentaire</span></label>
+        <label><input type="radio" name="genre" value="idee"><span>Une idée d'ajout</span></label>
+      </div>
+      <textarea id="avisTexte" maxlength="500" aria-label="Votre message" placeholder="Ce qui vous a plu, ce qui manque, une manche ou un personnage à ajouter…"></textarea>
+      <div class="piege" aria-hidden="true"><input id="avisSite" name="site" tabindex="-1" autocomplete="off"></div>
+      <button class="second">Envoyer</button>
+      <small>Un seul message par appareil. Seul le créateur du jeu le lit.</small>
+    </form>
+    <div id="avisMsg" role="status"></div>
   </div>
   <small>Pas d'internet sur place ? Le jeu existe aussi en version à télécharger, qui marche sur le wifi de la maison.</small>
 </main>
@@ -83,6 +111,33 @@ document.getElementById('rejoindre').onsubmit = ev => {
   const c = champ.value.trim().toUpperCase();
   if (!/^[A-Z0-9]{4}$/.test(c)) { msg.textContent = 'Le code a 4 caractères.'; return; }
   location.href = '/r/' + c;
+};
+
+// La boîte à idées (avis.py) : un seul message par appareil. L'identifiant tiré au hasard ne sert qu'à cela.
+const avis = document.getElementById('avis'), fAvis = avis.querySelector('form'), avisMsg = document.getElementById('avisMsg');
+let appareil = '', avisFait = false;
+try { appareil = localStorage.getItem('quiz_appareil') || ''; avisFait = localStorage.getItem('quiz_avis') === '1'; } catch (e) {}
+if (!/^[0-9a-f]{32}$/.test(appareil)) {
+  appareil = Array.from(crypto.getRandomValues(new Uint8Array(16))).map(x => ('0' + x.toString(16)).slice(-2)).join('');
+  try { localStorage.setItem('quiz_appareil', appareil); } catch (e) {}
+}
+const avisMerci = texte => { fAvis.hidden = true; avisMsg.textContent = texte; };
+if (avisFait) avisMerci('Votre message est bien arrivé. Merci !');
+fetch('/api/avis').then(r => r.json()).then(d => { avis.hidden = !d.ouverte; }).catch(() => {});
+fAvis.onsubmit = async ev => {
+  ev.preventDefault();
+  const b = fAvis.querySelector('button'); b.disabled = true; avisMsg.textContent = '';
+  try {
+    const r = await fetch('/api/avis', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({
+      appareil: appareil, genre: fAvis.querySelector('input[name=genre]:checked').value,
+      texte: document.getElementById('avisTexte').value, site: document.getElementById('avisSite').value }) });
+    const d = await r.json();
+    if (d.ok || d.deja) {
+      try { localStorage.setItem('quiz_avis', '1'); } catch (e) {}
+      avisMerci(d.deja ? d.erreur : 'Votre message est bien arrivé. Merci !');
+    } else avisMsg.textContent = d.erreur || 'Envoi impossible. Réessayez.';
+  } catch (e) { avisMsg.textContent = 'Serveur injoignable. Réessayez.'; }
+  b.disabled = false;
 };
 </script>
 </body>

@@ -29,6 +29,8 @@ import time
 import weakref
 from urllib.parse import parse_qs, quote
 
+import avis
+
 try:
     import sqlite3
 except ImportError:                    # Python sans sqlite3 : les statistiques sont simplement absentes
@@ -708,9 +710,20 @@ def _formulaire(msg):
             % (STYLE, "<p class=err>%s</p>" % html.escape(msg) if msg else ""))
 
 
+def _avis():
+    """Les commentaires laissés sur l'accueil (avis.py, base à part)."""
+    try:
+        lignes = avis.liste()
+    except Exception as e:
+        return "<h2>Commentaires</h2><p>Illisibles pour l'instant (%s).</p>" % html.escape(str(e)[:200])
+    return "<h2>Commentaires et idées (%d)</h2><div class=boite><table><tbody>%s</tbody></table></div>" % (
+        len(lignes), "".join("<tr><td>%s</td><td>%s</td><td style='white-space:pre-line;overflow-wrap:anywhere'>%s</td></tr>"
+                             % tuple(html.escape(x) for x in l) for l in lignes) or "<tr><td>Rien pour l'instant.</td></tr>")
+
+
 def _rapport():
     chemin = chemin_lecture()
-    corps = []
+    corps = [_avis()]
     if not chemin or not os.path.exists(chemin):
         corps.append("<p>Aucune base de statistiques (%s).</p>" % ("QUIZ_STATS non réglée" if not chemin else "pas encore de partie"))
     else:

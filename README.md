@@ -200,7 +200,10 @@ anonymes** dans une base SQLite (variable `QUIZ_STATS`, sur le disque Railway) :
 choisis, temps de réponse, votes, durée des parties. **Aucun prénom, aucune adresse, aucun texte écrit par les joueurs.**
 En local (`python server.py` ou l'exécutable), **rien n'est enregistré**.
 
-Avec `QUIZ_STATS_CLE`, la page `/stats` du site montre les résumés à qui connaît la clé. Sur une copie de la base :
+La page d'accueil en ligne a aussi une **boîte à idées** (`avis.py`) : un message par appareil, dans une base à part, lu par le
+créateur du jeu seulement.
+
+Avec `QUIZ_STATS_CLE`, la page `/stats` du site montre les résumés et ces messages à qui connaît la clé. Sur une copie de la base :
 
 ```bash
 python outils/stats.py --base stats.sqlite          # questions les plus ratées, trop faciles, pièges, manches votées…

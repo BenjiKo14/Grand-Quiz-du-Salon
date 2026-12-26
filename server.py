@@ -29,6 +29,7 @@ from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 from urllib.parse import parse_qs, urlparse
 
+import avis
 import stats   # statistiques anonymes des parties (stats.py) : jamais bloquant, jamais d'exception
 
 # ───────────── Réglages (modifiables) ─────────────
@@ -3704,6 +3705,8 @@ class Requete(BaseHTTPRequestHandler):
     def _get_en_ligne(self, u):
         if u.path == "/":
             return self._fichier("accueil.html")
+        if u.path == "/api/avis":                   # la boîte à idées est-elle ouverte ?
+            return self._json({"ouverte": avis.ouverte()})
         m = re.match(r"^/([sr])/([A-Za-z0-9]{%d})/?$" % LONGUEUR_CODE, u.path)
         if m:
             code = m.group(2).upper()
@@ -3798,6 +3801,9 @@ class Requete(BaseHTTPRequestHandler):
             if err:
                 return self._json({"erreur": err}, 429 if "connexion" in err else 503)
             return self._json({"ok": True, "code": code, "proprio": nouveau})
+        if u.path == "/api/avis":                   # un commentaire laissé sur l'accueil (voir avis.py)
+            code, rep = avis.ajouter(d, self._ip())
+            return self._json(rep, code)
         m = re.match(r"^/api/s/([A-Za-z0-9]+)/([a-z_]+)$", u.path)
         if not m or m.group(2) not in ROUTES_JOUEURS + ROUTES_PILOTAGE:
             return self._json({"erreur": "Inconnu."}, 404)
@@ -3879,6 +3885,7 @@ def main():
               "  ! --essai %s : manche inconnue (%s)" % (ESSAI, ", ".join(list(MANCHES) + list(ESSAIS_PODIUM) + ["anecdote"])))
     base_stats = stats.configurer(stats.chemin_par_defaut(DONNEES, EN_LIGNE))
     if EN_LIGNE:
+        avis.configurer(base_stats)
         PORT = int(os.environ.get("PORT") or PORT)       # Railway fournit PORT
     else:
         JEU = Jeu(BANQUES, memoire="--sans-memoire" not in sys.argv)

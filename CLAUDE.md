@@ -567,6 +567,13 @@ Fait par un agent ; testé par `outils/test_stats.py` et `simulation.py` avec la
   jamais dans l'URL ; tableaux triables. Requêtes partagées : `stats.resumes()`.
 - `*.sqlite*` dans .gitignore, .railwayignore, .dockerignore. Railway : volume monté sur /data (voir outils/en-ligne.md).
 
+## Boîte à idées de l'accueil (26 décembre 2026)
+Demande du propriétaire : laisser un commentaire ou une idée d'ajout sur la page principale, « juste un commentaire », avec un anti-spam.
+- `avis.py` : base `avis.sqlite` à côté de `QUIZ_STATS` (volume), À PART des statistiques, qui restent sans texte de joueur. `GET` et `POST /api/avis`,
+  en ligne seulement ; sans `QUIZ_STATS`, la carte de l'accueil reste cachée. Messages privés, lus en haut de `/stats` (clé).
+- Un message par appareil (localStorage `quiz_appareil`, unique en base), 3 par connexion et par jour (en mémoire, IP jamais écrite), 100 par
+  jour pour tout le site, liens et doublons refusés, champ piège `site`. Test : `outils/test_avis.py`.
+
 ## Podium et avatars (branche podium-avatars, 20 décembre 2026, retours du propriétaire après une vraie partie sur sa télé)
 Fait par un agent, testé par les tests unitaires et Chromium headless (planche des avatars, remise des prix à 6 et 12), PAS en vrai.
 - 35 avatars (≥ `MAX_JOUEURS`, voir « Mixité et bébé » ; `N_AVATARS` dans server.py, `AVATARS` + `DECO_AVATARS` dans avatars.js, `ACCESSOIRES` dans plateau.js,
