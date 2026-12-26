@@ -2132,6 +2132,23 @@ const mt = m('manteau', '#28407a', 0, 0, 0, 1, 1, 0.94, { brille: 0.3 }); mt.mat
   };
   // ══════ fin La Poule ══════
 
+  // ───────── les quatre fêtes, pour tous les personnages sans numéro à eux (une chance sur quatre chacune) ─────────
+  // ══════ fête : triomphe ══════
+  NUMEROS.triomphe = { duree: () => 3, anime(q, G, c, tg, t) { tenir(c, 2.85, t); if (tg > 3) dire1(G, 'fin', G.tard); }, ranger(G) {} };
+  // ══════ fin triomphe ══════
+
+  // ══════ fête : danse ══════
+  NUMEROS.danse = { duree: () => 3, anime(q, G, c, tg, t) { tenir(c, 2.85, t); if (tg > 3) dire1(G, 'fin', G.tard); }, ranger(G) {} };
+  // ══════ fin danse ══════
+
+  // ══════ fête : paillettes ══════
+  NUMEROS.paillettes = { duree: () => 3, anime(q, G, c, tg, t) { tenir(c, 2.85, t); if (tg > 3) dire1(G, 'fin', G.tard); }, ranger(G) {} };
+  // ══════ fin paillettes ══════
+
+  // ══════ fête : photo ══════
+  NUMEROS.photo = { duree: () => 3, anime(q, G, c, tg, t) { tenir(c, 2.85, t); if (tg > 3) dire1(G, 'fin', G.tard); }, ranger(G) {} };
+  // ══════ fin photo ══════
+
   // ───────── la course (Un, deux, trois… Paillettes !) ─────────
   // Usage (depuis ecran.html) :
   //   P.course([{id, couleur}])   tout le monde descend sur la ligne de départ, au fond ; Jean-Mi au premier plan, à gauche.
