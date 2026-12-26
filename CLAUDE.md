@@ -646,6 +646,7 @@ Demande du propriétaire : 3D et animations un peu meilleures, bouche de Jean-Mi
   `BRUITS_NUMERO`). « Hip hip hip… hourra ! » : `outils/hourra.py` (foule faite de voix isolées) ; la danse : `Son.danse` (air synthétisé, 133 à la minute, de `musique` à `stop`).
   `numero.triomphe` tient en 1,8 s. À voir : `--essai podium-triomphe` (danse, paillettes, photo) : le premier inscrit gagne ; les `--essai podium-*` acceptent un seul joueur.
   Le Ninja réapparaît si un prix spécial lui revient (`P.revenir`).
+  Les plans larges restent devant le public (`Z_PUBLIC`). Sans 3D : pas de fête (`gagMuet`), la coupe toute simple ; la suite n'attend pas le temps de la scène (`voix_finie`).
 - **Quelqu'un s'en va** (demande du propriétaire, 24 décembre 2026) : bouton « Quelqu'un s'en va ? » de l'écran de pause entre deux manches
   (`ouvrirDepart`, ecran.html), en deux temps. `Jeu.retirer` n'accepte que l'accueil et la phase `pause`, réservé à la télé (`ROUTES_PILOTAGE`) ;
   il doit rester 2 joueurs, dont un humain. Ses points sont perdus ; son téléphone affiche un au revoir (`vueParti`) et peut revenir à zéro.

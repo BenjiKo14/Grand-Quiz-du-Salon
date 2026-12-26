@@ -2146,6 +2146,8 @@ function lignesPrix(ids, points, defile) {
 // prix.coupe.1 « La voici ! » de 2,7 à 3,3 s ; prix.coupe.2 « la coupe du Grand Quiz du Salon ! » de 1,4 à 3,8 s puis
 // « la couronne » vers 4,3 s. Si une voix est refaite, revoir ces décalages (secondes entre le début de la voix et P.coupe).
 const CALAGE_COUPE = [0.2, 0.7];
+const FETES = ['triomphe', 'danse', 'paillettes', 'photo'];   // sans 3D, on ne les voit pas et la réaction de Jean-Mi n'aurait aucun sens : la coupe, tout simplement
+const gagMuet = x => !avec3D && !!x.gag && FETES.indexOf(x.gag.genre) >= 0;
 function lancerCoupe(v) {
   if (etat.phase !== 'prix' || vuePrix.coupe !== 1 || !etat.prix) return;
   const x = etat.prix, j1 = joueur(x.etapes[x.etapes.length - 1].ids[0]), lancer = avec3D && P.podium ? x.lancer : null;
@@ -2158,7 +2160,7 @@ function lancerCoupe(v) {
   vuePrix.tImpact = performance.now() + ((CALAGE_COUPE[v] || 0) + 3.1) * 1000;   // sans 3D, le gag s'entend à ce moment-là
   // Sans 3D, le Chat et le Chien : rien à voir, mais on l'entend.
   vuePrix.tGag = performance.now() + ((CALAGE_COUPE[v] || 0) + 3.1) * 1000;
-  if (x.gag) vuePrix.finCoupe = vuePrix.tGag + 4000;
+  if (x.gag && !gagMuet(x)) vuePrix.finCoupe = vuePrix.tGag + 4000;
   if (!j1 || !P.podium || !avec3D) return;
   const retard = CALAGE_COUPE[v] || 0;
   const dite = x.gag ? Son.duree('coupe.' + x.gag.issue + '.' + (variante('coupe.' + x.gag.issue, etat.debut | 0) + 1)) || 0 : 0;   // durée de la réaction de Jean-Mi
@@ -2263,7 +2265,7 @@ function majPrix() {
     dire('cadeau.' + x.lancer.issue, g);
   }
   if (podium && x.gag && coupeEnCours && vuePrix.gag === g) dire('coupe.' + x.gag.issue, g);   // redemandée si elle avait été refusée
-  if (!podium && x.gag && vuePrix.coupe === 2 && vuePrix.gag !== g && performance.now() >= vuePrix.tGag) { vuePrix.gag = g; bruitGag(x.gag.issue); dire('coupe.' + x.gag.issue, g); }
+  if (!podium && x.gag && !gagMuet(x) && vuePrix.coupe === 2 && vuePrix.gag !== g && performance.now() >= vuePrix.tGag) { vuePrix.gag = g; bruitGag(x.gag.issue); dire('coupe.' + x.gag.issue, g); }
   // Un candidat seul révélé : la caméra cadre tout de suite sa place (il y entre en sautillant, à droite de l'image, le
   // carton de son nom à gauche ne le cache jamais), puis le gros plan habituel quand il y est.
   if (!fini && e && t >= e.revele && e.ids.length === 1 && !vuePrix.coupe) {

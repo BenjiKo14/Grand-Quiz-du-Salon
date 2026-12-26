@@ -64,8 +64,7 @@ for n in range(1, 21):
             assert (g["cible"] is not None) == (g["issue"] == "candidat")
         if g:
             assert "coupe." + g["issue"] in p["voix"] or not any(k.startswith("coupe.") for k in server.VOIX), "variante non tirée"
-            sans = jeu._etapes_prix(p["ordre"], dict(p["voix"]))[1]
-            assert p["classement"] > sans + 3, "le classement doit attendre la fin de la scène"
+            assert jeu._etapes_prix(p["ordre"], gag=g)[1] > jeu._etapes_prix(p["ordre"])[1] + 3, "le classement doit attendre la fin de la scène"
         else:
             raise AssertionError("il y a toujours quelque chose à la fin")
 
@@ -106,6 +105,16 @@ for _ in range(300):
     jeu.cadeau = {"id": ids[2], "image": "licorne.svg"}     # le tableau est chez un autre : une fête quand même
     p = prix(jeu)
     assert p["lancer"] is None and p["gag"]["genre"] in server.T_FETES, p
+# 3 ter. « Voici le classement final » dit bien avant l'heure (télé sans 3D : pas de scène) : on n'attend pas le temps de la scène ; jamais avant la médaille d'or
+jeu, ids = partie(4, 3)
+p = prix(jeu)
+vraie, jeu.horloge = jeu.horloge, lambda: jeu.debut + p["etapes"][-1]["revele"] / server._ACC - 1
+fin = jeu.fin
+jeu.voix_finie("prix", jeu.debut)
+assert jeu.fin == fin
+jeu.horloge = lambda: jeu.debut + p["etapes"][-1]["revele"] / server._ACC + 8
+jeu.voix_finie("prix", jeu.debut)
+assert abs(jeu.fin - jeu.horloge() - server.T_LIRE_CLASSEMENT / server._ACC) < 0.01, "un long blanc avant les prix spéciaux"
 # 4. chaque objet du Clown est dessiné, et les deux calculs de durée du Magicien (server.py, plateau.js) restent les mêmes
 js = (server.WEB / "plateau.js").read_text(encoding="utf-8")
 for nom in server.OBJETS_CLOWN + ("ventouse", "canard"):
@@ -130,4 +139,4 @@ if shutil.which("node"):
     attendu = {**server.T_NUMEROS, **server.T_FETES}
     assert set(d) == set(attendu) and all(abs(d[k] - v) < 0.02 for k, v in attendu.items()), (d, attendu)
     assert len(pirate) == len(server.T_PIRATE) and all(abs(a - b) < 0.02 for a, b in zip(pirate, server.T_PIRATE)), pirate
-print("OK : coupe du Chat, du Chien, du Clown, du Magicien des numéros et des fêtes", dict(c), dict(f))
+print("OK : coupe du Chat, du Chien, du Clown, du Magicien, des numéros et des fêtes", dict(c), dict(f))

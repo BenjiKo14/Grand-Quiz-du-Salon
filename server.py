@@ -1650,7 +1650,8 @@ class Jeu:
                 return
             mini = T_HOLDUP_SUSPENSE + 1.5
         elif phase == "prix":                          # « Voici le classement final » dit : encore de quoi le lire
-            if not self.prix or self.horloge() < self.debut + self.prix["classement"] / _ACC - 6:
+            # (la télé ne l'envoie qu'après cette phrase-là ; sans 3D, elle y arrive bien avant l'heure prévue : la scène de la coupe ne se voit pas)
+            if not self.prix or self.horloge() < self.debut + self.prix["etapes"][-1]["revele"] / _ACC:
                 return
             self.fin = min(self.fin, self.horloge() + T_LIRE_CLASSEMENT / _ACC)
             return

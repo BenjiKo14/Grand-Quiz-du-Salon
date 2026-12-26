@@ -1445,12 +1445,13 @@ window.Plateau = (function () {
   const bras = (c, i, x, z, k) => { c.bras[i].rotation.set(x, 0, z); c.bras[i].userData.coude.rotation.set(k, 0, 0); };
   const arc = (o, a, b, e, h) => { o.position.lerpVectors(a, b, e); o.position.y += Math.sin(Math.min(1, Math.max(0, e)) * Math.PI) * h; };
   const cadrer = (G, nom, v) => { if (G.plan === nom) return; G.plan = nom; if (!G.tard && (cam.nom === 'podium' || cam.nom.indexOf('gag') === 0)) P.plan(nom, false, v || 4); };
+  const Z_PUBLIC = z => Math.min(z, 16.2);                // la caméra reste devant le premier rang du public (17,2) : il lève les bras et ses bâtons
   function plansGag(c) {                                  // serrés sur le gagnant, et un ensemble un peu plus reculé pour voir voler les coupes
     const x = c.fin.x, h = c.fin.h, p = PLANS.podium, R = V3().fromArray(p.pos).sub(V3().fromArray(p.look)).multiplyScalar(1.14);
     PLANS.gagChapeau = { pos: [x - 0.4, h + 2.65, POD.z + 5.6], look: [x, h + 1.8, POD.z] };
     PLANS.gagJongle = { pos: [x - 0.3, h + 2.35, POD.z + 7.6], look: [x, h + 2.3, POD.z] };
     PLANS.gagHote = { pos: [POD_HOTE[0] + 1.0, 3.5, POD.z + 5.6], look: [POD_HOTE[0] + 0.35, 3.1, POD.z - 0.1] };   // Jean-Mi, quand il réagit
-    PLANS.gagLarge = { pos: [p.look[0] + R.x, p.look[1] + 0.7 + R.y, p.look[2] + R.z], look: [p.look[0], p.look[1] + 0.7, p.look[2]] };
+    PLANS.gagLarge = { pos: [p.look[0] + R.x, p.look[1] + 0.7 + R.y, Z_PUBLIC(p.look[2] + R.z)], look: [p.look[0], p.look[1] + 0.7, p.look[2]] };
   }
   const ECLATS = [];                                      // la pincée d'étoiles à chaque tour de magie
   function etincelles(p) {
@@ -1960,7 +1961,7 @@ const mt = m('manteau', '#28407a', 0, 0, 0, 1, 1, 0.94, { brille: 0.3 }); mt.mat
     anime(q, G, c, tg, t) {
       const hd = c.hd, vis = hd.userData.peau.material.uniforms.visage.value, guy = c.guy, base = objet('gravite'), cap = objet('champignon');
       if (!G.c) {
-        G.c = c; plansGag(c); const p = PLANS.gagLarge, R = V3().fromArray(p.pos).sub(V3().fromArray(p.look)).multiplyScalar(1.12); PLANS.gagApesanteur = { pos: [p.look[0] + R.x, p.look[1] + 0.35 + R.y, p.look[2] + R.z], look: [p.look[0], p.look[1] + 0.55, p.look[2]] };
+        G.c = c; plansGag(c); const p = PLANS.gagLarge, R = V3().fromArray(p.pos).sub(V3().fromArray(p.look)).multiplyScalar(1.12); PLANS.gagApesanteur = { pos: [p.look[0] + R.x, p.look[1] + 0.35 + R.y, Z_PUBLIC(p.look[2] + R.z)], look: [p.look[0], p.look[1] + 0.55, p.look[2]] };
         G.eux = PD.ids.filter(i => candidats[i] && String(i) !== String(q.id)); G.trib = {}; Object.keys(tribune).forEach(i => { G.trib[i] = { g: tribune[i], q: tribune[i].g.quaternion.clone() }; });
       }
       cadrer(G, tg < A0.clic + 0.35 ? 'gagChapeau' : tg < A0.rattrape + 0.3 ? 'gagApesanteur' : tg < redresse(q) + 1.6 ? 'gagHote' : 'podium', tg < A0.clic + 1.5 ? 4 : 6);
@@ -2187,7 +2188,7 @@ const mt = m('manteau', '#28407a', 0, 0, 0, 1, 1, 0.94, { brille: 0.3 }); mt.mat
       const hd = c.hd, vis = yeux(c), bebe = c.assis;
       if (!G.c) {
         G.c = c; plansGag(c); const p = PLANS.gagLarge, R = V3().fromArray(p.pos).sub(V3().fromArray(p.look));
-        PLANS.gagTriomphe = { pos: [(p.look[0] + TR_C.x) / 2, p.look[1] + 0.8 + R.y, p.look[2] + R.z * 1.16], look: [(p.look[0] + TR_C.x) / 2 - 0.2, p.look[1] + 0.4, p.look[2]] };
+        PLANS.gagTriomphe = { pos: [(p.look[0] + TR_C.x) / 2, p.look[1] + 0.8 + R.y, Z_PUBLIC(p.look[2] + R.z * 1.16)], look: [(p.look[0] + TR_C.x) / 2 - 0.2, p.look[1] + 0.4, p.look[2]] };
         PLANS.gagPorte = { pos: [TR_C.x - 1.2, 3.9, TR_C.z + 7.4], look: [TR_C.x - 0.6, 3.25, TR_C.z] };
         G.eux = PD.ids.filter(i => candidats[i] && String(i) !== String(q.id)).slice(0, 7).sort((a, b) => candidats[a].fin.x - candidats[b].fin.x); G.pl = TR_PLACES[G.eux.length];
         if (!G.eux.length) { PLANS.gagPorte.pos[2] += 1.6; PLANS.gagPorte.look[1] += 0.45; }
