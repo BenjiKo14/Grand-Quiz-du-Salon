@@ -37,7 +37,7 @@ const AVATARS = [
   { nom: 'Le Magicien', couleur: '#ff7a3d', peau: PEAU.clair },
   { nom: 'Le Vampire', couleur: '#a56bff', peau: '#e9e4f2', yeux: '#d3142c' },
 
-  { nom: 'Le Robot', couleur: '#7bd94e', peau: '#c3cbd8' },
+  { nom: 'Le Robot', couleur: '#7bd94e', peau: '#c3cbd8', yeux: '#39f0ff' },
   { nom: 'Le Pirate', couleur: '#f2efe6', peau: PEAU.hale },
   { nom: 'L\'Astronaute', couleur: '#ff3d8b', peau: PEAU.brun },
   { nom: 'Le Ninja', couleur: '#18c8b0', peau: PEAU.ambre },
@@ -118,14 +118,16 @@ const DECO_AVATARS = [
 DECO_AVATARS[29] = ['<path d="M24 86 L6 36 Q24 50 32 70 L42 80 L36 122 L14 122Z M76 86 L94 36 Q76 50 68 70 L58 80 L64 122 L86 122Z" fill="#1b1424"/><path d="M27 82 L13 46 Q26 56 32 70 L42 80Z M73 82 L87 46 Q74 56 68 70 L58 80Z" fill="#c4142f"/><circle cx="50" cy="50" r="27" fill="#e9e4f2"/><path d="M42 79 L58 79 L55 106 L45 106Z" fill="#fff"/><path d="M24 50 L17 36 L29 42Z M76 50 L83 36 L71 42Z" fill="#e9e4f2"/><path d="M22.5 48 Q18 18 50 18 Q82 18 77.5 48 Q74 36 62 33 L50 43 L38 33 Q26 36 22.5 48Z" fill="#1b1424"/>',
   '<path d="M33 40 L46 43 M67 40 L54 43" stroke="#1b1424" stroke-width="3" stroke-linecap="round"/><path d="M42 65 L48 67 L45 74Z M58 65 L52 67 L55 74Z" fill="#fff" stroke="#7a2b2b" stroke-width="1"/><circle cx="50" cy="83" r="4.5" fill="#d3142c"/>'];
 
-// ── 30 Le Robot
-DECO_AVATARS[30] = ['', ''];
+// ── 30 Le Robot (tête carrée, écran noir aux yeux lumineux, antenne)
+DECO_AVATARS[30] = ['<path d="M50 22 L50 4" stroke="#8b95a8" stroke-width="3.5"/><circle cx="50" cy="1" r="6" fill="#ff3d5a"/><rect x="30" y="80" width="40" height="42" rx="6" fill="#c3cbd8"/><rect x="38" y="98" width="24" height="17" rx="3" fill="#5d6780"/><circle cx="40" cy="90" r="2.8" fill="#ff3d5a"/><circle cx="50" cy="90" r="2.8" fill="#ffd23f"/><circle cx="60" cy="90" r="2.8" fill="#3dff8b"/><rect x="10" y="39" width="10" height="22" rx="4" fill="#ffd23f"/><rect x="80" y="39" width="10" height="22" rx="4" fill="#ffd23f"/><rect x="18" y="20" width="64" height="59" rx="11" fill="#c3cbd8"/><rect x="26" y="29" width="48" height="42" rx="8" fill="#141a33"/>',
+  '<rect x="26" y="29" width="48" height="42" rx="8" fill="#141a33"/><ellipse cx="38.5" cy="46" rx="6" ry="8" fill="#39f0ff"/><ellipse cx="61.5" cy="46" rx="6" ry="8" fill="#39f0ff"/><circle cx="40.5" cy="43" r="2" fill="#fff"/><circle cx="63.5" cy="43" r="2" fill="#fff"/><path d="M41 59 Q50 67 59 59" fill="none" stroke="#39f0ff" stroke-width="3.4" stroke-linecap="round"/>'];
 
 // ── 31 Le Pirate
 DECO_AVATARS[31] = ['', ''];
 
-// ── 32 L'Astronaute
-DECO_AVATARS[32] = ['', ''];
+// ── 32 L'Astronaute (combinaison blanche, casque en bulle)
+DECO_AVATARS[32] = ['<path d="M28 122 L28 98 Q29 82 50 82 Q71 82 72 98 L72 122Z" fill="#f4f6fb"/><rect x="38" y="97" width="24" height="14" rx="3" fill="#cfd7e6"/><circle cx="44" cy="104" r="2.6" fill="#ff3d5a"/><circle cx="50" cy="104" r="2.6" fill="#ffd23f"/><circle cx="56" cy="104" r="2.6" fill="#39c8ff"/><path d="M23 48 Q20 24 36 22 Q50 14 64 22 Q80 24 77 48 Q70 35 50 35 Q30 35 23 48Z" fill="#1d100a"/><path d="M27 62 Q32 70 40 69" fill="none" stroke="#e9edf5" stroke-width="2.4"/><circle cx="41" cy="69" r="2.8" fill="#17131c"/>',
+  '<circle cx="50" cy="48" r="40" fill="#bfe9ff" fill-opacity=".2" stroke="#e6f7ff" stroke-width="4"/><path d="M18 42 Q21 25 35 17" fill="none" stroke="#fff" stroke-width="5" stroke-linecap="round"/><circle cx="43" cy="14.5" r="2.6" fill="#fff"/><rect x="24" y="81" width="52" height="8" rx="4" fill="#cfd7e6"/>'];
 
 // ── 33 Le Ninja (tout en noir, on ne voit que ses yeux ; le bandeau et la ceinture prennent la couleur du joueur : currentColor)
 DECO_AVATARS[33] = ['<ellipse cx="50" cy="98" rx="30" ry="24" fill="#22202e"/><path d="M38 78 L50 96 L62 78" fill="none" stroke="#45405c" stroke-width="4"/><path d="M76 34 L96 22 L92 33 L99 40 L80 40Z" fill="currentColor"/><path fill-rule="evenodd" d="M50 21 A29 29 0 1 1 49.9 21Z M28 46 Q50 39 72 46 Q76 52 70 57 Q50 61 30 57 Q24 52 28 46Z" fill="#22202e"/><path d="M22.5 40 Q24 30 30 27 Q50 32 70 27 Q76 30 77.5 40 Q50 45 22.5 40Z" fill="currentColor"/>',
