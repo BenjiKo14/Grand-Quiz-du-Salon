@@ -234,7 +234,8 @@ T_AUTRE_MONTRE, T_AUTRE_VERDICT = 1.7, 4.2   # Ou l'autre ? : la carte se retour
 T_VERITE = 3             # Pesée : la jauge part vers la bonne réponse
 T_VERDICT = 9.5          # Pesée : annonce du plus proche / du plus loin (la jauge feinte entre les deux)
 ESSAI = sys.argv[sys.argv.index("--essai") + 1] if "--essai" in sys.argv[:-1] else ""   # essayer une manche (voir Jeu._plan)
-ESSAIS_PODIUM = {"podium-chat": 25, "podium-chien": 26, "podium-clown": 27, "podium-magicien": 28}   # … ou la remise des prix, gagnée par le Chat ou par le Chien (voir _essai_podium) ; « --essai anecdote » : voir _prevoir_anecdotes
+ESSAIS_PODIUM = {"podium-chat": 25, "podium-chien": 26, "podium-clown": 27, "podium-magicien": 28,
+                 "podium-vampire": 29, "podium-robot": 30, "podium-pirate": 31, "podium-astronaute": 32, "podium-ninja": 33, "podium-poule": 34}   # … ou la remise des prix, gagnée par le Chat ou par le Chien (voir _essai_podium) ; « --essai anecdote » : voir _prevoir_anecdotes
 _ACC = float(os.environ.get("QUIZ_ACCELERE", "1"))   # > 1 pour accélérer (tests)
 
 # ───────────── Joueurs robots ─────────────
@@ -301,7 +302,7 @@ FICHIER_DEJA = DONNEES / "deja_posees.json"
 # l'avatar i prend COULEURS[i % 8] si personne ne l'a, sinon la moins utilisée ; au-delà de 8 joueurs elles se répètent.
 COULEURS = ["#ff3d8b", "#18c8b0", "#ffd23f", "#5b8cff", "#ff7a3d", "#a56bff", "#7bd94e", "#f2efe6"]
 N_AVATARS = 35
-AVATARS_EPARGNES = (20, 25, 26)   # Le Bébé, le Chat, le Chien (AV_… dans avatars.js) : le tableau jeté ne leur tombe jamais sur la tête
+AVATARS_EPARGNES = (20, 25, 26, 34)   # Le Bébé, le Chat, le Chien, la Poule (AV_… dans avatars.js) : le tableau jeté ne leur tombe jamais sur la tête
 # Réglages de la partie, modifiables sur l'écran d'accueil et gardés dans config.json.
 # manches : de 1 à 12 (QCM d'ouverture, manches votées ou imposées, finale). questions : de 1 à 12, le même nombre
 # pour toutes les manches, exactement celui qui est affiché (rien d'autre ne le modifie).
@@ -389,6 +390,15 @@ def t_magie(scene, tribune):
     return 6.8 + max(5.2, 3.3 + sum(max(0.62, 1.15 - i * 0.14) for i in range(1, max(1, scene)))) + (2.0 if tribune else 0) + 1.35
 
 
+def t_gag(genre, scene, tribune):
+    """Ce que le gagnant fait de la coupe : durée de la fin de la médaille d'or à la réaction de Jean-Mi (6,8 s : l'arrivée de la coupe, 4,6 s, et une marge)."""
+    if genre == "magie":
+        return t_magie(scene, tribune)
+    if genre == "pirate":
+        return 6.8 + T_PIRATE[max(1, min(8, scene)) - 1]
+    return 6.8 + T_NUMEROS[genre] if genre in T_NUMEROS else T_GAG_COUPE[genre]
+
+
 def voix_tiree(cle, defaut, choix):
     """Remise des prix : le serveur tire lui-même la variante de la réplique (parmi celles qui ont une voix) et la note dans
     choix {cle: indice}, pour que la télé dise CELLE-LÀ ; on cale le minutage sur sa durée (avant : la plus longue des
@@ -409,7 +419,14 @@ P_LANCER = {"coulisse": 0.5, "candidat": 0.35, "jeanmi": 0.15}   # le premier je
 AVATAR_CHAT, AVATAR_CHIEN = 25, 26
 # Le Clown jongle avec la coupe et OBJETS_CLOWN[…] ; le Magicien en sort une de son chapeau pour chacun (demande du propriétaire, 25 décembre 2026).
 AVATAR_CLOWN, AVATAR_MAGICIEN = 27, 28
-SANS_TABLEAU = (AVATAR_CHAT, AVATAR_CHIEN, AVATAR_CLOWN, AVATAR_MAGICIEN)   # ils ont déjà leur scène avec la coupe : jamais le tableau en plus
+# Leurs numéros avec la coupe (demande du propriétaire, 25 et 26 décembre 2026) : un genre par avatar, dessinés dans NUMEROS (plateau.js).
+NUMEROS = {29: "vampire", 30: "robot", 31: "pirate", 32: "astronaute", 33: "ninja", 34: "poule"}
+# Durée de chacun, de la coupe brandie à l'instant où Jean-Mi réagit : les mêmes que dans plateau.js (vérifié par test_coupe.py). Le Pirate court
+# autour de ceux qui sont sur scène : sa durée dépend de leur nombre (de 1 à 8 ; trajetPirate dans plateau.js).
+T_NUMEROS = {"vampire": 10.45, "robot": 9.95, "astronaute": 9.1, "ninja": 3.7, "poule": 8.3}
+T_PIRATE = (10.03, 10.03, 10.03, 10.32, 10.87, 11.05, 11.05, 11.05)
+T_MOUMOUTE = 1.6           # l'Astronaute : Jean-Mi redresse sa moumoute une fois sa réaction dite
+SANS_TABLEAU = (AVATAR_CHAT, AVATAR_CHIEN, AVATAR_CLOWN, AVATAR_MAGICIEN) + tuple(NUMEROS)   # ils ont déjà leur scène avec la coupe : jamais le tableau en plus
 # Trois au hasard, plus la ventouse (elle finit sur la moumoute) et le canard (sur la couronne) ; dessinés dans OBJETS (plateau.js).
 OBJETS_CLOWN = ("poulet", "poireau", "poisson", "banane", "cactus", "reveil", "chaussette", "saucisson")
 P_JETER = {"public": 0.5, "candidat": 0.35, "jeanmi": 0.15}
@@ -1052,8 +1069,8 @@ class Jeu:
         """Ce que le gagnant fait de la coupe (voir T_GAG_COUPE) : None, ou {genre, issue, cible}. issue = la fin de la clé de la
         réplique « coupe.<issue> »."""
         gagnant = self.joueurs.get(ordre[-1]) if len(ordre) > 1 else None
-        genre = {AVATAR_CHAT: "jette", AVATAR_CHIEN: "fairplay", AVATAR_CLOWN: "jongle", AVATAR_MAGICIEN: "magie"}.get(gagnant["avatar"]) if gagnant else None
-        if genre == "magie":
+        genre = {AVATAR_CHAT: "jette", AVATAR_CHIEN: "fairplay", AVATAR_CLOWN: "jongle", AVATAR_MAGICIEN: "magie", **NUMEROS}.get(gagnant["avatar"]) if gagnant else None
+        if genre == "magie" or genre in NUMEROS.values():
             return {"genre": genre, "issue": genre, "cible": None}
         if genre == "jongle":
             a, b, c = random.sample(OBJETS_CLOWN, 3)
@@ -1085,9 +1102,9 @@ class Jeu:
             if rangs[0] == 1:
                 coupe = voix_tiree("prix.coupe", 6, voix)        # (tirée dans tous les cas : la télé la dit)
                 if gag:      # le Chat ou le Chien : la coupe remise, puis ce qu'il en fait, puis la réaction de Jean-Mi
-                    if gag["genre"] in ("jongle", "magie"):
+                    if gag["genre"] in ("jongle", "magie") or gag["genre"] in NUMEROS.values() and gag["genre"] != "ninja":
                         voix_tiree("numero." + gag["genre"], 0, voix)      # pendant le numéro : tirée, sans temps en plus
-                    fin += t_magie(len(self.scene), len(self.joueurs) > len(self.scene)) if gag["genre"] == "magie" else T_GAG_COUPE[gag["genre"]]
+                    fin += t_gag(gag["genre"], len(self.scene), len(self.joueurs) > len(self.scene)) + (T_MOUMOUTE if gag["genre"] == "astronaute" else 0)
                     fin += voix_tiree("coupe." + gag["issue"], 5, voix) + APRES_VOIX
                     if gag["genre"] == "jette" and "prix.coupe" in (voix or {}) and "prix.coupe.1" in VOIX:
                         voix["prix.coupe"] = 0         # « … Ne la faites pas tomber. »
@@ -1573,7 +1590,7 @@ class Jeu:
         return None
 
     def _essai_podium(self, avatar):
-        """« --essai podium-chat » (ou -chien, -clown, -magicien) : droit à la remise des prix, gagnée par ce personnage (à défaut, le premier inscrit le
+        """« --essai podium-chat » (ou -chien, -clown… : voir ESSAIS_PODIUM) : droit à la remise des prix, gagnée par ce personnage (à défaut, le premier inscrit le
         devient). Pour regarder la scène de la coupe sans jouer une partie ; jamais compté dans les statistiques."""
         gagnant = next((j for j in self.joueurs.values() if j["avatar"] == avatar), None)
         if not gagnant:

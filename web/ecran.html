@@ -846,7 +846,7 @@ function prechargerVoix() {
     if (n >= 5) f.push('prix.annonce.pied', 'prix.pied.' + Math.min(3, n - 3));
     f.push('prix.coupe', 'prix.classement', 'trophees.debut');
     if (etat.prix && etat.prix.lancer) f.push('cadeau.' + etat.prix.lancer.issue);   // le tableau jeté (variante tirée par le serveur : majPrix)
-    if (etat.prix && etat.prix.gag) f.push('coupe.' + etat.prix.gag.issue, 'numero.' + etat.prix.gag.genre);   // ce que le Chat, le Chien, le Clown ou le Magicien fait de la coupe
+    if (etat.prix && etat.prix.gag) f.push('coupe.' + etat.prix.gag.issue, 'numero.' + etat.prix.gag.genre);   // ce que le gagnant fait de la coupe, s'il a son numéro
     Object.keys(REPLIQUES).filter(c => c.indexOf('trophee.') === 0).forEach(c => f.push(c));
     f.push('antenne'); if (etat.config && (etat.config.lecture || clariEntendue)) f.push('adieu.merci', 'adieu.clari');
   };
@@ -2161,8 +2161,9 @@ function lancerCoupe(v) {
   if (x.gag) vuePrix.finCoupe = vuePrix.tGag + 4000;
   if (!j1 || !P.podium || !avec3D) return;
   const retard = CALAGE_COUPE[v] || 0;
-  P.coupe(j1.id, retard, lancer, x.gag);
-  if (x.gag) vuePrix.finCoupe = performance.now() + (retard + P.tempsGag() + ({ public: 1.4, candidat: 2.4, jeanmi: 1.9, fairplay: 2.6 }[x.gag.issue] || Math.max(5, (Son.duree('coupe.' + x.gag.issue + '.' + (variante('coupe.' + x.gag.issue, etat.debut | 0) + 1)) || 0) + 0.3))) * 1000;   // Clown, Magicien : Jean-Mi réagit en gros plan, le classement attend sa phrase
+  const dite = x.gag ? Son.duree('coupe.' + x.gag.issue + '.' + (variante('coupe.' + x.gag.issue, etat.debut | 0) + 1)) || 0 : 0;   // durée de la réaction de Jean-Mi
+  P.coupe(j1.id, retard, lancer, x.gag && Object.assign({ replique: dite }, x.gag));
+  if (x.gag) vuePrix.finCoupe = performance.now() + (retard + P.tempsGag() + ({ public: 1.4, candidat: 2.4, jeanmi: 1.9, fairplay: 2.6 }[x.gag.issue] || Math.max(5, dite + 0.3) + (x.gag.issue === 'astronaute' ? 1.6 : 0))) * 1000;   // les numéros : Jean-Mi réagit en gros plan, le classement attend sa phrase (l'Astronaute : et qu'il ait redressé sa moumoute)
     // horloge du plateau : pas de setTimeout, qui partirait en retard sur une machine lente
   // Plan d'ensemble jusqu'au classement, sans regros plan ni carton du gagnant (déjà vu à sa médaille) : demande du propriétaire.
 }
@@ -2173,8 +2174,20 @@ if (avec3D) P.surTableau = issue => {
   if (etat.phase === 'prix' && etat.prix && etat.prix.lancer) dire('cadeau.' + etat.prix.lancer.issue, etat.debut | 0);
 };
 // Le Chat jette la coupe, le Chien l'offre à la dernière place (plateau.js : animerGag) : ce qu'on entend, et ce qu'ils en disent.
+// Les bruits de chaque numéro : { moment (P.surGag) : [bruit de Son.bruit, volume, lettres à l'écran] }.
+const BRUITS_NUMERO = {
+  vampire: { geste: ['cape', 0.45], pouf: ['fumee', 0.5, 'POUF !'], hisse: ['battement', 0.4], frole: ['frole', 0.5], chute: ['chute', 0.3], tombe: ['bonk', 0.3], retour: ['fumee', 0.25] },
+  robot: { geste: ['scan', 0.3, 'BIP BIP…'], avale: ['avale', 0.5, 'GLOUPS !'], numero: ['alarme', 0.25], trappe: ['trappe', 0.45], tir: ['tir', 0.25], attrape: ['attrape', 0.2], pouf: ['avale', 0.4] },
+  pirate: { geste: ['siffle', 0.35], coffre: ['chuteCoffre', 0.5], clac: ['clac', 0.5], cle: ['cle', 0.4], vol: ['croa', 0.35], saut0: ['saut', 0.3], saut1: ['saut', 0.3], saut2: ['saut', 0.3], cogne: ['clac', 0.15] },
+  astronaute: { bouton: ['bouton', 0.35], geste: ['clic', 0.5], monte: ['monte', 0.25], clic: ['clic', 0.5], boum: ['boum', 0.6], attrape: ['attrape', 0.35], moumoute: ['plop', 0.45] },
+  ninja: { geste: ['siffle', 0.3], pouf: ['fumee', 0.55] },
+  poule: { geste: ['cot', 0.35, 'COT COT !'], assise: ['froufrou', 0.4], tremble: ['tremble', 0.35], pop: ['plop', 0.5], crac: ['crac', 0.4], piou: ['piou', 0.35, 'PIOU !'] },
+};
 function bruitGag(issue) {
-  if (issue === 'fairplay' || issue === 'magie') { Son.jouer('ovation', 0.8); applaudir(5); }
+  if (issue === 'pirate' || issue === 'astronaute') { if (issue === 'pirate') Son.bruit('croa', 0.35); Son.jouer('rires', 0.8); applaudir(5); }
+  else if (issue === 'ninja') Son.jouer('rires', 0.7);
+  else if (BRUITS_NUMERO[issue]) { Son.jouer('ovation', 0.8); applaudir(5); }
+  else if (issue === 'fairplay' || issue === 'magie') { Son.jouer('ovation', 0.8); applaudir(5); }
   else if (issue === 'jongle') { Son.bruit('plop'); Son.jouer('rires', 0.8); applaudir(6); }   // la ventouse sur la moumoute
   else { Son.bruit('bonk'); Son.jouer(issue === 'public' ? 'acclamations' : 'rires', 0.8); }
 }
@@ -2182,7 +2195,10 @@ if (avec3D) P.surGag = quoi => {
   const x = etat.prix, gag = x && x.gag; if (!gag || etat.phase !== 'prix') return;
   const id = x.ordre[x.ordre.length - 1];
   // Le Clown et le Magicien : un bruit à chaque tour, et Jean-Mi qui s'exclame pendant le numéro (numero.*), puis à la fin (coupe.*).
+  const B = BRUITS_NUMERO[gag.genre];
+  if (B && B[quoi]) { Son.bruit(B[quoi][0], B[quoi][1]); if (B[quoi][2]) onomatopee(id, [B[quoi][2]], 1, true); }
   if (quoi === 'numero') return dire('numero.' + gag.genre, etat.debut | 0);
+  if (B && quoi !== 'fin') return;
   if (quoi === 'pouf' || quoi === 'attrape') return Son.bruit(quoi, 0.4);
   if (quoi === 'tombe') return Son.bruit('bonk', 0.25);
   if (quoi.indexOf('objet:') === 0) { Son.bruit(quoi === 'objet:canard' ? 'pouet' : 'plop', 0.4); if (quoi === 'objet:canard') onomatopee(id, ['POUÊT !'], 1, true); return; }

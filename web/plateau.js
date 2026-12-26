@@ -1597,7 +1597,7 @@ window.Plateau = (function () {
   // ══════ 29 Le Vampire ══════
   // Il pose la coupe, s'enveloppe dans sa cape et tourne : pouf, une chauve-souris. Elle s'accroche à la coupe, trop lourde, zigzague, rase la
   // tête de Jean-Mi, s'épuise et tombe derrière le podium. Un silence… et une main brandit la coupe. Il réapparaît sur sa marche un peu après.
-  COSTUMES[AV_V] = (m, clair, tronc) => {
+  COSTUMES[29] = (m, clair, tronc) => {
     const cap = os(0, 0, 0, tronc);
     [['capeDehors', '#1b1424'], ['capeDedans', '#b3122e'], ['colVDehors', '#1b1424'], ['colVDedans', '#b3122e']].forEach(q => { mesh(geoAcc(q[0]), toon(q[1], { brille: 0.4 }), 0, 0, 0, cap).material.side = THREE.DoubleSide; });
     m('cote', '#fff', 0, 1.18, 0.2, 0.5, 0.95, 0.56); [-1, 1].forEach(s => { m('noeud', '#d3142c', s * 0.09, 1.43, 0.32, 1, 1, 0.6, { brille: 0.8 }).rotation.z = s * DEMI; });   // le plastron et son nœud
@@ -1624,7 +1624,7 @@ window.Plateau = (function () {
   }
   const VA = { pose: 0.75, voile: 1.15, tour: 1.7, pouf: 2.35, prend: 3.35, part: 4.9, frole: 6.35, bout: 8.2, choc: 8.75, main: 10.0, fin: 10.45, retour: 16.2 };
   function trajetVampire(P0, tete) {                      // le vol de la chauve-souris, coupe aux pattes (heures en fraction de part → bout)
-    return new THREE.CatmullRomCurve3([P0, V3(P0.x + 0.75, P0.y + 0.75, 4.3), V3(P0.x - 0.9, P0.y + 0.35, 4.6), V3(P0.x - 1.9, P0.y + 1.0, 4.5), tete, V3(tete.x - 0.5, tete.y + 0.95, 3.9), V3(P0.x - 1.6, P0.y + 1.45, 4.5), V3(P0.x + 1.0, P0.y + 1.0, 4.2), V3(P0.x + 1.0, P0.y + 1.7, 2.6), V3(P0.x - 0.45, P0.y + 1.55, 1.75)]);
+    return new THREE.CatmullRomCurve3([P0, V3(P0.x + 0.15, P0.y + 1.35, 4.2), V3(P0.x - 0.85, P0.y + 1.55, 4.4), V3(P0.x - 1.9, P0.y + 1.75, 4.5), tete, V3(tete.x - 0.5, tete.y + 0.95, 3.9), V3(P0.x - 1.6, P0.y + 1.8, 4.5), V3(P0.x + 1.0, P0.y + 1.65, 4.2), V3(P0.x + 1.0, P0.y + 1.9, 2.6), V3(P0.x - 0.45, P0.y + 1.55, 1.75)]);
   }
   NUMEROS.vampire = {
     duree: () => VA.fin,
@@ -1939,7 +1939,9 @@ const mt = m('manteau', '#28407a', 0, 0, 0, 1, 1, 0.94, { brille: 0.3 }); mt.mat
   };
   OBJETS.gravite = m => { m('socleG', '#ffd23f', 0, 0, 0, 1, 1, 1, { brille: 0.6 }); [-0.16, 0, 0.16].forEach(x => { m('barre', '#17131c', x, 0, 0.235, 2.2, 1.15, 1).rotation.z = -0.5; }); m('manchon', '#e9edf5', 0, 0.1, 0, 1.45, 1, 1.45); };
   OBJETS.champignon = m => { m('melon', '#ff1f2f', 0, 0, 0, 0.58, 0.55, 0.58, { brille: 1.2, emissiveIntensity: 0.25 }); };
-  const A0 = { sort: 0.35, clic: 1.75, jm: 7.35, boum: 7.5, rattrape: 8.05, moum: 8.75, fin: 9.1, redresse: 12.9 };
+  const A0 = { sort: 0.35, clic: 1.75, jm: 7.35, boum: 7.5, rattrape: 8.05, moum: 8.75, fin: 9.1 };
+  // La moumoute se redresse une fois la réaction de Jean-Mi dite : q.gag.replique, sa durée (donnée par ecran.html).
+  const redresse = q => A0.fin + Math.max(3.2, (q.gag.replique || 3.5) + 0.3);
   // Où en est l'apesanteur pour le n-ième : { y (hauteur), r (tour déjà fait, 0..1), v (0..1 : il flotte), s (écrasement à l'arrivée) }
   function flotte(n, tg, haut) {
     const s = A0.clic + 0.1 + n * 0.13, tb = A0.boum + n * 0.03, m = ease((tg - s) / 2.6), f = Math.max(0, tg - tb), y0 = haut * m + Math.sin(tg * 1.9 + n * 1.7) * 0.1 * m;
@@ -1957,14 +1959,14 @@ const mt = m('manteau', '#28407a', 0, 0, 0, 1, 1, 0.94, { brille: 0.3 }); mt.mat
         G.c = c; plansGag(c); const p = PLANS.gagLarge, R = V3().fromArray(p.pos).sub(V3().fromArray(p.look)).multiplyScalar(1.12); PLANS.gagApesanteur = { pos: [p.look[0] + R.x, p.look[1] + 0.35 + R.y, p.look[2] + R.z], look: [p.look[0], p.look[1] + 0.55, p.look[2]] };
         G.eux = PD.ids.filter(i => candidats[i] && String(i) !== String(q.id)); G.trib = {}; Object.keys(tribune).forEach(i => { G.trib[i] = { g: tribune[i], q: tribune[i].g.quaternion.clone() }; });
       }
-      cadrer(G, tg < A0.clic + 0.35 ? 'gagChapeau' : tg < A0.rattrape + 0.3 ? 'gagApesanteur' : tg < A0.redresse + 1.6 ? 'gagHote' : 'podium', tg < A0.clic + 1.5 ? 4 : 6);
+      cadrer(G, tg < A0.clic + 0.35 ? 'gagChapeau' : tg < A0.rattrape + 0.3 ? 'gagApesanteur' : tg < redresse(q) + 1.6 ? 'gagHote' : 'podium', tg < A0.clic + 1.5 ? 4 : 6);
       const vol = tg > A0.clic + 0.1 && tg < A0.boum + 0.8;
       // tous les autres : chacun part à son tour ; un sur trois fait un tour complet
       G.eux.forEach((id, i) => {
         const d = candidats[id], n = i + 1; if (!d) return;
         if (!vol) { if (G.vol) this.pose(d); return; }
         const f = flotte(n, tg, (d.fin && d.fin.marche ? 1.0 : 1.75) + hasard(n * 5) * 0.7), sens = n % 2 ? 1 : -1, sw = Math.sin(tg * 0.9 + n * 2) * 0.35;
-        d.saute = 0; d.salue = 0; d.joie = 0; suspendre(d.guy, { x: 0, y: 0, z: -0.75 }, 1.15, f.y, (n % 3 === 1 ? sens * TOUR * ease(f.r) : f.v * (sens * 0.55 + sw)), f.s); d.guy.rotation.y = f.v * Math.sin(tg * 0.7 + n) * 0.7;
+        d.saute = 0; d.salue = 0; d.joie = 0; suspendre(d.guy, { x: 0, y: 0, z: -0.75 + f.v * (n % 3 === 1 ? 1.15 : n % 3 === 2 ? 0.5 : 0) }, 1.15, f.y, (n % 3 === 1 ? sens * TOUR * ease(f.r) : f.v * (sens * 0.55 + sw)), f.s); d.guy.rotation.y = f.v * Math.sin(tg * 0.7 + n) * 0.7;
         if (f.v > 0) d.bras.forEach((b, k) => { b.rotation.set(Math.sin(tg * 5 + n + k * 2) * 0.5 * f.v, 0, (k ? 1 : -1) * (0.2 + f.v * (1.5 + 0.5 * Math.sin(tg * 4 + n + k)))); b.userData.coude.rotation.set(-0.3, 0, 0); });
         const w = d.hd.userData.peau.material.uniforms.visage.value; w.y = f.v > 0.1 ? 0.75 : f.s; if (f.s > 0.1) w.x = 1; if (d.jambettes) d.jambettes.forEach((l, k) => { l.rotation.x = -0.3 + Math.sin(tg * 6 + k * 3) * 0.5; });
       });
@@ -1976,7 +1978,7 @@ const mt = m('manteau', '#28407a', 0, 0, 0, 1, 1, 0.94, { brille: 0.3 }); mt.mat
       const H = flotte(2, tg, 1.35), mo = hostParts.moumoute;
       if (vol) { host.position.y = H.y; host.rotation.z = H.v * Math.sin(tg * 1.15 + 0.4) * 0.3; host.scale.set(1 + H.s * 0.1, 1 - H.s * 0.18, 1 + H.s * 0.1); if (H.v > 0.05) hostParts.jambes.forEach((j, k) => { j.rotation.x = Math.sin(tg * 6.5 + k * Math.PI) * 0.65 * H.v; j.rotation.z = (k ? 0.16 : -0.16) * H.v; }); }
       else { host.position.y = 0; host.rotation.z = 0; host.scale.set(1, 1, 1); }
-      const mv = ease((tg - A0.clic - 1.3) / 1.6), mc = Math.max(0, tg - A0.moum + 0.32) / 0.32, dr = ease((tg - A0.redresse) / 0.35), trav = 1 - dr;
+      const mv = ease((tg - A0.clic - 1.3) / 1.6), mc = Math.max(0, tg - A0.moum + 0.32) / 0.32, dr = ease((tg - redresse(q)) / 0.35), trav = 1 - dr;
       if (tg > A0.clic + 1.2 && mc < 1) { const h = 1.05 * mv + Math.sin(tg * 2.3) * 0.08 * mv, x = tg - A0.clic - 1.2; mo.position.set(Math.sin(tg * 1.3) * 0.16 * mv, (h + (tg > A0.boum ? 1.2 * ease((tg - A0.boum) / 0.4) : 0)) * (1 - mc * mc) + 0.06 * mc, 0); mo.rotation.set(0, x * 1.1 * mv, Math.sin(tg * 1.7) * 0.35 * mv); G.lacet = mo.rotation.y; }
       else if (mc >= 1) {                                 // posée de travers, devant derrière ; puis il la remet droite d'un petit saut
         const j = Math.min(1, (tg - A0.moum) / 0.4), b = Math.sin(j * Math.PI * 2) * 0.12 * (1 - j); mo.position.set(0.06 * trav, 0.05 * trav + Math.max(0, b) + Math.sin(dr * Math.PI) * 0.35, 0.02 * trav); mo.rotation.set(0.1 * trav, 2.35 * trav, -0.42 * trav + b); mo.scale.set(1, 1, 1);

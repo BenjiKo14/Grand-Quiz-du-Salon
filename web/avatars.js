@@ -1,4 +1,4 @@
-// Les 29 avatars du jeu (au moins un par joueur possible) : même ordre que les accessoires 3D de plateau.js (ACCESSOIRES).
+// Les 35 avatars du jeu (au moins un par joueur possible) : même ordre que les accessoires 3D de plateau.js (ACCESSOIRES).
 // L'avatar i a la couleur COULEURS[i % 8] de server.py ; chaque joueur a un avatar à lui (N_AVATARS = 35, MAX_JOUEURS = 20)
 // et une couleur en plus (8 couleurs, qui se répètent au-delà de 8 joueurs).
 // peau : couleur de peau (3D et 2D) : des gens de partout, de tous les âges. Les origines se lisent à la peau et aux cheveux,
@@ -36,7 +36,6 @@ const AVATARS = [
   { nom: 'Le Clown', couleur: '#5b8cff', peau: PEAU.rose },
   { nom: 'Le Magicien', couleur: '#ff7a3d', peau: PEAU.clair },
   { nom: 'Le Vampire', couleur: '#a56bff', peau: '#e9e4f2', yeux: '#d3142c' },
-
   { nom: 'Le Robot', couleur: '#7bd94e', peau: '#c3cbd8', yeux: '#39f0ff' },
   { nom: 'Le Pirate', couleur: '#f2efe6', peau: PEAU.hale },
   { nom: 'L\'Astronaute', couleur: '#ff3d8b', peau: PEAU.brun },

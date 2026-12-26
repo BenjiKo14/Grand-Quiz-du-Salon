@@ -48,7 +48,7 @@ questions par manche), options `--sans-navigateur --sans-memoire --sans-stats`.
   Nouvelle version : `git tag v1.1 && git push origin v1.1` (ne jamais modifier une version publiée).
 - `web/ecran.html` : écran télé (vues HTML + orchestration du plateau 3D, sous-titres, générique).
 - `web/plateau.js` : plateau 3D en three.js (décor, présentateur, candidats, public, caméras). Voir « Plateau 3D, version 2 ».
-- `web/telephone.html` : page des joueurs. `web/avatars.js` : les 29 avatars (peau, 2D, `avatarSVG(i, couleur)`) et les récompenses
+- `web/telephone.html` : page des joueurs. `web/avatars.js` : les 35 avatars (peau, 2D, `avatarSVG(i, couleur)`) et les récompenses
   de la remise des prix (`recompense(place, n)`). `web/repliques.js` : toutes les répliques.
 - `questions/*.json` : les banques ; tous les fichiers `type.json` et `type_xxx.json` sont fusionnés au chargement.
 - `web/son.js` : moteur sonore de l'écran télé (Web Audio, préchargement, voix avec priorités, musique de fond par phase, public).
@@ -516,7 +516,7 @@ Fait par un agent, testé par simulation, tests unitaires et Chromium headless (
   au-delà, la « soirée » : `etat.scene` = les `SUR_SCENE` = 6 premiers aux pupitres (figés entre deux manches par
   `_maj_scene`), les autres en tribune (petits avatars simplifiés, `majTribune` dans plateau.js). Tous les seuils sont
   envoyés dans `etat.seuils` (pas de nombre en dur dans les pages).
-- Couleur et avatar découplés : 8 `COULEURS`, 29 avatars (depuis podium-avatars, voir plus bas) : un avatar par joueur,
+- Couleur et avatar découplés : 8 `COULEURS`, 35 avatars (depuis podium-avatars, voir plus bas) : un avatar par joueur,
   la couleur en plus (`_avatar_libre`).
 - Égalités de points : départagées au temps de réponse cumulé (`stats.t_cumul`, sans réponse = tout le chrono) dans
   `classement()`, donc partout (roi, braqueurs, vote, prix).
@@ -569,7 +569,7 @@ Fait par un agent ; testé par `outils/test_stats.py` et `simulation.py` avec la
 
 ## Podium et avatars (branche podium-avatars, 20 décembre 2026, retours du propriétaire après une vraie partie sur sa télé)
 Fait par un agent, testé par les tests unitaires et Chromium headless (planche des avatars, remise des prix à 6 et 12), PAS en vrai.
-- 29 avatars (≥ `MAX_JOUEURS`, voir « Mixité et bébé » ; `N_AVATARS` dans server.py, `AVATARS` + `DECO_AVATARS` dans avatars.js, `ACCESSOIRES` dans plateau.js,
+- 35 avatars (≥ `MAX_JOUEURS`, voir « Mixité et bébé » ; `N_AVATARS` dans server.py, `AVATARS` + `DECO_AVATARS` dans avatars.js, `ACCESSOIRES` dans plateau.js,
   même ordre partout) : chaque joueur a le sien (un avatar pris est refusé, le suivant libre est donné par défaut), la couleur
   vient en plus (`COULEURS[i % 8]` si libre, sinon la moins utilisée). Téléphone : grille de 5 × 5. Les accessoires 3D partagent
   leurs géométries (`geoAcc`) ; la tribune a aussi l'accessoire (réduit, matériaux partagés). `SOMMET` = hauteur de la couronne
@@ -631,6 +631,14 @@ Demande du propriétaire : 3D et animations un peu meilleures, bouche de Jean-Mi
   rangés par `rangerNumero`. Jean-Mi suit le numéro des yeux, s'exclame pendant (`numero.*`) et réagit à la fin en gros plan (`coupe.magie`,
   `coupe.jongle` ; plan `gagHote`) ; le classement attend sa phrase. Bruits synthétisés (`Son.bruit` : pouf, attrape, plop, pouet). Durées :
   `t_magie` et `T_GAG_COUPE` (server.py) = `tempsMagie` et `F_JONGLE` (plateau.js). Jamais le tableau (`SANS_TABLEAU`). À voir : `--essai podium-clown`, `podium-magicien`.
+- **Vampire 29, Robot 30, Pirate 31, Astronaute 32, Ninja 33, Poule 34**, 26 décembre 2026, demande du propriétaire (visuels et numéros validés sur films : ne pas les
+  changer sans lui ; le Ninja est volontairement tout simple : une boule de fumée et il a disparu, coupe comprise, jusqu'à l'écran final ; pas de Diva). Chacun tient dans un bloc
+  « ══════ » de plateau.js : `NUMEROS.<genre> = { duree(q), anime(q, G, c, tg, t), ranger(G), hote(r, tg)? }` (tout se déduit de `tg` ; `ranger` doit tout remettre, même
+  interrompu), `COSTUMES[av]`, `MEMBRES[av]` (manche, gant, jambe, soulier), sa tête dans `ACCESSOIRES[av]` et `SOMMET[av]`. La Poule est un animal assis (`ASSIS`, `POIL`),
+  sans cri ni réplique de mascotte (à voir avec le propriétaire). Fumée partagée : `fumee(p, taille)`.
+  Bruits : `BRUITS_NUMERO` (ecran.html, moment de `P.surGag` → bruit) et `NUMEROS_SONS` (son.js, synthétisés). Répliques `numero.<genre>` (sauf ninja) et `coupe.<genre>`.
+  Durées : `T_NUMEROS` et `T_PIRATE` (server.py) = celles de plateau.js, comparées par `test_coupe.py` (`outils/durees_numeros.js`). La moumoute de l'Astronaute se redresse
+  après la réaction de Jean-Mi (`gag.replique`, `T_MOUMOUTE`). À voir : `--essai podium-vampire` (robot, pirate, astronaute, ninja, poule).
 - **Quelqu'un s'en va** (demande du propriétaire, 24 décembre 2026) : bouton « Quelqu'un s'en va ? » de l'écran de pause entre deux manches
   (`ouvrirDepart`, ecran.html), en deux temps. `Jeu.retirer` n'accepte que l'accueil et la phase `pause`, réservé à la télé (`ROUTES_PILOTAGE`) ;
   il doit rester 2 joueurs, dont un humain. Ses points sont perdus ; son téléphone affiche un au revoir (`vueParti`) et peut revenir à zéro.

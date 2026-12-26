@@ -397,6 +397,37 @@ const Son = (() => {
     return sons[n];   // sa durée (s)
   };
 
+  // Les bruits des numéros (voir P.surGag dans ecran.html) : o(type, de, à, début, durée, force) et b(filtre, de, à, début, durée, force).
+  let blanc = null;
+  const bruitBlanc = () => { if (!blanc) { blanc = ctx.createBuffer(1, Math.floor(ctx.sampleRate * 2), ctx.sampleRate); const d = blanc.getChannelData(0); for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1; } return blanc; };
+  const NUMEROS_SONS = {
+    cape: (o, b) => { b('bandpass', 400, 1800, 0, 0.35, 0.9); b('bandpass', 1500, 300, 0.3, 0.4, 0.7); },
+    fumee: (o, b) => { o('sine', 150, 45, 0, 0.3, 0.9); b('lowpass', 1800, 250, 0, 0.8, 1); },
+    battement: (o, b) => { for (let i = 0; i < 6; i++) b('lowpass', 700, 200, i * 0.12, 0.09, 1); o('square', 1900, 2500, 0.1, 0.07, 0.07); o('square', 2100, 2700, 0.24, 0.07, 0.07); },
+    frole: (o, b) => { b('bandpass', 500, 2600, 0, 0.22, 1); b('bandpass', 2600, 400, 0.2, 0.3, 1); },
+    chute: o => o('sine', 1500, 220, 0, 0.5, 0.5),
+    scan: o => { [0, 0.22, 0.44, 0.66].forEach((d, i) => o('sine', 1400 + i * 220, 1400 + i * 220, d, 0.1, 0.5)); o('sawtooth', 220, 880, 0, 0.9, 0.08); },
+    avale: (o, b) => { o('sine', 420, 90, 0, 0.28, 1); o('sine', 160, 300, 0.3, 0.12, 0.7); b('bandpass', 900, 500, 0.45, 0.07, 1); },
+    alarme: (o, b) => { [0, 0.3, 0.6, 0.9].forEach(d => { o('square', 880, 880, d, 0.12, 0.14); o('square', 660, 660, d + 0.14, 0.12, 0.14); }); b('highpass', 3000, 5000, 0.2, 1.5, 0.35); },
+    trappe: (o, b) => { b('bandpass', 1200, 700, 0, 0.06, 1); o('triangle', 988, 988, 0.08, 0.3, 0.5); o('triangle', 1319, 1319, 0.18, 0.5, 0.5); },
+    tir: o => o('sine', 380, 1100, 0, 0.08, 0.9),
+    chuteCoffre: (o, b) => { o('sine', 130, 45, 0, 0.35, 1); b('lowpass', 900, 200, 0, 0.18, 1); [0.05, 0.1, 0.17].forEach((d, i) => o('triangle', 2100 + i * 400, 2100 + i * 400, d, 0.15, 0.2)); },
+    siffle: o => o('sine', 1700, 500, 0, 0.3, 0.35),
+    clac: (o, b) => { o('sine', 210, 80, 0, 0.12, 1); b('bandpass', 1500, 800, 0, 0.06, 1); },
+    cle: (o, b) => { [0, 0.1, 0.2].forEach(d => b('bandpass', 3200, 2600, d, 0.035, 1)); o('triangle', 1760, 1760, 0.28, 0.3, 0.4); },
+    croa: (o, b) => { [0, 0.24].forEach(d => { o('sawtooth', 900, 1250, d, 0.09, 0.3); o('sawtooth', 1250, 560, d + 0.09, 0.12, 0.3); b('bandpass', 1800, 1200, d, 0.2, 0.5); }); },
+    saut: o => o('sine', 260, 620, 0, 0.16, 0.7),
+    bouton: o => { o('triangle', 523, 523, 0, 0.12, 0.6); o('triangle', 784, 784, 0.12, 0.3, 0.6); },
+    clic: (o, b) => { b('bandpass', 2000, 1200, 0, 0.04, 1); o('square', 300, 150, 0.02, 0.1, 0.35); },
+    monte: o => { o('sine', 180, 900, 0, 2.2, 0.5); o('sine', 183, 1350, 0.1, 2.2, 0.25); },
+    boum: (o, b) => { o('sine', 120, 35, 0, 0.5, 1); b('lowpass', 700, 120, 0, 0.35, 1); [0.07, 0.15].forEach(d => o('sine', 110, 45, d, 0.2, 0.7)); },
+    cot: o => { [0, 0.16, 0.32].forEach(d => o('sawtooth', 520, 420, d, 0.07, 0.3)); o('sawtooth', 560, 980, 0.5, 0.12, 0.35); o('sawtooth', 980, 600, 0.62, 0.16, 0.3); },
+    froufrou: (o, b) => { [0, 0.09, 0.2].forEach(d => b('bandpass', 1600, 700, d, 0.09, 0.8)); },
+    tremble: (o, b) => { for (let i = 0; i < 12; i++) o('triangle', 140 + i * 12, 120 + i * 12, i * 0.12, 0.07, 0.3 + i * 0.05); b('lowpass', 150, 400, 0, 1.5, 0.5); },
+    crac: (o, b) => { [0, 0.07, 0.19, 0.24].forEach((d, i) => b('highpass', 1800 + i * 500, 2500, d, 0.035, 1)); },
+    piou: o => { [0, 0.2, 0.36].forEach(d => { o('sine', 2600, 3700, d, 0.06, 0.45); o('sine', 3700, 2700, d + 0.06, 0.06, 0.45); }); },
+  };
+
   // Deux petits bruits synthétisés (aucun fichier ne convient dans web/sons/) : « verre » (un cadre qui se brise en
   // coulisse : bruit blanc filtré, puis des éclats aigus) et « bonk » (un tableau sur une tête : un son qui tombe).
   // « compte » : une note de xylophone (hauteur : 0, 1, 2… de plus en plus aiguë) ; « demitour » : un coup de théâtre grave.
@@ -424,6 +455,14 @@ const Son = (() => {
         else if (sorte === 'plop') note('sine', 260, 950, 0, 0.11, 1);
         else { note('sawtooth', 620, 980, 0, 0.13, 0.35); note('sawtooth', 980, 560, 0.15, 0.2, 0.35); }
         return;
+      }
+      if (NUMEROS_SONS[sorte]) {   // les numéros du Vampire, du Robot, du Pirate, de l'Astronaute, du Ninja et de la Poule
+        g.gain.value = v;
+        // o : un son qui glisse de f0 à f1 ; b : un souffle (bruit blanc filtré, de f0 à f1). debut, d : en secondes ; k : force
+        const env = (a, debut, d, k) => { a.gain.setValueAtTime(0.0001, t + debut); a.gain.linearRampToValueAtTime(k, t + debut + Math.min(0.015, d / 4)); a.gain.exponentialRampToValueAtTime(0.001, t + debut + d); a.connect(g); };
+        const o = (type, f0, f1, debut, d, k) => { const n = ctx.createOscillator(), a = ctx.createGain(); n.type = type; n.frequency.setValueAtTime(f0, t + debut); n.frequency.exponentialRampToValueAtTime(f1, t + debut + d); env(a, debut, d, k); n.connect(a); n.start(t + debut); n.stop(t + debut + d + 0.02); };
+        const b = (filtre, f0, f1, debut, d, k) => { const n = ctx.createBufferSource(), f = ctx.createBiquadFilter(), a = ctx.createGain(); n.buffer = bruitBlanc(); f.type = filtre; f.frequency.setValueAtTime(f0, t + debut); f.frequency.exponentialRampToValueAtTime(f1, t + debut + d); env(a, debut, d, k); n.connect(f); f.connect(a); n.start(t + debut, Math.random() * 0.4, d + 0.05); };
+        NUMEROS_SONS[sorte](o, b); return;
       }
       if (sorte === 'bonk') {
         const o = ctx.createOscillator(); o.type = 'sine';
