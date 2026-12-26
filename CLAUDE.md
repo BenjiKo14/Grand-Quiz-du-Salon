@@ -638,7 +638,14 @@ Demande du propriétaire : 3D et animations un peu meilleures, bouche de Jean-Mi
   sans cri ni réplique de mascotte (à voir avec le propriétaire). Fumée partagée : `fumee(p, taille)`.
   Bruits : `BRUITS_NUMERO` (ecran.html, moment de `P.surGag` → bruit) et `NUMEROS_SONS` (son.js, synthétisés). Répliques `numero.<genre>` (sauf ninja) et `coupe.<genre>`.
   Durées : `T_NUMEROS` et `T_PIRATE` (server.py) = celles de plateau.js, comparées par `test_coupe.py` (`outils/durees_numeros.js`). La moumoute de l'Astronaute se redresse
-  après la réaction de Jean-Mi (`gag.replique`, `T_MOUMOUTE`). À voir : `--essai podium-vampire` (robot, pirate, astronaute, ninja, poule).
+  après la réaction de Jean-Mi (`gag.replique`, `T_APRES_GAG`). À voir : `--essai podium-vampire` (robot, pirate, astronaute, ninja, poule).
+- **Les quatre fêtes** (26 décembre 2026, validées par le propriétaire sur films : ne pas les changer sans lui) : tout gagnant SANS numéro à lui en a une, une chance sur quatre
+  chacune (`T_FETES`, tirage dans `_gag_coupe`, une fois, envoyé dans `prix.gag`) : `triomphe` (porté et lancé en l'air), `danse`, `paillettes` (Jean-Mi doré), `photo` (une vraie image
+  de la scène). Règles du propriétaire : « il y aura toujours quelque chose à la fin » (même seul en scène), mais « quand le gagnant jette déjà son tableau, on garde cette scène-là,
+  sans ajouter l'autre » : `_lancer_cadeau` d'abord, `_gag_coupe` ensuite. Les fêtes ne sont PAS dans `SANS_TABLEAU`. Mêmes tables que les numéros (`NUMEROS` de plateau.js,
+  `BRUITS_NUMERO`). « Hip hip hip… hourra ! » : `outils/hourra.py` (foule faite de voix isolées) ; la danse : `Son.danse` (air synthétisé, 133 à la minute, de `musique` à `stop`).
+  `numero.triomphe` tient en 1,8 s. À voir : `--essai podium-triomphe` (danse, paillettes, photo) : le premier inscrit gagne ; les `--essai podium-*` acceptent un seul joueur.
+  Le Ninja réapparaît si un prix spécial lui revient (`P.revenir`).
 - **Quelqu'un s'en va** (demande du propriétaire, 24 décembre 2026) : bouton « Quelqu'un s'en va ? » de l'écran de pause entre deux manches
   (`ouvrirDepart`, ecran.html), en deux temps. `Jeu.retirer` n'accepte que l'accueil et la phase `pause`, réservé à la télé (`ROUTES_PILOTAGE`) ;
   il doit rester 2 joueurs, dont un humain. Ses points sont perdus ; son téléphone affiche un au revoir (`vueParti`) et peut revenir à zéro.

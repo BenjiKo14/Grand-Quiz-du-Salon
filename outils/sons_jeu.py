@@ -126,7 +126,7 @@ def rendu():
     # les « areuh », « miaou » et « waf » viennent d'ailleurs : on garde ceux qui sont dans web/sons/
     ancien = os.path.join(SORTIE, 'index.json')
     if os.path.exists(ancien):
-        durees.update({k: v for k, v in json.load(open(ancien, encoding='utf-8')).items() if k.startswith(('areuh_', 'miaou_', 'waf_'))})
+        durees.update({k: v for k, v in json.load(open(ancien, encoding='utf-8')).items() if k.startswith(('areuh_', 'miaou_', 'waf_', 'hip', 'hourra'))})
     with open(os.path.join(SORTIE, 'index.json'), 'w', encoding='utf-8') as f:
         json.dump(durees, f, indent=1)
     print('%d sons dans %s' % (len(durees), SORTIE))

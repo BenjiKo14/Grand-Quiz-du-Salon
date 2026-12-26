@@ -2163,7 +2163,7 @@ function lancerCoupe(v) {
   const retard = CALAGE_COUPE[v] || 0;
   const dite = x.gag ? Son.duree('coupe.' + x.gag.issue + '.' + (variante('coupe.' + x.gag.issue, etat.debut | 0) + 1)) || 0 : 0;   // durée de la réaction de Jean-Mi
   P.coupe(j1.id, retard, lancer, x.gag && Object.assign({ replique: dite }, x.gag));
-  if (x.gag) vuePrix.finCoupe = performance.now() + (retard + P.tempsGag() + ({ public: 1.4, candidat: 2.4, jeanmi: 1.9, fairplay: 2.6 }[x.gag.issue] || Math.max(5, dite + 0.3) + (x.gag.issue === 'astronaute' ? 1.6 : 0))) * 1000;   // les numéros : Jean-Mi réagit en gros plan, le classement attend sa phrase (l'Astronaute : et qu'il ait redressé sa moumoute)
+  if (x.gag) vuePrix.finCoupe = performance.now() + (retard + P.tempsGag() + ({ public: 1.4, candidat: 2.4, jeanmi: 1.9, fairplay: 2.6 }[x.gag.issue] || Math.max(5, dite + 0.3) + ({ astronaute: 1.6, paillettes: 1.6 }[x.gag.issue] || 0))) * 1000;   // les numéros : Jean-Mi réagit en gros plan, le classement attend sa phrase (et qu'il ait redressé sa moumoute, ou qu'il se soit ébroué)
     // horloge du plateau : pas de setTimeout, qui partirait en retard sur une machine lente
   // Plan d'ensemble jusqu'au classement, sans regros plan ni carton du gagnant (déjà vu à sa médaille) : demande du propriétaire.
 }
@@ -2181,11 +2181,17 @@ const BRUITS_NUMERO = {
   pirate: { geste: ['siffle', 0.35], coffre: ['chuteCoffre', 0.5], clac: ['clac', 0.5], cle: ['cle', 0.4], vol: ['croa', 0.35], saut0: ['saut', 0.3], saut1: ['saut', 0.3], saut2: ['saut', 0.3], cogne: ['clac', 0.15] },
   astronaute: { bouton: ['bouton', 0.35], geste: ['clic', 0.5], monte: ['monte', 0.25], clic: ['clic', 0.5], boum: ['boum', 0.6], attrape: ['attrape', 0.35], moumoute: ['plop', 0.45] },
   ninja: { geste: ['siffle', 0.3], pouf: ['fumee', 0.55] },
+  // Les fêtes. « s:… » : un fichier de web/sons/ (la foule).
+  triomphe: { geste: ['saut', 0.4], attrape: ['reception', 0.4], hip: ['s:hip', 0.55, 'HIP HIP HIP…'], hourra: ['s:hourra', 0.7, 'HOURRA !'], disparu: ['envol', 0.4], coupe: ['bonk', 0.45] },
+  danse: { copie: ['plop', 0.12], stop: ['rayure', 0.45] },
+  paillettes: { geste: ['secoue', 0.25], pop: ['bouchon', 0.45, 'POP !'], touche: ['jet', 0.3], dore: ['scintille', 0.35], ebroue: ['ebroue', 0.35] },
+  photo: { geste: ['siffle', 0.25], bip0: ['bip', 0.3], bip1: ['bip', 0.3], bip2: ['bip', 0.35], flash: ['declic', 0.55, 'CLIC !'], photo: ['clac', 0.4], range: ['siffle', 0.12] },
   poule: { geste: ['cot', 0.35, 'COT COT !'], assise: ['froufrou', 0.4], tremble: ['tremble', 0.35], pop: ['plop', 0.5], crac: ['crac', 0.4], piou: ['piou', 0.35, 'PIOU !'] },
 };
 function bruitGag(issue) {
   if (issue === 'pirate' || issue === 'astronaute') { if (issue === 'pirate') Son.bruit('croa', 0.35); Son.jouer('rires', 0.8); applaudir(5); }
   else if (issue === 'ninja') Son.jouer('rires', 0.7);
+  else if (issue === 'danse' || issue === 'paillettes') { Son.jouer('rires', 0.8); applaudir(5); }
   else if (BRUITS_NUMERO[issue]) { Son.jouer('ovation', 0.8); applaudir(5); }
   else if (issue === 'fairplay' || issue === 'magie') { Son.jouer('ovation', 0.8); applaudir(5); }
   else if (issue === 'jongle') { Son.bruit('plop'); Son.jouer('rires', 0.8); applaudir(6); }   // la ventouse sur la moumoute
@@ -2196,7 +2202,8 @@ if (avec3D) P.surGag = quoi => {
   const id = x.ordre[x.ordre.length - 1];
   // Le Clown et le Magicien : un bruit à chaque tour, et Jean-Mi qui s'exclame pendant le numéro (numero.*), puis à la fin (coupe.*).
   const B = BRUITS_NUMERO[gag.genre];
-  if (B && B[quoi]) { Son.bruit(B[quoi][0], B[quoi][1]); if (B[quoi][2]) onomatopee(id, [B[quoi][2]], 1, true); }
+  if (quoi === 'musique' || quoi === 'stop') Son.danse(quoi === 'musique');
+  if (B && B[quoi]) { if (B[quoi][0].indexOf('s:') === 0) Son.jouer(B[quoi][0].slice(2), B[quoi][1]); else Son.bruit(B[quoi][0], B[quoi][1]); if (B[quoi][2]) onomatopee(id, [B[quoi][2]], 1, true); }
   if (quoi === 'numero') return dire('numero.' + gag.genre, etat.debut | 0);
   if (B && quoi !== 'fin') return;
   if (quoi === 'pouf' || quoi === 'attrape') return Son.bruit(quoi, 0.4);
@@ -2306,6 +2313,7 @@ function majTrophees() {
   if (x.voix) Object.keys(x.voix).forEach(c => { if (choisies[c + '|' + g] !== x.voix[c]) { choisies[c + '|' + g] = x.voix[c]; utiliser(c, x.voix[c]); } });
   if (x.voix && majTrophees.charge !== g) { majTrophees.charge = g; Son.precharger(Object.keys(x.voix).map(c => 'v:' + c + '.' + (x.voix[c] + 1)), true); }
   if (podium) { P.podium(etat.classement); P.enAvant(null); etat.classement.forEach((id, k) => P.medaille(id, recompense(k + 1, nJ()))); P.coupe(etat.classement[0], 0, null, etat.prix && etat.prix.gag); }
+  if (podium) x.liste.slice(0, i + 1).forEach(y => P.revenir(y.id));   // le Ninja revient chercher son prix
   if (i <= vueTrophees.i) return;   // jamais en arrière (l'heure du jeu oscille à chaque état reçu)
   vueTrophees.i = i;
   if (i < 0) {

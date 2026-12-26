@@ -38,13 +38,14 @@ def prix(jeu):
 
 
 # 1. qui fait quoi, de 2 à 20 joueurs
-for n in range(2, 21):
+for n in range(1, 21):
     for av in (CHAT, CHIEN, CLOWN, MAGICIEN, 1, *server.NUMEROS):
         jeu, ids = partie(n, av)
         p = prix(jeu)
         g = p["gag"]
-        if av == 1:
-            assert g is None
+        if av == 1 or (av == CHIEN and n == 1):          # sans numéro à lui (ou le Chien tout seul) : une fête
+            assert g["genre"] in server.T_FETES and g == {"genre": g["genre"], "issue": g["genre"], "cible": None}, g
+            assert "numero." + g["genre"] in p["voix"]
         elif av == CHIEN:
             assert g == {"genre": "fairplay", "issue": "fairplay", "cible": ids[-1]}, g
             assert ids[-1] in jeu.scene, "la dernière place doit être sur scène"
@@ -63,8 +64,10 @@ for n in range(2, 21):
             assert (g["cible"] is not None) == (g["issue"] == "candidat")
         if g:
             assert "coupe." + g["issue"] in p["voix"] or not any(k.startswith("coupe.") for k in server.VOIX), "variante non tirée"
-            normal = partie(n, 1)[0]
-            assert p["classement"] > prix(normal)["classement"] - 1, "le classement doit attendre la fin de la scène"
+            sans = jeu._etapes_prix(p["ordre"], dict(p["voix"]))[1]
+            assert p["classement"] > sans + 3, "le classement doit attendre la fin de la scène"
+        else:
+            raise AssertionError("il y a toujours quelque chose à la fin")
 
 # 2. les chances, les mêmes que le tableau ; jamais le Bébé, le Chat, le Chien, ni quelqu'un sur le podium
 assert sorted(server.P_JETER.values()) == sorted(server.P_LANCER.values())
@@ -89,6 +92,20 @@ for av in (CHAT, CHIEN, CLOWN, MAGICIEN, 3, *server.NUMEROS):
         jeu._apres_scores()
         recu += bool(jeu.cadeau)
     assert (recu > 0) == (av == 3), (av, recu)
+# 3 bis. les fêtes : une chance sur quatre chacune ; jamais quand le gagnant jette son tableau, qui est alors toujours jeté
+jeu, ids = partie(5, 3)
+ordre = list(reversed(jeu.classement()))
+f = collections.Counter(jeu._gag_coupe(ordre)["genre"] for _ in range(20000))
+assert set(f) == set(server.T_FETES) and all(abs(v / 20000 - 0.25) < 0.02 for v in f.values()), f
+for _ in range(300):
+    jeu, ids = partie(5, 3)
+    jeu.cadeau = {"id": ids[0], "image": "licorne.svg"}
+    p = prix(jeu)
+    assert p["lancer"] and p["gag"] is None, p
+    jeu, ids = partie(5, 3)
+    jeu.cadeau = {"id": ids[2], "image": "licorne.svg"}     # le tableau est chez un autre : une fête quand même
+    p = prix(jeu)
+    assert p["lancer"] is None and p["gag"]["genre"] in server.T_FETES, p
 # 4. chaque objet du Clown est dessiné, et les deux calculs de durée du Magicien (server.py, plateau.js) restent les mêmes
 js = (server.WEB / "plateau.js").read_text(encoding="utf-8")
 for nom in server.OBJETS_CLOWN + ("ventouse", "canard"):
@@ -103,9 +120,14 @@ for av, genre in server.NUMEROS.items():
     for cle in ("coupe.", "numero.")[:1 if genre == "ninja" else 2]:
         assert "'%s%s': [" % (cle, genre) in rep, cle + genre
         assert sum(k.startswith(cle + genre + ".") for k in server.VOIX) == 3, "voix manquantes : " + cle + genre
+for genre in server.T_FETES:
+    assert "NUMEROS.%s = {" % genre in js and "  %s: { " % genre in ecran and server.ESSAIS_FETES["podium-" + genre] == genre, genre
+    assert [sum(k.startswith(c + genre + ".") for k in server.VOIX) for c in ("numero.", "coupe.")] == [3, 4], "voix manquantes : " + genre
+assert max(v for k, v in server.VOIX.items() if k.startswith("numero.triomphe.")) <= 1.85, "numero.triomphe : le gagnant est déjà redescendu"
 if shutil.which("node"):
     d = json.loads(subprocess.run(["node", str(server.WEB.parent / "outils" / "durees_numeros.js")], capture_output=True, text=True, check=True).stdout)
     pirate = d.pop("pirate")
-    assert set(d) == set(server.T_NUMEROS) and all(abs(d[k] - v) < 0.02 for k, v in server.T_NUMEROS.items()), (d, server.T_NUMEROS)
+    attendu = {**server.T_NUMEROS, **server.T_FETES}
+    assert set(d) == set(attendu) and all(abs(d[k] - v) < 0.02 for k, v in attendu.items()), (d, attendu)
     assert len(pirate) == len(server.T_PIRATE) and all(abs(a - b) < 0.02 for a, b in zip(pirate, server.T_PIRATE)), pirate
-print("OK : coupe du Chat, du Chien, du Clown, du Magicien et des numéros", dict(c))
+print("OK : coupe du Chat, du Chien, du Clown, du Magicien des numéros et des fêtes", dict(c), dict(f))

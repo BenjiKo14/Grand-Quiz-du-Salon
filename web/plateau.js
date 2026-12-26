@@ -2032,7 +2032,7 @@ const mt = m('manteau', '#28407a', 0, 0, 0, 1, 1, 0.94, { brille: 0.3 }); mt.mat
 
   // ══════ 33 Le Ninja ══════
   // Volontairement tout simple (demande du propriétaire) : une boule au sol, un écran de fumée, et il a disparu avec la coupe (et la couronne, et la
-  // médaille). Sa marche reste vide jusqu'à l'écran final, où il revient saluer.
+  // médaille). Sa marche reste vide jusqu'à l'écran final, où il revient saluer (ou jusqu'à son prix spécial : P.revenir).
   COSTUMES[typeof AV_NINJA === 'undefined' ? -1 : AV_NINJA] = m => { const N = '#2f2c40'; [-1, 1].forEach(s => { const r = m('feuille', N, s * 0.09, 1.25, 0.33, 1.3, 0.95, 1); r.rotation.set(-0.22, 0, s * 0.5); }); m('gros', '#3b3750', 0, 0.94, 0.4, 0.8, 0.6, 0.5); };
   const NI = { sort: 0.8, jette: 1.45, sol: 1.65, parti: 1.95, fin: 3.7 };
   NUMEROS.ninja = {
@@ -2040,7 +2040,7 @@ const mt = m('manteau', '#28407a', 0, 0, 0, 1, 1, 0.94, { brille: 0.3 }); mt.mat
     anime(q, G, c, tg, t) {
       const H = c.fin.h, X = c.fin.x, Z = c.fin.z, hd = c.hd, vis = hd.userData.peau.material.uniforms.visage.value;
       if (!G.c) { G.c = c; plansGag(c); if (!RESERVE.boule) { RESERVE.boule = mesh(geoAcc('gros'), toon('#ff4b3a', { brille: 1, emissiveIntensity: 0.35 }), 0, 0, 0, scene); } }
-      const boule = RESERVE.boule, revient = !!fete, dedans = tg < NI.parti || revient; boule.visible = false;
+      const boule = RESERVE.boule, revient = !!fete || !!q.revient, dedans = tg < NI.parti || revient; boule.visible = false;
       cadrer(G, tg < NI.sol ? 'gagChapeau' : tg < NI.fin + 0.5 ? 'gagJongle' : tg < NI.fin + 4.4 ? 'gagHote' : 'podium', 5);
       if (revient && !G.revenu) { G.revenu = true; if (!G.tard && tg > NI.parti) fumee(V3(X, H + 1.2, Z), 2.2); }
       c.guy.visible = coupeG.visible = dedans; if (!dedans) c.saute = 0;
@@ -2225,7 +2225,7 @@ const mt = m('manteau', '#28407a', 0, 0, 0, 1, 1, 0.94, { brille: 0.3 }); mt.mat
         const fou = Math.sin(tg * 13), tour = L.k === 1 ? TOUR * ease(L.e) : L.k === 2 ? TOUR * 3 * L.e : 0; redire(G, 'recu', 'attrape'); mener(c, C.x, 0, C.z, 0);
         corps(c, PORTE + L.y, -0.35, 0, couche + tour + (L.k === 0 ? Math.sin(L.e * TOUR) * 0.25 : 0), mi, 0); c.guy.visible = !perdu;
         vis.y = L.k >= 0 ? 1 : 0.6; hd.rotation.set(-0.1, 0, L.k < 0 ? Math.sin(tg * 9) * 0.08 : fou * 0.12); bras(c, 0, L.k >= 0 ? fou * 0.5 : 0, -2.3 - 0.4 * Math.sin(tg * 11), -0.2); if (c.jambettes) c.jambettes.forEach((l, i) => { l.rotation.x = -0.3 + Math.sin(tg * 12 + i * 3) * 0.5; });
-        TR.lance.forEach((t0, i) => { if (tg > t0 - (i === 2 ? 0.45 : 0.33)) redire(G, 'hip' + i, 'hip'); if (tg > t0) redire(G, 'hourra' + i, 'hourra'); if (tg > t0 + TR.air[i]) redire(G, 'att' + i, 'attrape'); });
+        TR.lance.forEach((t0, i) => { if (tg > t0 - 0.75) redire(G, 'hip' + i, 'hip'); if (tg > t0) redire(G, 'hourra' + i, 'hourra'); if (tg > t0 + TR.air[i]) redire(G, 'att' + i, 'attrape'); });
         if (perdu) {
           redire(G, 'disparu', 'disparu'); if (!G.brille && tg > TR.lance[2] + 0.75) { G.brille = true; if (!G.tard) etincelles(V3(C.x - 0.3, 6.1, C.z - 1.5)); }
           if (tg > TR.lance[2] + 0.95) dire1(G, 'numero', G.tard);
@@ -2661,6 +2661,7 @@ const mt = m('manteau', '#28407a', 0, 0, 0, 1, 1, 0.94, { brille: 0.3 }); mt.mat
   };
   // Écran final : tout le monde salue (voir la boucle de image) ; le gagnant lève les deux bras.
   let fete = null;
+  P.revenir = id => { const q = PD && PD.coupe; if (q && String(q.id) === String(id)) q.revient = true; };   // le Ninja, appelé pour un prix spécial : il réapparaît
   P.fete = id => { fete = id == null ? null : { id: String(id) }; };
   const approche = (op, cible, k) => Math.abs(cible - op) <= 0.01 ? cible : op + (cible - op) * k;
   // Opacité d'un groupe (matériaux propres au groupe, ou partagés par des objets qui s'estompent ensemble, comme la

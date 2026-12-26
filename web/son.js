@@ -425,6 +425,16 @@ const Son = (() => {
     froufrou: (o, b) => { [0, 0.09, 0.2].forEach(d => b('bandpass', 1600, 700, d, 0.09, 0.8)); },
     tremble: (o, b) => { for (let i = 0; i < 12; i++) o('triangle', 140 + i * 12, 120 + i * 12, i * 0.12, 0.07, 0.3 + i * 0.05); b('lowpass', 150, 400, 0, 1.5, 0.5); },
     crac: (o, b) => { [0, 0.07, 0.19, 0.24].forEach((d, i) => b('highpass', 1800 + i * 500, 2500, d, 0.035, 1)); },
+    envol: (o, b) => { o('sine', 300, 2600, 0, 0.9, 0.35); b('bandpass', 500, 3000, 0, 0.6, 0.6); },
+    reception: (o, b) => { b('lowpass', 900, 200, 0, 0.16, 1); o('sine', 150, 70, 0, 0.16, 0.8); },
+    rayure: (o, b) => { b('bandpass', 900, 3200, 0, 0.12, 1); b('bandpass', 3000, 500, 0.12, 0.2, 1); o('sawtooth', 700, 120, 0.1, 0.2, 0.15); },
+    secoue: (o, b) => { for (let i = 0; i < 12; i++) b('highpass', 4000, 6000, i * 0.16, 0.07, i % 2 ? 0.6 : 1); },
+    bouchon: (o, b) => { o('sine', 300, 1300, 0, 0.07, 1); b('highpass', 1500, 3500, 0.05, 1.7, 0.55); [0.3, 0.6, 0.9, 1.2, 1.5].forEach((d, i) => o('sine', 2093 + i * 260, 2100 + i * 260, d, 0.3, 0.12)); },
+    jet: (o, b) => { b('highpass', 2500, 4000, 0, 1.2, 0.8); },
+    scintille: o => { [1568, 2093, 2637, 3136, 3951].forEach((f, i) => o('sine', f, f, i * 0.08, 0.5, 0.3)); },
+    ebroue: (o, b) => { for (let i = 0; i < 6; i++) b('bandpass', 2200, 900, i * 0.11, 0.09, 1); [2637, 3136, 2349].forEach((f, i) => o('sine', f, f, 0.15 + i * 0.15, 0.3, 0.2)); },
+    bip: o => o('sine', 1047, 1047, 0, 0.13, 0.7),
+    declic: (o, b) => { b('bandpass', 3000, 1500, 0, 0.04, 1); b('bandpass', 2200, 1000, 0.09, 0.05, 1); o('sine', 2500, 7000, 0.12, 0.9, 0.06); },
     piou: o => { [0, 0.2, 0.36].forEach(d => { o('sine', 2600, 3700, d, 0.06, 0.45); o('sine', 3700, 2700, d + 0.06, 0.06, 0.45); }); },
   };
 
@@ -482,6 +492,23 @@ const Son = (() => {
     } catch (e) {}
   };
 
+  // La danse du gagnant : un petit air de bal (original) à 133 à la minute, 16 temps ; api.danse(false) l'arrête net. La musique de fond se tait pendant.
+  let bal = null;
+  api.danse = function (oui, volume) {
+    if (bal) { try { bal.g.gain.cancelScheduledValues(0); bal.g.gain.setValueAtTime(0, ctx.currentTime); bal.g.disconnect(); } catch (e) {} bal = null; }
+    if (!oui || !api.actif || !ctx) return;
+    try {
+      const T = 0.45, t = ctx.currentTime + 0.02, g = ctx.createGain(), hz = n => 440 * Math.pow(2, (n - 69) / 12); g.gain.value = volume == null ? 0.3 : volume; g.connect(sortie); bal = { g, fin: t + 16 * T };
+      const n = (type, note, d, l, k) => { const o = ctx.createOscillator(), a = ctx.createGain(); o.type = type; o.frequency.value = hz(note); a.gain.setValueAtTime(0.0001, t + d); a.gain.linearRampToValueAtTime(k, t + d + 0.012); a.gain.exponentialRampToValueAtTime(0.001, t + d + l); o.connect(a); a.connect(g); o.start(t + d); o.stop(t + d + l + 0.02); };
+      const AIR = [72, 72, 76, 72, 79, 76, 72, 0, 77, 77, 81, 77, 84, 81, 77, 0, 79, 79, 83, 79, 86, 83, 79, 0, 84, 79, 76, 79, 84, 88, 91, 0], BASSE = [48, 53, 55, 48];
+      AIR.forEach((x, i) => { if (x) { n('square', x, i * T / 2, 0.2, 0.22); n('triangle', x + 12, i * T / 2, 0.16, 0.2); } });
+      for (let i = 0; i < 16; i++) {                      // pom (basse), tchac (accord et caisse claire)
+        const r = BASSE[i >> 2]; n('triangle', i % 2 ? r - 5 : r, i * T, 0.22, 0.9); [16, 19, 24].forEach(q => n('sawtooth', r + q, i * T + T / 2, 0.1, 0.09));
+        const s = ctx.createBufferSource(), f = ctx.createBiquadFilter(), a = ctx.createGain(); s.buffer = bruitBlanc(); f.type = 'highpass'; f.frequency.value = i % 2 ? 1500 : 6000; a.gain.setValueAtTime(i % 2 ? 0.4 : 0.15, t + i * T); a.gain.exponentialRampToValueAtTime(0.001, t + i * T + 0.12); s.connect(f); f.connect(a); a.connect(g); s.start(t + i * T, 0, 0.15);
+      }
+    } catch (e) {}
+  };
+
   // ───────── la musique de fond ─────────
   // Une piste à la fois, enchaînée en fondu ; elle baisse dès que le présentateur parle.
   let piste = null, nomPiste = '', anciennes = [], fond = null;
@@ -519,7 +546,7 @@ const Son = (() => {
   setInterval(() => {
     const pas = 0.06;
     if (piste && piste.h) {
-      const cible = (enCours && enCours.entendue ? VOL.sousLaVoix : VOL.musique) * piste.niveau;
+      const cible = (bal && ctx.currentTime < bal.fin ? 0 : enCours && enCours.entendue ? VOL.sousLaVoix : VOL.musique) * piste.niveau;
       piste.v += Math.max(-pas, Math.min(pas * 0.5, cible - piste.v)); piste.h.volume(piste.v);
     }
     if (fond && fond.h) { fond.v += Math.max(-pas, Math.min(pas * 0.3, VOL.brouhaha - fond.v)); fond.h.volume(fond.v); }
