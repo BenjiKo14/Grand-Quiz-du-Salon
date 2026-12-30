@@ -521,7 +521,7 @@
   <label id="mRegles"><input type="checkbox" id="mReglesCase">Jean-Mi lit les règles</label>
   <label id="mLecture" style="display:none"><input type="checkbox" id="mLectureCase">Lire les questions à voix haute</label>
   <label id="mAnecdotes" style="display:none"><input type="checkbox" id="mAnecdotesCase"><span>Lire les anecdotes<small class="pas-rapide"> (pas en vitesse rapide)</small></span></label>
-  <label id="mFarces"><input type="checkbox" id="mFarcesCase">Farces si quelqu'un mène trop</label>
+  <label id="mFarces"><input type="checkbox" id="mFarcesCase">Jouer avec les farces</label>
   <button id="mManche">⏭ Finir la manche maintenant</button>
   <button id="mAccueil">↩ Revenir à l'accueil</button>
   <button id="mSalle" style="display:none">✖ Fermer la salle</button>
@@ -1281,7 +1281,7 @@ function vueLobby() {
     '<label class="ligne" style="cursor:pointer"><span>Jean-Mi lit les règles</span><input type="checkbox" id="cfgE" style="width:3vh;height:3vh"></label>' +
     '<label class="ligne" id="ligneLecture" style="cursor:pointer"><span>Lire les questions à voix haute</span><input type="checkbox" id="cfgL" style="width:3vh;height:3vh"></label>' +
     '<label class="ligne" id="ligneAnecdotes" style="cursor:pointer"><span>Lire les anecdotes<small class="pas-rapide"> (pas en vitesse rapide)</small></span><input type="checkbox" id="cfgA" style="width:3vh;height:3vh"></label>' +
-    '<label class="ligne" style="cursor:pointer"><span>Farces si quelqu\'un mène trop</span><input type="checkbox" id="cfgF" style="width:3vh;height:3vh"></label>' +
+    '<label class="ligne" style="cursor:pointer"><span>Jouer avec les farces</span><input type="checkbox" id="cfgF" style="width:3vh;height:3vh"></label>' +
     '<div class="petit" id="cfgT"></div></div></div>' +
     '<div class="colonne-joueurs"><div class="liste" id="liste"></div><button class="bouton" id="go">Lancer la partie</button></div></div>';
   document.getElementById('go').onclick = () => envoyer('/api/lancer', { regies: regiesVues() });

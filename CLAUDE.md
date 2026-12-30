@@ -584,7 +584,7 @@ Demande du propriétaire : l'embêter sur son téléphone, SANS JAMAIS lui faire
   plus, cases qui rebondissent (`balader`, 95 px/s, 24 px au moins entre deux), figées dès qu'on en touche une.
 - `certain` (30 décembre 2026, `demanderSur`) : « Êtes-vous sûr de vous ? » après l'appui ; une fois sur deux (`etat.farce.deux`) un second, oui et non échangés. « Non » ramène
   aux réponses, et la suivante part sans question. À 1,5 s de la fin, la réponse touchée part seule : la farce ne la fait jamais perdre.
-- Réglage `farces`, COCHÉ par défaut (accueil et menu ⚙, localStorage `quiz_farces`). Test : `outils/test_farces.py`.
+- Réglage `farces`, case unique « Jouer avec les farces » (celles de Jean-Mi ET le pouvoir de farceur), COCHÉ par défaut (accueil et menu ⚙, localStorage `quiz_farces`). Test : `outils/test_farces.py`.
 - **Le pouvoir de farceur** (30 décembre 2026, logo : le lutin de `web/images/farceur.svg` ; bloc du même nom dans server.py ; essai : `--essai farceur`) : quand la dernière
   place ne reçoit pas d'image, une chance sur trois (`P_FARCEUR`, 2 par partie au plus) que quelqu'un de la MOITIÉ DU BAS, tiré au sort (à 6 : 4e, 5e ou 6e), choisisse une victime
   pendant la pause. Pour brouiller les pistes, tous les autres choisissent aussi un nom, sur le même écran : leur pronostic (« à part vous, qui marquera le plus ? », `BONUS_PRONO`,
