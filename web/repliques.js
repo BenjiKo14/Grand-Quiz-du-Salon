@@ -405,6 +405,11 @@ const REPLIQUES = {
     'La première place a le sourire un peu trop large. Pas d\'inquiétude : la manche suivante est faite pour ça.',
     'Attention, les chevilles gonflent à la tête du classement ! Les autres, vous savez quoi faire.',
     'Quand on est en haut, on a le vertige. Alors je compte sur vous pour aider la première place à redescendre doucement.'],
+  // Le pouvoir de farceur : on ne dit jamais à qui il est donné, ni à qui iront les farces (le nom est écrit à la fin de la manche)
+  'intermede.farceur': ['Attention ! Je viens de glisser un pouvoir de farceur dans l\'un de vos téléphones. À partir de maintenant, méfiez-vous de tout le monde !',
+    'Quelqu\'un, dans ce salon, vient de recevoir un pouvoir terrible : gâcher la prochaine manche d\'une autre personne. Ne me remerciez pas.'],
+  'scores.farceur': ['Et maintenant, la question que tout le monde se pose : qui a fait le coup ? La réponse est à l\'écran. Restez courtois !',
+    'L\'enquête est terminée ! Le nom est à l\'écran. Pour les règlements de comptes, merci d\'attendre la fin de l\'émission.'],
   // ── Le Hold-up : au plus une fois par partie, la dernière place braque quelqu'un en duel (phases holdup*) ──
   'holdup.annonce': ['Mesdames et messieurs, gardez les mains bien à plat sur le canapé : ceci est un hold-up ! La dernière place a le droit de braquer quelqu\'un. Un duel, une seule question, et le butin peut changer de poche.',
     'Personne ne bouge ! On me signale un casse en plein direct. La dernière place va choisir une cible, et l\'affronter sur une seule question. Si le coup réussit, le butin change de camp.',

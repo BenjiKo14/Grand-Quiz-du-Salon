@@ -585,6 +585,15 @@ Demande du propriétaire : l'embêter sur son téléphone, SANS JAMAIS lui faire
 - `certain` (30 décembre 2026, `demanderSur`) : « Êtes-vous sûr de vous ? » après l'appui ; une fois sur deux (`etat.farce.deux`) un second, oui et non échangés. « Non » ramène
   aux réponses, et la suivante part sans question. À 1,5 s de la fin, la réponse touchée part seule : la farce ne la fait jamais perdre.
 - Réglage `farces`, COCHÉ par défaut (accueil et menu ⚙, localStorage `quiz_farces`). Test : `outils/test_farces.py`.
+- **Le pouvoir de farceur** (30 décembre 2026, logo : le lutin de `web/images/farceur.svg` ; bloc du même nom dans server.py ; essai : `--essai farceur`) : quand la dernière
+  place ne reçoit pas d'image, une chance sur trois (`P_FARCEUR`, 2 par partie au plus) que quelqu'un de la MOITIÉ DU BAS, tiré au sort (à 6 : 4e, 5e ou 6e), choisisse une victime
+  pendant la pause. Pour brouiller les pistes, tous les autres choisissent aussi un nom, sur le même écran : leur pronostic (« à part vous, qui marquera le plus ? », `BONUS_PRONO`,
+  +100 au classement). Le farceur parie d'office sur lui-même. `repondre` : `choix:<id>`, `choix:` pour changer. Un nom impossible (robot, déjà victime) n'est pas grisé : il est refusé.
+  À la manche SUIVANTE, chaque question a 60 % de chance d'avoir une farce au hasard, une au moins, toutes différentes tant qu'il en reste. Une seule attaque à la fois :
+  Jean-Mi n'en fait aucune dans cette manche. Donné seulement si la manche suivante peut en porter (le vote ne propose alors que celles-là) et n'est pas la finale ;
+  jamais deux fois la même victime, ni un robot. Rien de choisi : au hasard.
+  Secret : `etat.moi.pouvoir.farceur` (lui seul), `etat.farce.envoi` (« quelqu'un ») ; le nom sort au classement (`etat.farceur`, réplique `scores.farceur`), avec les bons pronostics.
+  Test : `outils/test_farceur.py`.
 
 ## Boîte à idées de l'accueil (26 décembre 2026)
 Demande du propriétaire : laisser un commentaire ou une idée d'ajout sur la page principale, « juste un commentaire », avec un anti-spam.

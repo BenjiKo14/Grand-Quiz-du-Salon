@@ -261,6 +261,8 @@ STYLES_JEU = [
     ('vedette', 'Jubilant, celebrating the best player of the round, whipping up the applause'),
     ('impose', 'Mischievous, bossy for comic effect, delighted to decide for everyone'),
     ('blague', 'Telling a little joke about himself between two rounds, relaxed, self-satisfied, perfect comic timing on the punchline'),
+    ('intermede.farceur', 'Mischievous and conspiratorial, a delighted troublemaker sharing a dangerous secret, quick pace, cheeky punchline'),
+    ('scores.farceur', 'Mock detective closing a case, playful suspense then a cheeky punchline, quick pace'),
     ('intermede.premier', 'Teasing the leader with mock concern, conspiratorial with the other players'),
     ('intermede', 'Mock compassion, tender and over the top, like comforting a child, then delighted with his own idea'),
     ('regarde', 'Teasing with deadpan irony, mock-offended, playful and affectionate, quick comic timing, no pauses'),

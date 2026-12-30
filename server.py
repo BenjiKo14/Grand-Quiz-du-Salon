@@ -135,6 +135,10 @@ FARCES = {"qcm": ("question", "ordre", "chat", "pub", "buee", "balade", "certain
           "intrus": ("ordre", "chat", "pub", "buee", "balade", "certain"), "autre": ("question", "chat", "pub", "certain"), "vf": ("question", "chat", "certain")}
 FARCE_MANCHE, FARCE_AVANCE = 3, 0.25
 FARCE_COURTE = 18        # « balade » : les cases rebondissent dans tout l'écran, seulement si toutes les réponses tiennent en 18 caractères
+# Le pouvoir de farceur (30 décembre 2026) : quand la dernière place ne reçoit pas d'image, une chance sur trois que quelqu'un de la moitié
+# du bas (tiré au sort) choisisse en secret une victime, pendant que les autres font un pronostic (BONUS_PRONO). La victime a des farces toute la manche suivante (chaque question : FARCEUR_CHANCE, une au moins). Jean-Mi n'en fait alors aucune.
+P_FARCEUR, FARCEUR_CHANCE, FARCEUR_MAX = 1 / 3.0, 0.6, 2
+BONUS_PRONO = 100        # « À part vous, qui va marquer le plus de points à la prochaine manche ? »
 P_INTERMEDE = 0.6        # chance d'un intermède (blague, licorne…) après un classement
 
 T_VOTE = 25
@@ -983,6 +987,10 @@ class Jeu:
         self.farce = None              # la farce de la question en cours : {"id", "genre", "ordre"?}
         self.farces_ou = set()         # les questions de la manche où il y en aura une
         self.farces_faites = []
+        self.pouvoir = None            # le farceur : {"id", "cible", "manche" (None : pas encore commencée), "faites": [genres],
+        #                                "pronos": {id: id}, "gagnants": [ids]}
+        self.pouvoirs = 0              # combien dans la partie
+        self.victimes = set()          # jamais deux fois la même
         self.prix = None               # remise des prix
         self.trophees = None           # prix spéciaux (un par joueur), montrés après le podium
         self.modes_vus = []            # Lettre par lettre : derniers modes de dévoilement tirés
@@ -1613,7 +1621,7 @@ class Jeu:
             self.i_manche, self.type, self.surprise_apres = 0, self.plan[0], None
             self.jouees.append(self.type)
             return self._surprise_debut()
-        if ESSAI not in ("anecdote", "tableau", "farces"):
+        if ESSAI not in ("anecdote", "tableau", "farces", "farceur"):
             stats.partie_debut(self, EN_LIGNE, _ACC)
         return None
 
@@ -1722,6 +1730,8 @@ class Jeu:
     def _apres_vedette(self):
         if self.finale():
             return self._remise_des_prix()
+        if self._farceur_actif():
+            self._prono_points()
         self._phase("scores", T_SCORES)
         self._maj_scene()                              # soirée : les SUR_SCENE premiers montent sur scène
 
@@ -1828,14 +1838,79 @@ class Jeu:
                 possibles.append((genre, c[-1], genre + ".svg"))
         if self.intermedes_faits.count("blague") < 2:
             possibles.append(("blague", None, None))
-        if not possibles or random.random() > P_INTERMEDE:
+        genre, jid, image = random.choice(possibles) if possibles and random.random() <= P_INTERMEDE else (None, None, None)
+        if not image and self._farceur_possible() and (ESSAI == "farceur" or random.random() < P_FARCEUR):
+            return self._farceur_debut()
+        if not genre:
             return self._pause()
-        genre, jid, image = random.choice(possibles)
         self.intermedes_faits.append(genre)
         self.intermede = {"genre": genre, "id": jid, "image": image}
         if image:
             self.cadeau = {"id": jid, "image": image}
         self._phase("intermede", duree_voix("blague" if genre == "blague" else "intermede." + genre, 9) + 2)
+
+    # ── Le pouvoir de farceur ──
+    def _farceur(self):
+        """Au hasard dans la moitié du bas du classement (à 6 : les places 4, 5 et 6), jamais un robot. L'id, ou None."""
+        c = self.classement()
+        c = [i for i in c[len(c) - len(c) // 2:] if not self.joueurs[i]["robot"] and self._cibles(i)]
+        return random.choice(c) if c else None
+
+    def _cibles(self, jid):
+        return [i for i in self.classement() if i != jid and i not in self.victimes and not self.joueurs[i]["robot"]]
+
+    def _manches_a_farces(self, dispo):
+        return [t for t in dispo if t in FARCES]
+
+    def _farceur_possible(self):
+        """La manche SUIVANTE doit pouvoir porter des farces, et ne pas être la finale : le pouvoir ne reste jamais en attente."""
+        i = self.i_manche + 1
+        if not self.config.get("farces", True) or self.pouvoirs >= FARCEUR_MAX or i >= len(self.plan) - 1:
+            return False
+        if self._farceur() is None:
+            return False
+        case = self.plan[i]
+        if case not in ("vote", "impose"):
+            return case in FARCES and case in self.banques
+        return len(self._manches_a_farces(self._dispo(i))) >= (2 if case == "vote" else 1)
+
+    def _farceur_debut(self):
+        self.pouvoirs += 1
+        self.pouvoir = {"id": self._farceur(), "cible": None, "manche": None, "faites": [], "pronos": {}, "gagnants": []}
+        self.intermede = {"genre": "farceur", "id": None, "image": None}     # sans l'id : la télé ne dit pas qui
+        self._phase("intermede", duree_voix("intermede.farceur", 8) + 2)
+
+    def _farceur_part(self):
+        """La pause est finie. Rien de choisi, ou la victime est partie : au hasard. Le farceur est parti : plus de pouvoir."""
+        p = self.pouvoir
+        if p and p["manche"] is not None:              # celui de la manche d'avant : terminé
+            p = self.pouvoir = None
+        if not p:
+            return
+        cibles = self._cibles(p["id"]) if p["id"] in self.joueurs and self.config.get("farces", True) else []
+        if not cibles:
+            self.pouvoir = None
+            return
+        if p["cible"] not in cibles:
+            p["cible"] = random.choice(cibles)
+        p["manche"] = self.i_manche + 1
+        self.victimes.add(p["cible"])
+        p["pronos"][p["id"]] = p["id"]                 # le farceur parie d'office sur lui-même
+
+    def _prono_points(self):
+        """La manche du farceur est finie : BONUS_PRONO à qui a vu juste. Chacun a parié sur « à part vous » (le farceur, sur lui-même
+        contre tous) ; à égalité, tous les meilleurs comptent."""
+        p = self.pouvoir
+        gains = {i: j["points"] - self.points_debut_manche.get(i, 0) for i, j in self.joueurs.items()}
+        for jid, choix in p["pronos"].items():
+            en_jeu = [g for i, g in gains.items() if i != jid or choix == jid]
+            if jid in self.joueurs and choix in gains and gains[choix] > 0 and gains[choix] == max(en_jeu):
+                p["gagnants"].append(jid)
+        for jid in p["gagnants"]:
+            self.joueurs[jid]["points"] += BONUS_PRONO
+
+    def _farceur_actif(self):
+        return bool(self.pouvoir) and self.pouvoir["manche"] == self.i_manche and not self.surprise
 
     # La course surprise (Un, deux, trois… Paillettes !) : un happening entre deux manches, pas une manche. Elle emprunte les phases
     # d'une manche (intro → annonce → question → reveal), puis on passe à la pause, sans meilleur score ni classement.
@@ -1866,7 +1941,14 @@ class Jeu:
             j.update(reponse="pret" if j["robot"] else None, t_reponse=None)
         self._phase("pause", 24 * 3600)
 
+    def _dispo(self, i):
+        """Les manches que l'on peut voter (ou imposer) à l'indice i du plan."""
+        jouables = [t for t in VOTABLES if self._jouable(t, i + 1)]
+        # tout a déjà été joué (partie longue) : on rejoue, mais pas la manche qui vient de finir
+        return [t for t in jouables if t not in self.jouees] or [t for t in jouables if t != self.type] or jouables
+
     def _manche_suivante(self):
+        self._farceur_part()
         self.i_manche += 1
         self.intermede = None
         if self.i_manche >= len(self.plan):
@@ -1876,9 +1958,9 @@ class Jeu:
             if case not in self.banques:               # banque absente : on passe à la suite
                 return self._manche_suivante()
             return self._intro(case)
-        jouables = [t for t in VOTABLES if self._jouable(t, self.i_manche + 1)]
-        # tout a déjà été joué (partie longue) : on rejoue, mais pas la manche qui vient de finir
-        dispo = [t for t in jouables if t not in self.jouees] or [t for t in jouables if t != self.type] or jouables
+        dispo = self._dispo(self.i_manche)
+        if self._farceur_actif():                      # seulement des manches où les farces existent
+            dispo = self._manches_a_farces(dispo) or dispo
         if not dispo:
             return self._manche_suivante()
         if len(dispo) == 1:
@@ -1939,7 +2021,10 @@ class Jeu:
         self.anecdotes_manche = 0
         self._prevoir_anecdotes()
         n = self.n_questions()
-        self.farces_ou = set(range(n)) if ESSAI == "farces" else set(random.sample(range(n), min(n, random.randint(1, 2))))
+        if self._farceur_actif():
+            self.farces_ou = {i for i in range(n) if random.random() < FARCEUR_CHANCE} or {random.randrange(n)}
+        else:
+            self.farces_ou = set(range(n)) if ESSAI == "farces" else set(random.sample(range(n), min(n, random.randint(1, 2))))
         self._phase("intro", self._t_intro(type_, self.impose) + (T_RESULTAT_VOTE + tirage if vote else 0))
         if vote:
             vote["t_intro"] = self.debut + (T_RESULTAT_VOTE + 0.3 + tirage) / _ACC   # heure à laquelle la manche est présentée
@@ -2150,22 +2235,27 @@ class Jeu:
 
     def _tirer_farce(self):
         """La farce de la question qui commence (self.type, self.saisie), ou None. Jamais à un robot ; la moins vue d'abord."""
-        genres, c = FARCES.get(self.type), self.classement()
+        genres, c, p = FARCES.get(self.type), self.classement(), self.pouvoir if self._farceur_actif() else None
         if not genres or not self.config.get("farces", True) or self.i_q not in self.farces_ou or self.surprise or len(c) < 2:
             return None
         pts = [self.joueurs[i]["points"] for i in c[:2]]
-        if ESSAI == "farces":                          # pour les essayer : à chaque question, au premier humain du classement
+        if p:                                          # une seule attaque à la fois : la victime du farceur, et personne d'autre
+            c = [p["cible"]] if p["cible"] in self.joueurs else []
+        elif ESSAI == "farces":                          # pour les essayer : à chaque question, au premier humain du classement
             c = [i for i in c if not self.joueurs[i]["robot"]]
         elif self.finale() or self.i_manche + 1 < FARCE_MANCHE or pts[1] <= 0 or pts[0] < pts[1] * (1 + FARCE_AVANCE):
             return None
         if not c or self.joueurs[c[0]]["robot"]:
             return None
         courtes = all(len(o["texte"]) <= FARCE_COURTE for o in self.saisie["options"])
-        genres = [g for g in genres if g not in self.farces_faites[-1:] and (courtes or g != "balade")]     # jamais deux fois de suite la même
-        vues = [self.farces_faites.count(g) for g in genres]
+        faites = p["faites"] if p else self.farces_faites          # du farceur : toutes différentes dans la manche, tant qu'il en reste
+        genres = [g for g in genres if g not in faites[-1:] and (courtes or g != "balade")]     # jamais deux fois de suite la même
+        vues = [faites.count(g) for g in genres]
         genre = random.choice([g for g, n in zip(genres, vues) if n == min(vues)])
-        self.farces_faites.append(genre)
+        faites.append(genre)
         farce = {"id": c[0], "genre": genre}
+        if p:
+            farce["envoi"] = True                      # « quelqu'un » : le nom attend la fin de la manche
         if genre == "ordre":                           # aucune réponse à la même place que sur la télé
             ids = [o["id"] for o in self.saisie["options"]]
             k = random.randrange(1, len(ids))
@@ -2252,6 +2342,21 @@ class Jeu:
                 if mien and j["id"] not in self.prets:
                     self.regards += valeur == "regarde" and not self.regarde
                     self.regarde = self.regards if valeur == "regarde" else 0
+                return None
+            if isinstance(valeur, str) and valeur.startswith("choix:"):     # le farceur, sa victime ; les autres, leur pronostic (vide : changer d'avis)
+                p, n = self.pouvoir, valeur[6:]
+                if not p or p["manche"] is not None or j["id"] in self.prets:
+                    return "Ce n'est plus le moment de choisir."
+                if n and (not n.isdigit() or int(n) not in self.joueurs or int(n) == j["id"]):
+                    return "Choix inconnu."
+                n = int(n) if n else None
+                if p["id"] != j["id"]:
+                    p["pronos"][j["id"]] = n
+                elif n is None or n in self._cibles(j["id"]):
+                    p["cible"] = n
+                else:                                  # le même bouton que chez les autres : un nom grisé le trahirait
+                    return "Les farces ne font rien aux robots. Choisissez quelqu'un d'autre." if self.joueurs[n]["robot"] else \
+                        "Cette personne a déjà eu ses farces. Choisissez quelqu'un d'autre."
                 return None
             if mien:
                 self.regarde = 0
@@ -2883,6 +2988,12 @@ class Jeu:
             e["cadeau"] = self.cadeau                  # qui tient le tableau (toute la partie, podium compris)
             if self.phase == "pause" and self.regarde:
                 e["regarde"] = self.regarde
+        p = self.pouvoir
+        if p and self.phase == "pause" and p["manche"] is None:
+            e["prepare"] = True                        # tout le monde choisit un nom : la télé ne dit pas pourquoi
+        if p and self.phase in ("scores", "pause") and p["manche"] == self.i_manche and p["faites"] and p["id"] in self.joueurs and p["cible"] in self.joueurs:
+            e["farceur"] = {"id": p["id"], "cible": p["cible"], "n": len(p["faites"]),     # la manche est finie : on dit qui
+                            "pronos": [i for i in p["gagnants"] if i in self.joueurs]}
         if self.phase in ("prix", "trophees", "final") and self.prix:
             e["prix"] = self.prix
         if self.phase in ("trophees", "final") and self.trophees:
@@ -2920,6 +3031,10 @@ class Jeu:
                 # grand groupe : son propre mensonge est caché sur son téléphone (pas seulement grisé)
                 e["moi"]["cacher"] = len(self.joueurs) > SEUIL_MENTEUR
             e["moi"]["rang"] = self.classement().index(jid) + 1
+            if p and p["manche"] is None and self.phase in ("intermede", "pause"):     # le même écran pour tous ; "farceur" : lui seul le sait
+                cible = p["cible"] if p["id"] == jid else p["pronos"].get(jid)
+                e["moi"]["pouvoir"] = {"farceur": p["id"] == jid, "choix": [i for i in self.classement() if i != jid],
+                                       "cible": cible if cible in self.joueurs else None}
             if self.type == "roi" and self.rois and self.phase != "lobby":
                 e["moi"].update(self._moi_roi(jid))
             if "tiroir" in e and jid in self.q["reponses"]:   # sa propre tentative : à quel indice (pas si c'est juste)
@@ -3951,10 +4066,11 @@ def main():
         print("  Essai       : droit à la remise des prix (%s)" % ESSAI if ESSAI in ESSAIS_PODIUM else
               "  Essai       : la partie commence par la course surprise" if ESSAI == "paillettes" else
               "  Essai       : le tableau (chaton ou licorne) à la fin de la première manche" if ESSAI == "tableau" else
+              "  Essai       : le pouvoir de farceur à la fin de la première manche" if ESSAI == "farceur" else
               "  Essai       : une farce à la première place, à chaque question (QCM, intrus, vrai ou faux, l'autre)" if ESSAI == "farces" else
               "  Essai       : une anecdote dès la première question de chaque manche qui en a (sauf en vitesse rapide)" if ESSAI == "anecdote" else
               "  Essai       : la partie commence par « %s »" % MANCHES[ESSAI]["nom"] if ESSAI in MANCHES else
-              "  ! --essai %s : manche inconnue (%s)" % (ESSAI, ", ".join(list(MANCHES) + list(ESSAIS_PODIUM) + ["anecdote", "tableau", "farces"])))
+              "  ! --essai %s : manche inconnue (%s)" % (ESSAI, ", ".join(list(MANCHES) + list(ESSAIS_PODIUM) + ["anecdote", "tableau", "farces", "farceur"])))
     base_stats = stats.configurer(stats.chemin_par_defaut(DONNEES, EN_LIGNE))
     if EN_LIGNE:
         avis.configurer(base_stats)

@@ -343,6 +343,7 @@
   .boutons-fin { display: flex; gap: 2.4vh; justify-content: center; flex-wrap: wrap; }
   .boutons-fin #quitter { background: #50298c; box-shadow: 0 .6vh 0 #2a1245; }
   body.plateau .p-final .boutons-fin { justify-content: flex-start; gap: 1.6vh; }
+  .lutin { height: 1.6em; width: 1.6em; vertical-align: -.45em; } .lutin.grand { position: absolute; left: 6vw; top: 24vh; width: 36vh; height: 36vh; animation: lutin 1.6s ease-in-out infinite; } @keyframes lutin { 0%, 100% { transform: rotate(-7deg); } 50% { transform: rotate(7deg); } }
   .reglages { margin-top: 2vh; text-align: left; font-size: 2.3vh; }
   .reglages button { font: inherit; font-weight: bold; border: 0; border-radius: 99vh; background: #50298c; color: #fff; cursor: pointer; padding: .6vh 1.6vh; }
   .reglages .presets { display: flex; gap: 1vh; margin-bottom: 1.2vh; }
@@ -809,7 +810,7 @@ setInterval(majMascottes, 250);
 // Une réplique oubliée ici n'est pas perdue : son.js la charge à la demande, en priorité (juste un peu plus tard).
 const VOIX_COURANTES = ['annonce.question', 'annonce.premiere', 'annonce.derniere', 'question.complet', 'question.presse', 'commentaire', 'commentaire.choix',
   'commentaire.attente', 'reveal.personne', 'reveal.tous', 'reveal.certains', 'reveal.unSeul'];
-const VOIX_FIN_MANCHE = ['vedette', 'scores.milieu', 'scores.avantFinale', 'scores.fin', 'pause', 'blague', 'intermede.licorne', 'intermede.chaton',
+const VOIX_FIN_MANCHE = ['vedette', 'scores.milieu', 'scores.avantFinale', 'scores.fin', 'pause', 'blague', 'intermede.farceur', 'intermede.licorne', 'intermede.chaton',
   'intermede.premier', 'vote.debut', 'vote.clos', 'vote.egalite', 'vote.double', 'impose'];
 // Les répliques propres à une manche : intro.X, regle.X, question.X, X.…, et les reveal.Xtruc (« reveal.chronoTous »…).
 function voixManche(t) {
@@ -872,6 +873,7 @@ function prechargerVoix() {
     if (avantFinale) manche('pesee');   // la finale est toujours La Pesée
     else if (!fin) Object.keys(REPLIQUES).filter(c => /^intro\.[a-z]+$/.test(c)).forEach(c => f.push(c));   // manche imposée : connue seulement à son intro
   }
+  if (etat.farce && etat.farce.envoi || etat.farceur) f.unshift('scores.farceur');
   if (etat.cadeau && ['prix', 'trophees', 'final'].indexOf(p) < 0) f[p === 'pause' || p === 'intermede' ? 'unshift' : 'push']('regarde');   // quelqu'un a un tableau à regarder
   const tiers = n >= 6, duo = n >= 4 && n % 2 === 0, vus = {}, ids = [];
   f.forEach(x => {
@@ -1669,7 +1671,7 @@ function vueQuestion() {
   else if (s.type === 'nombre' && s.unite) corps = '<div class="petit" style="font-size:3.2vh">Réponse en ' + esc(s.unite) + '</div>';
   vue.innerHTML = '<div class="consigne">' + esc(CONSIGNES[type] || '') + '</div>' + imageQ(type === 'autre') + '<div class="q' + (s.type === 'choix' && !s.joueurs ? ' moyen' : '') + '">' + (type === 'vf' ? '« ' + esc(etat.question.texte) + ' »' : esc(etat.question.texte)) + '</div>' + corps +
     '<div class="temps"><b id="barre"></b></div>' + (type === 'roi' ? '<div class="duel" id="duel"></div>' : '<div class="rang" id="rang"></div>');
-  if (etat.farce) { const c = vue.querySelector('.consigne'); c.textContent = '😈 Première place trop confortable : petite farce en cours…'; c.style.cssText = 'background:#ff3d8b;color:#fff'; }
+  if (etat.farce) { const c = vue.querySelector('.consigne'), v = joueur(etat.farce.id); c.innerHTML = LUTIN + (etat.farce.envoi && v ? 'Quelqu\'un a envoyé une farce à ' + esc(v.nom) + '…' : 'Première place trop confortable : petite farce en cours…'); c.style.cssText = 'background:#ff3d8b;color:#fff'; }
   if (s.devoile) { vue.querySelector('.consigne').textContent = DEVOILE_TITRE[s.devoile.mode] || ''; marquerDevoile('.q', '.grille .tuile > span:nth-child(2)'); }
   majQuestion();
 }
@@ -2037,16 +2039,23 @@ function lignesClassement() {
 // Classement animé : on part du classement d'AVANT la manche, puis les compteurs montent à toute vitesse
 // et les lignes se doublent en direct, pour voir ce que la manche a changé.
 const H_LIGNE = 6.8, T_AVANT = 1.6, T_COMPTE = 2.5;   // hauteur d'une ligne (vh), pause sur l'ancien classement, durée du décompte (s)
+const LUTIN = '<img class="lutin" alt="" src="/web/images/farceur.svg"> ';   // le lutin farceur, logo des farces
+// La manche du farceur est finie : la télé dit enfin qui c'était (etat.farceur)
+function titreScores() {
+  const f = etat.farceur, q = f && joueur(f.id), v = f && joueur(f.cible);
+  return q && v ? '<h1 style="color:#ff8fc0;font-size:4.2vh">' + LUTIN + (f.n > 1 ? 'Les ' + f.n + ' farces' : 'La farce') + ' à ' + nomJ(v) + ', c\'était ' + nomJ(q) + ' !</h1>' : '<h1>Classement</h1>';
+}
 function vueScores() {
   const g = etat.gains_manche || {}, fin = etat.classement;
   // Jusqu'à 8 : une colonne ; jusqu'à 12 : deux colonnes (les lignes passent d'une colonne à l'autre) ; au-delà : le résumé
   // (top 5, plus belle remontée, dernier), lignes fixes à leur rang final, seuls les compteurs défilent.
   const sel = nJ() > seuil('colonnes') ? selectionResume() : null, deux = !sel && nJ() > seuil('salon'), haut = deux ? Math.ceil(nJ() / 2) : 0;
-  const js = etat.joueurs.filter(j => !sel || sel.some(x => x && x.id === j.id)).map(j => ({ j, gain: g[j.id] || 0, avant: j.points - (g[j.id] || 0), rangFinal: fin.indexOf(j.id), note: sel ? (sel.find(x => x && x.id === j.id) || {}).note : '' }));
+  const js = etat.joueurs.filter(j => !sel || sel.some(x => x && x.id === j.id)).map(j => ({ j, gain: g[j.id] || 0, avant: j.points - (g[j.id] || 0), rangFinal: fin.indexOf(j.id), note: sel ? (sel.find(x => x && x.id === j.id) || {}).note : '' })), pr = etat.farceur ? etat.farceur.pronos : [];
   const lignes = sel ? sel.length : deux ? haut : js.length, place = (rang, id) => sel ? sel.findIndex(x => x && x.id === id) : deux ? rang % haut : rang;
-  vue.innerHTML = '<h1>Classement</h1><div class="podium course' + (deux ? ' deux large' : '') + '" id="course" style="height:' + (lignes * H_LIGNE + (avec3D ? 3.2 : 0)) + 'vh">' + js.map(x =>
+  vue.innerHTML = titreScores() + '<div class="podium course' + (deux ? ' deux large' : '') + '" id="course" style="height:' + (lignes * H_LIGNE + (avec3D ? 3.2 : 0)) + 'vh">' + js.map(x =>
     '<div class="puce" data-id="' + x.j.id + '"><i style="background:' + x.j.couleur + '"></i><b class="rg"></b>' + nomJ(x.j) + (x.note ? '<span class="note">' + esc(x.note) + '</span>' : '') + '<span class="droite"><span class="pts"></span> pts</span>' + signe(x.gain) + '</div>').join('') +
-    (sel ? sel.map((x, i) => x ? '' : '<div class="sep" style="position:absolute;left:0;right:0;top:' + (i * H_LIGNE + 2.6) + 'vh">⋮</div>').join('') : '') + '</div>';
+    (sel ? sel.map((x, i) => x ? '' : '<div class="sep" style="position:absolute;left:0;right:0;top:' + (i * H_LIGNE + 2.6) + 'vh">⋮</div>').join('') : '') + '</div>' +
+    (pr.length ? '<div class="petit" style="margin-top:1vh;background:rgba(18,6,34,.82);border-radius:2vh;padding:.8vh 2vh;color:#ffd23f">' + (pr.length > 1 ? 'Bons pronostics' : 'Bon pronostic') + ' : ' + (pr.length > 4 ? pr.length + ' personnes' : pr.map(i => nomJ(joueur(i))).join(', ')) + ' (+100)</div>' : '');
   const t0 = performance.now(), ici = cle, rangs = {}; let dernierTic = 0, fini = false;
   vueScores.fini = false;
   const image = () => {
@@ -2068,7 +2077,7 @@ function vueScores() {
   };
   image();
   const c = etat.classement, premier = joueur(c[0]), dernier = joueur(c[c.length - 1]), reste = etat.manche.total - etat.manche.numero;
-  dire(reste > 1 ? 'scores.milieu' : reste === 1 ? 'scores.avantFinale' : 'scores.fin', etat.manche.numero);
+  dire(etat.farceur ? 'scores.farceur' : reste > 1 ? 'scores.milieu' : reste === 1 ? 'scores.avantFinale' : 'scores.fin', etat.manche.numero);
 }
 // Pause entre deux manches : rien n'avance tant que les joueurs n'ont pas touché « Continuer » sur leur téléphone.
 function vuePause() {
@@ -2116,8 +2125,9 @@ function majRegarde() {
   const c = document.getElementById('consignePause'), n = etat.regarde || 0; if (!c) return;
   const lic = !!etat.cadeau && /licorne/.test(etat.cadeau.image);
   c.textContent = n ? (lic ? '🦄 ' : '🐱 ') + REGARDE[(n - 1) % REGARDE.length].replace('$son', lic ? 'sa licorne' : 'son chaton').replace('$Le', lic ? 'La licorne' : 'Le chaton')
-    : 'Touchez « Continuer » sur votre téléphone';
-  c.style.color = n ? '#ffd23f' : '';
+    : etat.prepare ? 'Tout le monde choisit quelqu\'un…' : 'Touchez « Continuer » sur votre téléphone';
+  if (!n && etat.prepare) c.insertAdjacentHTML('afterbegin', LUTIN);
+  c.style.color = n || etat.prepare ? '#ffd23f' : '';
   if (n !== (majRegarde.n || 0)) { majRegarde.n = n; P.cadeauHumeur(n ? 'calin' : '', n ? 600 : 0); }
 }
 // Jean-Mi s'en mêle : une fois par pause au plus, quand l'image est ouverte depuis un moment et que personne ne parle (ni lui, ni une mascotte).
@@ -2140,7 +2150,7 @@ function vueIntermede() {
     vue.innerHTML = '<h1>Pour ' + (j ? nomJ(j) : 'vous') + ', avec tout notre soutien</h1><img class="cadeau" src="/web/images/' + encodeURIComponent(x.image) + '" alt="">';
     Son.jouer('bonne', 0.5);
   } else {
-    vue.innerHTML = avec3D ? '' : '<h1 style="margin-top:34vh">' + (x.genre === 'premier' ? 'Attention à la grosse tête' : 'Le mot de Jean-Mi') + '</h1>';
+    vue.innerHTML = x.genre === 'farceur' ? '<h1 style="background:rgba(18,6,34,.82);border-radius:2vh;padding:1vh 2.5vh;font-size:4.6vh">Quelqu\'un a un pouvoir secret…</h1><img class="lutin grand" alt="" src="/web/images/farceur.svg">' : avec3D ? '' : '<h1 style="margin-top:34vh">' + (x.genre === 'premier' ? 'Attention à la grosse tête' : 'Le mot de Jean-Mi') + '</h1>';
     if (j) montrerCarton(j, 'En tête du classement', 'À faire redescendre sur terre !');
   }
   dire(x.genre === 'blague' ? 'blague' : 'intermede.' + x.genre, etat.debut | 0);

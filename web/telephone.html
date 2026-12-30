@@ -133,6 +133,8 @@
   .farce.certain > div { width: 100%; max-width: 420px; padding: 26px 18px; border-radius: 18px; background: #fff; color: #2a1245; animation: arrive .3s cubic-bezier(.3,1.5,.5,1); }
   .farce.certain b { display: block; font-size: 27px; line-height: 1.2; } .farce.certain p { color: #2a1245; font-size: 19px; margin: 12px 0 20px; word-wrap: break-word; }
   .farce.certain .on { display: flex; } .farce.certain button { flex: 1; width: auto; min-height: 68px; margin: 0 6px; padding: 0; font-size: 24px; background: #50298c; color: #fff; }
+  .lutin { height: 1.5em; width: 1.5em; vertical-align: -.4em; } .lutin.grand { display: block; align-self: center; margin: 0 auto; width: 190px; height: 190px; animation: lutin 1.6s ease-in-out infinite; } @keyframes lutin { 0%, 100% { transform: rotate(-7deg); } 50% { transform: rotate(7deg); } }
+  .victimes button { display: flex; align-items: center; justify-content: center; width: 100%; margin: 0 0 10px; background: #50298c; color: #fff; } .victimes.deux { display: grid; grid-template-columns: 1fr 1fr; grid-column-gap: 10px; } .victimes.deux button { font-size: 17px; padding: 14px 8px; } .victimes i { flex: none; width: 20px; height: 20px; margin-right: 12px; border-radius: 50%; border: 2px solid #fff; }
   .farce-mot { font-size: 17px; font-weight: bold; color: #ffd23f; }
   #enPause { position: fixed; top: 0; right: 0; bottom: 0; left: 0; z-index: 50; display: none; flex-direction: column; align-items: center; justify-content: center; gap: 10px;
     background: #12062a; text-align: center; padding: 16px; }
@@ -149,6 +151,7 @@
 <script>
 'use strict';
 const vue = document.getElementById('vue');
+const LUTIN = '<img class="lutin" alt="" src="/web/images/farceur.svg"> ';   // le lutin farceur, logo des farces envoyées
 let jeton = '', etat = null, decalage = 0, cle = '', modifier = false, nomSaisi = '', avatarVoulu = null;
 let nbChiffres = '', nbNeg = false, nbQ = '';   // pavé numérique : chiffres tapés, signe, question en cours
 let chronoSel = [], chronoQ = '', chronoEnvoi = false;   // Chronologie express : éléments touchés dans l'ordre, question en cours
@@ -328,10 +331,26 @@ function vuePause(moi) {
     const reste = etat.joueurs.filter(j => !j.a_repondu).map(j => j.nom + robo(j));
     vue.innerHTML = '<h1>C\'est noté !</h1>' + carte + '<p>' + (reste.length ? 'On attend : ' + esc(reste.join(', ')) : 'C\'est reparti !') + '</p>'; return;
   }
-  vue.innerHTML = '<h1>Manche terminée</h1>' + carte + '<p class="gros" style="font-size:22px">Prêt·e pour la suite ?</p><div id="err"></div><button id="continuer">Continuer ▸</button>' +
+  const pv = etat.moi.pouvoir;
+  // Le pouvoir de farceur : tout le monde choisit un nom, sur le même écran (de loin, rien ne distingue le farceur des pronostics)
+  if (pv && pv.cible === null) {
+    vue.innerHTML = '<h1>' + LUTIN + 'Choisissez !</h1><p class="gros" style="font-size:22px">' +
+      (pv.farceur ? 'Qui aura des farces pendant toute la prochaine manche ?' : 'À part vous, qui marquera le plus de points à la prochaine manche ?') + '</p><div class="victimes' + (pv.choix.length > 6 ? ' deux' : '') + '">' +
+      pv.choix.map(joueur).map(j => '<button data-id="' + j.id + '"><i style="background:' + j.couleur + '"></i>' + nomJ(j) + '</button>').join('') +
+      '</div><div id="err"></div><p>' + (pv.farceur ? 'Secret ! Et vous pariez d\'office sur vous-même : +100 si vous faites le meilleur score.' : 'Gardez-le pour vous. Bien vu : +100 points à la fin de la manche.') + '</p>';
+    const ne = performance.now();
+    vue.querySelectorAll('.victimes button').forEach(b => b.onclick = () => { if (performance.now() - ne > 400) repondre('choix:' + b.dataset.id); });
+    return;
+  }
+  const fc = etat.farceur, gagne = fc && fc.pronos.indexOf(moi.id) >= 0 ? '<div class="carte bon"><p>' + (fc.id === moi.id ? 'Meilleur score : pari gagné !' : 'Bon pronostic !') + '</p><div class="gros">+100</div></div>' : '';
+  const info = pv && joueur(pv.cible) ? '<div class="carte"><p>' + LUTIN + (pv.farceur ? 'Votre victime' : 'Votre pronostic') + '</p><div class="gros">' + nomJ(joueur(pv.cible)) + '</div></div><button class="second" id="autreVictime">Changer</button>'
+    : fc && fc.cible === moi.id && joueur(fc.id) ? '<div class="carte"><p>' + LUTIN + (fc.n > 1 ? 'Vos ' + fc.n + ' farces venaient de' : 'Votre farce venait de') + '</p><div class="gros">' + esc(joueur(fc.id).nom) + '</div></div>' : '';
+  vue.innerHTML = '<h1>Manche terminée</h1>' + (info || carte) + gagne + '<p class="gros" style="font-size:22px">Prêt·e pour la suite ?</p><div id="err"></div><button id="continuer">Continuer ▸</button>' +
     (monCadeau() ? '<button class="second" id="regarder">' + (licorne() ? 'Regarder ma licorne 🦄' : 'Regarder mon chaton 🐱') + '</button>' : '');
   if (monCadeau()) document.getElementById('regarder').onclick = ouvrirTableau;
-  document.getElementById('continuer').onclick = () => repondre('ok');
+  if (document.getElementById('autreVictime')) document.getElementById('autreVictime').onclick = () => repondre('choix:');
+  const vu = performance.now(), garde = info && pv ? 400 : 0;   // le doigt vient de toucher un nom : « Continuer » attend un instant
+  document.getElementById('continuer').onclick = () => { if (performance.now() - vu >= garde) repondre('ok'); };
 }
 // ───────── Le tableau reçu (chaton ou licorne) : en miniature dans le bandeau, en grand quand on le touche ─────────
 // Pendant qu'il faut répondre ou choisir, il ne s'ouvre pas (et se referme) : un doigt de travers coûterait des points.
@@ -388,6 +407,8 @@ function vueIntermede(moi) {
   const i = etat.intermede || {}, moiC = i.id === moi.id, c = joueur(i.id);
   if ((i.genre === 'licorne' || i.genre === 'chaton') && moiC && i.image) vue.innerHTML = '<img class="image" alt="" src="/web/images/' + esc(i.image) + '"><h1>Courage !</h1><p class="gros" style="font-size:22px">C\'est pour vous.</p>';
   else if (i.genre === 'premier') vue.innerHTML = moiC ? '<h1>Tout le monde veut votre place !</h1>' : '<h1>Objectif : détrôner ' + (c ? nomJ(c) : 'le premier') + '</h1>';
+  else if (i.genre === 'farceur' && etat.moi.pouvoir) vue.innerHTML = '<img class="lutin grand" alt="" src="/web/images/farceur.svg"><h1>Chut… ' + (etat.moi.pouvoir.farceur ? 'c\'est vous !' : 'pas vous !') + '</h1><p class="gros" style="font-size:22px">' +
+    (etat.moi.pouvoir.farceur ? 'Vous avez le pouvoir de farceur. Gardez votre sérieux !' : 'Quelqu\'un d\'autre a le pouvoir. Faites comme si de rien n\'était !') + '</p>';
   else vue.innerHTML = '<h1>Regardez la télé</h1>';
 }
 function prixRevele(moi) {
@@ -444,7 +465,7 @@ let lectureVue = '';   // la question dont on vient d'afficher la lecture (pour 
 function imageQ() { const i = etat.question && etat.question.image; return i ? '<img class="qimg" src="/web/images/' + encodeURIComponent(i) + '" alt="">' : ''; }   // le drapeau de la question, comme sur la télé
 function vueLecture(tete, texte) {
   lectureVue = cle;
-  if (sansQuestion()) { vue.innerHTML = (tete || '') + CONFISQUEE + '<p>Les propositions arrivent.</p>'; return; }
+  if (sansQuestion()) { vue.innerHTML = (tete || '') + confisquee() + '<p>Les propositions arrivent.</p>'; return; }
   vue.innerHTML = (tete || '') + imageQ() + '<p class="lisez">' + (etat.question && etat.question.lue ? 'Écoutez bien…' : 'Lisez bien…') + '</p><p class="lecture-q">' + esc(texte).replace(/ ([?!:;»])/g, '\u00a0$1') + '</p><p>Les propositions arrivent.</p>';
 }
 function arriver() {   // juste après la lecture : les boutons apparaissent avec une petite animation
@@ -456,7 +477,8 @@ function arriver() {   // juste après la lecture : les boutons apparaissent ave
 // ───────── Les farces à une première place trop confortable (etat.farce, choisie par le serveur) ─────────
 // Règle du propriétaire : l'embêter, jamais lui faire toucher une réponse qu'elle ne veut pas. Chat, pub et buée couvrent TOUTES les
 // réponses, `repondre` est fermé tant qu'ils sont là et 0,45 s après (farceBloque), et ils partent seuls au bout de T_FARCE.
-const T_FARCE = 6500, CONFISQUEE = '<div class="carte"><div class="enorme">🙈</div><p class="gros" style="font-size:22px">Question confisquée : trop d\'avance !</p><p>Lisez-la sur la télé, comme tout le monde.</p></div>';
+const envoyee = () => !!(etat.farce && etat.farce.envoi);   // par un autre joueur (le pouvoir de farceur), pas par Jean-Mi
+const T_FARCE = 6500, confisquee = () => '<div class="carte"><div class="enorme">🙈</div><p class="gros" style="font-size:22px">Question confisquée : ' + (envoyee() ? 'quelqu\'un vous a envoyé une farce !' : 'trop d\'avance !') + '</p><p>Lisez-la sur la télé, comme tout le monde.</p></div>';
 let farceLa = null, farceLibre = 0, farceFinie = '';   // la farce posée, l'heure où les réponses se rouvrent, la question où elle est passée
 const cleFarce = () => etat.manche.numero + '.' + etat.manche.i_q;
 const maFarce = () => etat && etat.farce && etat.moi && etat.farce.id === etat.moi.id ? etat.farce.genre : '';
@@ -533,7 +555,7 @@ function poserFarce() {
   setTimeout(() => finirFarce(f), Math.min(T_FARCE, (etat.fin - etat.t_choix) * 350));   // jamais plus d'un tiers du temps
   if (g === 'pub') {
     const coin = Math.floor(Math.random() * 4);
-    f.innerHTML = '<div><b>🎉 Félicitations !</b><p>Vous êtes en tête ! Vous gagnez… le droit de chercher la croix.</p><button aria-label="Fermer" style="' + (coin < 2 ? 'top' : 'bottom') + ':0;' + (coin % 2 ? 'left' : 'right') + ':0">✕</button></div>';
+    f.innerHTML = '<div><b>🎉 Félicitations !</b><p>' + (envoyee() ? 'Quelqu\'un pense à vous ! Cette personne vous offre…' : 'Vous êtes en tête ! Vous gagnez…') + ' le droit de chercher la croix.</p><button aria-label="Fermer" style="' + (coin < 2 ? 'top' : 'bottom') + ':0;' + (coin % 2 ? 'left' : 'right') + ':0">✕</button></div>';
     f.querySelector('button').onclick = () => finirFarce(f);
     vue.appendChild(f); return;
   }
@@ -697,7 +719,7 @@ function vueQuestion() {
       vue.innerHTML = '<h1>C\'est noté !</h1><div class="carte"><div class="gros">' + esc(o ? o.texte : '') + '</div></div><p>Regardez la télé.</p>'; marquerDevoile('.rien', '.carte .gros'); return; }
     // Plus ou moins : deux très gros boutons, A en haut, B en bas, qui portent le texte des propositions
     const autre = etat.manche.type === 'autre', duo = autre || etat.manche.type === 'plusmoins', bt = boutons(optionsFarce(s.options), etat.moi.interdit, !s.joueurs && !autre).replace('class="choix"', s.joueurs && s.options.length > 4 ? 'class="choix deux"' : 'class="choix"');
-    vue.innerHTML = (['ordre', 'balade'].indexOf(maFarce()) >= 0 ? '' : sansQuestion() ? CONFISQUEE : imageQ() + '<p class="gros" style="font-size:' + (duo ? 24 : 20) + 'px">' + esc(etat.question.texte).replace(/ ([?!:;»])/g, '\u00a0$1') + '</p>') + '<p class="farce-mot"></p>' + (duo ? bt.replace('<div class="choix">', '<div class="choix duo' + (autre ? ' autre' : '') + '">') : bt) + '<p id="chrono"></p>';
+    vue.innerHTML = (['ordre', 'balade'].indexOf(maFarce()) >= 0 ? '' : sansQuestion() ? confisquee() : imageQ() + '<p class="gros" style="font-size:' + (duo ? 24 : 20) + 'px">' + esc(etat.question.texte).replace(/ ([?!:;»])/g, '\u00a0$1') + '</p>') + '<p class="farce-mot"></p>' + (duo ? bt.replace('<div class="choix">', '<div class="choix duo' + (autre ? ' autre' : '') + '">') : bt) + '<p id="chrono"></p>';
     marquerDevoile('p.gros', '.choix button .txt');
     brancher(true);
     return poserFarce();
@@ -852,6 +874,7 @@ function afficher() {
     etat.theme ? etat.theme.choisi : '', etat.vote ? etat.vote.numero : '', tirageEnCours(), etat.annonce ? etat.annonce.genre : '',
     etat.intermede ? etat.intermede.genre + '.' + etat.intermede.id : '', etat.vedette ? etat.vedette.id : '', prixRevele(moi), m ? m.impose : '', etat.phase === 'trophees' ? !!monTrophee(moi) : '', etat.phase === 'pause' ? etat.joueurs.map(j => +j.a_repondu).join('') : '',
     etat.moi && etat.moi.camp ? [etat.moi.camp, etat.moi.peut, etat.moi.pourquoi, etat.moi.info, etat.moi.camp_choix].join(',') : '',
+    etat.moi && etat.moi.pouvoir ? [etat.moi.pouvoir.farceur, etat.moi.pouvoir.cible].join() + ':' + etat.moi.pouvoir.choix.join('.') : '',
     etat.duo && etat.phase === 'question' ? partenairesDuo().map(j => +j.a_repondu).join('') : '',
     etat.holdup ? [etat.holdup.cible, etat.holdup.moi_reponse, !!etat.holdup.question, etat.holdup.verdict && maintenant() >= etat.holdup.verdict.t_verdict,
       duelsHU().map(d => d.cible).join('-'), etat.holdup.options.length].join(',') : ''].join('/');
