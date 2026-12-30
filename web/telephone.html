@@ -13,6 +13,17 @@
   header { padding: 12px 16px; display: flex; align-items: center; gap: 10px; background: #120622; font-weight: bold; }
   header i { width: 18px; height: 18px; border-radius: 50%; background: #50298c; }
   header span:last-child { margin-left: auto; color: #ffd23f; }
+  /* le tableau reçu (chaton ou licorne) : une miniature dans le bandeau, qui s'ouvre en grand */
+  #mini { width: 46px; height: 36px; flex: none; padding: 0; border-radius: 6px; border: 3px solid #ffd23f; background: #fff; box-shadow: none; overflow: hidden; animation: arrive .6s cubic-bezier(.3,1.5,.5,1); }
+  #mini[hidden] { display: none; } #mini:disabled { opacity: .35; }
+  #mini img { display: block; width: 100%; height: 100%; object-fit: cover; }
+  #mini.vide { background: #2a1245; border-style: dashed; } #mini.vide img, #tableau.vide .cadre img { display: none; }
+  #tableau { position: fixed; top: 0; right: 0; bottom: 0; left: 0; z-index: 40; display: none; flex-direction: column; align-items: center; justify-content: center; padding: 20px; background: #12062a; text-align: center; cursor: pointer; }
+  #tableau.ouvert { display: flex; }
+  #tableau .cadre { width: 100%; max-width: 480px; max-height: 60vh; border: 12px solid #ffd23f; border-radius: 10px; background: #fff; box-shadow: 0 10px 30px rgba(0,0,0,.6); overflow: hidden; animation: arrive .4s cubic-bezier(.3,1.5,.5,1); }
+  #tableau .cadre img { display: block; width: 100%; max-height: calc(60vh - 24px); object-fit: contain; }
+  #tableau.vide .cadre { height: 38vh; background: #2a1245; border-style: dashed; }
+  #tableau .gros { font-size: 23px; margin: 24px 0 18px; min-height: 60px; }
   main { flex: 1; display: flex; flex-direction: column; justify-content: center; gap: 14px; padding: 18px; text-align: center; }
   h1 { font-size: 26px; margin: 0; color: #ffd23f; text-transform: uppercase; }
   p { margin: 0; font-size: 18px; line-height: 1.35; color: #d9c8ff; }
@@ -103,6 +114,22 @@
   #course.fini { background: #ffd23f; } #course.fini .rond { background: #fff; color: #1a0b2e; box-shadow: none; } #course.fini p { color: #1a0b2e; }
   #course .fait { width: 86%; height: 16px; border-radius: 99px; background: rgba(0,0,0,.35); overflow: hidden; } #course .fait b { display: block; height: 100%; width: 0; background: #ffd23f; }
   @keyframes secoue { 25% { transform: translateX(-12px); } 50% { transform: translateX(10px); } 75% { transform: translateX(-6px); } }
+  /* Les farces : tant qu'il y en a une à l'écran, elle couvre TOUTES les réponses (aucune ne peut partir) */
+  .choix { position: relative; }
+  /* « balade » : de petites cases qui rebondissent dans tout l'écran sans jamais se toucher (voir balader) */
+  .choix.balade { display: block; height: 64vh; }
+  .choix.balade button { position: absolute; top: 0; left: 0; width: auto; max-width: 46%; min-height: 58px; padding: 8px 14px; gap: 8px; font-size: 18px; animation: none; will-change: transform; }
+  .farce { z-index: 5; -webkit-tap-highlight-color: transparent; -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; }
+  .farce.chat, .farce.buee { position: absolute; top: -8px; right: -8px; bottom: -8px; left: -8px; overflow: hidden; border-radius: 22px; }
+  .farce.chat svg { position: absolute; left: 50%; width: 170px; height: 170px; margin: -85px 0 0 -85px; animation: chatArrive .9s ease-out backwards; transition: transform .35s ease-in; }
+  .farce.chat.parti svg { transform: translateX(-120vw) rotate(-20deg); }
+  @keyframes chatArrive { from { transform: translateX(110vw); } 60% { transform: translateX(20px) translateY(-14px); } }
+  .farce.buee { touch-action: none; } .farce.buee canvas { transition: opacity .3s; display: block; width: 100%; height: 100%; }
+  .farce.pub { position: fixed; top: 0; right: 0; bottom: 0; left: 0; z-index: 30; display: flex; align-items: center; justify-content: center; padding: 20px; background: rgba(10,2,24,.93); }
+  .farce.pub > div { position: relative; width: 100%; max-width: 420px; padding: 54px 18px; border-radius: 18px; background: #ffd23f; color: #2a1245; border: 8px dashed #ff3d8b; animation: arrive .35s cubic-bezier(.3,1.5,.5,1); }
+  .farce.pub b { display: block; font-size: 31px; line-height: 1.15; text-transform: uppercase; } .farce.pub p { color: #2a1245; font-size: 19px; margin-top: 12px; }
+  .farce.pub button { position: absolute; width: 54px; height: 54px; padding: 0; background: none; box-shadow: none; color: #7a5a00; font-size: 19px; border-radius: 0; }
+  .farce-mot { font-size: 17px; font-weight: bold; color: #ffd23f; }
   #enPause { position: fixed; top: 0; right: 0; bottom: 0; left: 0; z-index: 50; display: none; flex-direction: column; align-items: center; justify-content: center; gap: 10px;
     background: #12062a; text-align: center; padding: 16px; }
   #enPause.ouvert { display: flex; }
@@ -111,8 +138,9 @@
 </head>
 <body>
 <div id="enPause"><b>⏸ Pause</b><p>Le jeu reprend dans un instant.<br>Ne bougez pas !</p></div>
-<header><i id="pastille"></i><span id="monNom">Le Grand Quiz du Salon</span><span id="mesPoints"></span></header>
+<header><i id="pastille"></i><span id="monNom">Le Grand Quiz du Salon</span><button id="mini" hidden aria-label="Regarder mon tableau"><img alt=""></button><span id="mesPoints"></span></header>
 <main id="vue"></main>
+<div id="tableau" role="dialog" aria-label="Mon tableau"><div class="cadre"><img alt=""></div><p class="gros"></p><p>Touchez pour fermer</p></div>
 <script src="/web/avatars.js"></script>
 <script>
 'use strict';
@@ -147,6 +175,7 @@ async function envoyer(chemin, corps) {
 }
 function erreur(m) { const e = document.getElementById('err'); if (e) e.textContent = m || ''; }
 async function repondre(valeur) {
+  if (farceBloque()) return;
   // ecoule : secondes depuis l'affichage effectif de la question sur CE téléphone (le serveur le borne, voir _repondre)
   const ecoule = etat && etat.phase === 'question' && tAffiche !== null ? (performance.now() - tAffiche) / 1000 : null;
   const d = await envoyer('/api/repondre', { jeton, valeur, ecoule });
@@ -154,7 +183,8 @@ async function repondre(valeur) {
   modifier = false; sonder();
 }
 function boutons(options, interdit, lettres) {
-  return '<div class="choix">' + options.map((o, i) => { const c = o.couleur ? [o.couleur, '#1a0b2e'] : TUILES[i % TUILES.length];
+  return '<div class="choix">' + options.map((o, i) => { if (o.rang !== undefined) i = o.rang;   // farce « ordre » : la lettre et la couleur suivent la réponse
+    const c = o.couleur ? [o.couleur, '#1a0b2e'] : TUILES[i % TUILES.length];
     return '<button data-v="' + esc(o.id) + '" style="--c:' + c[0] + ';--t:' + c[1] + (o.id === interdit && etat.moi && etat.moi.cacher ? ';display:none' : '') + '"' + (o.id === interdit ? ' disabled' : '') + '>' + (lettres ? '<span>' + 'ABCDEF'[i % 6] + '</span>' : '') + '<div class="txt">' + esc(o.texte) + (o.couleur ? robo(joueur(o.id)) : '') + (o.sous ? '<small class="sous">' + esc(o.sous) + '</small>' : '') + '</div></button>'; }).join('') + '</div><div id="err"></div>';
 }
 // ── Lettre par lettre : les lettres (sans accent ni casse) apparaissent une à une, partout à la fois (saisie.devoile) ──
@@ -293,8 +323,61 @@ function vuePause(moi) {
     const reste = etat.joueurs.filter(j => !j.a_repondu).map(j => j.nom + robo(j));
     vue.innerHTML = '<h1>C\'est noté !</h1>' + carte + '<p>' + (reste.length ? 'On attend : ' + esc(reste.join(', ')) : 'C\'est reparti !') + '</p>'; return;
   }
-  vue.innerHTML = '<h1>Manche terminée</h1>' + carte + '<p class="gros" style="font-size:22px">Prêt·e pour la suite ?</p><div id="err"></div><button id="continuer">Continuer ▸</button>';
+  vue.innerHTML = '<h1>Manche terminée</h1>' + carte + '<p class="gros" style="font-size:22px">Prêt·e pour la suite ?</p><div id="err"></div><button id="continuer">Continuer ▸</button>' +
+    (monCadeau() ? '<button class="second" id="regarder">' + (licorne() ? 'Regarder ma licorne 🦄' : 'Regarder mon chaton 🐱') + '</button>' : '');
+  if (monCadeau()) document.getElementById('regarder').onclick = ouvrirTableau;
   document.getElementById('continuer').onclick = () => repondre('ok');
+}
+// ───────── Le tableau reçu (chaton ou licorne) : en miniature dans le bandeau, en grand quand on le touche ─────────
+// Pendant qu'il faut répondre ou choisir, il ne s'ouvre pas (et se referme) : un doigt de travers coûterait des points.
+// À la pause, la télé dit que quelqu'un le regarde (« regarde » / « repose »). Jeté pour prendre la coupe : un cadre vide.
+const mini = document.getElementById('mini'), tableau = document.getElementById('tableau');
+const monCadeau = () => etat && etat.cadeau && etat.moi && etat.cadeau.id === etat.moi.id ? etat.cadeau : null;
+const licorne = () => /licorne/.test(etat.cadeau.image);
+const tableauJete = () => !!(etat.prix && etat.prix.lancer && ['trophees', 'final'].includes(etat.phase));
+const occupe = () => ['vote', 'theme', 'ecrire', 'question', 'holdup_cible', 'holdup_duel'].includes(etat.phase);
+// [texte pour le chaton, texte pour la licorne, quand (rien : toujours)]
+const MOTS_TABLEAU = [
+  ['Il croit en vous. Il est bien le seul.', 'Elle croit en vous. Elle est bien la seule.'],
+  ['Il a vu vos réponses. Il vous aime quand même.', 'Elle a vu vos réponses. Elle vous aime quand même.'],
+  ['Il ne connaissait pas la réponse non plus.', 'Elle ne connaissait pas la réponse non plus.'],
+  ['Il ne vous juge pas. Enfin, pas à voix haute.', 'Elle ne vous juge pas. Enfin, pas à voix haute.'],
+  ['Il avait parié sur quelqu\'un d\'autre. Il s\'excuse.', 'Elle avait parié sur quelqu\'un d\'autre. Elle s\'excuse.'],
+  ['Respirez. Regardez-le. Ça va aller.', 'Respirez. Regardez-la. Ça va aller.'],
+  ['Miaou. (Traduction : concentrez-vous.)', 'Elle n\'existe pas. Votre score, si.'],
+  ['Il aimerait que vous arrêtiez de le fixer.', 'Elle aimerait que vous arrêtiez de la fixer.', 'revu'],
+  ['Encore vous ? Il commence à se poser des questions.', 'Encore vous ? Elle commence à se poser des questions.', 'revu'],
+  ['Tout le monde vous attend. Prenez votre temps.', 'Tout le monde vous attend. Prenez votre temps.', 'pause'],
+  ['La dernière place ? Il s\'en fiche. Il est bien, là.', 'La dernière place ? Elle s\'en fiche. Elle est bien, là.', 'dernier'],
+  ['Vous êtes en tête ! Il dira que c\'est grâce à lui.', 'Vous êtes en tête ! Elle dira que c\'est grâce à elle.', 'premier']];
+let motsDits = [], regards = Promise.resolve();
+const dernierMot = () => motsDits[motsDits.length - 1];
+function motTableau() {
+  const c = etat.classement, id = etat.moi.id, vrai = { revu: motsDits.length > 1, pause: etat.phase === 'pause' && etat.moi.reponse === null, dernier: c[c.length - 1] === id, premier: c[0] === id };
+  const bons = MOTS_TABLEAU.filter(m => !m[2] || vrai[m[2]]);
+  let reste = bons.filter(m => motsDits.indexOf(m) < 0);
+  if (!reste.length) { const d = dernierMot(); motsDits = [d, d]; reste = bons.filter(m => m !== d); }   // tout a été dit : on recommence
+  const m = reste[Math.floor(Math.random() * reste.length)]; motsDits.push(m);
+  return m[licorne() ? 1 : 0];
+}
+// À la pause seulement ; à la queue leu leu, pour que « repose » n'arrive jamais avant « regarde ».
+function direRegard(valeur) { if (etat.phase === 'pause' && etat.moi && etat.moi.reponse === null) regards = regards.then(() => envoyer('/api/repondre', { jeton, valeur })); }
+function ouvrirTableau() {
+  if (!monCadeau() || occupe() || tableau.classList.contains('ouvert')) return;
+  tableau.querySelector('.gros').textContent = tableauJete() ? 'Vous avez jeté le tableau. ' + (licorne() ? 'La licorne' : 'Le chaton') + ' s\'en souviendra.' : motTableau();
+  tableau.classList.add('ouvert'); direRegard('regarde');
+}
+function fermerTableau() { if (tableau.classList.contains('ouvert')) { tableau.classList.remove('ouvert'); direRegard('repose'); } }
+mini.onclick = ouvrirTableau; tableau.onclick = fermerTableau;
+function majTableau() {
+  const c = monCadeau(), jete = !!c && tableauJete();
+  mini.hidden = !c;
+  if (!c) { motsDits = []; tableau.classList.remove('ouvert'); return; }
+  const url = '/web/images/' + encodeURIComponent(c.image);
+  [mini, tableau].forEach(x => { const i = x.querySelector('img'); if (i.getAttribute('src') !== url) i.src = url; x.classList.toggle('vide', jete); });
+  mini.disabled = occupe();
+  if (occupe() || (jete && !majTableau.jete)) fermerTableau();
+  majTableau.jete = jete;
 }
 function vueIntermede(moi) {
   const i = etat.intermede || {}, moiC = i.id === moi.id, c = joueur(i.id);
@@ -356,6 +439,7 @@ let lectureVue = '';   // la question dont on vient d'afficher la lecture (pour 
 function imageQ() { const i = etat.question && etat.question.image; return i ? '<img class="qimg" src="/web/images/' + encodeURIComponent(i) + '" alt="">' : ''; }   // le drapeau de la question, comme sur la télé
 function vueLecture(tete, texte) {
   lectureVue = cle;
+  if (sansQuestion()) { vue.innerHTML = (tete || '') + CONFISQUEE + '<p>Les propositions arrivent.</p>'; return; }
   vue.innerHTML = (tete || '') + imageQ() + '<p class="lisez">' + (etat.question && etat.question.lue ? 'Écoutez bien…' : 'Lisez bien…') + '</p><p class="lecture-q">' + esc(texte).replace(/ ([?!:;»])/g, '\u00a0$1') + '</p><p>Les propositions arrivent.</p>';
 }
 function arriver() {   // juste après la lecture : les boutons apparaissent avec une petite animation
@@ -363,6 +447,94 @@ function arriver() {   // juste après la lecture : les boutons apparaissent ave
   lectureVue = '';
   if (!['question', 'holdup_duel'].includes(etat.phase)) return;
   vue.querySelectorAll('.choix').forEach(c => c.classList.add('arrive'));
+}
+// ───────── Les farces à une première place trop confortable (etat.farce, choisie par le serveur) ─────────
+// Règle du propriétaire : l'embêter, jamais lui faire toucher une réponse qu'elle ne veut pas. Chat, pub et buée couvrent TOUTES les
+// réponses, `repondre` est fermé tant qu'ils sont là et 0,45 s après (farceBloque), et ils partent seuls au bout de T_FARCE.
+const T_FARCE = 6500, CONFISQUEE = '<div class="carte"><div class="enorme">🙈</div><p class="gros" style="font-size:22px">Question confisquée : trop d\'avance !</p><p>Lisez-la sur la télé, comme tout le monde.</p></div>';
+let farceLa = null, farceLibre = 0, farceFinie = '';   // la farce posée, l'heure où les réponses se rouvrent, la question où elle est passée
+const cleFarce = () => etat.manche.numero + '.' + etat.manche.i_q;
+const maFarce = () => etat && etat.farce && etat.moi && etat.farce.id === etat.moi.id ? etat.farce.genre : '';
+const sansQuestion = () => ['question', 'ordre', 'balade'].indexOf(maFarce()) >= 0;   // à lire sur la télé
+const farceBloque = () => !!(farceLa && farceLa.isConnected) || performance.now() < farceLibre;
+function optionsFarce(options) {
+  if (maFarce() !== 'ordre') return options;
+  return etat.farce.ordre.map(id => { const i = options.findIndex(o => o.id === id); return Object.assign({ rang: i }, options[i]); });
+}
+function finirFarce(f, delai) {
+  if (farceLa !== f) return;
+  farceFinie = f.dataset.q; farceLibre = performance.now() + (delai || 0) + 450;
+  setTimeout(() => { if (f.parentNode) f.parentNode.removeChild(f); if (farceLa === f) farceLa = null; }, delai || 0);
+  const m = vue.querySelector('.farce-mot'); if (m) m.style.visibility = 'hidden';   // garde sa place : les réponses ne bougent pas sous le doigt
+}
+// Les cases rebondissent sur les bords et entre elles (ECART px au moins de l'une à l'autre : jamais une autre réponse sous le doigt).
+// Dès qu'on en touche une, tout s'arrête jusqu'à ce que le doigt se lève : la réponse touchée est la réponse envoyée.
+const V_BALADE = 95, ECART = 24;   // px par seconde ; assez pour embêter, assez peu pour toucher juste
+function balader(choix) {
+  choix.classList.add('balade');
+  const L = choix.clientWidth, H = choix.clientHeight, bs = Array.from(choix.querySelectorAll('button')), n = bs.length;
+  const cs = bs.map((b, i) => { const w = b.offsetWidth, h = b.offsetHeight, a = (Math.random() < 0.5 ? 0 : Math.PI) + (Math.random() < 0.5 ? 1 : -1) * (0.5 + Math.random() * 0.6);
+    return { b, w, h, x: Math.random() * (L - w), y: (i + 0.5) * H / n - h / 2, vx: Math.cos(a) * V_BALADE, vy: Math.sin(a) * V_BALADE }; });
+  let av = performance.now(), fige = false;
+  choix.addEventListener('pointerdown', ev => { if (ev.target.closest('button')) fige = true; });
+  ['pointerup', 'pointercancel'].forEach(t => choix.addEventListener(t, () => setTimeout(() => { fige = false; }, 120)));
+  const bords = c => { if (c.x < 0) { c.x = 0; c.vx = Math.abs(c.vx); } if (c.x > L - c.w) { c.x = L - c.w; c.vx = -Math.abs(c.vx); } if (c.y < 0) { c.y = 0; c.vy = Math.abs(c.vy); } if (c.y > H - c.h) { c.y = H - c.h; c.vy = -Math.abs(c.vy); } };
+  const pas = t => {
+    if (!choix.isConnected) return;
+    const dt = Math.min(0.05, (t - av) / 1000); av = t;
+    if (!fige) {
+      cs.forEach(c => { c.x += c.vx * dt; c.y += c.vy * dt; bords(c); });
+      for (let k = 0; k < 4; k++) for (let i = 0; i < n; i++) for (let j = i + 1; j < n; j++) {
+        const a = cs[i], b = cs[j], dx = b.x + b.w / 2 - a.x - a.w / 2, dy = b.y + b.h / 2 - a.y - a.h / 2, px = (a.w + b.w) / 2 + ECART - Math.abs(dx), py = (a.h + b.h) / 2 + ECART - Math.abs(dy);
+        if (px <= 0 || py <= 0) continue;
+        if (px < py) { const s = dx < 0 ? -1 : 1; a.x -= s * px / 2; b.x += s * px / 2; a.vx = -s * Math.abs(a.vx); b.vx = s * Math.abs(b.vx); }
+        else { const s = dy < 0 ? -1 : 1; a.y -= s * py / 2; b.y += s * py / 2; a.vy = -s * Math.abs(a.vy); b.vy = s * Math.abs(b.vy); }
+        bords(a); bords(b);
+      }
+      cs.forEach(c => { c.b.style.transform = 'translate(' + c.x.toFixed(1) + 'px,' + c.y.toFixed(1) + 'px)'; });
+    }
+    requestAnimationFrame(pas);
+  };
+  pas(av);
+}
+function poserFarce() {
+  const g = maFarce(), mot = vue.querySelector('.farce-mot'), choix = vue.querySelector('.choix');
+  if (g === 'ordre') mot.textContent = '🔀 La question est sur la télé… et vos réponses ne sont pas dans le même ordre !';
+  if (g === 'balade') { mot.textContent = '🙈 La question est sur la télé. Attrapez votre réponse !'; balader(choix); }
+  if (['chat', 'pub', 'buee'].indexOf(g) < 0 || farceFinie === cleFarce() || (g === 'buee' && !window.PointerEvent)) return;
+  const f = farceLa = document.createElement('div'); f.className = 'farce ' + g; f.dataset.q = cleFarce();
+  setTimeout(() => finirFarce(f), Math.min(T_FARCE, (etat.fin - etat.t_choix) * 350));   // jamais plus d'un tiers du temps
+  if (g === 'pub') {
+    const coin = Math.floor(Math.random() * 4);
+    f.innerHTML = '<div><b>🎉 Félicitations !</b><p>Vous êtes en tête ! Vous gagnez… le droit de chercher la croix.</p><button aria-label="Fermer" style="' + (coin < 2 ? 'top' : 'bottom') + ':0;' + (coin % 2 ? 'left' : 'right') + ':0">✕</button></div>';
+    f.querySelector('button').onclick = () => finirFarce(f);
+    vue.appendChild(f); return;
+  }
+  if (g === 'chat') {
+    mot.textContent = '🐱 Touchez le chat pour qu\'il s\'en aille';
+    f.innerHTML = avatarSVG(25, null); choix.appendChild(f);
+    const b = choix.querySelectorAll('button')[etat.farce.sur], svg = f.querySelector('svg'), ne = performance.now();
+    svg.style.top = Math.max(85, Math.min(f.clientHeight - 85, b.offsetTop + b.offsetHeight / 2)) + 'px';
+    f.onclick = () => { if (performance.now() - ne < 700 || f.classList.contains('parti')) return; svg.style.animation = 'none'; f.classList.add('parti'); finirFarce(f, 350); };
+    return;
+  }
+  mot.textContent = '💨 De la buée ! Frottez avec le doigt';
+  choix.appendChild(f);
+  const c = document.createElement('canvas'), l = c.width = f.clientWidth, h = c.height = f.clientHeight, x = c.getContext('2d'), NX = 8, NY = 8, vues = {};
+  x.fillStyle = '#c9d6e6'; x.fillRect(0, 0, l, h);
+  for (let i = 0; i < 90; i++) { x.fillStyle = 'rgba(255,255,255,' + (0.1 + Math.random() * 0.35) + ')'; x.beginPath(); x.arc(Math.random() * l, Math.random() * h, 2 + Math.random() * 9, 0, 7); x.fill(); }
+  x.globalCompositeOperation = 'destination-out'; x.lineCap = 'round'; x.lineWidth = 110;
+  f.appendChild(c);
+  let av = null, n = 0;
+  const frotter = ev => {
+    const r = c.getBoundingClientRect(), p = [ev.clientX - r.left, ev.clientY - r.top], a = av || p; av = p;
+    x.beginPath(); x.moveTo(a[0], a[1]); x.lineTo(p[0] + 0.1, p[1]); x.stroke();
+    for (let i = 0; i < NX; i++) for (let j = 0; j < NY; j++) { const k = i * NY + j, dx = (i + 0.5) * l / NX - p[0], dy = (j + 0.5) * h / NY - p[1]; if (!vues[k] && dx * dx + dy * dy < 60 * 60) { vues[k] = 1; n++; } }
+    if (n >= NX * NY * 0.4) c.style.opacity = '0';   // assez frotté : tout le reste s'efface tout seul, coins compris
+  };
+  f.onpointerdown = ev => { av = null; try { f.setPointerCapture(ev.pointerId); } catch (e) {} frotter(ev); };
+  f.onpointermove = ev => { if (av) frotter(ev); };
+  f.onpointerup = f.onpointercancel = () => { av = null; if (n >= NX * NY * 0.4) finirFarce(f, 200); };   // seulement doigt levé
 }
 // Tous contre le roi : boutons désactivés, avec la raison, dès qu'on ne peut plus répondre.
 function vueQuestionRoi() {
@@ -497,10 +669,11 @@ function vueQuestion() {
     if (rep !== null) { const o = s.options.find(x => x.id === rep);
       vue.innerHTML = '<h1>C\'est noté !</h1><div class="carte"><div class="gros">' + esc(o ? o.texte : '') + '</div></div><p>Regardez la télé.</p>'; marquerDevoile('.rien', '.carte .gros'); return; }
     // Plus ou moins : deux très gros boutons, A en haut, B en bas, qui portent le texte des propositions
-    const autre = etat.manche.type === 'autre', duo = autre || etat.manche.type === 'plusmoins', bt = boutons(s.options, etat.moi.interdit, !s.joueurs && !autre).replace('class="choix"', s.joueurs && s.options.length > 4 ? 'class="choix deux"' : 'class="choix"');
-    vue.innerHTML = imageQ() + '<p class="gros" style="font-size:' + (duo ? 24 : 20) + 'px">' + esc(etat.question.texte).replace(/ ([?!:;»])/g, '\u00a0$1') + '</p>' + (duo ? bt.replace('<div class="choix">', '<div class="choix duo' + (autre ? ' autre' : '') + '">') : bt) + '<p id="chrono"></p>';
+    const autre = etat.manche.type === 'autre', duo = autre || etat.manche.type === 'plusmoins', bt = boutons(optionsFarce(s.options), etat.moi.interdit, !s.joueurs && !autre).replace('class="choix"', s.joueurs && s.options.length > 4 ? 'class="choix deux"' : 'class="choix"');
+    vue.innerHTML = (['ordre', 'balade'].indexOf(maFarce()) >= 0 ? '' : sansQuestion() ? CONFISQUEE : imageQ() + '<p class="gros" style="font-size:' + (duo ? 24 : 20) + 'px">' + esc(etat.question.texte).replace(/ ([?!:;»])/g, '\u00a0$1') + '</p>') + '<p class="farce-mot"></p>' + (duo ? bt.replace('<div class="choix">', '<div class="choix duo' + (autre ? ' autre' : '') + '">') : bt) + '<p id="chrono"></p>';
     marquerDevoile('p.gros', '.choix button .txt');
-    return brancher(true);
+    brancher(true);
+    return poserFarce();
   }
   if (rep !== null && !modifier) {
     vue.innerHTML = '<p>' + esc(etat.question.texte) + '</p><div class="carte"><p>Votre réponse</p><div class="gros">' + avecUnite(rep, u) + '</div></div><button class="second" id="mod">Changer d\'avis</button>';
@@ -645,6 +818,7 @@ function afficher() {
   document.getElementById('pastille').style.background = moi ? moi.couleur : '#50298c';
   document.getElementById('mesPoints').textContent = moi && !['lobby', 'ouverture'].includes(etat.phase) ? nb(moi.points - (suspense() ? etat.moi.gain || 0 : 0)) + ' pts' +
     (etat.joueurs.length > 8 && etat.moi.rang && etat.phase !== 'prix' && !suspense() ? ' · ' + rangTxt(etat.moi.rang) + '/' + etat.joueurs.length : '') : '';
+  majTableau();
   const verdict = etat.phase === 'reveal' && etat.resultat && etat.resultat.t_verdict && maintenant() >= etat.resultat.t_verdict;
   const k = [moi ? moi.id : 'x', etat.phase, m ? m.numero + '.' + m.i_q : '', enLecture(), etat.phase === 'lobby' ? etat.joueurs.map(j => j.avatar).join(',') : '', etat.moi && !(m && m.type === 'paillettes' && etat.phase === 'question') ? etat.moi.reponse : '', verdict,   // (la course : l'écran ne doit pas être refait sous le doigt)
    

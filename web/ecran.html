@@ -301,7 +301,8 @@
   .code-salle b { display: block; font-size: 5.5vh; line-height: 1.1; color: #ffd23f; letter-spacing: .25em; text-shadow: 0 .4vh 0 #b3166b; }
   @media (min-aspect-ratio: 4/5) {   /* à côté du QR code : toutes les cases des réglages restent au-dessus du sous-titre */
     body.plateau .p-lobby .lobby > div:first-child { position: relative; }
-    body.plateau .p-lobby .code-salle { position: absolute; left: 23vh; top: 5vh; }
+    body.plateau .p-lobby .code-salle { position: absolute; left: 23vh; top: 0; }
+    body.plateau .p-lobby .scan { position: absolute; left: 23vh; right: 0; top: 10.5vh; line-height: 1.2; }
   }
   body.plateau #animateur { pointer-events: none; }
   /* écran en portrait (la télé ouverte sur un téléphone) : tout en une colonne qu'on fait défiler, rien ne déborde */
@@ -519,6 +520,7 @@
   <label id="mRegles"><input type="checkbox" id="mReglesCase">Jean-Mi lit les règles</label>
   <label id="mLecture" style="display:none"><input type="checkbox" id="mLectureCase">Lire les questions à voix haute</label>
   <label id="mAnecdotes" style="display:none"><input type="checkbox" id="mAnecdotesCase"><span>Lire les anecdotes<small class="pas-rapide"> (pas en vitesse rapide)</small></span></label>
+  <label id="mFarces"><input type="checkbox" id="mFarcesCase">Farces si quelqu'un mène trop</label>
   <button id="mManche">⏭ Finir la manche maintenant</button>
   <button id="mAccueil">↩ Revenir à l'accueil</button>
   <button id="mSalle" style="display:none">✖ Fermer la salle</button>
@@ -688,7 +690,7 @@ Son.surDebut = r => {
   }
 };
 // Le public rit après les répliques qui s'y prêtent.
-const FAIT_RIRE = /^(ouverture\.(merci|bienvenue|presentation|programme)|lobby\.arrivee|commentaire|blague|intermede|impose|prix\.[2-6]|trophee|reveal\.(personne|certains)|menteur|qui\.|theme\.choisi|vote\.clos|antenne|pesee\.(verdict|reponses))/;
+const FAIT_RIRE = /^(ouverture\.(merci|bienvenue|presentation|programme)|lobby\.arrivee|commentaire|blague|intermede|regarde|impose|prix\.[2-6]|trophee|reveal\.(personne|certains)|menteur|qui\.|theme\.choisi|vote\.clos|antenne|pesee\.(verdict|reponses))/;
 // Rythmé par Jean-Mi : dès qu'il a fini LA réplique d'un écran (réaction à la réponse, meilleur score, chaton ou licorne,
 // règle de la manche, classement, « Question suivante ! »), on passe à l'écran suivant (le serveur garde un minimum d'affichage, voir MINI_VOIX).
 // Les rires et applaudissements du public peuvent continuer pendant l'écran suivant.
@@ -870,6 +872,7 @@ function prechargerVoix() {
     if (avantFinale) manche('pesee');   // la finale est toujours La Pesée
     else if (!fin) Object.keys(REPLIQUES).filter(c => /^intro\.[a-z]+$/.test(c)).forEach(c => f.push(c));   // manche imposée : connue seulement à son intro
   }
+  if (etat.cadeau && ['prix', 'trophees', 'final'].indexOf(p) < 0) f[p === 'pause' || p === 'intermede' ? 'unshift' : 'push']('regarde');   // quelqu'un a un tableau à regarder
   const tiers = n >= 6, duo = n >= 4 && n % 2 === 0, vus = {}, ids = [];
   f.forEach(x => {
     const c = Array.isArray(x) ? x[0] : x, k = Array.isArray(x) ? x[1] : /^(commentaire|annonce\.question|question\.(complet|presse)|lobby\.arrivee)$/.test(c) ? 2 : 1;
@@ -931,6 +934,8 @@ function majMenu() {
   document.getElementById('mLecture').style.display = enJeu && etat.config && etat.config.lecture_possible ? '' : 'none';
   if (etat && etat.config) document.getElementById('mLectureCase').checked = !!etat.config.lecture;
   majCaseAnecdotes('mAnecdotesCase', 'mAnecdotes', enJeu);
+  document.getElementById('mFarces').style.display = enJeu ? '' : 'none';
+  if (etat && etat.config) document.getElementById('mFarcesCase').checked = etat.config.farces !== false;
   const p = document.getElementById('mPause');
   p.style.display = enJeu ? '' : 'none';
   p.textContent = etat && etat.en_pause ? '▶ Reprendre' : '⏸ Mettre en pause';
@@ -966,6 +971,8 @@ function majCaseAnecdotes(idCase, idLigne, voir) {
   const c = (etat && etat.config) || {}, k = document.getElementById(idCase), l = document.getElementById(idLigne);
   l.style.display = voir && c.anecdotes_possible ? '' : 'none'; k.checked = !!c.anecdotes; k.disabled = c.vitesse === 'rapide'; l.classList.toggle('grise', k.disabled);
 }
+function reglerFarces(oui) { if (PROPRIO) try { localStorage.setItem('quiz_farces', oui ? '1' : '0'); } catch (e) {} envoyer('/api/config', { farces: oui }); }
+document.getElementById('mFarcesCase').onchange = e => reglerFarces(e.target.checked);
 document.getElementById('mAnecdotesCase').onchange = e => reglerAnecdotes(e.target.checked);
 document.getElementById('mReglesCase').onchange = e => envoyer('/api/config', { explications: e.target.checked });
 document.getElementById('mFermer').onclick = () => document.getElementById('menu').classList.remove('ouvert');
@@ -1260,7 +1267,7 @@ function majBandeau() {
 // ───────── salle d'attente ─────────
 function vueLobby() {
   vue.innerHTML = '<h1>Le Grand Quiz du Salon</h1><div class="lobby"><div><div class="qr" id="petitQr" title="Cliquez pour agrandir">' + dessinerQr(2) +
-    '</div><div class="petit" style="margin-top:1.5vh">Scannez avec votre téléphone, ou ouvrez</div><div class="adresse">' + esc(etat.adresse.replace(/^https?:\/\//, '')) + '</div>' +
+    '</div><div class="petit scan" style="margin-top:1.5vh">Scannez, ou ouvrez :</div><div class="adresse">' + esc(etat.adresse.replace(/^https?:\/\//, '')) + '</div>' +
     (etat.salle ? '<div class="code-salle">Code de la salle<b>' + esc(etat.salle) + '</b></div>' : '') +
     // les réglages sous le QR code : la colonne des joueurs (jusqu'à 20, en grille) reste au-dessus du sous-titre
     '<div class="reglages"><div class="presets"><button data-m="4" data-q="4">Courte</button><button data-m="6" data-q="5">Normale</button><button data-m="8" data-q="6">Longue</button></div>' +
@@ -1269,9 +1276,10 @@ function vueLobby() {
     '<div class="ligne robots"><span>Robots</span><button data-robot="nul">+ Nul</button><button data-robot="moyen">+ Moyen</button><button data-robot="fort">+ Fort</button></div>' +
     '<div class="ligne"><span>Thèmes</span><button id="cfgTh"></button></div>' +
     '<div class="ligne vitesse"><span>Résultats</span><button data-v="rapide">Rapide</button><button data-v="normale">Normal</button><button data-v="lente">Lent</button></div>' +
-    '<label class="ligne" style="cursor:pointer"><span>Jean-Mi lit les règles de chaque manche</span><input type="checkbox" id="cfgE" style="width:3vh;height:3vh"></label>' +
+    '<label class="ligne" style="cursor:pointer"><span>Jean-Mi lit les règles</span><input type="checkbox" id="cfgE" style="width:3vh;height:3vh"></label>' +
     '<label class="ligne" id="ligneLecture" style="cursor:pointer"><span>Lire les questions à voix haute</span><input type="checkbox" id="cfgL" style="width:3vh;height:3vh"></label>' +
     '<label class="ligne" id="ligneAnecdotes" style="cursor:pointer"><span>Lire les anecdotes<small class="pas-rapide"> (pas en vitesse rapide)</small></span><input type="checkbox" id="cfgA" style="width:3vh;height:3vh"></label>' +
+    '<label class="ligne" style="cursor:pointer"><span>Farces si quelqu\'un mène trop</span><input type="checkbox" id="cfgF" style="width:3vh;height:3vh"></label>' +
     '<div class="petit" id="cfgT"></div></div></div>' +
     '<div class="colonne-joueurs"><div class="liste" id="liste"></div><button class="bouton" id="go">Lancer la partie</button></div></div>';
   document.getElementById('go').onclick = () => envoyer('/api/lancer', { regies: regiesVues() });
@@ -1282,6 +1290,7 @@ function vueLobby() {
     envoyer('/api/config', d.m ? { manches: +d.m, questions: +d.q } : { manches: c.manches + (+d.dm || 0), questions: c.questions + (+d.dq || 0) });
   });
   document.getElementById('cfgL').onchange = e => reglerLecture(e.target.checked);
+  document.getElementById('cfgF').onchange = e => reglerFarces(e.target.checked);
   document.getElementById('cfgA').onchange = e => reglerAnecdotes(e.target.checked);
   document.getElementById('cfgE').onchange = e => envoyer('/api/config', { explications: e.target.checked });
   brancherVitesse();
@@ -1305,6 +1314,7 @@ function majLobby() {
   document.getElementById('cfgR').textContent = c.questions;
   document.getElementById('cfgE').checked = c.explications !== false;
   document.getElementById('cfgL').checked = !!c.lecture; document.getElementById('ligneLecture').style.display = c.lecture_possible ? '' : 'none';
+  document.getElementById('cfgF').checked = c.farces !== false;
   majCaseAnecdotes('cfgA', 'ligneAnecdotes', true);
   majVitesse();
   document.getElementById('cfgT').textContent = 'Durée : ' + (c.minutes_min < c.minutes ? c.minutes_min + ' à ' : '') + c.minutes + ' min, selon les votes';
@@ -1659,6 +1669,7 @@ function vueQuestion() {
   else if (s.type === 'nombre' && s.unite) corps = '<div class="petit" style="font-size:3.2vh">Réponse en ' + esc(s.unite) + '</div>';
   vue.innerHTML = '<div class="consigne">' + esc(CONSIGNES[type] || '') + '</div>' + imageQ(type === 'autre') + '<div class="q' + (s.type === 'choix' && !s.joueurs ? ' moyen' : '') + '">' + (type === 'vf' ? '« ' + esc(etat.question.texte) + ' »' : esc(etat.question.texte)) + '</div>' + corps +
     '<div class="temps"><b id="barre"></b></div>' + (type === 'roi' ? '<div class="duel" id="duel"></div>' : '<div class="rang" id="rang"></div>');
+  if (etat.farce) { const c = vue.querySelector('.consigne'); c.textContent = '😈 Première place trop confortable : petite farce en cours…'; c.style.cssText = 'background:#ff3d8b;color:#fff'; }
   if (s.devoile) { vue.querySelector('.consigne').textContent = DEVOILE_TITRE[s.devoile.mode] || ''; marquerDevoile('.q', '.grille .tuile > span:nth-child(2)'); }
   majQuestion();
 }
@@ -2061,7 +2072,7 @@ function vueScores() {
 }
 // Pause entre deux manches : rien n'avance tant que les joueurs n'ont pas touché « Continuer » sur leur téléphone.
 function vuePause() {
-  vue.innerHTML = '<h1>Prêts pour la suite ?</h1><div class="podium' + largeClassement() + (nJ() > 5 ? ' serre' : '') + '">' + lignesClassement() + '<div class="petit" style="margin-top:1.5vh">Touchez « Continuer » sur votre téléphone</div><div class="rang" id="rang" style="margin-top:1vh;justify-content:flex-start"></div>' +
+  vue.innerHTML = '<h1>Prêts pour la suite ?</h1><div class="podium' + largeClassement() + (nJ() > 5 ? ' serre' : '') + '">' + lignesClassement() + '<div class="petit" id="consignePause" style="margin-top:1.5vh"></div><div class="rang" id="rang" style="margin-top:1vh;justify-content:flex-start"></div>' +
     '<div class="deux"><button class="bouton" id="suite">Continuer sans attendre »</button><button class="bouton" id="partir">Quelqu\'un s\'en va ?</button></div></div>';
   document.getElementById('suite').onclick = () => envoyer('/api/passer');
   document.getElementById('partir').onclick = () => ouvrirDepart(null);
@@ -2094,8 +2105,28 @@ function majPause() {
   if (vuePause.sig !== sigJoueurs()) return vuePause();   // quelqu'un est parti (ou arrivé) : le classement est refait
   const r = document.getElementById('rang'); if (!r) return;
   r.innerHTML = rangReponses();
+  majRegarde();
   dire('pause', etat.manche.numero + (etat.debut | 0));
 }
+// Quelqu'un contemple son chaton ou sa licorne sur son téléphone au lieu de toucher « Continuer » (etat.regarde = la n-ième fois
+// de la partie) : la télé vend la mèche, et le personnage serre son tableau contre lui.
+const REGARDE = ['Un instant… quelqu\'un regarde $son.', 'Encore un instant… $son. Encore.', 'La suite attend. $Le, non.',
+  'On ne dérange pas quelqu\'un qui regarde $son.', 'Pause tendresse. Merci de patienter.', 'Quelqu\'un regarde $son. Tout le monde regarde quelqu\'un.'];
+function majRegarde() {
+  const c = document.getElementById('consignePause'), n = etat.regarde || 0; if (!c) return;
+  const lic = !!etat.cadeau && /licorne/.test(etat.cadeau.image);
+  c.textContent = n ? (lic ? '🦄 ' : '🐱 ') + REGARDE[(n - 1) % REGARDE.length].replace('$son', lic ? 'sa licorne' : 'son chaton').replace('$Le', lic ? 'La licorne' : 'Le chaton')
+    : 'Touchez « Continuer » sur votre téléphone';
+  c.style.color = n ? '#ffd23f' : '';
+  if (n !== (majRegarde.n || 0)) { majRegarde.n = n; P.cadeauHumeur(n ? 'calin' : '', n ? 600 : 0); }
+}
+// Jean-Mi s'en mêle : une fois par pause au plus, quand l'image est ouverte depuis un moment et que personne ne parle (ni lui, ni une mascotte).
+setInterval(() => {
+  if (!etat || etat.en_pause || etat.phase !== 'pause' || !etat.regarde) { majRegarde.t = 0; return; }
+  const t = performance.now(); if (!majRegarde.t) majRegarde.t = t;
+  if (majRegarde.dit === etat.debut || t - majRegarde.t < 1200 || masc.id !== null || (Son.actif ? Son.parle() || Son.silence() < 0.6 : t - majRegarde.t < 4000)) return;
+  majRegarde.dit = etat.debut; dire('regarde', etat.debut | 0);
+}, 250);
 function vueVedette() {
   const v = etat.vedette, j = joueur(v.id), autres = (v.ex_aequo || []).length;
   vue.innerHTML = '';   // le carton du meilleur score suffit, avec ou sans 3D

@@ -263,6 +263,7 @@ STYLES_JEU = [
     ('blague', 'Telling a little joke about himself between two rounds, relaxed, self-satisfied, perfect comic timing on the punchline'),
     ('intermede.premier', 'Teasing the leader with mock concern, conspiratorial with the other players'),
     ('intermede', 'Mock compassion, tender and over the top, like comforting a child, then delighted with his own idea'),
+    ('regarde', 'Teasing with deadpan irony, mock-offended, playful and affectionate, quick comic timing, no pauses'),
     ('pause', 'Relaxed and friendly, giving one simple instruction, no hurry'),
     ('pesee.pile', 'Amazed and thrilled, shouting with admiration'),
     ('bebe', 'Melting with tenderness over an adorable baby, soft cooing voice, then a playful showman wink'),

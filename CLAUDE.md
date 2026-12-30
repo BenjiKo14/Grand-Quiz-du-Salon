@@ -363,7 +363,7 @@ Fait et testé en simulation (parties complètes sans erreur, jamais sur de vrai
       le classement final avec les points (`prix.classement`). Testé à 3 et 6 joueurs dans Chromium headless (captures), pas en vrai.
     - Classement entre deux manches animé (validé par le propriétaire sur une démonstration, vitesse « rapide ») : on part des points
       d'avant la manche, les compteurs montent en 2,5 s et les lignes se doublent (`vueScores`, `T_COMPTE` dans ecran.html).
-    - Équilibre voulu : chaque manche compte, la finale ne doit pas tout renverser. Pesée : 150 au plus proche, 225 pile dessus (300 et 450 à l'écran, + 150 demandé par le propriétaire),
+    - Équilibre voulu : chaque manche compte, la finale ne doit pas tout renverser. Pesée : 150 au plus proche, 250 pile dessus (300 et 500 à l'écran, demandé par le propriétaire ; 450 avant le 29 décembre 2026),
       et depuis le 22 décembre 2026 (règles du propriétaire) : un tiers des joueurs perd (`pertes_pesee`) : la
       place donne un tarif (25 à 75), on en perd la part manquée (1 − précision), le dernier toujours plus que l'avant-dernier
       (mélange fixe + pourcentage choisi après simulation par un agent) ; précision × 100 pour tous les autres (`precision_pesee`, `PESEE_PRECISION`,
@@ -566,6 +566,23 @@ Fait par un agent ; testé par `outils/test_stats.py` et `simulation.py` avec la
   avant les routes en ligne) : 404 sans `QUIZ_STATS_CLE` ; clé dans l'en-tête `X-Quiz-Stats-Cle` ou le formulaire (POST),
   jamais dans l'URL ; tableaux triables. Requêtes partagées : `stats.resumes()`.
 - `*.sqlite*` dans .gitignore, .railwayignore, .dockerignore. Railway : volume monté sur /data (voir outils/en-ligne.md).
+
+## Le tableau sur le téléphone (29 décembre 2026)
+Demande du propriétaire, pour l'effet comique : qui reçoit le chaton ou la licorne l'a aussi sur son téléphone. Essai : `--essai tableau` (dès la fin de la 1re manche).
+- telephone.html, bloc « Le tableau reçu » : miniature `#mini` dans le bandeau, en grand (`#tableau`) avec une phrase de `MOTS_TABLEAU` (pas deux fois la même tant
+  qu'il en reste ; accordée à l'animal, jamais au joueur). Bloqué et refermé quand il faut répondre ou choisir (`occupe`). Tableau jeté : cadre vide.
+- Pause : bouton « Regarder mon chaton » sous « Continuer ». Valeurs `regarde` / `repose` de `repondre` (seulement qui a le tableau et n'a pas continué) →
+  `etat.regarde` (n-ième fois) → la télé vend la mèche (`majRegarde`, `REGARDE`, sans prénom) et le personnage serre son tableau. Jean-Mi nargue (`regarde`, 4 répliques valables pour
+  le chaton et la licorne : « image » ou « tableau », jamais « il » ou « elle ») : une fois par pause au plus, après 1,2 s, jamais par-dessus lui-même ni une mascotte. Test : `outils/test_tableau.py`.
+
+## Les farces à une première place trop en avance (29 décembre 2026)
+Demande du propriétaire : l'embêter sur son téléphone, SANS JAMAIS lui faire toucher une réponse qu'elle ne veut pas. Essai : `--essai farces` (à chaque question).
+- Serveur : `FARCES` (manche → farces permises), `_tirer_farce` : une ou deux questions par manche (`farces_ou`), dès la 3e manche, 25 % d'avance sur la deuxième
+  (`FARCE_AVANCE`), jamais à un robot, en duo, contre le roi ni en finale. `etat.farce` est public pendant la question : la télé vend la mèche (`.consigne`).
+- Téléphone, bloc « Les farces » : `question` (à lire sur la télé), `ordre` (question sur la télé aussi, réponses mélangées ; lettre et couleur suivent la réponse), `chat`, `pub`, `buee`, `balade`.
+  Chat, pub et buée couvrent TOUTES les réponses et ferment `repondre` (`farceBloque`, encore 0,45 s après) ; ils partent seuls. `balade` : réponses de 18 caractères au
+  plus, cases qui rebondissent (`balader`, 95 px/s, 24 px au moins entre deux), figées dès qu'on en touche une.
+- Réglage `farces`, COCHÉ par défaut (accueil et menu ⚙, localStorage `quiz_farces`). Test : `outils/test_farces.py`.
 
 ## Boîte à idées de l'accueil (26 décembre 2026)
 Demande du propriétaire : laisser un commentaire ou une idée d'ajout sur la page principale, « juste un commentaire », avec un anti-spam.

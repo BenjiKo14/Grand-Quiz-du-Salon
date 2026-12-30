@@ -125,6 +125,15 @@ MULT_FINALE = 2          # la dernière manche compte double ; les autres monten
 P_IMPOSE = 0.35          # chance qu'une manche du milieu soit imposée par le présentateur plutôt que votée
 RECENTS = 4              # une famille de thèmes ne revient pas avant 4 questions, même d'une manche à l'autre (Jeu._varier)
 P_SURPRISE = 0.4         # chance qu'une partie ait sa course surprise (Un, deux, trois… Paillettes !), une fois au plus
+# Les farces faites à une première place trop confortable (demande du propriétaire, 29 décembre 2026) : l'embêter, jamais la tromper. Une ou
+# deux questions par manche, dès la 3e, quand elle a FARCE_AVANCE de plus que la deuxième. Jamais en duo, contre le roi ni en finale ;
+# seulement dans les manches ci-dessous (à choix, et assez longues). Tout se passe sur son téléphone (telephone.html, « Les farces »).
+# Pas n'importe où : « balade » demande du temps et des réponses courtes à lire en mouvement ; au Vrai ou Faux (dix secondes, une chance
+# sur deux), rien qui fasse perdre plus d'un instant ; « ordre » n'a pas de sens à deux réponses.
+FARCES = {"qcm": ("question", "ordre", "chat", "pub", "buee", "balade"), "carte": ("question", "ordre", "chat", "pub", "buee", "balade"),
+          "intrus": ("ordre", "chat", "pub", "buee", "balade"), "autre": ("question", "chat", "pub"), "vf": ("question", "chat")}
+FARCE_MANCHE, FARCE_AVANCE = 3, 0.25
+FARCE_COURTE = 18        # « balade » : les cases rebondissent dans tout l'écran, seulement si toutes les réponses tiennent en 18 caractères
 P_INTERMEDE = 0.6        # chance d'un intermède (blague, licorne…) après un classement
 
 T_VOTE = 25
@@ -133,10 +142,10 @@ T_THEME = 20             # le dernier choisit le thème du QCM à la carte (le r
 CHRONO_PLACE = 25        # Chronologie express : par élément à sa place quand l'ordre n'est pas entièrement juste
 # Rapidité : points d'une bonne réponse, de la dernière seconde (min) à tout de suite (max). La courbe est au carré :
 # les premières secondes valent beaucoup plus que les suivantes (demande du propriétaire : bien récompenser la vitesse).
-# La Pesée, règles du propriétaire (22 décembre 2026), AVANT le ×2 de la finale : le plus proche 150 (225 s'il tombe pile : + 150 affichés) ;
+# La Pesée, règles du propriétaire (22 décembre 2026), AVANT le ×2 de la finale : le plus proche 150 (250 s'il tombe pile : 500 affichés, demande du 29 décembre) ;
 # un tiers des joueurs, les plus loin, perd des points (pertes_pesee) ; les autres gagnent leur précision (precision_pesee) × 100.
 # Simulé de 3 à 20 joueurs : une finale rapporte en moyenne autant qu'une manche de QCM.
-PESEE_PROCHE, PESEE_PILE, PESEE_PRECISION = 150, 225, 100
+PESEE_PROCHE, PESEE_PILE, PESEE_PRECISION = 150, 250, 100
 PESEE_TARIFS = (25, 75)              # du moins loin des perdants au dernier ; un seul perdant : le tarif du dernier
 PESEE_PAS = 5                        # arrondi des pertes, et écart minimum entre deux places (10 une fois doublé)
 POINTS_RAPIDE = {"vf": (20, 180), "plusmoins": (20, 180), "autre": (20, 180)}
@@ -317,7 +326,7 @@ AVATARS_EPARGNES = (20, 25, 26, 34)   # Le Bébé, le Chat, le Chien, la Poule (
 # « Normal » (+ 3 s) est le réglage par défaut. Un ancien config.json qui dit tres_lente est lu comme lente.
 VITESSES = {"rapide": 0, "normale": 3, "lente": 6}
 CONFIG_DEFAUT = {"manches": 6, "questions": 5, "explications": True, "themes_off": [], "vitesse": "normale", "lecture": False,
-                 "anecdotes": False}                  # anecdotes : dites à voix haute (sinon seulement écrites)
+                 "farces": True, "anecdotes": False}                  # anecdotes : dites à voix haute (sinon seulement écrites)
 MAXI_REGLAGE = 12
 FICHIER_CONFIG = DONNEES / "config.json"
 N_MAX = int(os.environ.get("QUIZ_N_MAX", "0"))       # > 0 : limite le nombre de questions par manche (démo)
@@ -968,6 +977,11 @@ class Jeu:
         # Le tableau (licorne ou chaton) offert à la dernière place : {"id", "image"}. Le joueur le garde en main jusqu'à la
         # fin (pupitre, podium) ; s'il finit premier, il le jette pour prendre la coupe (prix["lancer"]).
         self.cadeau = None
+        self.regarde = 0               # pause : la n-ième fois qu'on regarde son tableau sur son téléphone (0 : personne en ce moment)
+        self.regards = 0
+        self.farce = None              # la farce de la question en cours : {"id", "genre", "ordre"?}
+        self.farces_ou = set()         # les questions de la manche où il y en aura une
+        self.farces_faites = []
         self.prix = None               # remise des prix
         self.trophees = None           # prix spéciaux (un par joueur), montrés après le podium
         self.modes_vus = []            # Lettre par lettre : derniers modes de dévoilement tirés
@@ -1141,7 +1155,7 @@ class Jeu:
             d = dict(d, vitesse="lente")
         if d.get("vitesse", "normale") not in list(VITESSES):
             return "Réglage illisible."
-        if self.phase_courante() != "lobby" and set(d) in ({"lecture"}, {"anecdotes"}):   # à partir de la question suivante
+        if self.phase_courante() != "lobby" and set(d) in ({"lecture"}, {"anecdotes"}, {"farces"}):   # à partir de la question suivante
             self.config = dict(self.config, **{k: bool(v) for k, v in d.items()})
             self._sauver_config(sauver)
             return None
@@ -1168,6 +1182,7 @@ class Jeu:
                        "explications": bool(d.get("explications", self.config.get("explications", True))),
                        "themes_off": off, "vitesse": d.get("vitesse", self.config.get("vitesse", "normale")),
                        "lecture": bool(d.get("lecture", self.config.get("lecture", False))),
+                       "farces": bool(d.get("farces", self.config.get("farces", True))),
                        "anecdotes": bool(d.get("anecdotes", self.config.get("anecdotes", False)))}
         self.plan = self._plan()
         self._sauver_config(sauver)
@@ -1597,7 +1612,7 @@ class Jeu:
             self.i_manche, self.type, self.surprise_apres = 0, self.plan[0], None
             self.jouees.append(self.type)
             return self._surprise_debut()
-        if ESSAI != "anecdote":
+        if ESSAI not in ("anecdote", "tableau", "farces"):
             stats.partie_debut(self, EN_LIGNE, _ACC)
         return None
 
@@ -1785,6 +1800,14 @@ class Jeu:
 
     def _apres_scores(self):
         """De temps en temps, une petite animation avant la manche suivante : jamais deux fois la même dans une partie."""
+        if ESSAI == "tableau" and not self.cadeau:     # pour l'essayer : le tableau dès la fin de la première manche
+            jid = next((i for i in reversed(self.classement()) if self.joueurs[i]["avatar"] not in SANS_TABLEAU and not self.joueurs[i]["robot"]), None)
+            if jid is not None:
+                genre = random.choice(["licorne", "chaton"])
+                self.intermedes_faits.append(genre)
+                self.cadeau = {"id": jid, "image": genre + ".svg"}
+                self.intermede = dict(self.cadeau, genre=genre)
+                return self._phase("intermede", duree_voix("intermede." + genre, 9) + 2)
         if self._holdup_possible():                    # Le Hold-up remplace l'intermède quand il tombe à cet endroit
             return self._holdup_annonce()
         if self.i_manche == self.surprise_apres and not self.finale():
@@ -1836,6 +1859,7 @@ class Jeu:
 
     def _pause(self):
         """Entre deux manches, rien n'avance tout seul : ce sont les joueurs qui touchent « Continuer » sur leur téléphone."""
+        self.regarde = 0
         self.prets = {j["id"] for j in self.joueurs.values() if j["robot"]}     # les robots sont toujours prêts
         for j in self.joueurs.values():
             j.update(reponse="pret" if j["robot"] else None, t_reponse=None)
@@ -1913,6 +1937,8 @@ class Jeu:
         tirage = T_TIRAGE if vote and vote.get("egalite") else 0
         self.anecdotes_manche = 0
         self._prevoir_anecdotes()
+        n = self.n_questions()
+        self.farces_ou = set(range(n)) if ESSAI == "farces" else set(random.sample(range(n), min(n, random.randint(1, 2))))
         self._phase("intro", self._t_intro(type_, self.impose) + (T_RESULTAT_VOTE + tirage if vote else 0))
         if vote:
             vote["t_intro"] = self.debut + (T_RESULTAT_VOTE + 0.3 + tirage) / _ACC   # heure à laquelle la manche est présentée
@@ -2040,7 +2066,7 @@ class Jeu:
     def _question(self):
         due = self._anecdote_due()
         brut = self._tirer(self.type)
-        self.resultat = self.anecdote = None
+        self.resultat = self.anecdote = self.farce = None
         for j in self.joueurs.values():
             j.update(reponse=None, t_reponse=None, mensonge=None, gain=0)
         if self.type == "tiroir":
@@ -2116,9 +2142,36 @@ class Jeu:
             q["lue"] = self._lue(q["texte"])            # lue pendant que l'on écrit : rien n'attend
             self.q = q
             return self._phase("ecrire", m["t_ecrire"])
+        self.farce = self._tirer_farce()
         q["lue"] = self._lue(q["texte"])               # figé ici : la case décochée en route vaut pour la question suivante
         self.q = q
         self._phase("question", m["t"], self._t_question(q["texte"]))
+
+    def _tirer_farce(self):
+        """La farce de la question qui commence (self.type, self.saisie), ou None. Jamais à un robot ; la moins vue d'abord."""
+        genres, c = FARCES.get(self.type), self.classement()
+        if not genres or not self.config.get("farces", True) or self.i_q not in self.farces_ou or self.surprise or len(c) < 2:
+            return None
+        pts = [self.joueurs[i]["points"] for i in c[:2]]
+        if ESSAI == "farces":                          # pour les essayer : à chaque question, au premier humain du classement
+            c = [i for i in c if not self.joueurs[i]["robot"]]
+        elif self.finale() or self.i_manche + 1 < FARCE_MANCHE or pts[1] <= 0 or pts[0] < pts[1] * (1 + FARCE_AVANCE):
+            return None
+        if not c or self.joueurs[c[0]]["robot"]:
+            return None
+        courtes = all(len(o["texte"]) <= FARCE_COURTE for o in self.saisie["options"])
+        genres = [g for g in genres if g not in self.farces_faites[-1:] and (courtes or g != "balade")]     # jamais deux fois de suite la même
+        vues = [self.farces_faites.count(g) for g in genres]
+        genre = random.choice([g for g, n in zip(genres, vues) if n == min(vues)])
+        self.farces_faites.append(genre)
+        farce = {"id": c[0], "genre": genre}
+        if genre == "ordre":                           # aucune réponse à la même place que sur la télé
+            ids = [o["id"] for o in self.saisie["options"]]
+            k = random.randrange(1, len(ids))
+            farce["ordre"] = ids[k:] + ids[:k]
+        elif genre == "chat":
+            farce["sur"] = random.randrange(len(self.saisie["options"]))
+        return farce
 
     def _menteur_options(self):
         """Mélange la vraie réponse et les mensonges des joueurs (complétés par des leurres)."""
@@ -2191,6 +2244,14 @@ class Jeu:
             j["reponse"] = valeur
             return None
         if self.phase == "pause":
+            mien = bool(self.cadeau) and self.cadeau["id"] == j["id"]
+            if valeur in ("regarde", "repose"):        # son chaton ou sa licorne, en grand sur son téléphone : la télé le dit
+                if mien and j["id"] not in self.prets:
+                    self.regards += valeur == "regarde" and not self.regarde
+                    self.regarde = self.regards if valeur == "regarde" else 0
+                return None
+            if mien:
+                self.regarde = 0
             self.prets.add(j["id"])
             j["reponse"] = "pret"
             return None
@@ -2817,6 +2878,8 @@ class Jeu:
             e["intermede"] = self.intermede
         if self.cadeau and self.cadeau["id"] in self.joueurs and self.phase != "lobby":
             e["cadeau"] = self.cadeau                  # qui tient le tableau (toute la partie, podium compris)
+            if self.phase == "pause" and self.regarde:
+                e["regarde"] = self.regarde
         if self.phase in ("prix", "trophees", "final") and self.prix:
             e["prix"] = self.prix
         if self.phase in ("trophees", "final") and self.trophees:
@@ -2825,6 +2888,8 @@ class Jeu:
             e["theme"] = {"decideur": self.decideur, "themes": self.themes, "choisi": self.theme}
         if self.saisie and self.phase in ("vote", "theme", "ecrire", "question", "reveal"):
             e["saisie"] = self.saisie
+        if self.farce and self.phase == "question":
+            e["farce"] = self.farce                    # public : la télé vend la mèche
         if self.resultat and self.phase == "reveal":
             e["resultat"] = self.resultat
             e["anecdote"] = self.anecdote
@@ -3392,7 +3457,7 @@ def nom_grossier(nom):
 
 
 class Salle:
-    def __init__(self, code, proprio, t, deja=None, themes_off=None, vitesse=None, lecture=None, anecdotes=None):
+    def __init__(self, code, proprio, t, deja=None, themes_off=None, vitesse=None, lecture=None, anecdotes=None, farces=None):
         self.code, self.proprio = code, proprio
         # Rien sur le disque du serveur. Les questions déjà posées sont gardées par le navigateur de la télé (localStorage
         # « quiz_deja ») : il les envoie en créant la salle et les relit par la route « memoire » pendant la partie.
@@ -3406,6 +3471,8 @@ class Salle:
             self.jeu.regler({"lecture": True}, sauver=False)
         if anecdotes is True:
             self.jeu.regler({"anecdotes": True}, sauver=False)
+        if farces is False:
+            self.jeu.regler({"farces": False}, sauver=False)
         self.cree = self.vu = t
 
 
@@ -3423,7 +3490,7 @@ class Salles:
         for ip in [i for i, h in self.creations.items() if all(t - x >= CREATIONS_IP[1] for x in h)]:
             del self.creations[ip]
 
-    def creer(self, ip, ancien="", deja=None, themes_off=None, vitesse=None, lecture=None, anecdotes=None):
+    def creer(self, ip, ancien="", deja=None, themes_off=None, vitesse=None, lecture=None, anecdotes=None, farces=None):
         """Rend (code, jeton, erreur). ancien : le jeton que ce navigateur avait déjà ; sa salle est fermée.
         Le jeton est toujours neuf et tiré par le serveur : un jeton inventé par le client ne sert à rien."""
         t = time.time()
@@ -3442,7 +3509,7 @@ class Salles:
             while not code or code in self.salles:
                 code = "".join(secrets.choice(LETTRES_CODE) for _ in range(LONGUEUR_CODE))
             jeton = secrets.token_urlsafe(24)
-            self.salles[code] = Salle(code, jeton, t, deja, themes_off, vitesse, lecture, anecdotes)
+            self.salles[code] = Salle(code, jeton, t, deja, themes_off, vitesse, lecture, anecdotes, farces)
             self.creations[ip] = recentes + [t]
             return code, jeton, None
 
@@ -3797,7 +3864,7 @@ class Requete(BaseHTTPRequestHandler):
         jeton = self.headers.get(EN_TETE_PROPRIO, "") or str(d.get("proprio", "") or "")
         if u.path == "/api/salle":                  # créer une salle (et fermer celle que ce navigateur avait déjà)
             code, nouveau, err = SALLES.creer(self._ip(), jeton, d.get("deja"), d.get("themes_off"), d.get("vitesse"), d.get("lecture"),
-                                              d.get("anecdotes"))
+                                              d.get("anecdotes"), d.get("farces"))
             if err:
                 return self._json({"erreur": err}, 429 if "connexion" in err else 503)
             return self._json({"ok": True, "code": code, "proprio": nouveau})
@@ -3880,9 +3947,11 @@ def main():
     if ESSAI:
         print("  Essai       : droit à la remise des prix (%s)" % ESSAI if ESSAI in ESSAIS_PODIUM else
               "  Essai       : la partie commence par la course surprise" if ESSAI == "paillettes" else
+              "  Essai       : le tableau (chaton ou licorne) à la fin de la première manche" if ESSAI == "tableau" else
+              "  Essai       : une farce à la première place, à chaque question (QCM, intrus, vrai ou faux, l'autre)" if ESSAI == "farces" else
               "  Essai       : une anecdote dès la première question de chaque manche qui en a (sauf en vitesse rapide)" if ESSAI == "anecdote" else
               "  Essai       : la partie commence par « %s »" % MANCHES[ESSAI]["nom"] if ESSAI in MANCHES else
-              "  ! --essai %s : manche inconnue (%s)" % (ESSAI, ", ".join(list(MANCHES) + list(ESSAIS_PODIUM) + ["anecdote"])))
+              "  ! --essai %s : manche inconnue (%s)" % (ESSAI, ", ".join(list(MANCHES) + list(ESSAIS_PODIUM) + ["anecdote", "tableau", "farces"])))
     base_stats = stats.configurer(stats.chemin_par_defaut(DONNEES, EN_LIGNE))
     if EN_LIGNE:
         avis.configurer(base_stats)

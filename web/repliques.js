@@ -362,6 +362,11 @@ const REPLIQUES = {
     'Manche terminée ! La meilleure performance du moment, c\'est par ici. Bravo, belle prestation !',
     'Et c\'est la fin de la manche ! Le meilleur score mérite tous nos applaudissements. Allez, on y va !',
     'Fin de la manche, mesdames et messieurs ! Un énorme bravo au meilleur score, c\'est du grand art !'],
+  // Pause : quelqu'un contemple son tableau (chaton ou licorne) sur son téléphone. Doit marcher pour les deux.
+  'regarde': ['Prenez votre temps, hein. On n\'a que ça à faire.',
+    'C\'est un jeu télévisé, ici, pas un musée !',
+    'À force de regarder ce tableau, vous allez user la peinture.',
+    'Je vois que cette image est plus intéressante que mes questions. Je ne suis pas vexé.'],
   'pause': ['Quand tout le monde est prêt, touchez Continuer sur votre téléphone.',
     'On souffle un peu. Pour passer à la suite, touchez Continuer sur votre téléphone.',
     'Prenez votre temps. Quand vous voulez la suite, touchez Continuer.',
