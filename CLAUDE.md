@@ -582,6 +582,8 @@ Demande du propriétaire : l'embêter sur son téléphone, SANS JAMAIS lui faire
 - Téléphone, bloc « Les farces » : `question` (à lire sur la télé), `ordre` (question sur la télé aussi, réponses mélangées ; lettre et couleur suivent la réponse), `chat`, `pub`, `buee`, `balade`.
   Chat, pub et buée couvrent TOUTES les réponses et ferment `repondre` (`farceBloque`, encore 0,45 s après) ; ils partent seuls. `balade` : réponses de 18 caractères au
   plus, cases qui rebondissent (`balader`, 95 px/s, 24 px au moins entre deux), figées dès qu'on en touche une.
+- `certain` (30 décembre 2026, `demanderSur`) : « Êtes-vous sûr de vous ? » après l'appui ; une fois sur deux (`etat.farce.deux`) un second, oui et non échangés. « Non » ramène
+  aux réponses, et la suivante part sans question. À 1,5 s de la fin, la réponse touchée part seule : la farce ne la fait jamais perdre.
 - Réglage `farces`, COCHÉ par défaut (accueil et menu ⚙, localStorage `quiz_farces`). Test : `outils/test_farces.py`.
 
 ## Boîte à idées de l'accueil (26 décembre 2026)

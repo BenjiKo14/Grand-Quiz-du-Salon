@@ -129,6 +129,10 @@
   .farce.pub > div { position: relative; width: 100%; max-width: 420px; padding: 54px 18px; border-radius: 18px; background: #ffd23f; color: #2a1245; border: 8px dashed #ff3d8b; animation: arrive .35s cubic-bezier(.3,1.5,.5,1); }
   .farce.pub b { display: block; font-size: 31px; line-height: 1.15; text-transform: uppercase; } .farce.pub p { color: #2a1245; font-size: 19px; margin-top: 12px; }
   .farce.pub button { position: absolute; width: 54px; height: 54px; padding: 0; background: none; box-shadow: none; color: #7a5a00; font-size: 19px; border-radius: 0; }
+  .farce.certain { position: fixed; top: 0; right: 0; bottom: 0; left: 0; z-index: 30; display: flex; align-items: center; justify-content: center; padding: 20px; background: rgba(10,2,24,.88); }
+  .farce.certain > div { width: 100%; max-width: 420px; padding: 26px 18px; border-radius: 18px; background: #fff; color: #2a1245; animation: arrive .3s cubic-bezier(.3,1.5,.5,1); }
+  .farce.certain b { display: block; font-size: 27px; line-height: 1.2; } .farce.certain p { color: #2a1245; font-size: 19px; margin: 12px 0 20px; word-wrap: break-word; }
+  .farce.certain .on { display: flex; } .farce.certain button { flex: 1; width: auto; min-height: 68px; margin: 0 6px; padding: 0; font-size: 24px; background: #50298c; color: #fff; }
   .farce-mot { font-size: 17px; font-weight: bold; color: #ffd23f; }
   #enPause { position: fixed; top: 0; right: 0; bottom: 0; left: 0; z-index: 50; display: none; flex-direction: column; align-items: center; justify-content: center; gap: 10px;
     background: #12062a; text-align: center; padding: 16px; }
@@ -176,6 +180,7 @@ async function envoyer(chemin, corps) {
 function erreur(m) { const e = document.getElementById('err'); if (e) e.textContent = m || ''; }
 async function repondre(valeur) {
   if (farceBloque()) return;
+  if (etat && etat.phase === 'question' && maFarce() === 'certain' && farceFinie !== cleFarce()) return demanderSur(valeur);
   // ecoule : secondes depuis l'affichage effectif de la question sur CE téléphone (le serveur le borne, voir _repondre)
   const ecoule = etat && etat.phase === 'question' && tAffiche !== null ? (performance.now() - tAffiche) / 1000 : null;
   const d = await envoyer('/api/repondre', { jeton, valeur, ecoule });
@@ -496,6 +501,28 @@ function balader(choix) {
     requestAnimationFrame(pas);
   };
   pas(av);
+}
+// « Êtes-vous sûr de vous ? » : la réponse touchée ne part qu'après « Oui ». Le second (etat.farce.deux) échange les boutons : il ne vient
+// qu'après un « Oui », donc un double appui tombe sur « Non », qui ramène aux réponses (la suivante part sans rien demander).
+// Fin du temps toute proche : la réponse touchée part quand même, la farce ne la fait jamais perdre.
+function demanderSur(valeur) {
+  const o = etat.saisie.options.find(x => x.id === valeur), f = farceLa = document.createElement('div'); f.className = 'farce certain'; f.dataset.q = cleFarce();
+  const partir = () => { clearInterval(garde); farceFinie = f.dataset.q; if (f.parentNode) f.parentNode.removeChild(f); farceLa = null; repondre(valeur); };
+  const garde = setInterval(() => {
+    if (!f.isConnected || etat.phase !== 'question') return clearInterval(garde);
+    if (maintenant() > etat.fin - 1.5) partir();
+  }, 200);
+  const poser = second => {
+    const ne = performance.now(), oui = '<button data-r="oui">Oui</button>', non = '<button data-r="non">Non</button>';
+    f.innerHTML = '<div><b>' + (second ? 'Vraiment, vraiment sûr ?' : 'Êtes-vous sûr de vous ?') + '</b><p>Votre réponse : <strong>' + esc(o ? o.texte : '') + '</strong></p><div class="on">' + (second ? non + oui : oui + non) + '</div></div>';
+    f.querySelectorAll('button').forEach(b => b.onclick = () => {
+      if (performance.now() - ne < 350) return;
+      if (b.dataset.r === 'non') { clearInterval(garde); return finirFarce(f); }
+      if (!second && etat.farce && etat.farce.deux) return poser(true);
+      partir();
+    });
+  };
+  poser(false); vue.appendChild(f);
 }
 function poserFarce() {
   const g = maFarce(), mot = vue.querySelector('.farce-mot'), choix = vue.querySelector('.choix');

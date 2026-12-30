@@ -130,8 +130,9 @@ P_SURPRISE = 0.4         # chance qu'une partie ait sa course surprise (Un, deux
 # seulement dans les manches ci-dessous (à choix, et assez longues). Tout se passe sur son téléphone (telephone.html, « Les farces »).
 # Pas n'importe où : « balade » demande du temps et des réponses courtes à lire en mouvement ; au Vrai ou Faux (dix secondes, une chance
 # sur deux), rien qui fasse perdre plus d'un instant ; « ordre » n'a pas de sens à deux réponses.
-FARCES = {"qcm": ("question", "ordre", "chat", "pub", "buee", "balade"), "carte": ("question", "ordre", "chat", "pub", "buee", "balade"),
-          "intrus": ("ordre", "chat", "pub", "buee", "balade"), "autre": ("question", "chat", "pub"), "vf": ("question", "chat")}
+# « certain » : « Êtes-vous sûr de vous ? » après avoir touché une réponse, et une fois sur deux un second, oui et non échangés.
+FARCES = {"qcm": ("question", "ordre", "chat", "pub", "buee", "balade", "certain"), "carte": ("question", "ordre", "chat", "pub", "buee", "balade", "certain"),
+          "intrus": ("ordre", "chat", "pub", "buee", "balade", "certain"), "autre": ("question", "chat", "pub", "certain"), "vf": ("question", "chat", "certain")}
 FARCE_MANCHE, FARCE_AVANCE = 3, 0.25
 FARCE_COURTE = 18        # « balade » : les cases rebondissent dans tout l'écran, seulement si toutes les réponses tiennent en 18 caractères
 P_INTERMEDE = 0.6        # chance d'un intermède (blague, licorne…) après un classement
@@ -2171,6 +2172,8 @@ class Jeu:
             farce["ordre"] = ids[k:] + ids[:k]
         elif genre == "chat":
             farce["sur"] = random.randrange(len(self.saisie["options"]))
+        elif genre == "certain":
+            farce["deux"] = random.random() < 0.5
         return farce
 
     def _menteur_options(self):
