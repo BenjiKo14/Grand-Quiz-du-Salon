@@ -35,6 +35,18 @@ def nouveau(humains, robots=0):
     return jeu, jt
 
 
+def test_nom():
+    jeu, jt = nouveau(2)
+    a, b = sorted(jt)
+    for voulu, eu in (("  Zoé ", "Zoé"), ("zoé", "zoé"), ("H1", "H1 2"), ("", "H1 2")):    # le sien n'est jamais « déjà pris »
+        assert jeu.rejoindre(voulu, jt[a]) == (jt[a], None) and jeu.joueurs[a]["nom"] == eu, (voulu, jeu.joueurs[a]["nom"])
+    assert len(jeu.joueurs) == 2
+    jeu.phase = "question"
+    assert jeu.rejoindre("Autre", jt[a])[1] and jeu.joueurs[a]["nom"] == "H1 2", "pas de changement de nom en pleine partie"
+    assert jeu.rejoindre("H1 2", jt[a]) == (jt[a], None)
+    print("ok  changer de nom : à l'accueil seulement, noms en double numérotés")
+
+
 def test_regles():
     jeu, jt = nouveau(3)
     a, b, c = sorted(jt)
@@ -142,6 +154,7 @@ if __name__ == "__main__":
     test_en_ligne()
     server.EN_LIGNE = False
     server.time.time = lambda: horloge[0]
+    test_nom()
     test_regles()
     total = sum(partie(n, g) for n in (3, 5, 7, 9, 14) for g in range(3))
     print("OK : départs entre deux manches (%d départs sur 15 parties entières)" % total)

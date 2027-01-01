@@ -1466,7 +1466,10 @@ class Jeu:
         if jeton in self.jetons:                       # retour d'un joueur connu
             j = self.joueurs[self.jetons[jeton]]
             if str(nom).strip():
-                j["nom"] = self._nom_unique(nom, j["id"])
+                nom = self._nom_unique(nom, j["id"])
+                if nom != j["nom"] and self.phase != "lobby":
+                    return None, "On ne change pas de nom en pleine émission !"
+                j["nom"] = nom
             if avatar is not None and avatar != j["avatar"]:
                 if self.phase != "lobby":
                     return None, "On ne change pas de tête en pleine émission !"

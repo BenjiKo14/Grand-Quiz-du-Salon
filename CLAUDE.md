@@ -595,6 +595,10 @@ Demande du propriétaire : l'embêter sur son téléphone, SANS JAMAIS lui faire
   Secret : `etat.moi.pouvoir.farceur` (lui seul), `etat.farce.envoi` (« quelqu'un ») ; le nom sort au classement (`etat.farceur`, réplique `scores.farceur`), avec les bons pronostics.
   Test : `outils/test_farceur.py`.
 
+## Changer de nom avant le lancement (1er janvier 2027)
+Bouton « ✎ Changer de nom » sur l'écran « Bienvenue » du téléphone (`vueNom`, `nomEdite`), par `/api/rejoindre` avec le jeton. À l'accueil seulement : refusé
+par le serveur ensuite. Formulaire ouvert : l'écran n'est pas refait quand quelqu'un arrive (sinon le clavier se ferme). Test : `outils/test_depart.py`.
+
 ## Boîte à idées de l'accueil (26 décembre 2026)
 Demande du propriétaire : laisser un commentaire ou une idée d'ajout sur la page principale, « juste un commentaire », avec un anti-spam.
 - `avis.py` : base `avis.sqlite` à côté de `QUIZ_STATS` (volume), À PART des statistiques, qui restent sans texte de joueur. `GET` et `POST /api/avis`,

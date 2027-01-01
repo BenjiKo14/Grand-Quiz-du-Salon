@@ -152,7 +152,7 @@
 'use strict';
 const vue = document.getElementById('vue');
 const LUTIN = '<img class="lutin" alt="" src="/web/images/farceur.svg"> ';   // le lutin farceur, logo des farces envoyées
-let jeton = '', etat = null, decalage = 0, cle = '', modifier = false, nomSaisi = '', avatarVoulu = null;
+let jeton = '', etat = null, decalage = 0, cle = '', modifier = false, nomSaisi = '', avatarVoulu = null, nomEdite = false;
 let nbChiffres = '', nbNeg = false, nbQ = '';   // pavé numérique : chiffres tapés, signe, question en cours
 let chronoSel = [], chronoQ = '', chronoEnvoi = false;   // Chronologie express : éléments touchés dans l'ordre, question en cours
 // Jeu en ligne (server.py, EN_LIGNE) : le téléphone est sur /r/CODE et parle à /api/s/CODE/… ; un jeton de joueur par salle.
@@ -246,10 +246,27 @@ function vueParti() {
   vue.innerHTML = '<h1>Merci d\'avoir joué !</h1><p>Vous avez quitté la partie. Elle continue sur la télé.</p><button class="second" id="revenir">Rejouer (à zéro point)</button>';
   document.getElementById('revenir').onclick = () => { parti = false; cle = ''; afficher(); };
 }
+// Changer de nom avant le lancement. Tant que le formulaire est ouvert, l'écran n'est pas refait quand quelqu'un arrive (clé de afficher).
+function vueNom(moi) {
+  vue.innerHTML = '<h1>Changer de nom</h1><form id="f"><input id="nom" maxlength="14" autocomplete="off" autocapitalize="words" placeholder="Votre prénom"><div id="err"></div>' +
+    '<button style="margin:14px 0">Valider</button><button type="button" class="second" id="annuler">Annuler</button></form>';
+  const champ = document.getElementById('nom'), fermer = () => { nomEdite = false; cle = ''; };
+  champ.value = moi.nom; champ.focus(); champ.select();
+  document.getElementById('annuler').onclick = () => { fermer(); afficher(); };
+  document.getElementById('f').onsubmit = async ev => {
+    ev.preventDefault();
+    if (!champ.value.trim()) return erreur('Donnez un prénom.');
+    const d = await envoyer('/api/rejoindre', { nom: champ.value, jeton });
+    if (d.erreur) return erreur(d.erreur);
+    fermer(); afficher(); sonder();
+  };
+}
 function vueLobby(moi) {
+  if (nomEdite) return vueNom(moi);
   const n = etat.joueurs.length;
-  vue.innerHTML = '<h1>Bienvenue ' + esc(moi.nom) + ' !</h1><p>' + n + ' candidat' + (n > 1 ? 's' : '') + ' sur le plateau. Vous pouvez encore changer de tête.</p>' + grilleAvatars(moi.avatar, moi.id) + '<div id="err"></div>' +
+  vue.innerHTML = '<h1>Bienvenue ' + esc(moi.nom) + ' !</h1><button class="second" id="changerNom" style="width:auto;align-self:center;padding:9px 20px;font-size:17px">✎ Changer de nom</button><p>' + n + ' candidat' + (n > 1 ? 's' : '') + ' sur le plateau. Vous pouvez encore changer de tête.</p>' + grilleAvatars(moi.avatar, moi.id) + '<div id="err"></div>' +
     '<p>' + (n >= 2 ? 'La partie se lance depuis l\'écran de la télé.' : 'Il faut au moins 2 joueurs.') + '</p>';
+  document.getElementById('changerNom').onclick = () => { nomEdite = true; cle = ''; afficher(); };
   vue.querySelectorAll('.avatars button').forEach(b => b.onclick = async () => { const d = await envoyer('/api/rejoindre', { nom: '', jeton, avatar: +b.dataset.a }); if (d.erreur) erreur(d.erreur); sonder(); });
 }
 function vueOuverture() { vue.innerHTML = '<h1>Le show commence !</h1><p>Regardez la télé : Jean-Mi Paillettes entre en scène.</p>'; }
@@ -869,7 +886,7 @@ function afficher() {
     (etat.joueurs.length > 8 && etat.moi.rang && etat.phase !== 'prix' && !suspense() ? ' · ' + rangTxt(etat.moi.rang) + '/' + etat.joueurs.length : '') : '';
   majTableau();
   const verdict = etat.phase === 'reveal' && etat.resultat && etat.resultat.t_verdict && maintenant() >= etat.resultat.t_verdict;
-  const k = [moi ? moi.id : 'x', etat.phase, m ? m.numero + '.' + m.i_q : '', enLecture(), etat.phase === 'lobby' ? etat.joueurs.map(j => j.avatar).join(',') : '', etat.moi && !(m && m.type === 'paillettes' && etat.phase === 'question') ? etat.moi.reponse : '', verdict,   // (la course : l'écran ne doit pas être refait sous le doigt)
+  const k = [moi ? moi.id : 'x', etat.phase, m ? m.numero + '.' + m.i_q : '', enLecture(), etat.phase !== 'lobby' ? '' : moi && nomEdite ? 'nom' : (moi ? moi.nom : '') + etat.joueurs.map(j => j.avatar).join(','), etat.moi && !(m && m.type === 'paillettes' && etat.phase === 'question') ? etat.moi.reponse : '', verdict,   // (la course : l'écran ne doit pas être refait sous le doigt)
    
     etat.theme ? etat.theme.choisi : '', etat.vote ? etat.vote.numero : '', tirageEnCours(), etat.annonce ? etat.annonce.genre : '',
     etat.intermede ? etat.intermede.genre + '.' + etat.intermede.id : '', etat.vedette ? etat.vedette.id : '', prixRevele(moi), m ? m.impose : '', etat.phase === 'trophees' ? !!monTrophee(moi) : '', etat.phase === 'pause' ? etat.joueurs.map(j => +j.a_repondu).join('') : '',
@@ -881,6 +898,7 @@ function afficher() {
   if (etat.phase === 'question' && etat.course) majCourse();
   if (k === cle) return; cle = k;
   if (!['question', 'ecrire'].includes(etat.phase)) modifier = false;
+  if (!moi || etat.phase !== 'lobby') nomEdite = false;
   if (!moi) return parti ? vueParti() : vueRejoindre();
   const vues = { lobby: vueLobby, ouverture: vueOuverture, vote: vueVote, intro: vueIntro, annonce: vueAnnonce, theme: vueTheme, ecrire: vueEcrire, question: vueQuestion, reveal: vueReveal,
     vedette: vueVedette, intermede: vueIntermede, pause: vuePause, trophees: vueTrophees, scores: vueScores, prix: vuePrix, final: vueFinal };
