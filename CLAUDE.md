@@ -322,6 +322,11 @@ Fait et testé en simulation (parties complètes sans erreur, jamais sur de vrai
   - 6 561 ajoutées le même jour (qcm 5027, vf 571, intrus 441, menteur 278, qui 473, plusmoins 747, chrono 388, tiroir 396, pesee 306 au total ; le 23 décembre, 6 QCM retirés car aussi dans La Pesée : une question ne doit être que dans UNE banque, test_memoire le détecte) :
     77 lots écrits par des Sonnet, chacun rejoué À L'AVEUGLE par un autre (il répond sans voir la réponse ; désaccord, doute ou
     problème = jetée), puis 12 relecteurs plus forts sur tout sauf « qui » (9 retirées ou corrigées). Pas de relecture humaine.
+  - La Pesée revue le 2 janvier 2027 (323 questions ; demande du propriétaire : « des questions où la culture générale aide mais ne
+    donne pas la réponse », du genre distance entre deux villes, poids d'un animal géant, vitesse d'une planète). Retirées : ce qui se
+    sait par cœur ou se compte (vertèbres, cases, minutes d'une journée…) et 46 années connues (19 gardées, les moins connues).
+    Ajoutées : `pesee_d.json` (166 : distances calculées par grand cercle, le reste vérifié à l'aveugle avec sources). Règle pour la
+    suite : JAMAIS de réponse en millions (ni unité « millions », ni nombre d'au moins 1 000 000), pas de petit nombre.
   - Outil à réutiliser : `outils/lots_questions.py` (existantes, controler, aveugle, fusionner). Il refuse les doublons (mots communs +
     même réponse), les réponses trop longues, et à la Pesée les nombres jusqu'à 15 (trouvés exactement : rien à estimer).
   - 13 nouveaux thèmes bruts (espace, mythologie, monuments, francophonie, autos-trains-avions, années 80 et 90, super-héros, contes,

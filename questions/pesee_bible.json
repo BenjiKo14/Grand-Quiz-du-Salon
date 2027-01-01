@@ -102,12 +102,6 @@
   "ref": "Daniel 3:1"
  },
  {
-  "q": "Combien de fois plus que d'habitude la fournaise fut-elle chauffée ?",
-  "answer": 7,
-  "unit": "fois",
-  "ref": "Daniel 3:19"
- },
- {
   "q": "Combien Ninive comptait-elle d'habitants ne distinguant pas leur droite de leur gauche ?",
   "answer": 120000,
   "unit": "personnes",
@@ -118,18 +112,6 @@
   "answer": 38,
   "unit": "ans",
   "ref": "Jean 5:5"
- },
- {
-  "q": "Depuis combien de jours Lazare était-il dans le tombeau quand Jésus arriva ?",
-  "answer": 4,
-  "unit": "jours",
-  "ref": "Jean 11:17, 39"
- },
- {
-  "q": "Quel âge avait la fille de Jaïrus ?",
-  "answer": 12,
-  "unit": "ans",
-  "ref": "Marc 5:42"
  },
  {
   "q": "Combien de gros poissons les disciples prirent-ils après la résurrection ?",

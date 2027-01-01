@@ -138,7 +138,7 @@ Plus de **8 600 questions** en français, réparties dans le dossier `questions/
 | Plus ou moins | 747 |
 | Chronologie express | 388 |
 | Le Tiroir à indices | 396 |
-| La Pesée | 306 |
+| La Pesée | 323 |
 | L'Intrus (sans question, avec l'explication) | 441 |
 | Le Menteur | 278 |
 

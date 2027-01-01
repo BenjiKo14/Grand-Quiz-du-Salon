@@ -66,7 +66,7 @@ def main():
     assert not seules, "questions sans thème, à ranger dans themes.json : %s" % [q.get("q") for q in seules][:9]
     trouver = lambda t, mot: next(q for q in banques[t] if mot in (q.get("q", "") + q.get("reponse", "")))
     for t, mot, f in (("tiroir", "Napoléon", "Histoire"), ("tiroir", "Astérix", "Télé, BD et culture pop"), ("tiroir", "Jérusalem", "Bible"),
-                      ("tiroir", "Marie Curie", "Sciences"), ("pesee", "match de rugby", "Sport"), ("vf", "chauves-souris", "Nature et animaux")):
+                      ("tiroir", "Marie Curie", "Sciences"), ("pesee", "panier de basket", "Sport"), ("vf", "chauves-souris", "Nature et animaux")):
         assert f in server.familles(trouver(t, mot)), (t, mot, server.familles(trouver(t, mot)))
     comptes = {f["nom"]: f["n"] for f in server.compter_familles(banques)}
     assert list(comptes) == [f for f in server.NOMS_FAMILLES if f != server.FAMILLE_DEFAUT] and all(n > 0 for n in comptes.values()), comptes

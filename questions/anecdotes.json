@@ -497,8 +497,7 @@
  {
   "id": 36,
   "questions": [
-   "Ernő Rubik a conçu son cube pour aider ses étudiants à comprendre quoi ?",
-   "En quelle année le Rubik's Cube a-t-il été inventé par Ernő Rubik ?"
+   "Ernő Rubik a conçu son cube pour aider ses étudiants à comprendre quoi ?"
   ],
   "reponse": "La géométrie dans l'espace",
   "jeanmi": "Et lui, il réussissait son cube, au moins ?",
@@ -2263,9 +2262,9 @@
  {
   "id": 163,
   "questions": [
-   "En quelle année la tour Eiffel a-t-elle été inaugurée ?"
+   "Quel est le nom du monument de Paris construit pour l'Exposition universelle de 1889 ?"
   ],
-  "reponse": "1889 ",
+  "reponse": "La tour Eiffel",
   "jeanmi": "",
   "clari": "Et pour briller en société… Elle devait être démontée au bout de vingt ans ! C'est la radio qui l'a sauvée : elle faisait une antenne parfaite.",
   "intro": 3,
