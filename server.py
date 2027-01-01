@@ -108,19 +108,27 @@ MANCHES = {
     # pareil). tri : la fonction qui écarte les questions qui n'ont pas de sens ainsi.
     "autre": dict(nom="Ou l'autre ?", n=6, t=12, t_reveal=12, banque="qcm", tri="va_avec_autre", t_regle=10,
                   regle="Une réponse visible, l'autre cachée. C'est celle que vous voyez… ou c'est l'autre ?"),
+    # Chacun son thème : chacun choisit le sien (de la dernière place à la première), puis joue SES questions, en même temps que les autres.
+    # max_joueurs : au-delà de 8, choisir chacun son tour serait trop long (demande du propriétaire). Voir le bloc « Chacun son thème » de Jeu.
+    "solo": dict(nom="Chacun son thème", n=6, t=20, t_reveal=8.5, banque="qcm", max_joueurs=8, t_regle=10,
+                 regle="Chacun choisit son thème, de la dernière place à la première. Puis chacun pour soi : "
+                       "vos propres questions, sur votre téléphone."),
     "pesee": dict(nom="La Pesée", n=4, t=30, t_reveal=16.5,
                   regle="Estimez un nombre. Le plus proche gagne gros, les plus loin perdent des points, les autres marquent selon leur précision."),
 }
 # Déroulé d'une partie : "vote" = les joueurs choisissent parmi 3 manches tirées au sort ;
 # "impose" = le présentateur choisit lui-même (tiré au sort au lancement, pour varier les parties).
 # Le nombre de manches et de questions se règle sur l'écran d'accueil (voir CONFIG_DEFAUT plus bas).
-VOTABLES = ["vf", "intrus", "menteur", "qui", "carte", "roi",
+VOTABLES = ["vf", "intrus", "menteur", "qui", "roi",
             "plusmoins"]
 VOTABLES += ["chrono"]   # Chronologie express
 VOTABLES.append("lettres")         # Lettre par lettre
 VOTABLES.append("tiroir")          # Le Tiroir à indices : dès 2 joueurs, jamais en finale
 VOTABLES.append("duo")             # En duo : nombre PAIR de joueurs, 4 au moins
 VOTABLES.append("autre")           # Ou l'autre ? : dès 2 joueurs
+VOTABLES.append("solo")            # Chacun son thème : jusqu'à 8 joueurs
+# Jamais proposé au vote (personne ne le choisissait : demande du propriétaire, 1er janvier 2027), mais Jean-Mi peut toujours l'imposer.
+IMPOSABLES = VOTABLES + ["carte"]
 MULT_FINALE = 2          # la dernière manche compte double ; les autres montent régulièrement de ×1 à ×2
 P_IMPOSE = 0.35          # chance qu'une manche du milieu soit imposée par le présentateur plutôt que votée
 RECENTS = 4              # une famille de thèmes ne revient pas avant 4 questions, même d'une manche à l'autre (Jeu._varier)
@@ -143,6 +151,9 @@ P_INTERMEDE = 0.6        # chance d'un intermède (blague, licorne…) après un
 
 T_VOTE = 25
 T_RESULTAT_VOTE = 4.8    # résultat du vote affiché avant la présentation de la manche (vote.clos : 4,3 s au plus)
+# Chacun son thème : secondes pour choisir (la dernière place découvre la liste, elle a un peu plus), puis le temps de voir le choix sur la
+# télé ; THEMES_EN_PLUS : thèmes de plus que de joueurs (au moins THEMES_SOLO_MIN en tout), pour que la première place choisisse aussi.
+T_THEME_SOLO, T_THEME_SOLO_PREMIER, T_SOLO_POSE, THEMES_EN_PLUS, THEMES_SOLO_MIN = 10, 15, 1.3, 2, 6
 T_THEME = 20             # le dernier choisit le thème du QCM à la carte (le roi, dans « Tous contre le roi »)
 CHRONO_PLACE = 25        # Chronologie express : par élément à sa place quand l'ordre n'est pas entièrement juste
 # Rapidité : points d'une bonne réponse, de la dernière seconde (min) à tout de suite (max). La courbe est au carré :
@@ -170,7 +181,7 @@ MSG_LECTURE = "Patience : lisez la question, les propositions arrivent !"
 # à part (_avancer_holdup). PAS concernées : lettres (son propre dévoilement), vf et plusmoins (rythme rapide, deux
 # boutons), intrus (pas de question), pesee (saisie numérique), tiroir (indices), menteur (21 décembre 2026 : la question
 # est connue puisqu'on vient d'écrire son mensonge, les propositions arrivent tout de suite).
-LECTURE = ("qcm", "carte", "roi", "duo", "qui", "chrono", "autre")
+LECTURE = ("qcm", "carte", "roi", "duo", "qui", "chrono", "autre", "solo")
 CHRONO_MIN, CHRONO_MAX = 80, 250   # Chronologie express : ordre entièrement juste, de la dernière seconde à tout de suite
 GAIN_ROI = 200           # Tous contre le roi : la question gagnée (avant le multiplicateur), pour le roi ou pour CHAQUE membre de l'équipe
 # Le Hold-up (rebondissement entre deux manches, au plus une fois par partie) : la dernière place braque un autre joueur
@@ -378,7 +389,7 @@ try:
     SONS_ANECDOTES = SONS_ANECDOTES if isinstance(SONS_ANECDOTES, dict) else {}
 except (OSError, ValueError):
     SONS_ANECDOTES = {}
-SANS_ANECDOTE = ("pesee", "paillettes")                    # ni le Hold-up, qui a ses propres phases
+SANS_ANECDOTE = ("pesee", "paillettes", "solo")                    # ni le Hold-up, qui a ses propres phases
 ANECDOTES_MAX = {"rapide": 0, "normale": 1, "lente": 2}    # par manche, selon la vitesse
 P_ANECDOTE = {None: 0.67, True: 0.5, False: 1.0}   # chance d'une anecdote (lente : d'une deuxième) dans une manche, selon que la
 # précédente en a eu une (None : c'est la première) : 2 manches sur 3 à la longue, jamais deux manches de suite sans
@@ -1011,6 +1022,7 @@ class Jeu:
         self.fin_base = self.fin_anecdote = 0.0
         self.theme = None              # thème choisi pour le QCM à la carte
         self.themes = None
+        self.solo = None               # Chacun son thème : {"ordre", "tour", "choix": {id: thème}, "groupes"}
         self.decideur = None           # celui qui choisit le thème
         self.rois = []                 # Tous contre le roi : les n_defis(n) premières places au début de la manche (une seule de 3 à 5)
         self.duel = None               # Tous contre le roi : état de la question en cours, camp par camp
@@ -1067,6 +1079,8 @@ class Jeu:
         if len(self.joueurs) > m.get("max_joueurs", MAX_JOUEURS):   # Qui dans le salon ? : trop de noms à lire
             return False
         if sum(1 for j in self.joueurs.values() if not j["robot"]) < m.get("min_humains", 0):
+            return False
+        if type_ == "solo" and self._n_themes() <= max(2, len(self.joueurs)):     # thèmes décochés : il n'y en a plus assez pour tous
             return False
         return type_ in self.banques and max(2, len(self.joueurs)) >= m.get("min_joueurs", 2)
 
@@ -1419,6 +1433,8 @@ class Jeu:
         if type_ == "menteur":
             par_q += self._t_annonce("annonce.ecrire") + self._t_annonce("annonce.voter") - self._t_annonce("annonce.question") + 0.4
         s = self._t_intro(type_) + self._t_vedette() + T_SCORES + 1.5 + self._n(type_) * par_q
+        if type_ == "solo":
+            s += T_THEME_SOLO_PREMIER - T_THEME_SOLO + max(2, len(self.joueurs)) * (T_THEME_SOLO + T_SOLO_POSE) + duree_voix("theme.soloFin", 3)
         return s + (T_THEME if type_ in ("carte", "roi") else 0)
 
     def _lecture_moyenne(self, banque):
@@ -1885,7 +1901,7 @@ class Jeu:
         case = self.plan[i]
         if case not in ("vote", "impose"):
             return case in FARCES and case in self.banques
-        return len(self._manches_a_farces(self._dispo(i))) >= (2 if case == "vote" else 1)
+        return len(self._manches_a_farces(self._dispo(i, case == "impose"))) >= (2 if case == "vote" else 1)
 
     def _farceur_debut(self):
         self.pouvoirs += 1
@@ -1933,7 +1949,7 @@ class Jeu:
         return random.choice(ou) if ou and self._jouable("paillettes") and random.random() < P_SURPRISE else None
 
     def _surprise_debut(self):
-        garde = ("type", "i_q", "q", "saisie", "resultat", "theme", "themes", "themes_vus", "duel", "rois", "vus_manche", "duos", "impose", "vote")
+        garde = ("type", "i_q", "q", "saisie", "resultat", "theme", "themes", "themes_vus", "duel", "rois", "vus_manche", "duos", "solo", "impose", "vote")
         self.intermede = None
         self.surprise = {k: getattr(self, k) for k in garde}     # la manche qui vient de finir, rendue telle quelle après la course
         self.vote = None
@@ -1954,9 +1970,9 @@ class Jeu:
             j.update(reponse="pret" if j["robot"] else None, t_reponse=None)
         self._phase("pause", 24 * 3600)
 
-    def _dispo(self, i):
-        """Les manches que l'on peut voter (ou imposer) à l'indice i du plan."""
-        jouables = [t for t in VOTABLES if self._jouable(t, i + 1)]
+    def _dispo(self, i, impose=False):
+        """Les manches que l'on peut voter (ou que Jean-Mi peut imposer) à l'indice i du plan."""
+        jouables = [t for t in (IMPOSABLES if impose else VOTABLES) if self._jouable(t, i + 1)]
         # tout a déjà été joué (partie longue) : on rejoue, mais pas la manche qui vient de finir
         return [t for t in jouables if t not in self.jouees] or [t for t in jouables if t != self.type] or jouables
 
@@ -1971,7 +1987,7 @@ class Jeu:
             if case not in self.banques:               # banque absente : on passe à la suite
                 return self._manche_suivante()
             return self._intro(case)
-        dispo = self._dispo(self.i_manche)
+        dispo = self._dispo(self.i_manche, case == "impose")
         if self._farceur_actif():                      # seulement des manches où les farces existent
             dispo = self._manches_a_farces(dispo) or dispo
         if not dispo:
@@ -2027,6 +2043,7 @@ class Jeu:
         self.rois = self.classement()[:n_defis(len(self.joueurs))] if type_ == "roi" else []
         self.vus_manche = set()
         self.duos = self._duo_former() if type_ == "duo" else None
+        self.solo = None
         self.points_debut_manche = {j["id"]: j["points"] for j in self.joueurs.values()}
         # Après un vote, l'écran montre d'abord le résultat (et le tirage au sort s'il y a égalité).
         vote = self.vote if self.vote and self.vote.get("choisi") == type_ else None
@@ -2091,6 +2108,78 @@ class Jeu:
         for j in self.joueurs.values():
             j.update(reponse=None, t_reponse=None)
         self._phase("theme", T_THEME)
+
+    # ── Chacun son thème ──
+    # Chacun son tour, de la dernière place à la première (ordre figé), on prend un thème : un thème pris ne l'est qu'une fois. Chaque
+    # tour est une phase « theme » neuve, avec son chrono ; personne n'a choisi à temps : au hasard. Ensuite, à chaque question, chacun a
+    # LA SIENNE (self.q["solo"][id]) : son téléphone la reçoit à la place de la question commune, la télé ne montre que qui a répondu.
+    def _n_themes(self):
+        """Combien de thèmes peuvent être proposés (compté une fois par réglage des thèmes)."""
+        cache = self.__dict__.setdefault("_nb_themes", {})
+        cle = tuple(self.config.get("themes_off") or ())
+        if cle not in cache:
+            cache[cle] = len(self._par_theme())
+        return cache[cle]
+
+    def _solo_debut(self):
+        groupes, n = self._par_theme(), len(self.joueurs)
+        longs = {t: qs for t, qs in groupes.items() if len(qs) >= self.n_questions()}      # de quoi ne jamais se répéter
+        groupes = longs if len(longs) > n else groupes
+        self.themes = random.sample(sorted(groupes), min(len(groupes), max(THEMES_SOLO_MIN, n + THEMES_EN_PLUS)))
+        self.solo = {"ordre": self.classement()[::-1], "tour": 0, "choix": {}, "groupes": groupes}
+        self._solo_tour()
+
+    def _solo_libres(self):
+        return [k for k, t in enumerate(self.themes) if t not in self.solo["choix"].values()]
+
+    def _solo_tour(self):
+        self.decideur = self.solo["ordre"][self.solo["tour"]]
+        self.saisie = {"type": "choix", "pour": self.decideur, "options": [{"id": k, "texte": self.themes[k]} for k in self._solo_libres()]}
+        for j in self.joueurs.values():
+            j.update(reponse=None, t_reponse=None)
+        self._phase("theme", T_THEME_SOLO if self.solo["tour"] else T_THEME_SOLO_PREMIER)
+
+    def _solo_choisir(self, k):
+        """Le joueur dont c'est le tour prend le thème k ; l'écran le montre un instant."""
+        s = self.solo
+        s["choix"][self.decideur] = self.themes[k]
+        if self.decideur in self.joueurs:
+            self.joueurs[self.decideur]["reponse"] = self.themes[k]
+        fini = s["tour"] + 1 >= len(s["ordre"])
+        self.fin = self.horloge() + (duree_voix("theme.soloFin", 3) + APRES_VOIX if fini else T_SOLO_POSE) / _ACC
+
+    def _solo_avancer(self):
+        """Fin d'un tour (temps écoulé, ou choix montré assez longtemps)."""
+        s = self.solo
+        if self.decideur not in s["choix"]:
+            return self._solo_choisir(random.choice(self._solo_libres()))
+        s["tour"] += 1
+        if s["tour"] < len(s["ordre"]):
+            self._solo_tour()
+        else:
+            self._annoncer()
+
+    def _solo_question(self):
+        """Une question par joueur, dans son thème, et un seul chrono : on laisse à tous le temps de lire la plus longue."""
+        s, siennes = self.solo, {}
+        for jid in self.joueurs:
+            if jid not in s["choix"]:                  # arrivé en cours de manche : un thème encore libre
+                s["choix"][jid] = random.choice([self.themes[k] for k in self._solo_libres()] or self.themes)
+            theme = s["choix"][jid]
+            brut = self._varier(self._fraiches("qcm", s["groupes"][theme]), True)
+            self._marquer("qcm", brut)
+            textes = [brut["bonne"]] + list(brut["fausses"])
+            ordre = list(range(len(textes)))
+            random.shuffle(ordre)
+            siennes[jid] = {"texte": dans_la_bible(brut["q"], brut, theme), "image": brut.get("image"), "brut": brut, "theme": theme, "empreinte": empreinte(brut),
+                            "options": [{"id": k, "texte": textes[i]} for k, i in enumerate(ordre)], "bonne": ordre.index(0)}
+        self.saisie = {"type": "choix", "options": []}
+        self.q = {"texte": "Chacun sa question !", "unite": "", "brut": {}, "image": None, "solo": siennes}
+        self._phase("question", MANCHES["solo"]["t"], max(t_lecture(x["texte"]) for x in siennes.values()))
+
+    def _question_de(self, jid):
+        """La question à laquelle ce joueur répond : la sienne (Chacun son thème), sinon celle de tout le monde. {} : arrivé entre deux."""
+        return self.q["solo"].get(jid, {}) if "solo" in self.q else self.q
 
     def _fraiches(self, cle, banque):
         """Les questions de `banque` pas encore posées. Quand elles l'ont toutes été, on oublie la moitié posée il y a le
@@ -2165,10 +2254,12 @@ class Jeu:
 
     def _question(self):
         due = self._anecdote_due()
-        brut = self._tirer(self.type)
+        brut = self._tirer(self.type) if self.type != "solo" else None
         self.resultat = self.anecdote = self.farce = None
         for j in self.joueurs.values():
             j.update(reponse=None, t_reponse=None, mensonge=None, gain=0)
+        if self.type == "solo":
+            return self._solo_question()
         if self.type == "tiroir":
             return self._question_tiroir(brut)
         q = {"texte": brut.get("q", TEXTE_INTRUS) if self.type == "intrus" else dans_la_bible(brut["q"], brut, self.theme), "unite": "", "brut": brut, "image": brut.get("image") if isinstance(brut, dict) else None}
@@ -2391,6 +2482,17 @@ class Jeu:
         if self.phase == "theme":
             if j["id"] != self.decideur:
                 return "Ce n'est pas à vous de choisir."
+            if self.solo:
+                if j["id"] in self.solo["choix"]:
+                    return "Thème déjà choisi."
+                try:
+                    k = int(valeur)
+                except (TypeError, ValueError):
+                    return "Choix inconnu."
+                if k not in self._solo_libres():
+                    return "Ce thème n'est plus libre."
+                self._solo_choisir(k)
+                return None
             try:
                 self.theme = self.themes[int(valeur)]
             except (TypeError, ValueError, IndexError):
@@ -2443,7 +2545,9 @@ class Jeu:
                 v = int(valeur)
             except (TypeError, ValueError):
                 return "Choix inconnu."
-            if v not in [o["id"] for o in self.saisie["options"]]:
+            if self.type == "solo" and not self._question_de(j["id"]):
+                return "Vous jouerez à la prochaine question !"
+            if v not in [o["id"] for o in (self._question_de(j["id"]) if self.type == "solo" else self.saisie)["options"]]:
                 return "Choix inconnu."
             if self.type == "menteur" and j["id"] in self.q["options"][v]["auteurs"]:
                 return "C'est votre propre mensonge !"
@@ -2726,7 +2830,9 @@ class Jeu:
         if self.phase in PHASES_HOLDUP:
             return self._avancer_holdup(t)
         if self.phase == "theme":
-            if t >= self.fin:
+            if t >= self.fin and self.solo:
+                self._solo_avancer()
+            elif t >= self.fin:
                 if not self.theme:                     # pas de choix à temps : tirage au sort
                     self.theme = random.choice(self.themes)
                 self._annoncer()
@@ -2740,7 +2846,8 @@ class Jeu:
                 if t >= self.fin:
                     self._reveler()
                 return
-            humains = [j for j in self.joueurs.values() if not j["robot"]]
+            humains = [j for j in self.joueurs.values() if not j["robot"]
+                       and (self.phase != "question" or self.type != "solo" or j["id"] in self.q["solo"])]
             if ((self.phase != "question" or self.type != "roi") and not self.actions_robots
                     and all(j["reponse"] is not None for j in humains)):
                 self.fin = min(self.fin, t + T_COMPLET / _ACC)
@@ -2757,6 +2864,8 @@ class Jeu:
         elif self.phase == "intro" and t >= self.fin:
             if self.type in ("carte", "roi"):
                 self._choix_theme()
+            elif self.type == "solo":
+                self._solo_debut()
             else:
                 self._annoncer()
         elif self.phase == "annonce" and t >= self.fin:
@@ -2812,13 +2921,16 @@ class Jeu:
         def rapidite(j):                               # 1 = réponse immédiate, 0 = à la dernière seconde
             return max(0.0, min(1.0, 1 - (j["t_reponse"] - self.t_choix) / duree))
 
-        if self.type in ("qcm", "intrus", "carte", "vf", "plusmoins", "lettres", "autre"):
+        if self.type in ("qcm", "intrus", "carte", "vf", "plusmoins", "lettres", "autre", "solo"):
             # Juste : de 20 points (dernière seconde) à 250 (tout de suite ; 180 au Vrai ou Faux et au Plus ou moins), au carré.
             mini, maxi = POINTS_RAPIDE.get(self.type, POINTS_RAPIDE_DEFAUT)
             for j in js:
-                if j["reponse"] == self.q["bonne"]:
+                if j["reponse"] is not None and j["reponse"] == self._question_de(j["id"]).get("bonne"):
                     gains[j["id"]] = int(round((mini + (maxi - mini) * rapidite(j) ** 2) / 10.0)) * 10
-            res = {"bonne": self.q["bonne"], "choix": {j["id"]: j["reponse"] for j in js}, "info": self.q.get("info", "")}
+            if self.type == "solo":                    # pas de bonne réponse commune : chaque téléphone reçoit la sienne (etat)
+                res = {"justes": [i for i, g in gains.items() if g > 0], "muets": [j["id"] for j in js if j["reponse"] is None]}
+            else:
+                res = {"bonne": self.q["bonne"], "choix": {j["id"]: j["reponse"] for j in js}, "info": self.q.get("info", "")}
             if self.type == "autre":                   # d'abord ce que cachait « l'autre », la bonne réponse ensuite
                 t = self.horloge()
                 res.update(cachee=self.q["cachee"], t_montre=t + T_AUTRE_MONTRE / _ACC, t_verdict=t + T_AUTRE_VERDICT / _ACC)
@@ -2927,8 +3039,8 @@ class Jeu:
             if j["t_reponse"] and self.type not in ("menteur", "paillettes"):
                 s["t_total"] += max(0.0, j["t_reponse"] - self.t_choix) * _ACC
                 s["t_n"] += 1
-            if self.type in ("qcm", "intrus", "carte", "vf", "menteur", "roi", "plusmoins", "lettres", "duo", "autre"):
-                s["bonnes" if j["reponse"] == self.q["bonne"] else "fausses"] += 1
+            if self.type in ("qcm", "intrus", "carte", "vf", "menteur", "roi", "plusmoins", "lettres", "duo", "autre", "solo"):
+                s["bonnes" if j["reponse"] == self._question_de(j["id"]).get("bonne") else "fausses"] += 1
             if self.type == "chrono":                  # bonne réponse = l'ordre entièrement juste
                 s["bonnes" if j["reponse"] == self.q["bonne"] else "fausses"] += 1
         if self.type == "tiroir":
@@ -2956,7 +3068,7 @@ class Jeu:
         res["gains"] = {j["id"]: j["gain"] for j in js}
         res["rapides"] = self._rapides(js)
         self.resultat = res
-        stats.question(self, empreinte(self.q["brut"]), m["t"], m.get("banque", self.type))   # avant _phase (self.debut)
+        stats.question(self, None if self.type == "solo" else empreinte(self.q["brut"]), m["t"], m.get("banque", self.type))   # avant _phase (self.debut)
         self._phase("reveal", m["t_reveal"] + self._t_lire())
         self._montrer_anecdote()
 
@@ -3024,7 +3136,9 @@ class Jeu:
         if self.phase in ("trophees", "final") and self.trophees:
             e["trophees"] = self.trophees
         if self.phase == "theme":
-            e["theme"] = {"decideur": self.decideur, "themes": self.themes, "choisi": self.theme}
+            e["theme"] = {"decideur": self.decideur, "themes": self.themes, "choisi": self.solo["choix"].get(self.decideur) if self.solo else self.theme}
+        if self.type == "solo" and self.solo and self.phase in ("theme", "annonce", "question", "reveal"):
+            e["solo"] = {"ordre": self.solo["ordre"], "tour": self.solo["tour"], "choix": self.solo["choix"]}
         if self.saisie and self.phase in ("vote", "theme", "ecrire", "question", "reveal"):
             e["saisie"] = self.saisie
         if self.phase == "intro" and self.averti in self.joueurs and self.config.get("farces", True):
@@ -3057,6 +3171,13 @@ class Jeu:
                 e["moi"]["interdit"] = next((o["id"] for o in self.q["options"] if jid in o["auteurs"]), None)
                 # grand groupe : son propre mensonge est caché sur son téléphone (pas seulement grisé)
                 e["moi"]["cacher"] = len(self.joueurs) > SEUIL_MENTEUR
+            if self.type == "solo" and self.q and "solo" in self.q and self.phase in ("question", "reveal"):
+                sienne = self._question_de(jid)        # sa question à lui, et sa bonne réponse à la révélation seulement
+                if sienne:
+                    e["question"] = {"texte": sienne["texte"], "unite": "", "image": sienne["image"], "lue": None}
+                    e["saisie"] = {"type": "choix", "options": sienne["options"]}
+                    if e["resultat"]:
+                        e["resultat"] = dict(e["resultat"], bonne=sienne["bonne"])
             e["moi"]["rang"] = self.classement().index(jid) + 1
             if p and p["manche"] is None and self.phase in ("intermede", "pause"):     # le même écran pour tous ; "farceur" : lui seul le sait
                 cible = p["cible"] if p["id"] == jid else p["pronos"].get(jid)
@@ -3427,6 +3548,8 @@ class Jeu:
         rapide = random.uniform(*T_ROBOT_RAPIDE)
         if ph == "vote":
             return rapide, lambda: random.choice(self.vote["candidats"])
+        if ph == "theme" and self.solo:
+            return (rapide, lambda: random.choice(self._solo_libres())) if moi == self.decideur else None
         if ph == "theme":
             return (rapide, lambda: random.randrange(len(self.themes))) if moi == self.decideur and self.themes else None
         if ph == "holdup_cible":                       # robot braqueur : il choisit sa cible (voir vise_premier), parmi les libres
@@ -3469,6 +3592,9 @@ class Jeu:
             return (delai, lambda: self._estimation_robot(r, verite)) if isinstance(verite, (int, float)) else None
 
         # ── comportement générique, selon le type de saisie ──
+        if self.type == "solo":
+            sienne = self._question_de(moi)
+            return (delai, lambda: self._choix_robot(r, sienne["options"], sienne["bonne"])) if sienne else None
         if s["type"] == "choix":
             if s.get("joueurs"):                       # « Qui dans le salon ? » : un autre joueur, au hasard
                 return delai, lambda: self._choix_robot(r, s["options"], None, (moi,))

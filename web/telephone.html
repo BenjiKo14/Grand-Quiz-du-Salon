@@ -332,7 +332,7 @@ function vueAnnonce() {
   if (a.genre === 'ecrire') vue.innerHTML = '<h1>Préparez-vous à mentir !</h1><p class="gros" style="font-size:22px">Vous allez écrire une fausse réponse</p>';
   else if (a.genre === 'voter') vue.innerHTML = '<h1>Maintenant, trouvez la vérité !</h1><p class="gros" style="font-size:22px">Les réponses arrivent</p>';
   else if (m.type === 'paillettes') vue.innerHTML = '<h1>À vos marques !</h1><p class="gros" style="font-size:22px">Préparez votre pouce : il faudra rester appuyé pour avancer</p>';
-  else vue.innerHTML = '<h1>Question ' + m.i_q + ' sur ' + m.n_q + '</h1><p class="gros" style="font-size:22px">La question arrive…</p>' + bandeauCamp() + bandeauDuo();
+  else vue.innerHTML = '<h1>Question ' + m.i_q + ' sur ' + m.n_q + '</h1><p class="gros" style="font-size:22px">La question arrive…</p>' + bandeauCamp() + bandeauDuo() + bandeauSolo();
 }
 function vueVedette(moi) {
   const v = etat.vedette || {}, g = (etat.gains_manche || {})[moi.id] || 0, star = joueur(v.id);
@@ -452,7 +452,22 @@ function vueTrophees(moi) {
   const aUnPrix = etat.trophees && etat.trophees.liste.some(y => y.id === moi.id);
   vue.innerHTML = '<h1>Prix spéciaux du jury</h1>' + (p ? carteTrophee(p) : '<p class="gros" style="font-size:22px">' + (aUnPrix ? 'Chacun le sien… patience !' : 'Regardez la télé !') + '</p>');
 }
+// Chacun son thème : on choisit à son tour (etat.solo), puis son thème reste affiché au-dessus de ses questions.
+const monTheme = () => etat.manche && etat.manche.type === 'solo' && etat.solo && etat.moi ? etat.solo.choix[etat.moi.id] : '';
+const bandeauSolo = () => monTheme() ? '<div class="camp duo">🎯 Votre thème : ' + esc(monTheme()) + '</div>' : '';
+function vueThemeSolo(moi) {
+  const t = etat.theme, s = etat.solo, d = joueur(t.decideur), mien = s.choix[moi.id], avant = s.ordre.indexOf(moi.id) - s.tour;
+  if (mien) { vue.innerHTML = '<p>Votre thème</p><h1>' + esc(mien) + '</h1><p>' + (s.ordre.every(id => s.choix[id]) ? 'Chacun a le sien : c\'est parti !' : 'Les autres choisissent le leur…') + '</p>'; return; }
+  if (t.decideur === moi.id) {
+    const bt = boutons(etat.saisie.options, null, false);
+    vue.innerHTML = '<h1>Choisissez votre thème !</h1><p id="chrono"></p>' + (etat.saisie.options.length > 5 ? bt.replace('class="choix"', 'class="choix deux"') : bt); brancher(true); return;
+  }
+  const pris = Object.keys(s.choix).map(id => s.choix[id]), libres = t.themes.filter(x => pris.indexOf(x) < 0);
+  vue.innerHTML = '<h1>' + (avant === 1 ? 'Bientôt à vous !' : avant > 1 ? 'Encore ' + avant + ' avant vous' : 'Chacun choisit son thème') + '</h1><p>' + (d ? nomJ(d) : '') + ' choisit. Encore libres :</p>' +
+    '<div style="display:flex;flex-wrap:wrap;gap:8px;justify-content:center">' + libres.map(x => '<span class="indice">' + esc(x) + '</span>').join('') + '</div>';
+}
 function vueTheme(moi) {
+  if (etat.solo) return vueThemeSolo(moi);
   const t = etat.theme, d = joueur(t.decideur);
   if (t.choisi) { vue.innerHTML = '<p>Thème choisi</p><h1>' + esc(t.choisi) + '</h1>'; return; }
   const roi = etat.manche && etat.manche.type === 'roi';
@@ -728,17 +743,18 @@ function vueRevealCourse(moi) {
 function vueQuestion() {
   if (etat.manche.type === 'paillettes') return vueCourse();
   const s = etat.saisie, u = s.unite, rep = etat.moi.reponse;
-  if (enLecture()) return vueLecture(etat.manche.type === 'roi' && etat.moi.camp ? teteRoi(etat.moi) : etat.manche.type === 'duo' ? bandeauDuo() : '', etat.question.texte);
+  if (enLecture()) return vueLecture(etat.manche.type === 'roi' && etat.moi.camp ? teteRoi(etat.moi) : etat.manche.type === 'duo' ? bandeauDuo() : bandeauSolo(), etat.question.texte);
   if (etat.manche.type === 'roi' && etat.moi.camp) return vueQuestionRoi();
   if (s.type === 'ordre') return vueQuestionChrono();
   if (etat.manche.type === 'tiroir' && etat.tiroir) return vueQuestionTiroir();
   if (etat.manche.type === 'duo' && etat.duo) return vueQuestionDuo();
+  if (s.type === 'choix' && !s.options.length) { vue.innerHTML = '<h1>Bienvenue !</h1><p>Vous jouerez à la prochaine question.</p>'; return; }   // arrivé pendant Chacun son thème
   if (s.type === 'choix') {
     if (rep !== null) { const o = s.options.find(x => x.id === rep);
       vue.innerHTML = '<h1>C\'est noté !</h1><div class="carte"><div class="gros">' + esc(o ? o.texte : '') + '</div></div><p>Regardez la télé.</p>'; marquerDevoile('.rien', '.carte .gros'); return; }
     // Plus ou moins : deux très gros boutons, A en haut, B en bas, qui portent le texte des propositions
     const autre = etat.manche.type === 'autre', duo = autre || etat.manche.type === 'plusmoins', bt = boutons(optionsFarce(s.options), etat.moi.interdit, !s.joueurs && !autre).replace('class="choix"', s.joueurs && s.options.length > 4 ? 'class="choix deux"' : 'class="choix"');
-    vue.innerHTML = (['ordre', 'balade'].indexOf(maFarce()) >= 0 ? '' : sansQuestion() ? confisquee() : imageQ() + '<p class="gros" style="font-size:' + (duo ? 24 : 20) + 'px">' + esc(etat.question.texte).replace(/ ([?!:;»])/g, '\u00a0$1') + '</p>') + '<p class="farce-mot"></p>' + (duo ? bt.replace('<div class="choix">', '<div class="choix duo' + (autre ? ' autre' : '') + '">') : bt) + '<p id="chrono"></p>';
+    vue.innerHTML = bandeauSolo() + (['ordre', 'balade'].indexOf(maFarce()) >= 0 ? '' : sansQuestion() ? confisquee() : imageQ() + '<p class="gros" style="font-size:' + (duo ? 24 : 20) + 'px">' + esc(etat.question.texte).replace(/ ([?!:;»])/g, '\u00a0$1') + '</p>') + '<p class="farce-mot"></p>' + (duo ? bt.replace('<div class="choix">', '<div class="choix duo' + (autre ? ' autre' : '') + '">') : bt) + '<p id="chrono"></p>';
     marquerDevoile('p.gros', '.choix button .txt');
     brancher(true);
     return poserFarce();
@@ -803,6 +819,8 @@ function vueReveal(moi) {
   if (type === 'autre') vue.innerHTML += '<div class="carte"><p>La bonne réponse</p><div class="gros">' + esc(res.bonne === 1 ? res.cachee : etat.saisie.options[0].texte) + '</div><p>' + (res.bonne === 1 ? 'C\'était l\'autre !' : 'L\'autre, c\'était : ' + esc(res.cachee)) + '</p></div>';
   if (type === 'plusmoins') { const o = etat.saisie && etat.saisie.options.find(x => x.id === res.bonne);   // la bonne proposition et les deux valeurs
     vue.innerHTML += '<div class="carte"><p>La bonne réponse</p><div class="gros">' + esc(o ? o.texte : '') + '</div>' + (res.info ? '<p>' + esc(res.info) + '</p>' : '') + '</div>'; }
+  if (type === 'solo' && res.bonne !== undefined) { const o = id => (etat.saisie.options.find(x => x.id === id) || {}).texte || '';   // sa question et sa bonne réponse : la télé ne les montre pas
+    vue.innerHTML += '<div class="carte"><p>' + esc(etat.question.texte) + '</p><p>La bonne réponse</p><div class="gros">' + esc(o(res.bonne)) + '</div>' + (g > 0 ? '' : '<p>' + (etat.moi.reponse === null ? 'Vous n\'avez pas répondu' : 'Vous : ' + esc(o(etat.moi.reponse))) + '</p>') + '</div>'; }
   if (type === 'intrus') { const o = etat.saisie && etat.saisie.options.find(x => x.id === res.bonne);   // l'intrus et pourquoi (écrit, jamais dit)
     vue.innerHTML += '<div class="carte"><p>L\'intrus</p><div class="gros">' + esc(o ? o.texte : '') + '</div>' + (res.info ? '<p>' + esc(res.info) + '</p>' : '') + '</div>'; }
 }
@@ -890,7 +908,7 @@ function afficher() {
   const verdict = etat.phase === 'reveal' && etat.resultat && etat.resultat.t_verdict && maintenant() >= etat.resultat.t_verdict;
   const k = [moi ? moi.id : 'x', etat.phase, m ? m.numero + '.' + m.i_q : '', enLecture(), etat.phase !== 'lobby' ? etat.averti || '' : moi && nomEdite ? 'nom' : (moi ? moi.nom : '') + etat.joueurs.map(j => j.avatar).join(','), etat.moi && !(m && m.type === 'paillettes' && etat.phase === 'question') ? etat.moi.reponse : '', verdict,   // (la course : l'écran ne doit pas être refait sous le doigt)
    
-    etat.theme ? etat.theme.choisi : '', etat.vote ? etat.vote.numero : '', tirageEnCours(), etat.annonce ? etat.annonce.genre : '',
+    etat.theme ? etat.theme.choisi : '', etat.solo && etat.phase === 'theme' ? etat.solo.tour : '', etat.vote ? etat.vote.numero : '', tirageEnCours(), etat.annonce ? etat.annonce.genre : '',
     etat.intermede ? etat.intermede.genre + '.' + etat.intermede.id : '', etat.vedette ? etat.vedette.id : '', prixRevele(moi), m ? m.impose : '', etat.phase === 'trophees' ? !!monTrophee(moi) : '', etat.phase === 'pause' ? etat.joueurs.map(j => +j.a_repondu).join('') : '',
     etat.moi && etat.moi.camp ? [etat.moi.camp, etat.moi.peut, etat.moi.pourquoi, etat.moi.info, etat.moi.camp_choix].join(',') : '',
     etat.moi && etat.moi.pouvoir ? [etat.moi.pouvoir.farceur, etat.moi.pouvoir.cible].join() + ':' + etat.moi.pouvoir.choix.join('.') : '',
@@ -963,7 +981,7 @@ setInterval(() => {
   if (etat && etat.phase === 'question' && etat.course) majCourse();
   devoiler();
   const c =document.getElementById('chrono');
-  if (c && etat && ['question', 'ecrire', 'holdup_duel'].includes(etat.phase)) c.textContent = 'Encore ' + Math.max(0, Math.ceil(etat.fin - maintenant())) + ' s';
+  if (c && etat && ['theme', 'question', 'ecrire', 'holdup_duel'].includes(etat.phase)) c.textContent = 'Encore ' + Math.max(0, Math.ceil(etat.fin - maintenant())) + ' s';
 }, 250);
 </script>
 </body>

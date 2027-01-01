@@ -342,7 +342,7 @@ def main():
                 elif jeu.saisie["type"] == "ordre":
                     jeu.repondre(t, [o["id"] for o in jeu.saisie["options"]])
                 else:
-                    jeu.repondre(t, random.choice(jeu.saisie["options"])["id"], random.random() * 3)
+                    jeu.repondre(t, random.choice(jeu.etat(t, "x")["saisie"]["options"])["id"], random.random() * 3)   # Chacun son thème : à chacun les siennes
         avancer_jusqua(jeu, "reveal", chaque=jouer)
         e = jeu.etat("", "")
         assert e["resultat"], "%s : la révélation montre bien la réponse (le contrôle sait la voir)" % type_

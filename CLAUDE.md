@@ -212,6 +212,19 @@ dernières questions de la partie (d'une manche à l'autre, Hold-up compris), et
 On compare les FAMILLES (toutes celles de la question), jamais le champ `theme` brut. Avant : 59 % des manches de QCM avaient un doublon.
 Toute nouvelle façon de tirer une question doit passer par `_varier`. Test : `outils/test_variete.py`.
 
+## Chacun son thème (clé "solo", 1er janvier 2027)
+Demande du propriétaire : « chacun pour soi », pour remplacer au vote le QCM à la carte, que personne ne choisissait. À essayer :
+`python server.py --essai solo`.
+- Le QCM à la carte n'est plus dans `VOTABLES`, seulement dans `IMPOSABLES` (= VOTABLES + carte) : Jean-Mi peut toujours l'imposer
+  (`_dispo(i, impose)`). « Chacun son thème » est dans les deux, 8 joueurs au plus (`max_joueurs`).
+- Choix : ordre figé, de la dernière place à la première ; un tour = une phase `theme` neuve (`_solo_tour`, 15 s au premier, 10 s aux
+  autres, puis au hasard), un thème pris n'est plus libre ; joueurs + 2 thèmes, 6 au moins. État public : `e["solo"]` = {ordre, tour, choix}.
+- Questions : une par joueur, dans `self.q["solo"][id]` ; tout le code qui lit la bonne réponse passe par `_question_de(jid)`. `etat()` donne
+  à chaque téléphone SA question et SES propositions (et sa bonne réponse à la révélation) ; la télé ne montre que qui a répondu, puis juste ou faux.
+  Temps de lecture commun : celui de la plus longue. Points du QCM. Pas de farce, d'anecdote ni de lecture à voix haute.
+- Arrivé en cours de manche : il joue à la question suivante, avec un thème libre tiré au sort. Statistiques : une ligne `questions` par
+  joueur (`_question_solo`). Test : `outils/test_solo.py`.
+
 ## Ou l'autre ? (clé "autre", 24 décembre 2026)
 Idée du propriétaire : « une fourmi ou "l'autre", qui est une valeur cachée, montrée quand tout le monde a voté ». En ligne depuis le
 24 décembre 2026. À essayer : `python server.py --essai autre`.

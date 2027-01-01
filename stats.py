@@ -397,6 +397,8 @@ def question(jeu, ident, chrono, banque):
         return
     brut, t, res = jeu.q["brut"], jeu.type, jeu.resultat or {}
     h, r = _compte(jeu)
+    if t == "solo":
+        return _question_solo(jeu, p, chrono, banque)
     qid, maintenant = _id(), time.time()
     detail = {}
     if t == "lettres":
@@ -450,6 +452,31 @@ def question(jeu, ident, chrono, banque):
                 d["ecart"] = sum(a != b for a, b in zip(j["reponse"], jeu.q["bonne"]))
             else:
                 d["juste"] = int(j["reponse"] == jeu.q["bonne"])
+            d["resultat"] = "juste" if d["juste"] else "faux"
+        ops.append(_insert("reponses", d))
+    ops.append(_update("parties", p["id"], {"derniere": maintenant}))
+    _envoyer(ops)
+
+
+def _question_solo(jeu, p, chrono, banque):
+    """Chacun son thème : autant de questions que de joueurs, chacune posée à un seul (comme les duels du Hold-up)."""
+    ops, maintenant, m = [], time.time(), p["manche"] or {}
+    m["questions"] = m.get("questions", 0) + 1
+    for jid, q in jeu.q["solo"].items():
+        j = jeu.joueurs.get(jid)
+        if not j:
+            continue
+        qid, brut, robot, ident = _id(), q["brut"], int(bool(j.get("robot"))), q["empreinte"]
+        ops.append(_insert("questions", {
+            "id": qid, "partie": p["id"], "manche": jeu.i_manche + 1, "rang": jeu.i_q + 1, "type": "solo", "banque": banque,
+            "question": ident, "texte": str(brut["q"])[:300], "theme": brut.get("theme") or q["theme"],
+            "niveau": None if brut.get("niveau") is None else str(brut.get("niveau")), "heure": maintenant, "chrono": chrono,
+            "mult": jeu.mult(), "n_humains": 1 - robot, "n_robots": robot, "detail": "{}"}))
+        d = {"question": qid, "partie": p["id"], "type": "solo", "question_id": ident, "robot": robot, "points": j.get("gain", 0), "resultat": "muet"}
+        if j["reponse"] is not None:
+            x = next(o["texte"] for o in q["options"] if o["id"] == j["reponse"])
+            d.update(juste=int(j["reponse"] == q["bonne"]), choix_texte=x, temps=round(jeu._temps_reponse(j, chrono), 3),
+                     choix="bonne" if x == brut["bonne"] else "f%d" % list(brut["fausses"]).index(x))
             d["resultat"] = "juste" if d["juste"] else "faux"
         ops.append(_insert("reponses", d))
     ops.append(_update("parties", p["id"], {"derniere": maintenant}))

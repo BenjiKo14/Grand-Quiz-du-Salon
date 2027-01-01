@@ -68,7 +68,7 @@ def controler(suite, maxi):
     assert not any(a[3] and b[3] for a, b in zip(suite, suite[1:]))          # jamais deux de suite, même d'une manche à l'autre
     par_manche = collections.Counter()
     for type_, manche, _, a, brut in suite:
-        if type_ in ("menteur",) or server.MANCHES[type_].get("banque", type_) == "qcm":
+        if type_ not in server.SANS_ANECDOTE and (type_ == "menteur" or server.MANCHES[type_].get("banque", type_) == "qcm"):
             par_manche[manche] += bool(a)
         else:
             assert a is None, type_
@@ -128,7 +128,7 @@ def main():
             sans = [not x for _, x in sorted(m.items())]
             serie += sum(a and b for a, b in zip(sans, sans[1:]))
             for i in {x[1] for x in suite}:             # la variété des thèmes tient (hors manche au thème choisi)
-                f = [server.familles(x[4]) for x in suite if x[1] == i and x[0] not in ("carte", "roi", "qui", "paillettes")]
+                f = [server.familles(x[4]) for x in suite if x[1] == i and x[0] not in ("carte", "roi", "qui", "paillettes", "solo")]
                 meme += sum(bool(set(a) & set(b)) for a, b in zip(f, f[1:]))
         assert mini <= total / manches <= maxi_taux, (vitesse, total / manches)
         assert meme == 0, (vitesse, meme)

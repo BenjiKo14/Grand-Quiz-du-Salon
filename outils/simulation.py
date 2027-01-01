@@ -72,7 +72,8 @@ def partie(n_joueurs, manches, questions, banques, robots=()):
             elif ph == "holdup_cible" and all(b in ids_robots for b in jeu._holdup_braqueurs()):
                 libre = server.T_ROBOT_RAPIDE[1] + server.T_HOLDUP_CHOISI
             if libre:
-                attente = attente if attente and attente[0] == (ph, jeu.i_manche, jeu.i_q) else ((ph, jeu.i_manche, jeu.i_q), horloge[0], libre)
+                tour = jeu.solo["tour"] if jeu.solo else 0      # Chacun son thème : une phase « theme » par joueur
+                attente = attente if attente and attente[0] == (ph, jeu.i_manche, jeu.i_q, tour) else ((ph, jeu.i_manche, jeu.i_q, tour), horloge[0], libre)
                 assert horloge[0] - attente[1] <= attente[2] + MARGE, "le jeu attend un robot en %s (%s)" % (ph, jeu.type)
             if jeu.phase == "reveal" and cle != prec:
                 for i in ids_robots:
@@ -173,8 +174,8 @@ def partie(n_joueurs, manches, questions, banques, robots=()):
                     v = random.choice(["appui", "lache"])
                 elif s["type"] == "ordre":        # Chronologie express : parfois le bon ordre, sinon au hasard
                     v = list(jeu.q["bonne"]) if random.random() < 0.3 else random.sample([o["id"] for o in s["options"]], 4)
-                else:
-                    v = random.choice(s["options"])["id"]
+                else:                            # « Chacun son thème » : à chacun ses propositions
+                    v = random.choice((jeu.etat(jeton, "x")["saisie"] if jeu.type == "solo" else s)["options"])["id"]
                 err = jeu.repondre(jeton, v)
                 if jeu.type == "roi" and jeu.phase == "question":
                     assert err is None or err.startswith(("Trop tard", "Un coéquipier", "Un autre roi", "Réponse déjà", server.MSG_LECTURE)), err

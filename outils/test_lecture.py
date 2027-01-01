@@ -71,7 +71,7 @@ def valeur(jeu, jid=None):
         return next(o["id"] for o in s["options"] if o["id"] != jid)
     if jeu.type == "menteur":                  # jamais son propre mensonge
         return jeu.q["bonne"]
-    return jeu.q["bonne"]
+    return jeu._question_de(jid)["bonne"]
 
 
 def tester_revelations(banques):
@@ -105,14 +105,15 @@ def main():
     print("1. lecture de %.1f à %.1f s selon la longueur : ok" % (server.T_LECTURE_MIN, server.T_LECTURE_MAX))
 
     # 2. Chaque manche concernée : question seule, refus pendant la lecture, chrono complet ensuite
-    assert set(server.LECTURE) == {"qcm", "carte", "roi", "duo", "qui", "chrono", "autre"}   # Menteur : plus de lecture (21 déc.)
+    assert set(server.LECTURE) == {"qcm", "carte", "roi", "duo", "qui", "chrono", "autre", "solo"}   # Menteur : plus de lecture (21 déc.)
     for type_ in server.LECTURE:
         jeu, jt, ids = preparer(banques, type_, numero=5 if type_ == "roi" else 2)
-        lecture = server.t_lecture(jeu.q["texte"])
+        siennes = jeu.q.get("solo")                    # Chacun son thème : le temps de la plus longue, et à chacun son texte
+        lecture = max(server.t_lecture(x["texte"]) for x in (siennes.values() if siennes else [jeu.q]))
         assert abs((jeu.t_choix - jeu.debut) * ACC - lecture) < 1e-6, (type_, jeu.t_choix - jeu.debut, lecture)
         assert abs((jeu.fin - jeu.t_choix) * ACC - server.MANCHES[type_]["t"]) < 1e-6, type_   # le temps pour répondre ne diminue pas
         e = jeu.etat(jt[0], "x")
-        assert e["t_choix"] == jeu.t_choix and e["saisie"] and e["question"]["texte"] == jeu.q["texte"], type_
+        assert e["t_choix"] == jeu.t_choix and e["saisie"] and e["question"]["texte"] == (siennes[ids[0]] if siennes else jeu.q)["texte"], type_
         horloge[0] = jeu.t_choix - 0.05
         for t, jid in zip(jt, ids):
             assert jeu.repondre(t, valeur(jeu, jid), 0.5) == server.MSG_LECTURE, type_

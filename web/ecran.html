@@ -416,6 +416,24 @@
   .duo.juste { border-color: #7bd94e; } .duo.juste .avis { color: #7bd94e; }
   .duo.faux { border-color: #ffd23f; } .duo.faux .avis { color: #ffd23f; }
   .duo.desaccord, .duo.muet { opacity: .8; } .duo.desaccord .avis, .duo.muet .avis { color: #ff6b6b; }
+  /* Chacun son thème : les thèmes à prendre (celui qui l'a pris y met son nom), l'ordre de passage, puis un cadre par joueur */
+  .so-themes { display: grid; grid-template-columns: repeat(4, 1fr); gap: 1.6vh 1.2vw; width: 90vw; margin: 2.5vh auto 0; }
+  .so-themes.six { grid-template-columns: repeat(3, 1fr); width: 76vw; }
+  .so-themes.dix { grid-template-columns: repeat(5, 1fr); width: 94vw; }
+  .so-theme { background: #2a1245; border: .5vh solid #50298c; border-radius: 2.4vh; min-height: 15vh; padding: 1vh .8vw; box-sizing: border-box; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 1vh; font-size: 3.1vh; font-weight: bold; line-height: 1.15; color: #ffd23f; }
+  .so-theme.pris { opacity: .55; color: #d9c8ff; } .so-theme.neuf { opacity: 1; border-color: #ffd23f; color: #ffd23f; box-shadow: 0 0 5vh #ffd23f; }
+  .so-theme .puce { font-size: 2.6vh; padding: .3vh 1.2vh; max-width: 100%; box-sizing: border-box; }
+  .so-file { display: flex; flex-wrap: wrap; gap: 1vh .8vw; justify-content: center; align-items: center; margin-top: 2.5vh; max-width: 94vw; }
+  .so-file .puce { opacity: .75; } .so-file .puce.la { opacity: 1; outline: .5vh solid #ffd23f; } .so-file .puce.ok { opacity: .45; }
+  .so-joueurs { display: grid; grid-template-columns: repeat(4, 1fr); gap: 1.8vh 1.2vw; width: 90vw; margin: 3vh auto 0; }
+  .so-joueurs.n2 { grid-template-columns: repeat(2, 1fr); width: 60vw; } .so-joueurs.n3 { grid-template-columns: repeat(3, 1fr); width: 80vw; }
+  .so-j { background: rgba(42,18,69,.92); border: .5vh solid #50298c; border-radius: 2.4vh; padding: 1.6vh .8vw; min-width: 0; text-align: center; }
+  .so-j .n { font-size: 3.4vh; font-weight: bold; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .so-j .n i { display: inline-block; width: 2.4vh; height: 2.4vh; border-radius: 50%; margin-right: .8vh; }
+  .so-j .t { font-size: 2.7vh; color: #ffd23f; line-height: 1.15; min-height: 6.3vh; margin-top: .6vh; display: flex; align-items: center; justify-content: center; }
+  .so-j .e { font-size: 3.2vh; font-weight: bold; color: #a892d6; margin-top: .6vh; }
+  .so-j.ok { border-color: #18c8b0; } .so-j.ok .e { color: #18c8b0; }
+  .so-j.juste { border-color: #7bd94e; } .so-j.juste .e { color: #7bd94e; } .so-j.faux .e { color: #ff6b6b; }
   .annonce-titre { font-size: 13vh; font-weight: bold; color: #ffd23f; text-shadow: 0 .7vh 0 #b3166b; text-transform: uppercase; line-height: 1; margin: 2vh 0 3vh; animation: pop .45s cubic-bezier(.3,1.6,.5,1); }
   .annonce-titre small { font-size: 6vh; color: #d9c8ff; text-shadow: none; }
   .cadeau { height: 46vh; border: 1vh solid #fff; border-radius: 3vh; box-shadow: 0 1vh 4vh rgba(0,0,0,.5); animation: pop .6s cubic-bezier(.3,1.6,.5,1); }
@@ -445,6 +463,7 @@
   #vue.lecture .grille, #vue.lecture .chrono, #vue.lecture .face, #vue.lecture .temps, #vue.lecture .rang,
   #vue.lecture .duel, #vue.lecture #cadreDuos, #vue.lecture .consigne { display: none; }
   #vue .q { transition: font-size .5s; }
+  #vue.lecture .consigne.reste { display: inline-block; }   /* Chacun son thème : pas de question à la télé, on dit où elle est */
   #vue.lecture .q { font-size: 6.6vh; max-width: 80vw; }
   #vue.lecture .lisez { display: block; }
   .lisez { display: none; font-size: 3vh; color: #d9c8ff; margin-top: 2vh; animation: lisez 1.2s ease-in-out infinite alternate; }
@@ -1452,6 +1471,7 @@ const CONSIGNES = { qcm: 'Touchez la bonne réponse sur votre téléphone', cart
   roi: 'Un camp, une réponse : le premier qui trouve gagne la question', autre: 'Celle-ci… ou l\'autre ?', plusmoins: 'A ou B ? Touchez la bonne sur votre téléphone', intrus: 'Touchez l\'intrus sur votre téléphone', menteur: 'Touchez la réponse que vous croyez vraie', qui: 'Votez pour quelqu\'un du salon sur votre téléphone', pesee: 'Tapez votre estimation sur votre téléphone' };
 CONSIGNES.chrono = 'Remettez les éléments dans l\'ordre sur votre téléphone';
 CONSIGNES.duo = 'Touchez la même bonne réponse que votre duo, sans vous concerter';
+CONSIGNES.solo = 'À chacun sa question : elle est sur votre téléphone';
 CONSIGNES.lettres = 'Touchez la bonne réponse sur votre téléphone, sans attendre toutes les lettres';
 CONSIGNES.paillettes = 'Doigt appuyé : vous avancez. « Paillettes ! » : lâchez tout !';
 const DEVOILE_TITRE = { question: 'La question se dévoile…', reponses: 'Les réponses se dévoilent…', tout: 'Tout se dévoile : question et réponses !' };
@@ -1491,7 +1511,44 @@ function majTirage() {
   if (fini) { vue.querySelector('h1').textContent = 'Le sort a choisi !'; Son.jouer('bonne', 0.6); applaudir(2); }
   else if (k >= 0) Son.jouer('tic', 0.5);
 }
+// ── Chacun son thème : chacun prend un thème à son tour (etat.solo : ordre, tour, choix), puis un cadre par joueur ──
+function vueThemeSolo() {
+  const n = etat.theme.themes.length;
+  vue.innerHTML = '<h1 id="soTitre"></h1><div class="so-themes' + (n > 8 ? ' dix' : n <= 6 ? ' six' : '') + '" id="soThemes"></div><div class="so-file" id="soFile"></div><div class="temps"><b id="barre"></b></div>';
+  majThemeSolo();
+}
+function majThemeSolo() {
+  const t = etat.theme, s = etat.solo, c = document.getElementById('soThemes'); if (!c || !s) return;
+  const pris = {}, d = joueur(t.decideur), tous = s.ordre.every(id => s.choix[id]);
+  Object.keys(s.choix).forEach(id => { pris[s.choix[id]] = joueur(+id); });
+  const sig = s.tour + ':' + Object.keys(s.choix).length;
+  if (c.dataset.sig !== sig) {
+    if (t.choisi) Son.jouer('bonne', 0.4);
+    c.dataset.sig = sig;
+    document.getElementById('soTitre').innerHTML = tous ? 'Chacun a son thème !' : (d ? nomJ(d) : '?') + (t.choisi ? ' a choisi !' : ' choisit son thème');
+    c.innerHTML = t.themes.map(x => '<div class="so-theme' + (pris[x] ? ' pris' : '') + (x === t.choisi || tous && pris[x] ? ' neuf' : '') + '"><span>' + esc(x) + '</span>' + (pris[x] ? puce(pris[x], '', 'mini') : '') + '</div>').join('');
+    document.getElementById('soFile').innerHTML = tous ? '' : s.ordre.map((id, k) => joueur(id) ? puce(joueur(id), s.choix[id] ? ' ✓' : '', 'mini' + (k === s.tour ? ' la' : s.choix[id] ? ' ok' : '')) : '').join('');
+  }
+  if (tous) dire('theme.soloFin', graine()); else if (!s.tour) dire('theme.solo', graine());
+}
+function soloJoueurs(etatDe) {   // etatDe(joueur) : [classe, texte]
+  const n = nJ();
+  return '<div class="so-joueurs' + (n <= 3 ? ' n' + n : '') + '">' + etat.joueurs.map(j => { const e = etatDe(j);
+    return '<div class="so-j ' + e[0] + '"><div class="n"><i style="background:' + j.couleur + '"></i>' + nomJ(j) + '</div><div class="t">' + esc(etat.solo.choix[j.id] || '') + '</div><div class="e">' + e[1] + '</div></div>'; }).join('') + '</div>';
+}
+function vueQuestionSolo() {
+  vue.innerHTML = '<div class="consigne reste">' + esc(CONSIGNES.solo) + '</div><div class="temps"><b id="barre"></b></div><div id="rang" style="width:100%"></div>';
+  majQuestion();
+}
+function vueRevealSolo() {
+  const res = etat.resultat, g = res.gains, n = res.justes.length;
+  vue.innerHTML = '<h1>' + (n ? n + ' bonne' + (n > 1 ? 's' : '') + ' réponse' + (n > 1 ? 's' : '') + ' sur ' + nJ() : 'Aucune bonne réponse !') + '</h1>' +
+    soloJoueurs(j => g[j.id] > 0 ? ['juste', '✓ +' + nb(g[j.id])] : ['faux', res.muets.indexOf(j.id) >= 0 ? 'Pas de réponse' : '✗ Raté']) + '<div class="petit" style="margin-top:2.5vh;font-size:3vh">Votre bonne réponse est sur votre téléphone</div>';
+  if (!n) { Son.jouer('deception', 0.6); dire('reveal.soloPersonne', graine()); }
+  else { Son.jouer('bonne', 0.6); applaudir(n === nJ() ? 4 : 2); dire(n === nJ() ? 'reveal.soloTous' : 'reveal.soloCertains', graine()); }
+}
 function vueTheme() {
+  if (etat.solo) return vueThemeSolo();
   const t = etat.theme, d = joueur(t.decideur);
   const roi = etat.manche && etat.manche.type === 'roi';
   vue.innerHTML = '<h1>' + (roi ? '👑 ' : '') + (d ? nomJ(d) : '?') + ' choisit le thème</h1><div class="petit">' + (roi ? 'Le privilège de la couronne : choisir le terrain du combat.' : 'Le privilège du dernier du classement.') + '</div><div class="cartes" id="cartesTheme" style="margin-top:4vh">' +
@@ -1499,6 +1556,7 @@ function vueTheme() {
   majTheme();
 }
 function majTheme() {
+  if (etat.solo) return majThemeSolo();
   const t = etat.theme, d = joueur(t.decideur), c = document.getElementById('cartesTheme'); if (!c) return;
   c.classList.toggle('fini', !!t.choisi);
   c.querySelectorAll('.carte').forEach(e => e.classList.toggle('choisie', e.dataset.t === t.choisi));
@@ -1666,6 +1724,7 @@ function vueQuestion() {
   const s = etat.saisie, type = etat.manche.type;
   if (type === 'duo' && etat.duo) return vueQuestionDuo();
   if (type === 'chrono') return vueQuestionChrono();
+  if (type === 'solo' && etat.solo) return vueQuestionSolo();
   if (type === 'tiroir' && etat.tiroir) return vueQuestionTiroir();
   if (type === 'paillettes') return vueCourse();
   let corps = '';
@@ -1719,7 +1778,7 @@ function majQuestion() {
   if (etat.phase === 'question' && etat.manche.type === 'paillettes') return majCourse();
   if (etat.phase === 'question' && etat.manche.type === 'duo') return majQuestionDuo();
   const r = document.getElementById('rang'); if (!r) return;
-  r.innerHTML = rangReponses();
+  r.innerHTML = etat.solo && etat.phase === 'question' ? soloJoueurs(j => j.a_repondu ? ['ok', '✓ A répondu'] : ['', enLecture() ? 'Lit sa question…' : 'Réfléchit…']) : rangReponses();
   const reste = etat.joueurs.filter(j => !j.a_repondu), t = etat.fin - maintenant(), type = etat.manche.type, s = etat.saisie;
   const n = cle + ':' + (etat.joueurs.length - reste.length);
   if (n !== nReponses) { if (nReponses.slice(0, nReponses.lastIndexOf(':')) === cle && reste.length) Son.jouer('ding', 0.3); nReponses = n; }   // une réponse vient de tomber
@@ -1727,6 +1786,7 @@ function majQuestion() {
   if (t < 6 && reste.length <= 2) return dire('question.presse', graine());
   // des propositions avec une bonne réponse (pas le Vrai ou Faux, qui n'en a que deux) ?
   const choix = etat.phase === 'question' && s && s.type === 'choix' && !s.joueurs && type !== 'vf' && type !== 'plusmoins' && type !== 'autre';
+  if (type === 'solo') return meubler(['question.solo', 'commentaire'], reste.length <= 2 ? t - 6 : t);
   meubler(choix ? ['commentaire', 'commentaire.choix', 'commentaire'] : ['commentaire'], reste.length <= 2 ? t - 6 : t);   // (la relance arrive à 6 s)
 }
 
@@ -1828,6 +1888,7 @@ function vueReveal() {
   if (type === 'plusmoins') return vueRevealPlusMoins();
   if (type === 'autre') return vueRevealAutre();
   if (type === 'chrono') return vueRevealChrono();
+  if (type === 'solo' && etat.solo) return vueRevealSolo();
   if (type === 'tiroir') return vueRevealTiroir();
   if (type === 'paillettes') return vueRevealCourse();
   if (type === 'duo' && etat.resultat.duos) return vueRevealDuo();

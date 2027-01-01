@@ -376,7 +376,7 @@ def grand_groupe(banques, n, type_):
                 elif s["type"] == "ordre":
                     v = random.sample([o["id"] for o in s["options"]], 4)
                 else:
-                    v = random.choice(s["options"])["id"]
+                    v = random.choice((jeu.etat(t, "x")["saisie"] if type_ == "solo" else s)["options"])["id"]
                 jeu.repondre(t, v)
         if cle == vu:
             continue
