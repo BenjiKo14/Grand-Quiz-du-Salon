@@ -103,6 +103,10 @@ MANCHES = {
     "paillettes": dict(nom="Un, deux, trois… Paillettes !", n=1, n_max=1, t=48, t_reveal=10, t_regle=15,
                        regle="Gardez le doigt appuyé pour avancer pendant que Jean-Mi compte, le dos tourné. "
                              "À « Paillettes ! », il se retourne : ceux qui bougent encore reculent de trois pas."),
+    # L'Image floue : l'autre surprise entre deux manches (1er janvier 2027 : « un happening pour l'image qui devient nette »). UNE photo
+    # de web/images/flou_*.jpg, méconnaissable, qui devient nette en T_FLOU secondes sur la télé ; quatre propositions. Voir SURPRISES.
+    "flou": dict(nom="L'Image floue", n=1, n_max=1, t=22, t_reveal=9, t_regle=9,
+                 regle="Une image toute floue devient nette petit à petit. Reconnaissez-la avant les autres : plus c'est tôt, plus ça rapporte."),
     # Ou l'autre ? : une seule proposition visible, l'autre reste cachée jusqu'à ce que tout le monde ait voté. Banque du QCM : la
     # bonne réponse et une fausse tirée au sort, et le côté caché tiré au sort aussi (la même question ne se pose pas deux fois
     # pareil). tri : la fonction qui écarte les questions qui n'ont pas de sens ainsi.
@@ -132,7 +136,11 @@ IMPOSABLES = VOTABLES + ["carte"]
 MULT_FINALE = 2          # la dernière manche compte double ; les autres montent régulièrement de ×1 à ×2
 P_IMPOSE = 0.35          # chance qu'une manche du milieu soit imposée par le présentateur plutôt que votée
 RECENTS = 4              # une famille de thèmes ne revient pas avant 4 questions, même d'une manche à l'autre (Jeu._varier)
-P_SURPRISE = 0.4         # chance qu'une partie ait sa course surprise (Un, deux, trois… Paillettes !), une fois au plus
+# Les surprises : ni votées ni imposées, entre deux manches, chacune une fois par partie au plus et jamais deux au même endroit.
+SURPRISES = ("paillettes", "flou")
+P_SURPRISE = 0.4         # chance qu'une partie ait sa course surprise (Un, deux, trois… Paillettes !)
+P_FLOU = 0.4             # … et son image floue (tirées séparément)
+T_FLOU = 17.0            # l'image est tout à fait nette au bout de ce temps (le chrono dure encore 5 s)
 # Les farces faites à une première place trop confortable (demande du propriétaire, 29 décembre 2026) : l'embêter, jamais la tromper. Une ou
 # deux questions par manche, dès la 3e, quand elle a FARCE_AVANCE de plus que la deuxième. Jamais en duo, contre le roi ni en finale ;
 # seulement dans les manches ci-dessous (à choix, et assez longues). Tout se passe sur son téléphone (telephone.html, « Les farces »).
@@ -558,7 +566,9 @@ def _valide(type_, q):
                 and _texte(q.get("raison"), 160) and len({normaliser(x) for x in f + [q["bonne"]]}) == 4)
     if not isinstance(q, dict) or not _texte(q.get("q"), 300):
         return False
-    if type_ in ("qcm", "intrus"):
+    if type_ in ("qcm", "intrus", "flou"):
+        if type_ == "flou" and not q.get("image"):
+            return False
         f = q.get("fausses")
         # Un QCM a de 2 à 5 propositions (1 à 4 fausses) ; L'Intrus en a toujours 4.
         n_ok = isinstance(f, list) and (len(f) == 3 if type_ == "intrus" else 1 <= len(f) <= 4)
@@ -760,7 +770,7 @@ FAMILLES = [
 ]
 FAMILLE_DEFAUT = "Culture générale"
 NOMS_FAMILLES = [nom for nom, _ in FAMILLES] + [FAMILLE_DEFAUT]
-SANS_THEMES = ("qui", "paillettes")        # « Qui dans le salon ? » parle des joueurs, pas d'un thème : jamais filtrée
+SANS_THEMES = ("qui", "paillettes", "flou")        # « Qui dans le salon ? » parle des joueurs, pas d'un thème : jamais filtrée
 OBLIGATOIRES = ("qcm", "pesee")   # première manche et finale : jamais retirées (voir Jeu.banques)
 
 
@@ -1033,8 +1043,9 @@ class Jeu:
         self.holdup = None             # Le Hold-up en cours (braqueur, cible, question, réponses, verdict)
         self.holdup_apres = None       # Le Hold-up : indice de la manche après laquelle il tombe (tiré au lancement), ou None
         self.holdup_fait = False
-        self.surprise = None           # la course surprise en cours (voir _surprise_debut)
-        self.surprise_apres = None     # la manche après laquelle elle tombera, tirée au lancement
+        self.surprise = None           # la surprise en cours (voir _surprise_debut)
+        self.surprise_apres = None     # la manche après laquelle la course tombera, tirée au lancement
+        self.flou_apres = None         # … et l'image floue
         self.course = None             # Paillettes : la traversée en cours (voir _course_debut)
         self.heure_robot = None        # Paillettes : heure prévue de l'action du robot en train de jouer
         self.actions_robots = []       # robots : [heure prévue, id, action] à exécuter pendant la phase en cours
@@ -1059,7 +1070,7 @@ class Jeu:
     def _plan(self, tirage=False):
         """ESSAI : « python server.py --essai autre » commence la partie par cette manche, pour l'essayer tout de suite."""
         plan = self._plan_normal(tirage)
-        return [ESSAI] + plan[1:] if ESSAI in MANCHES and ESSAI != "paillettes" else plan     # la surprise : voir lancer
+        return [ESSAI] + plan[1:] if ESSAI in MANCHES and ESSAI not in SURPRISES else plan     # la surprise : voir lancer
 
     def _plan_normal(self, tirage):
         if self.config["manches"] <= 1:
@@ -1089,12 +1100,12 @@ class Jeu:
 
     def _t_intro(self, type_, impose=False, averti=False):
         """Présentation d'une manche : son annonce puis sa règle, dites en entier par le présentateur."""
-        return ((duree_voix("farce.prevenir", 8) + 0.6 if averti else 0) + (duree_voix("impose", 5) + 0.6 if impose else 0) + (duree_voix("paillettes.surprise", 4) + 0.6 if type_ == "paillettes" else 0)
+        return ((duree_voix("farce.prevenir", 8) + 0.6 if averti else 0) + (duree_voix("impose", 5) + 0.6 if impose else 0) + (duree_voix("paillettes.surprise", 4) + 0.6 if type_ in SURPRISES else 0)
                 + duree_voix("intro." + type_, 5)
                 + (duree_voix("regle." + type_, MANCHES[type_].get("t_regle", 9)) if self.config.get("explications", True) else 0) + 3)
 
     def _t_annonce(self, cle):
-        return duree_voix(cle, 6 if cle in ("annonce.ecrire", "annonce.voter", "paillettes.place") else 2.5) + 1.0
+        return duree_voix(cle, 6 if cle in ("annonce.ecrire", "annonce.voter", "paillettes.place", "flou.place") else 2.5) + 1.0
 
     def _t_vedette(self):
         return duree_voix("vedette", 7) + 1.5
@@ -1431,7 +1442,7 @@ class Jeu:
         """Durée d'une manche si chaque chrono va au bout : présentation, questions, révélations, classement."""
         m = MANCHES[type_]
         # + 0,6 s par question et 1 s par manche : le délai des écrans, qui sondent le serveur toutes les 400 ms.
-        par_q = m["t"] + m.get("t_ecrire", 0) + m["t_reveal"] + self._t_lire() + self._t_annonce("paillettes.place" if type_ == "paillettes" else "annonce.question") + 0.8
+        par_q = m["t"] + m.get("t_ecrire", 0) + m["t_reveal"] + self._t_lire() + self._t_annonce(type_ + ".place" if type_ in SURPRISES else "annonce.question") + 0.8
         par_q += T_LUE_MOYENNE if self._lit() and type_ in LISIBLES and type_ != "menteur" else self._lecture_moyenne(m.get("banque", type_)) if type_ in LECTURE else 0
         if type_ == "menteur":
             par_q += self._t_annonce("annonce.ecrire") + self._t_annonce("annonce.voter") - self._t_annonce("annonce.question") + 0.4
@@ -1459,8 +1470,9 @@ class Jeu:
         fixe += nv * (T_VOTE + T_RESULTAT_VOTE)         # le vote, puis son résultat avant la présentation
         fixe += (nv + 1) * (P_INTERMEDE * 12 + 8)       # les intermèdes, en moyenne, et la pause « Continuer »
         fixe += T_HOLDUP_ESTIME + self._t_lire() + self._lecture_moyenne("qcm") if self.config["manches"] >= 4 and nj >= 3 else 0   # Le Hold-up
-        if self.config["manches"] >= 2 and "paillettes" in self.banques:       # la course surprise, en moyenne
-            fixe += P_SURPRISE * (self._secondes_manche("paillettes") - self._t_vedette() - T_SCORES)
+        for t, p in ((("paillettes", P_SURPRISE), ("flou", P_FLOU)) if self.config["manches"] >= 2 else ()):     # les surprises, en moyenne
+            if t in self.banques:
+                fixe += p * (self._secondes_manche(t) - self._t_vedette() - T_SCORES)
         court = sum(votables[i % len(votables)] for i in range(nv))
         long_ = sum(votables[-1 - i % len(votables)] for i in range(nv)) + nv * T_TIRAGE   # au pire, égalité à chaque vote
         return int(round((fixe + court) / 60.0)), int(round((fixe + long_) / 60.0))
@@ -1632,7 +1644,8 @@ class Jeu:
         self._remise_a_zero()
         self.plan = self._plan(tirage=True)
         self.holdup_apres = self._tirer_holdup()
-        self.surprise_apres = self._tirer_surprise()
+        self.surprise_apres = self._tirer_surprise("paillettes", P_SURPRISE)
+        self.flou_apres = self._tirer_surprise("flou", P_FLOU, self.surprise_apres)
         # Une seule fois par partie (au hasard parmi les votes), la voix de la dernière place compte double
         votes = [i for i, c in enumerate(self.plan) if c == "vote"]
         self.vote_double = random.choice(votes) if votes else None
@@ -1649,10 +1662,10 @@ class Jeu:
         self._phase("ouverture", self.ouverture["fin"] + self.ouverture.get("regie", {}).get("fin", 0) + 9.9)   # 9,9 : le programme et le lancement (voir duree_ouverture)
         if ESSAI in ESSAIS_PODIUM or ESSAI in ESSAIS_FETES:
             return self._essai_podium(ESSAIS_PODIUM.get(ESSAI))
-        if ESSAI == "paillettes":                      # droit à la course surprise, puis la partie continue ; jamais compté
-            self.i_manche, self.type, self.surprise_apres = 0, self.plan[0], None
+        if ESSAI in SURPRISES:                         # droit à la surprise, puis la partie continue ; jamais compté
+            self.i_manche, self.type, self.surprise_apres, self.flou_apres = 0, self.plan[0], None, None
             self.jouees.append(self.type)
-            return self._surprise_debut()
+            return self._surprise_debut(ESSAI)
         if ESSAI not in ("anecdote", "tableau", "farces", "farceur"):
             stats.partie_debut(self, EN_LIGNE, _ACC)
         return None
@@ -1855,7 +1868,10 @@ class Jeu:
             return self._holdup_annonce()
         if self.i_manche == self.surprise_apres and not self.finale():
             self.surprise_apres = None
-            return self._surprise_debut()
+            return self._surprise_debut("paillettes")
+        if self.i_manche == self.flou_apres and not self.finale():
+            self.flou_apres = None
+            return self._surprise_debut("flou")
         c = self.classement()
         pts = lambda i: self.joueurs[i]["points"]
         possibles = []
@@ -1943,19 +1959,20 @@ class Jeu:
     def _farceur_actif(self):
         return bool(self.pouvoir) and self.pouvoir["manche"] == self.i_manche and not self.surprise
 
-    # La course surprise (Un, deux, trois… Paillettes !) : un happening entre deux manches, pas une manche. Elle emprunte les phases
-    # d'une manche (intro → annonce → question → reveal), puis on passe à la pause, sans meilleur score ni classement.
-    def _tirer_surprise(self):
-        """Au lancement : l'indice de la manche après laquelle elle tombera, ou None (le plus souvent). Jamais là où tombe le Hold-up."""
-        ou = [i for i in range(len(self.plan) - 1) if i != self.holdup_apres]
-        return random.choice(ou) if ou and self._jouable("paillettes") and random.random() < P_SURPRISE else None
+    # Les surprises (la course Un, deux, trois… Paillettes ! et l'image floue) : un happening entre deux manches, pas une manche. Elles
+    # empruntent les phases d'une manche (intro → annonce → question → reveal), puis on passe à la pause, sans meilleur score ni classement.
+    def _tirer_surprise(self, type_="paillettes", chance=P_SURPRISE, prise=None):
+        """Au lancement : l'indice de la manche après laquelle elle tombera, ou None (le plus souvent). Jamais là où tombe le Hold-up,
+        ni l'autre surprise (prise)."""
+        ou = [i for i in range(len(self.plan) - 1) if i not in (self.holdup_apres, prise)]
+        return random.choice(ou) if ou and self._jouable(type_) and random.random() < chance else None
 
-    def _surprise_debut(self):
+    def _surprise_debut(self, type_="paillettes"):
         garde = ("type", "i_q", "q", "saisie", "resultat", "theme", "themes", "themes_vus", "duel", "rois", "vus_manche", "duos", "solo", "impose", "vote")
         self.intermede = None
-        self.surprise = {k: getattr(self, k) for k in garde}     # la manche qui vient de finir, rendue telle quelle après la course
+        self.surprise = {k: getattr(self, k) for k in garde}     # la manche qui vient de finir, rendue telle quelle après la surprise
         self.vote = None
-        self._intro("paillettes")
+        self._intro(type_)
         self.jouees.pop()
 
     def _surprise_fin(self):
@@ -2083,8 +2100,8 @@ class Jeu:
         if genre == "question":
             n = self.n_questions()
             cle = "annonce.premiere" if self.i_q == 0 else "annonce.derniere" if self.i_q == n - 1 else cle
-        if self.type == "paillettes":                  # pas de question : tout le monde se place sur la ligne
-            cle = "paillettes.place"
+        if self.type in SURPRISES:                     # la course : tout le monde se place ; l'image floue : on regarde la télé
+            cle = self.type + ".place"
         self.annonce = {"genre": genre, "cle": cle}
         self._phase("annonce", self._t_annonce(cle))
 
@@ -2269,7 +2286,7 @@ class Jeu:
         if q["anecdote"]:
             self.anecdotes_dues.pop(0)
         m = MANCHES[self.type]
-        if self.type in ("qcm", "intrus", "carte", "roi", "lettres", "duo"):
+        if self.type in ("qcm", "intrus", "carte", "roi", "lettres", "duo", "flou"):
             textes = [brut["bonne"]] + list(brut["fausses"])
             ordre = list(range(len(textes)))
             random.shuffle(ordre)
@@ -2281,6 +2298,8 @@ class Jeu:
                 self.duel = {"camps": {"roi": vide(), "equipe": vide()}, "gagnant": None}
             if self.type == "intrus":
                 q["info"] = brut["raison"]
+            if self.type == "flou":
+                self.saisie["flou"] = T_FLOU
             if self.type == "lettres":
                 self.saisie["devoile"] = self._devoile(q["texte"], textes)
         elif self.type == "vf":
@@ -2927,7 +2946,7 @@ class Jeu:
         def rapidite(j):                               # 1 = réponse immédiate, 0 = à la dernière seconde
             return max(0.0, min(1.0, 1 - (j["t_reponse"] - self.t_choix) / duree))
 
-        if self.type in ("qcm", "intrus", "carte", "vf", "plusmoins", "lettres", "autre", "solo"):
+        if self.type in ("qcm", "intrus", "carte", "vf", "plusmoins", "lettres", "autre", "solo", "flou"):
             # Juste : de 20 points (dernière seconde) à 250 (tout de suite ; 180 au Vrai ou Faux et au Plus ou moins), au carré.
             mini, maxi = POINTS_RAPIDE.get(self.type, POINTS_RAPIDE_DEFAUT)
             for j in js:
@@ -3045,7 +3064,7 @@ class Jeu:
             if j["t_reponse"] and self.type not in ("menteur", "paillettes"):
                 s["t_total"] += max(0.0, j["t_reponse"] - self.t_choix) * _ACC
                 s["t_n"] += 1
-            if self.type in ("qcm", "intrus", "carte", "vf", "menteur", "roi", "plusmoins", "lettres", "duo", "autre", "solo"):
+            if self.type in ("qcm", "intrus", "carte", "vf", "menteur", "roi", "plusmoins", "lettres", "duo", "autre", "solo", "flou"):
                 s["bonnes" if j["reponse"] == self._question_de(j["id"]).get("bonne") else "fausses"] += 1
             if self.type == "chrono":                  # bonne réponse = l'ordre entièrement juste
                 s["bonnes" if j["reponse"] == self.q["bonne"] else "fausses"] += 1
@@ -3615,6 +3634,8 @@ class Jeu:
             d = s["devoile"]
             delai = min(duree * FIN_ROBOT, (d["depart"] + d["pas"] * len(d["lettres"])) * random.uniform(*r["lettres"]))
             return delai, lambda: self._choix_robot(r, s["options"], self.q["bonne"])
+        if self.type == "flou":                        # répond quand l'image est assez nette pour lui
+            return min(duree * FIN_ROBOT, T_FLOU * random.uniform(*r["lettres"])), lambda: self._choix_robot(r, s["options"], self.q["bonne"])
         if self.type == "pesee" or s["type"] == "nombre":
             verite = self.q["brut"].get("answer") if isinstance(self.q.get("brut"), dict) else None
             return (delai, lambda: self._estimation_robot(r, verite)) if isinstance(verite, (int, float)) else None
@@ -4249,7 +4270,7 @@ def main():
     BANQUES = charger_banques()
     if ESSAI:
         print("  Essai       : droit à la remise des prix (%s)" % ESSAI if ESSAI in ESSAIS_PODIUM else
-              "  Essai       : la partie commence par la course surprise" if ESSAI == "paillettes" else
+              "  Essai       : la partie commence par la surprise « %s »" % MANCHES[ESSAI]["nom"] if ESSAI in SURPRISES else
               "  Essai       : le tableau (chaton ou licorne) à la fin de la première manche" if ESSAI == "tableau" else
               "  Essai       : le pouvoir de farceur à la fin de la première manche" if ESSAI == "farceur" else
               "  Essai       : une farce à la première place, à chaque question (QCM, intrus, vrai ou faux, l'autre)" if ESSAI == "farces" else

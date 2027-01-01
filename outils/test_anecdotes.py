@@ -128,7 +128,7 @@ def main():
             sans = [not x for _, x in sorted(m.items())]
             serie += sum(a and b for a, b in zip(sans, sans[1:]))
             for i in {x[1] for x in suite}:             # la variété des thèmes tient (hors manche au thème choisi)
-                f = [server.familles(x[4]) for x in suite if x[1] == i and x[0] not in ("carte", "roi", "qui", "paillettes", "solo")]
+                f = [server.familles(x[4]) for x in suite if x[1] == i and x[0] not in ("carte", "roi", "qui", "paillettes", "flou", "solo")]
                 meme += sum(bool(set(a) & set(b)) for a, b in zip(f, f[1:]))
         assert mini <= total / manches <= maxi_taux, (vitesse, total / manches)
         assert meme == 0, (vitesse, meme)

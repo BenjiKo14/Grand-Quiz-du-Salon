@@ -215,7 +215,7 @@ def main():
         jeu.config = {"manches": 6, "questions": 1, "explications": True}
         jt = [jeu.rejoindre("H%d" % i, "")[0] for i in range(4)]
         jeu.lancer()
-        jeu.i_manche, jeu.holdup_apres, jeu.surprise_apres = 3, None, 3
+        jeu.i_manche, jeu.holdup_apres, jeu.surprise_apres, jeu.flou_apres = 3, None, 3, None
         jeu._intro(type_)
         aller(jeu, lambda: jeu.phase == "scores", maxi=900)
         jouees, avant, points = list(jeu.jouees), (jeu.type, jeu.i_q, jeu.rois, jeu.duos, jeu.theme), {i: j["points"] for i, j in jeu.joueurs.items()}

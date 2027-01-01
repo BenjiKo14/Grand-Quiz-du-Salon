@@ -59,7 +59,7 @@ MIGRATIONS = [
     );
     CREATE TABLE manches (
         id TEXT PRIMARY KEY, partie TEXT, numero INTEGER, type TEXT,
-        choix TEXT,                    -- fixe (1re manche, finale) | vote | impose | seule (une seule possible) | surprise (la course)
+        choix TEXT,                    -- fixe (1re manche, finale) | vote | impose | seule (une seule possible) | surprise (la course, l'image floue)
         theme TEXT, mult REAL, debut REAL, fin REAL, duree REAL,
         questions_prevues INTEGER, questions_jouees INTEGER,
         points_humains REAL, points_robots REAL,   -- points moyens gagnés dans la manche

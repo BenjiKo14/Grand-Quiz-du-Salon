@@ -124,7 +124,7 @@ def main():
 
     # 4. Une seule fois par partie.
     jeu.i_manche = 1
-    jeu.surprise_apres = None                            # tirée au hasard : la course surprise tombait parfois ici
+    jeu.surprise_apres = jeu.flou_apres = None                            # tirée au hasard : la course surprise tombait parfois ici
     jeu._phase("scores", server.T_SCORES)
     horloge[0] += server.T_SCORES + 1
     jeu.avancer()

@@ -750,5 +750,18 @@
  "trophee.grignotage.1": "Le prix du grignotage ! Pour un sérieux exemplaire devant les choses à manger. On ne donnera pas de chiffres.",
  "trophee.coiffure.1": "Le prix de la deuxième plus belle coiffure ! La première, évidemment, c'est la mienne.",
  "trophee.discretion.1": "Le prix de la discrétion ! Pour avoir joué sans se faire remarquer. Bon, là, c'est raté.",
- "trophee.elegance.1": "Le prix de l'élégance ! Pour avoir tenu ce téléphone avec une classe folle, du début à la fin."
+ "trophee.elegance.1": "Le prix de l'élégance ! Pour avoir tenu ce téléphone avec une classe folle, du début à la fin.",
+ "intro.flou.1": "L'Image floue ! Non, ne réglez pas votre télé. C'est fait exprès.",
+ "intro.flou.2": "Voici l'Image floue ! Exactement ce que je vois sans mes lunettes.",
+ "intro.flou.3": "L'Image floue ! On a confié la photo à un stagiaire. Il a tremblé.",
+ "flou.place.1": "Tout le monde regarde l'écran… et on ne plisse pas les yeux !",
+ "flou.place.2": "Nettoyez vos lunettes… L'image arrive !",
+ "reveal.flouPersonne.1": "Personne ! L'image était nette, pourtant. C'est vous qui êtes flous.",
+ "reveal.flouPersonne.2": "Aucune bonne réponse ! Je vous prends rendez-vous chez l'opticien.",
+ "reveal.flouTous.1": "Tout le monde a reconnu ! Quels yeux ! Je suis presque jaloux.",
+ "reveal.flouTous.2": "Tous juste ! Même dans le brouillard, rien ne vous échappe.",
+ "reveal.flouCertains.1": "Certains ont l'œil. Les autres ont… de l'imagination.",
+ "reveal.flouCertains.2": "Et voilà l'image ! Bravo aux yeux de lynx, courage aux yeux de taupe.",
+ "regle.flou.1": "Une image toute floue devient nette, petit à petit. Touchez la bonne réponse dès que vous la reconnaissez : plus c'est tôt, plus ça rapporte !",
+ "regle.flou.2": "L'image est floue, puis de moins en moins. Répondez tôt, c'est plus de points. Répondez trop tôt, c'est du courage."
 }

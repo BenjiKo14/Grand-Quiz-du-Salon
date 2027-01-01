@@ -336,6 +336,7 @@ function vueAnnonce() {
   if (a.genre === 'ecrire') vue.innerHTML = '<h1>Préparez-vous à mentir !</h1><p class="gros" style="font-size:22px">Vous allez écrire une fausse réponse</p>';
   else if (a.genre === 'voter') vue.innerHTML = '<h1>Maintenant, trouvez la vérité !</h1><p class="gros" style="font-size:22px">Les réponses arrivent</p>';
   else if (m.type === 'paillettes') vue.innerHTML = '<h1>À vos marques !</h1><p class="gros" style="font-size:22px">Préparez votre pouce : il faudra rester appuyé pour avancer</p>';
+  else if (m.type === 'flou') vue.innerHTML = '<h1>Ouvrez l\'œil !</h1><p class="gros" style="font-size:22px">Regardez la télé : une image toute floue arrive…</p>';
   else vue.innerHTML = '<h1>Question ' + m.i_q + ' sur ' + m.n_q + '</h1><p class="gros" style="font-size:22px">La question arrive…</p>' + bandeauCamp() + bandeauDuo() + bandeauSolo();
 }
 function vueVedette(moi) {
@@ -500,7 +501,7 @@ function teteRoi(moi) {
 // refuse toute réponse. Les boutons arrivent ensuite (classe « arrive »), et tAffiche part de là (voir afficher).
 function enLecture() { return !!(etat && etat.t_choix && ['question', 'holdup_duel'].includes(etat.phase) && maintenant() < etat.t_choix); }
 let lectureVue = '';   // la question dont on vient d'afficher la lecture (pour animer l'arrivée des boutons)
-function imageQ() { const i = etat.question && etat.question.image; return i ? '<img class="qimg" src="/web/images/' + encodeURIComponent(i) + '" alt="">' : ''; }   // le drapeau de la question, comme sur la télé
+function imageQ() { const i = etat.question && etat.manche.type !== 'flou' && etat.question.image; return i ? '<img class="qimg" src="/web/images/' + encodeURIComponent(i) + '" alt="">' : ''; }   // le drapeau de la question, comme sur la télé
 function vueLecture(tete, texte) {
   lectureVue = cle;
   if (sansQuestion()) { vue.innerHTML = (tete || '') + confisquee() + '<p>Les propositions arrivent.</p>'; return; }

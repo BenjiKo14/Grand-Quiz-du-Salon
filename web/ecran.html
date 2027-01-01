@@ -37,6 +37,7 @@
   .q.moyen { font-size: 4.6vh; }
   .qimg { display: block; height: 24vh; max-width: 60vw; margin: 0 auto 2vh; border: .6vh solid #fff; border-radius: 1.6vh; box-shadow: 0 1vh 3vh rgba(0,0,0,.5); background: #fff; }
   .qimg.petite { height: 15vh; margin-bottom: 1.2vh; }
+  .flou { display: block; width: auto; height: 42vh; max-width: 80vw; margin: 0 auto 1.4vh; border: .6vh solid #fff; border-radius: 1.6vh; background: #1a1030; object-fit: contain; }
   .temps { width: 70vw; height: 2.4vh; background: #2a1245; border-radius: 99vh; overflow: hidden; margin-top: 2.5vh; }
   .temps b { display: block; height: 100%; background: #ffd23f; border-radius: 99vh; width: 100%; }
   .grille { display: grid; grid-template-columns: 1fr 1fr; gap: 1.8vh; width: 86vw; }
@@ -891,7 +892,7 @@ function prechargerVoix() {
     VOIX_FIN_MANCHE.forEach(c => f.push(c)); if (fin) prix(); else holdup();
   } else {   // vedette, scores, pause, intermède, Hold-up
     VOIX_FIN_MANCHE.forEach(c => f.push(c)); holdup();
-    if (fin) prix(); else f.push('paillettes.surprise', 'intro.paillettes');   // la course surprise peut tomber après toute manche
+    if (fin) prix(); else f.push('paillettes.surprise', 'intro.paillettes', 'intro.flou');   // une surprise peut tomber après toute manche
     if (avantFinale) manche('pesee');   // la finale est toujours La Pesée
     else if (!fin) Object.keys(REPLIQUES).filter(c => /^intro\.[a-z]+$/.test(c)).forEach(c => f.push(c));   // manche imposée : connue seulement à son intro
   }
@@ -1459,7 +1460,7 @@ function majIntro() {
 // ───────── annonces : avant chaque question, Jean-Mi prévient de ce qui arrive ─────────
 function vueAnnonce() {
   const a = etat.annonce, m = etat.manche;
-  const titre = m.type === 'paillettes' ? 'À vos marques !' : a.genre === 'ecrire' ? '✍️ À vous de mentir !' : a.genre === 'voter' ? '🔎 Trouvez la vérité !' : 'Question ' + m.i_q + ' <small>/ ' + m.n_q + '</small>';
+  const titre = m.type === 'paillettes' ? 'À vos marques !' : m.type === 'flou' ? 'Ouvrez l\'œil !' : a.genre === 'ecrire' ? '✍️ À vous de mentir !' : a.genre === 'voter' ? '🔎 Trouvez la vérité !' : 'Question ' + m.i_q + ' <small>/ ' + m.n_q + '</small>';
   const sous = a.genre === 'ecrire' ? 'Écrivez une fausse réponse sur votre téléphone' : a.genre === 'voter' ? 'Touchez la réponse que vous croyez vraie' : CONSIGNES[m.type] || '';
   vue.innerHTML = '<div class="petit" style="font-size:3.4vh">' + esc(m.nom) + (m.theme ? ' — ' + esc(m.theme) : '') + '</div><div class="annonce-titre">' + titre + '</div><div class="consigne">' + esc(sous) + '</div>' +
     (m.type === 'duo' && etat.duo ? duosHTML('') : '') +
@@ -1475,6 +1476,7 @@ CONSIGNES.chrono = 'Remettez les éléments dans l\'ordre sur votre téléphone'
 CONSIGNES.duo = 'Touchez la même bonne réponse que votre duo, sans vous concerter';
 CONSIGNES.solo = 'À chacun sa question : elle est sur votre téléphone';
 CONSIGNES.lettres = 'Touchez la bonne réponse sur votre téléphone, sans attendre toutes les lettres';
+CONSIGNES.flou = 'L\'image devient nette : touchez la bonne réponse dès que vous la reconnaissez';
 CONSIGNES.paillettes = 'Doigt appuyé : vous avancez. « Paillettes ! » : lâchez tout !';
 const DEVOILE_TITRE = { question: 'La question se dévoile…', reponses: 'Les réponses se dévoilent…', tout: 'Tout se dévoile : question et réponses !' };
 // ── Lettre par lettre : les lettres (sans accent ni casse) apparaissent une à une, partout à la fois (saisie.devoile) ──
@@ -1729,6 +1731,7 @@ function vueQuestion() {
   if (type === 'solo' && etat.solo) return vueQuestionSolo();
   if (type === 'tiroir' && etat.tiroir) return vueQuestionTiroir();
   if (type === 'paillettes') return vueCourse();
+  if (type === 'flou') return vueFlou();
   let corps = '';
   if (type === 'plusmoins') corps = faceAFace(false);
   else if (type === 'autre') corps = faceAutre();
@@ -1790,6 +1793,56 @@ function majQuestion() {
   const choix = etat.phase === 'question' && s && s.type === 'choix' && !s.joueurs && type !== 'vf' && type !== 'plusmoins' && type !== 'autre';
   if (type === 'solo') return meubler(['question.solo', 'commentaire'], reste.length <= 2 ? t - 6 : t);
   meubler(choix ? ['commentaire', 'commentaire.choix', 'commentaire'] : ['commentaire'], reste.length <= 2 ? t - 6 : t);   // (la relance arrive à 6 s)
+}
+
+// ───────── L'Image floue ─────────
+// Aucun filtre CSS (trop lourd sans carte graphique) : l'image est réduite UNE fois à quelques tailles minuscules (FL.niv), puis chaque
+// dessin agrandit deux de ces vignettes l'une sur l'autre. Au plus 10 dessins par seconde, en 480 pixels de large, et plus rien une fois l'image nette.
+const FL = { src: '', niv: null, t: 0, tourne: false }, FLOU_DE = 5, FLOU_A = 320;   // largeur de la vignette, du début à la fin (pixels)
+function imageFloue() { return '/web/images/' + encodeURIComponent(etat.question.image); }
+function toile(l, h) { const c = document.createElement('canvas'); c.width = Math.max(1, Math.round(l)); c.height = Math.max(1, Math.round(h)); return c; }
+function niveauxFlou(img) {
+  const r = img.naturalHeight / img.naturalWidth, tailles = [], res = [];
+  for (let l = FLOU_DE; l < FLOU_A * 1.2; l *= 1.35) tailles.unshift(l);
+  let de = img, l = img.naturalWidth;
+  tailles.forEach(t => {
+    while (l / 2 > t) { l /= 2; const c = toile(l, l * r); c.getContext('2d').drawImage(de, 0, 0, c.width, c.height); de = c; }   // moitié par moitié : une vraie moyenne
+    const c = toile(t, t * r); c.getContext('2d').drawImage(de, 0, 0, c.width, c.height); res.unshift(c);
+  });
+  return res;
+}
+function vueFlou() {
+  vue.innerHTML = '<div class="consigne">' + esc(CONSIGNES.flou) + '</div><canvas class="flou" id="flou" width="480" height="320"></canvas>' + tuiles(false) +
+    '<div class="temps"><b id="barre"></b></div><div class="rang" id="rang"></div>';
+  const src = imageFloue();
+  if (FL.src !== src) {
+    FL.src = src; FL.niv = null;
+    const img = new Image(); img.onload = () => { if (FL.src === src) { FL.niv = niveauxFlou(img); FL.img = img; } }; img.src = src;
+  }
+  FL.t = 0; FL.fini = false;
+  if (!FL.tourne) { FL.tourne = true; requestAnimationFrame(dessinerFlou); }
+  majQuestion();
+}
+function dessinerFlou(h) {
+  const c = document.getElementById('flou');
+  if (!c || !etat || etat.phase !== 'question' || FL.fini) { FL.tourne = false; return; }
+  requestAnimationFrame(dessinerFlou);
+  if (!FL.niv || h - FL.t < 95) return;
+  FL.t = h;
+  const f = Math.max(0, Math.min(1, (maintenant() - etat.t_choix) * (etat.acc || 1) / etat.saisie.flou)), g = c.getContext('2d'), n = FL.niv.length - 1;
+  const large = f < 1 ? 480 : Math.min(960, FL.img.naturalWidth), haut = Math.round(large * FL.img.naturalHeight / FL.img.naturalWidth);
+  if (c.height !== haut || c.width !== large) { c.width = large; c.height = haut; }
+  if (f >= 1) { FL.fini = true; g.globalAlpha = 1; g.drawImage(FL.img, 0, 0, c.width, c.height); return; }
+  const x = f * n, i = Math.floor(x);
+  g.imageSmoothingEnabled = true; g.imageSmoothingQuality = 'high';
+  g.globalAlpha = 1; g.drawImage(FL.niv[i], 0, 0, c.width, c.height);
+  if (i < n) { g.globalAlpha = x - i; g.drawImage(FL.niv[i + 1], 0, 0, c.width, c.height); g.globalAlpha = 1; }
+}
+function vueRevealFlou() {
+  const res = etat.resultat, n = etat.joueurs.filter(j => res.gains[j.id] > 0).length;
+  vue.innerHTML = '<img class="flou" src="' + imageFloue() + '" alt="">' + tuiles(true) + '<div class="rang">' + rangGains() + '</div>';
+  if (!n) { Son.jouer('deception', 0.6); dire('reveal.flouPersonne', graine()); }
+  else { Son.jouer('bonne', 0.6); applaudir(n === nJ() ? 4 : 2); dire(n === nJ() ? 'reveal.flouTous' : 'reveal.flouCertains', graine()); }
 }
 
 // ───────── Un, deux, trois… Paillettes ! ─────────
@@ -1893,6 +1946,7 @@ function vueReveal() {
   if (type === 'solo' && etat.solo) return vueRevealSolo();
   if (type === 'tiroir') return vueRevealTiroir();
   if (type === 'paillettes') return vueRevealCourse();
+  if (type === 'flou') return vueRevealFlou();
   if (type === 'duo' && etat.resultat.duos) return vueRevealDuo();
   const res = etat.resultat;
   vue.innerHTML = imageQ(true) + '<div class="q moyen">' + esc(etat.question.texte) + '</div>' + tuiles(true) + '<div class="info">' + esc(res.info || '') + '</div><div class="rang">' + rangGains() + '</div>';

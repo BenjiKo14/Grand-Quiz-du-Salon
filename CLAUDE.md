@@ -261,6 +261,16 @@ après son essai en local.
   Trois ! Quatre ! Cinq ! »), `paillettes` / `paillasson` / `patisserie` d'une autre, puis découpés. Pour en refaire un, refaire toute
   sa prise. Dans le compte rapide, 0,42 s entre deux mots. Jamais essayé sur de vrais téléphones.
 
+## L'Image floue (clé "flou", 1er janvier 2027)
+Le propriétaire : « je pensais plutôt un happening pour l'image qui devient nette ». Une SURPRISE comme la course : mêmes rails (`SURPRISES`,
+`_tirer_surprise`, `_surprise_debut(type)`), jamais votée, une fois par partie au plus (`P_FLOU` = 0,4, tirée à part : `flou_apres`), jamais au même
+endroit que la course ou le Hold-up. Annoncée par `paillettes.surprise`. Essai : `python server.py --essai flou`. Test : `outils/test_flou.py`.
+- UNE photo, nette en `T_FLOU` (17 s) sur un chrono de 22 s ; quatre propositions, points de rapidité du QCM. Robots : délais « lettres ».
+- Télé (`vueFlou`, `dessinerFlou`) : pas de `filter: blur` (trop lourd sans carte graphique). L'image est réduite une fois à des vignettes de 5 à
+  320 pixels de large, agrandies deux par deux en fondu, 10 fois par seconde au plus. Le téléphone ne montre pas l'image (`imageQ`).
+- Photos : `web/images/flou_<8 caractères>.jpg` (960 pixels au plus, nom qui ne dit rien), domaine public ou CC0 SEULEMENT, source de chacune dans
+  `web/images/SOURCES-images-floues.txt`. Fausses réponses qui se ressemblent une fois floues. Hors filtre des thèmes (`SANS_THEMES`).
+
 ## Questions lues à voix haute : Clari-Minette, en régie (24 décembre 2026)
 Réglage `lecture`, DÉCOCHÉ par défaut (accueil et menu ⚙, retenu en ligne : localStorage `quiz_lecture`). Jean-Mi ne lit toujours pas.
 - Questions : voix « Ninon » de Phonon (Gradium, licence CC BY-NC 4.0 : jeu gratuit seulement, à citer), sans émotions possibles.

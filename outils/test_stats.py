@@ -123,6 +123,7 @@ def test_partie(banques):
     plan = ["qcm", "vote", "qui", "menteur", "tiroir", "chrono", "pesee"]
     jeu, jetons = nouvelle_partie(banques, plan)
     jeu.holdup_apres = 1                              # le Hold-up après la manche 2 (s'il n'y a pas d'égalité)
+    jeu.surprise_apres = jeu.flou_apres = None        # tirées au hasard : sinon une « manche » de plus
     with redirect_stdout(io.StringIO()):
         jouer(jeu, jetons)
     assert stats.attendre(10), "file jamais écrite"
