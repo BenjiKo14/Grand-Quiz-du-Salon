@@ -197,7 +197,7 @@ Les variables `QUIZ_PORT`, `QUIZ_ACCELERE` (accélère les minuteries) et `QUIZ_
 
 Sur le **site en ligne** seulement, pour améliorer les questions et les manches, le serveur note des **statistiques
 anonymes** dans une base SQLite (variable `QUIZ_STATS`, sur le disque Railway) : questions réussies ou ratées, pièges
-choisis, temps de réponse, votes, durée des parties. **Aucun prénom, aucune adresse, aucun texte écrit par les joueurs.**
+choisis, temps de réponse, votes, durée des parties, questions signalées comme louches. **Aucun prénom, aucune adresse, aucun texte écrit par les joueurs.**
 En local (`python server.py` ou l'exécutable), **rien n'est enregistré**.
 
 La page d'accueil en ligne a aussi une **boîte à idées** (`avis.py`) : un message par appareil, dans une base à part, lu par le

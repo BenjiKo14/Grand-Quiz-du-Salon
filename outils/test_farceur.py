@@ -36,15 +36,18 @@ def main():
         assert "pouvoir" not in json.dumps(tele) and tele["intermede"]["id"] is None and "farceur" not in tele
         jeu._pause()
         assert jeu.etat("", "")["prepare"]
+        assert "Pas vous-même" in jeu.repondre(jt[d], "choix:%d" % d)
         for faux in ("choix:%d" % d, "choix:99", "choix:x", "choix:-1"):
             assert jeu.repondre(jt[d], faux), faux
         assert not jeu.repondre(jt[d], "choix:%d" % a) and not jeu.repondre(jt[d], "choix:") and jeu.pouvoir["cible"] is None
         assert not jeu.repondre(jt[d], "choix:%d" % c) and d not in jeu.prets
         for x in (a, b, c):                            # les autres : un pronostic, sans toucher à la victime
-            assert jeu.repondre(jt[x], "choix:%d" % x), "pas soi-même"
+            assert not jeu.repondre(jt[x], "choix:%d" % x) and jeu.pouvoir["pronos"][x] == x, "on peut parier sur soi-même"
             assert not jeu.repondre(jt[x], "choix:%d" % (b if x == a else a)) and jeu.pouvoir["cible"] == c
             m = [jeu.etat(jt[y], "")["moi"]["pouvoir"] for y in (x, d)]
-            assert set(m[0]) == set(m[1]) and len(m[0]["choix"]) == len(m[1]["choix"]) == 3, "le même écran"
+            assert set(m[0]) == set(m[1]) and len(m[0]["choix"]) == len(m[1]["choix"]) == 4, "le même écran"
+        if tour % 2:
+            assert not jeu.repondre(jt[a], "choix:%d" % a)
         e = jeu.etat("", "")
         assert "farceur" not in e and "pouvoir" not in json.dumps(e)
         for x in (a, b, c, d):
@@ -73,9 +76,9 @@ def main():
         gains = random.choice([{a: 500, b: 300}, {a: 300, b: 500}, {d: 500, a: 300}, {a: 400, b: 400}, {d: 400, a: 400, b: 100}, {}])
         for x in jeu.joueurs:
             jeu.joueurs[x]["points"] = jeu.points_debut_manche[x] + gains.get(x, 0)
-        # a a parié sur b, b et c sur a, d (le farceur) sur lui-même
-        juste = {g for g, ok in ((a, gains.get(b, 0) > 0 and gains[b] >= gains.get(d, 0)), (b, gains.get(a, 0) >= gains.get(d, 0) and a in gains),
-                                 (c, a in gains and gains[a] == max(gains.values())), (d, d in gains and gains[d] == max(gains.values()))) if ok}
+        # a a parié sur b (ou sur lui-même une fois sur deux), b et c sur a, d (le farceur) sur lui-même
+        paris = {a: jeu.pouvoir["pronos"][a], b: a, c: a, d: d}
+        juste = {x for x, y in paris.items() if y in gains and gains[y] == max(gains.values())}
         jeu._apres_vedette()
         e = jeu.etat("", "")["farceur"]
         assert (e["id"], e["cible"], e["n"]) == (d, c, len(genres)) and set(e["pronos"]) == juste, (e, gains, juste)

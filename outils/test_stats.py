@@ -42,7 +42,7 @@ def test_schema():
     chemin = base("schema.sqlite")
     conn = stats.ouvrir(chemin)
     tables = {r[0] for r in conn.execute("SELECT name FROM sqlite_master WHERE type = 'table'")}
-    assert {"version", "parties", "manches", "votes", "vote_candidats", "questions", "reponses"} <= tables, tables
+    assert {"version", "parties", "manches", "votes", "vote_candidats", "questions", "reponses", "signalements"} <= tables, tables
     assert conn.execute("SELECT numero FROM version").fetchall() == [(stats.version_schema(),)]
     conn.close()
     conn = stats.ouvrir(chemin)                        # rouvrir ne refait rien
@@ -177,7 +177,7 @@ def test_partie(banques):
                 assert s.encode("utf-8") not in brut, "%r dans %s" % (s, f)
     # le résumé se fabrique
     r = stats.ouvrir_resumes(chemin, min_poses=1)
-    assert [x[0] for x in r] == ["ensemble", "ratees", "reussies", "a_revoir", "pieges", "pesee", "manches", "votes"]
+    assert [x[0] for x in r] == ["ensemble", "signalees", "ratees", "reussies", "a_revoir", "pieges", "pesee", "manches", "votes"]
     assert dict(r[0][3])["Parties terminées"] == 1
     print("ok  partie complète enregistrée (%d questions, Hold-up : %s), aucune donnée personnelle"
           % (len(qs), "oui" if jeu.holdup_fait else "non"))

@@ -146,7 +146,7 @@ FARCE_COURTE = 18        # « balade » : les cases rebondissent dans tout l'éc
 # Le pouvoir de farceur (30 décembre 2026) : quand la dernière place ne reçoit pas d'image, une chance sur trois que quelqu'un de la moitié
 # du bas (tiré au sort) choisisse en secret une victime, pendant que les autres font un pronostic (BONUS_PRONO). La victime a des farces toute la manche suivante (chaque question : FARCEUR_CHANCE, une au moins). Jean-Mi n'en fait alors aucune.
 P_FARCEUR, FARCEUR_CHANCE, FARCEUR_MAX = 1 / 3.0, 0.6, 2
-BONUS_PRONO = 100        # « À part vous, qui va marquer le plus de points à la prochaine manche ? »
+BONUS_PRONO = 100        # « Qui marquera le plus de points à la prochaine manche ? » (on peut parier sur soi-même)
 P_INTERMEDE = 0.6        # chance d'un intermède (blague, licorne…) après un classement
 
 T_VOTE = 25
@@ -219,7 +219,9 @@ TROPHEES = [("eclair", "Prix de l'éclair"), ("tortue", "Prix de la tortue"), ("
             ("baratin", "Prix du baratin"), ("poire", "Prix de la bonne poire"), ("distrait", "Prix de la tête en l'air"),
             ("sprint", "Prix de la plus belle manche")]
 CONSOLATIONS = [("humeur", "Prix de la bonne humeur"), ("fairplay", "Prix du fair-play"), ("sourire", "Prix du plus beau sourire"),
-                ("mystere", "Prix mystère")]
+                ("mystere", "Prix mystère"), ("canape", "Prix du canapé"), ("courage", "Prix du courage"),
+                ("grignotage", "Prix du grignotage"), ("coiffure", "Prix de la deuxième plus belle coiffure"),
+                ("discretion", "Prix de la discrétion"), ("elegance", "Prix de l'élégance")]   # plus que PALIER_SALON : personne sans prix
 T_INDICE = 9             # Tiroir à indices : un nouvel indice toutes les 9 s (le premier dès le début de la question)
 POINTS_TIROIR = [250, 200, 150, 100]   # Tiroir : points (avant le multiplicateur) selon le nombre d'indices affichés à la validation
 TROPHEES.append(("casse", "Prix du casse du siècle"))   # Le Hold-up : un braquage réussi (stats « braquage » = le butin)
@@ -1007,6 +1009,7 @@ class Jeu:
         self.pouvoirs = 0              # combien dans la partie
         self.victimes = set()          # jamais deux fois la même
         self.prix = None               # remise des prix
+        self.signalable = None         # la dernière question révélée, que les téléphones peuvent signaler {"type", "q", "par"}
         self.trophees = None           # prix spéciaux (un par joueur), montrés après le podium
         self.modes_vus = []            # Lettre par lettre : derniers modes de dévoilement tirés
         self.prets = set()             # joueurs qui ont touché « Continuer » pendant la pause entre deux manches
@@ -1927,13 +1930,12 @@ class Jeu:
         p["pronos"][p["id"]] = p["id"]                 # le farceur parie d'office sur lui-même
 
     def _prono_points(self):
-        """La manche du farceur est finie : BONUS_PRONO à qui a vu juste. Chacun a parié sur « à part vous » (le farceur, sur lui-même
-        contre tous) ; à égalité, tous les meilleurs comptent."""
+        """La manche du farceur est finie : BONUS_PRONO à qui a désigné le meilleur score, soi-même compris (le farceur, toujours
+        lui-même) ; à égalité, tous les meilleurs comptent."""
         p = self.pouvoir
         gains = {i: j["points"] - self.points_debut_manche.get(i, 0) for i, j in self.joueurs.items()}
         for jid, choix in p["pronos"].items():
-            en_jeu = [g for i, g in gains.items() if i != jid or choix == jid]
-            if jid in self.joueurs and choix in gains and gains[choix] > 0 and gains[choix] == max(en_jeu):
+            if jid in self.joueurs and choix in gains and gains[choix] > 0 and gains[choix] == max(gains.values()):
                 p["gagnants"].append(jid)
         for jid in p["gagnants"]:
             self.joueurs[jid]["points"] += BONUS_PRONO
@@ -2444,6 +2446,8 @@ class Jeu:
         t_rep = arrivee
         if ecoule is not None and ecoule == ecoule and ecoule >= 0:
             t_rep = min(arrivee, max(self.t_choix + ecoule, self.t_choix + T_REPONSE_MIN, arrivee - RATTRAPAGE_MAX))
+        if valeur == "signaler":                       # « cette question est louche » : une fois par joueur et par question
+            return self._signaler(j["id"])
         if self.phase in PHASES_HOLDUP:
             return self._repondre_holdup(j, valeur)
         if self.phase == "vote":
@@ -2463,13 +2467,15 @@ class Jeu:
                 p, n = self.pouvoir, valeur[6:]
                 if not p or p["manche"] is not None or j["id"] in self.prets:
                     return "Ce n'est plus le moment de choisir."
-                if n and (not n.isdigit() or int(n) not in self.joueurs or int(n) == j["id"]):
+                if n and (not n.isdigit() or int(n) not in self.joueurs):
                     return "Choix inconnu."
                 n = int(n) if n else None
                 if p["id"] != j["id"]:
                     p["pronos"][j["id"]] = n
                 elif n is None or n in self._cibles(j["id"]):
                     p["cible"] = n
+                elif n == j["id"]:                     # son propre nom est là aussi, comme chez les autres
+                    return "Pas vous-même ! Choisissez quelqu'un d'autre."
                 else:                                  # le même bouton que chez les autres : un nom grisé le trahirait
                     return "Les farces ne font rien aux robots. Choisissez quelqu'un d'autre." if self.joueurs[n]["robot"] else \
                         "Cette personne a déjà eu ses farces. Choisissez quelqu'un d'autre."
@@ -3069,8 +3075,28 @@ class Jeu:
         res["rapides"] = self._rapides(js)
         self.resultat = res
         stats.question(self, None if self.type == "solo" else empreinte(self.q["brut"]), m["t"], m.get("banque", self.type))   # avant _phase (self.debut)
+        # La question que l'on peut signaler depuis son téléphone : rien pour « Qui dans le salon ? » et la course (pas de bonne réponse)
+        self.signalable = None if self.type in ("qui", "paillettes") or not stats.actif() else {
+            "type": self.type, "par": set(), "q": {i: q["brut"] for i, q in self.q["solo"].items()} if self.type == "solo" else self.q["brut"]}
         self._phase("reveal", m["t_reveal"] + self._t_lire())
         self._montrer_anecdote()
+
+    def _signalable(self, jid):
+        """La question que ce joueur peut signaler, ou None. Jusqu'au classement, jamais pendant « Question suivante ! » : le doigt
+        tomberait sur une réponse de la question d'après."""
+        s = self.signalable
+        if not s or self.phase not in ("reveal", "vedette", "scores"):
+            return None
+        return s["q"].get(jid) if s["type"] == "solo" else s["q"]
+
+    def _signaler(self, jid):
+        q = self._signalable(jid)
+        if not q:
+            return "Trop tard pour signaler cette question."
+        if jid not in self.signalable["par"]:
+            self.signalable["par"].add(jid)
+            stats.signalement(self, empreinte(q), self.signalable["type"], q)
+        return None
 
     # ── ce que voient les écrans ──
     def etat(self, jeton, adresse):
@@ -3179,9 +3205,11 @@ class Jeu:
                     if e["resultat"]:
                         e["resultat"] = dict(e["resultat"], bonne=sienne["bonne"])
             e["moi"]["rang"] = self.classement().index(jid) + 1
+            if self._signalable(jid):
+                e["moi"]["signale"] = jid in self.signalable["par"]
             if p and p["manche"] is None and self.phase in ("intermede", "pause"):     # le même écran pour tous ; "farceur" : lui seul le sait
                 cible = p["cible"] if p["id"] == jid else p["pronos"].get(jid)
-                e["moi"]["pouvoir"] = {"farceur": p["id"] == jid, "choix": [i for i in self.classement() if i != jid],
+                e["moi"]["pouvoir"] = {"farceur": p["id"] == jid, "choix": self.classement(),
                                        "cible": cible if cible in self.joueurs else None}
             if self.type == "roi" and self.rois and self.phase != "lobby":
                 e["moi"].update(self._moi_roi(jid))

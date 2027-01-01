@@ -100,6 +100,15 @@ MIGRATIONS = [
     CREATE INDEX questions_q ON questions(question);
     CREATE INDEX manches_p ON manches(partie);
     """,
+    # version 2 : « Question louche ? », touché sur un téléphone après la réponse (un par joueur et par question, sans dire qui)
+    """
+    CREATE TABLE signalements (
+        partie TEXT, heure REAL, type TEXT,
+        question TEXT,                 -- la même empreinte que questions.question
+        texte TEXT, reponse TEXT       -- l'énoncé et la bonne réponse de la banque, au moment du signalement
+    );
+    CREATE INDEX signalements_q ON signalements(question);
+    """,
 ]
 
 
@@ -387,6 +396,34 @@ def _choix_stable(jeu, j, brut):
     return None, None                                  # Qui dans le salon ? : des prénoms, rien n'est gardé
 
 
+def _enonce(brut):
+    return brut.get("q") or (brut.get("categorie") and "On cherche : " + brut["categorie"]) or " / ".join(
+        [brut.get("bonne", "")] + list(brut.get("fausses", [])))
+
+
+def _solution(brut):
+    """La bonne réponse d'une question, quelle que soit sa banque."""
+    if "ordre" in brut:
+        return " → ".join(brut["ordre"])
+    if "answer" in brut:
+        return ("%s %s" % (brut["answer"], brut.get("unit") or "")).strip()
+    if isinstance(brut.get("vrai"), bool):
+        return "Vrai" if brut["vrai"] else "Faux"
+    if "a" in brut and "b" in brut:
+        return str(brut[brut["bonne"]])
+    return str(brut.get("bonne") or brut.get("vrai") or brut.get("reponse") or "")
+
+
+@_protege
+def signalement(jeu, ident, genre, brut):
+    """Un joueur trouve la question louche (on ne note pas qui)."""
+    p = _parties.get(jeu)
+    if not p:                                          # partie d'essai (--essai) : jamais comptée
+        return
+    _envoyer([_insert("signalements", {"partie": p["id"], "heure": time.time(), "type": genre, "question": ident,
+                                       "texte": str(_enonce(brut))[:300], "reponse": _solution(brut)[:300]})])
+
+
 @_protege
 def question(jeu, ident, chrono, banque):
     """_reveler(), avant le passage à la révélation (jeu.debut est encore l'heure du début de la question).
@@ -409,8 +446,7 @@ def question(jeu, ident, chrono, banque):
         detail["mensonges"] = sum(1 for j in jeu.joueurs.values() if j.get("mensonge") and not j.get("robot"))
     if t == "roi":
         detail["gagnant"] = (jeu.duel or {}).get("gagnant")
-    texte = brut.get("q") or (brut.get("categorie") and "On cherche : " + brut["categorie"]) or " / ".join(
-        [brut.get("bonne", "")] + list(brut.get("fausses", [])))
+    texte = _enonce(brut)
     m = p["manche"] or {}
     m["questions"] = m.get("questions", 0) + 1
     ops = [_insert("questions", {
@@ -585,6 +621,15 @@ def resumes(conn, min_poses=3, limite=20, facile=0.9, dur=0.25):
         ("Durée moyenne d'une partie terminée (min)", arr(g[2] / 60.0) if g[2] else None),
         ("Joueurs humains par partie", arr(g[3])), ("Robots par partie", arr(g[4])),
         ("Parties en ligne", g[5] or 0), ("Questions posées", nq), ("Réponses humaines", nr)]))
+
+    signalees = []
+    if q("SELECT 1 FROM sqlite_master WHERE name = 'signalements'"):       # base d'avant la version 2, pas encore rouverte en écriture
+        signalees = q("""
+        SELECT s.question, MAX(s.type), s.texte, s.reponse, COUNT(*), strftime('%%d/%%m/%%Y', MAX(s.heure), 'unixepoch'),
+               (SELECT %s FROM reponses r WHERE r.question_id = s.question AND r.robot = 0)
+        FROM signalements s GROUP BY s.question ORDER BY COUNT(*) DESC, MAX(s.heure) DESC LIMIT ?""" % TAUX, max(limite, 200))
+    out.append(("signalees", "Questions signalées par les joueurs", ["Question", "Manche", "Texte", "Bonne réponse", "Signalée", "Dernière fois", "Réussite (%)"],
+                [x[:6] + (pct(x[6]),) for x in signalees]))
 
     base = """SELECT r.question_id, MAX(qq.type), MAX(qq.theme), MAX(qq.texte), COUNT(DISTINCT r.question) AS poses,
                      SUM(r.resultat IN ('juste', 'faux', 'muet')) AS n, %s AS taux,

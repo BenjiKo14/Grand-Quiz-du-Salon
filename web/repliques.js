@@ -576,6 +576,12 @@ const REPLIQUES = {
   'trophee.fairplay': ['Le prix du fair-play ! Pour avoir tout encaissé avec le sourire.'],
   'trophee.sourire': ['Le prix du plus beau sourire ! Le jury a été unanime. Je rappelle que le jury, c\'est moi.'],
   'trophee.mystere': ['Le prix mystère ! Personne ne sait pourquoi, mais c\'est amplement mérité.'],
+  'trophee.canape': ['Le prix du canapé ! Pour la meilleure position assise de la soirée. Un vrai travail de fond.'],
+  'trophee.courage': ['Le prix du courage ! Pour avoir écouté toutes mes blagues jusqu\'au bout. Toutes.'],
+  'trophee.grignotage': ['Le prix du grignotage ! Pour un sérieux exemplaire devant les choses à manger. On ne donnera pas de chiffres.'],
+  'trophee.coiffure': ['Le prix de la deuxième plus belle coiffure ! La première, évidemment, c\'est la mienne.'],
+  'trophee.discretion': ['Le prix de la discrétion ! Pour avoir joué sans se faire remarquer. Bon, là, c\'est raté.'],
+  'trophee.elegance': ['Le prix de l\'élégance ! Pour avoir tenu ce téléphone avec une classe folle, du début à la fin.'],
 
   'panne': ['Oups, le serveur ne répond plus. Relancez le jeu sur l\'ordinateur.'],
 

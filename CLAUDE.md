@@ -601,8 +601,8 @@ Demande du propriétaire : l'embêter sur son téléphone, SANS JAMAIS lui faire
 - Réglage `farces`, case unique « Jouer avec les farces » (celles de Jean-Mi ET le pouvoir de farceur), COCHÉ par défaut (accueil et menu ⚙, localStorage `quiz_farces`). Test : `outils/test_farces.py`.
 - **Le pouvoir de farceur** (30 décembre 2026, logo : le lutin de `web/images/farceur.svg` ; bloc du même nom dans server.py ; essai : `--essai farceur`) : quand la dernière
   place ne reçoit pas d'image, une chance sur trois (`P_FARCEUR`, 2 par partie au plus) que quelqu'un de la MOITIÉ DU BAS, tiré au sort (à 6 : 4e, 5e ou 6e), choisisse une victime
-  pendant la pause. Pour brouiller les pistes, tous les autres choisissent aussi un nom, sur le même écran : leur pronostic (« à part vous, qui marquera le plus ? », `BONUS_PRONO`,
-  +100 au classement). Le farceur parie d'office sur lui-même. `repondre` : `choix:<id>`, `choix:` pour changer. Un nom impossible (robot, déjà victime) n'est pas grisé : il est refusé.
+  pendant la pause. Pour brouiller les pistes, tous les autres choisissent aussi un nom, sur le même écran : leur pronostic (« qui marquera le plus ? », soi-même compris depuis le 1er janvier 2027, demande du propriétaire ; `BONUS_PRONO`,
+  +100 au classement). Le farceur parie d'office sur lui-même. `repondre` : `choix:<id>`, `choix:` pour changer. Un nom impossible (le farceur lui-même, robot, déjà victime) n'est pas grisé : il est refusé.
   À la manche SUIVANTE, chaque question a 60 % de chance d'avoir une farce au hasard, une au moins, toutes différentes tant qu'il en reste. Une seule attaque à la fois :
   Jean-Mi n'en fait aucune dans cette manche. Donné seulement si la manche suivante peut en porter (le vote ne propose alors que celles-là) et n'est pas la finale ;
   jamais deux fois la même victime, ni un robot. Rien de choisi : au hasard.
@@ -618,6 +618,14 @@ par le serveur ensuite. Formulaire ouvert : l'écran n'est pas refait quand quel
 `web/eveil.js` (Screen Wake Lock), chargé par la télé (ou l'ordinateur) et les téléphones : `garderEveil(voulu)` prend le verrou tant que `voulu()` est vrai, le reprend
 quand la page redevient visible, et le rend 10 min après l'arrivée sur `final` (ou quand le joueur n'est plus inscrit). Le navigateur exige https :
 sans effet sur les téléphones de la version téléchargée (http sur le wifi). Test : `outils/test_eveil.js`.
+
+## Question louche ? et prix de consolation (1er janvier 2027)
+Demandes du propriétaire : signaler une question douteuse, pour l'analyser ensuite ; et que personne ne reparte sans prix spécial.
+- Bouton `#louche` du téléphone, de la réponse au classement, JAMAIS pendant l'annonce de la question suivante (le doigt tomberait sur une réponse). Valeur `signaler`
+  de `repondre` ; un par joueur et par question ; `etat.moi.signale` absent = pas de bouton (« Qui dans le salon ? », course, Hold-up, ou statistiques inactives :
+  donc seulement sur le site, rien en local). La télé n'en dit rien.
+- Table `signalements` (migration 2 de stats.py), sans dire qui ; tableau « Questions signalées par les joueurs » sur `/stats` et dans outils/stats.py.
+- `CONSOLATIONS` : 10 prix, toujours au moins `PALIER_SALON`. Test des deux : `outils/test_signaler.py`.
 
 ## Boîte à idées de l'accueil (26 décembre 2026)
 Demande du propriétaire : laisser un commentaire ou une idée d'ajout sur la page principale, « juste un commentaire », avec un anti-spam.

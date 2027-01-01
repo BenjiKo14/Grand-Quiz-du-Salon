@@ -34,6 +34,8 @@
   button { font: inherit; font-size: 21px; font-weight: bold; width: 100%; padding: 16px; border: 0; border-radius: 99px; background: #ff3d8b; color: #fff; box-shadow: 0 5px 0 #a3134f; }
   button:active { transform: translateY(3px); box-shadow: 0 2px 0 #a3134f; }
   button.second { background: #50298c; box-shadow: 0 5px 0 #2a1245; }
+  #louche { flex: none; align-self: center; width: auto; margin: 0 0 16px; padding: 12px 20px; font-size: 16px; background: transparent; color: #d9c8ff; border: 2px solid #50298c; box-shadow: none; }
+  #louche[hidden] { display: none; } #louche:disabled { border-color: transparent; }
   .choix { display: flex; flex-direction: column; gap: 12px; }
   .choix button { border-radius: 18px; display: flex; align-items: center; gap: 12px; text-align: left; background: var(--c); color: var(--t, #fff); box-shadow: 0 5px 0 rgba(0,0,0,.35); min-height: 62px; }
   .choix button span { flex: none; width: 34px; height: 34px; border-radius: 50%; background: rgba(0,0,0,.25); display: grid; place-items: center; font-size: 17px; }
@@ -146,6 +148,7 @@
 <div id="enPause"><b>⏸ Pause</b><p>Le jeu reprend dans un instant.<br>Ne bougez pas !</p></div>
 <header><i id="pastille"></i><span id="monNom">Le Grand Quiz du Salon</span><button id="mini" hidden aria-label="Regarder mon tableau"><img alt=""></button><span id="mesPoints"></span></header>
 <main id="vue"></main>
+<button id="louche" hidden></button>
 <div id="tableau" role="dialog" aria-label="Mon tableau"><div class="cadre"><img alt=""></div><p class="gros"></p><p>Touchez pour fermer</p></div>
 <script src="/web/avatars.js"></script>
 <script src="/web/eveil.js"></script>
@@ -355,15 +358,15 @@ function vuePause(moi) {
   // Le pouvoir de farceur : tout le monde choisit un nom, sur le même écran (de loin, rien ne distingue le farceur des pronostics)
   if (pv && pv.cible === null) {
     vue.innerHTML = '<h1>' + LUTIN + 'Choisissez !</h1><p class="gros" style="font-size:22px">' +
-      (pv.farceur ? 'Qui aura des farces pendant toute la prochaine manche ?' : 'À part vous, qui marquera le plus de points à la prochaine manche ?') + '</p><div class="victimes' + (pv.choix.length > 6 ? ' deux' : '') + '">' +
-      pv.choix.map(joueur).map(j => '<button data-id="' + j.id + '"><i style="background:' + j.couleur + '"></i>' + nomJ(j) + '</button>').join('') +
+      (pv.farceur ? 'Qui aura des farces pendant toute la prochaine manche ?' : 'Qui marquera le plus de points à la prochaine manche ?') + '</p><div class="victimes' + (pv.choix.length > 6 ? ' deux' : '') + '">' +
+      pv.choix.map(joueur).map(j => '<button data-id="' + j.id + '"><i style="background:' + j.couleur + '"></i>' + nomJ(j) + (j.id === moi.id ? ' (vous)' : '') + '</button>').join('') +
       '</div><div id="err"></div><p>' + (pv.farceur ? 'Secret ! Et vous pariez d\'office sur vous-même : +100 si vous faites le meilleur score.' : 'Gardez-le pour vous. Bien vu : +100 points à la fin de la manche.') + '</p>';
     const ne = performance.now();
     vue.querySelectorAll('.victimes button').forEach(b => b.onclick = () => { if (performance.now() - ne > 400) repondre('choix:' + b.dataset.id); });
     return;
   }
   const fc = etat.farceur, gagne = fc && fc.pronos.indexOf(moi.id) >= 0 ? '<div class="carte bon"><p>' + (fc.id === moi.id ? 'Meilleur score : pari gagné !' : 'Bon pronostic !') + '</p><div class="gros">+100</div></div>' : '';
-  const info = pv && joueur(pv.cible) ? '<div class="carte"><p>' + LUTIN + (pv.farceur ? 'Votre victime' : 'Votre pronostic') + '</p><div class="gros">' + nomJ(joueur(pv.cible)) + '</div></div><button class="second" id="autreVictime">Changer</button>'
+  const info = pv && joueur(pv.cible) ? '<div class="carte"><p>' + LUTIN + (pv.farceur ? 'Votre victime' : 'Votre pronostic') + '</p><div class="gros">' + (pv.cible === moi.id ? 'Vous !' : nomJ(joueur(pv.cible))) + '</div></div><button class="second" id="autreVictime">Changer</button>'
     : fc && fc.cible === moi.id && joueur(fc.id) ? '<div class="carte"><p>' + LUTIN + (fc.n > 1 ? 'Vos ' + fc.n + ' farces venaient de' : 'Votre farce venait de') + '</p><div class="gros">' + esc(joueur(fc.id).nom) + '</div></div>' : '';
   vue.innerHTML = '<h1>Manche terminée</h1>' + (info || carte) + gagne + '<p class="gros" style="font-size:22px">Prêt·e pour la suite ?</p><div id="err"></div><button id="continuer">Continuer ▸</button>' +
     (monCadeau() ? '<button class="second" id="regarder">' + (licorne() ? 'Regarder ma licorne 🦄' : 'Regarder mon chaton 🐱') + '</button>' : '');
@@ -898,6 +901,14 @@ function vueHoldupVerdict(moi) {
 }
 
 // Révélation en deux temps (La Pesée, Ou l'autre ?) : le score du bandeau ne doit pas annoncer le verdict avant la télé.
+// « Question louche ? » : après la réponse et jusqu'au classement, un signalement anonyme, lu sur /stats (etat.moi.signale ; absent : rien à signaler).
+const louche = document.getElementById('louche');
+function majLouche() {
+  const s = etat.moi ? etat.moi.signale : undefined, vu = s !== undefined && !suspense();
+  louche.hidden = !vu; if (!vu) return;
+  louche.disabled = s; louche.textContent = s ? 'Signalée, merci !' : etat.phase === 'reveal' ? '🚩 Question louche ?' : '🚩 Dernière question louche ?';
+}
+louche.onclick = async () => { louche.disabled = true; await envoyer('/api/repondre', { jeton, valeur: 'signaler' }); louche.disabled = false; sonder(); };
 const suspense = () => !!(etat.phase === 'reveal' && etat.resultat && etat.resultat.t_verdict && maintenant() < etat.resultat.t_verdict);
 function afficher() {
   const moi = etat.moi && joueur(etat.moi.id), m = etat.manche;
@@ -905,7 +916,7 @@ function afficher() {
   document.getElementById('pastille').style.background = moi ? moi.couleur : '#50298c';
   document.getElementById('mesPoints').textContent = moi && !['lobby', 'ouverture'].includes(etat.phase) ? nb(moi.points - (suspense() ? etat.moi.gain || 0 : 0)) + ' pts' +
     (etat.joueurs.length > 8 && etat.moi.rang && etat.phase !== 'prix' && !suspense() ? ' · ' + rangTxt(etat.moi.rang) + '/' + etat.joueurs.length : '') : '';
-  majTableau();
+  majTableau(); majLouche();
   const verdict = etat.phase === 'reveal' && etat.resultat && etat.resultat.t_verdict && maintenant() >= etat.resultat.t_verdict;
   const k = [moi ? moi.id : 'x', etat.phase, m ? m.numero + '.' + m.i_q : '', enLecture(), etat.phase !== 'lobby' ? etat.averti || '' : moi && nomEdite ? 'nom' : (moi ? moi.nom : '') + etat.joueurs.map(j => j.avatar).join(','), etat.moi && !(m && m.type === 'paillettes' && etat.phase === 'question') ? etat.moi.reponse : '', verdict,   // (la course : l'écran ne doit pas être refait sous le doigt)
    
