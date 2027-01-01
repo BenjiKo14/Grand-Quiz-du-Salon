@@ -613,6 +613,12 @@ Demande du propriétaire : l'embêter sur son téléphone, SANS JAMAIS lui faire
 Bouton « ✎ Changer de nom » sur l'écran « Bienvenue » du téléphone (`vueNom`, `nomEdite`), par `/api/rejoindre` avec le jeton. À l'accueil seulement : refusé
 par le serveur ensuite. Formulaire ouvert : l'écran n'est pas refait quand quelqu'un arrive (sinon le clavier se ferme). Test : `outils/test_depart.py`.
 
+## Écran toujours allumé (1er janvier 2027)
+
+`web/eveil.js` (Screen Wake Lock), chargé par la télé (ou l'ordinateur) et les téléphones : `garderEveil(voulu)` prend le verrou tant que `voulu()` est vrai, le reprend
+quand la page redevient visible, et le rend 10 min après l'arrivée sur `final` (ou quand le joueur n'est plus inscrit). Le navigateur exige https :
+sans effet sur les téléphones de la version téléchargée (http sur le wifi). Test : `outils/test_eveil.js`.
+
 ## Boîte à idées de l'accueil (26 décembre 2026)
 Demande du propriétaire : laisser un commentaire ou une idée d'ajout sur la page principale, « juste un commentaire », avec un anti-spam.
 - `avis.py` : base `avis.sqlite` à côté de `QUIZ_STATS` (volume), À PART des statistiques, qui restent sans texte de joueur. `GET` et `POST /api/avis`,

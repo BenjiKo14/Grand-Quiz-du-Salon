@@ -148,6 +148,7 @@
 <main id="vue"></main>
 <div id="tableau" role="dialog" aria-label="Mon tableau"><div class="cadre"><img alt=""></div><p class="gros"></p><p>Touchez pour fermer</p></div>
 <script src="/web/avatars.js"></script>
+<script src="/web/eveil.js"></script>
 <script>
 'use strict';
 const vue = document.getElementById('vue');
@@ -975,6 +976,7 @@ setInterval(() => {
   try { afficher(); } catch (e) {}
 }, 500);
 ouvrirFlux(); sonder();
+garderEveil(() => !!(etat && etat.moi) && partieVivante(etat.phase));   // eveil.js : seulement une fois inscrit
 setInterval(() => {
   if (etat && (etat.phase === 'prix' || etat.phase === 'trophees' || etat.t_choix)) afficher();   // t_choix : fin de la lecture à l'heure
   if (etat && etat.phase === 'question' && etat.tiroir) majTiroir();

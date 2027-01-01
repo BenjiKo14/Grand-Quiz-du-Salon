@@ -557,6 +557,7 @@
 <script src="/web/qrcode.js"></script>
 <script src="/web/three.min.js"></script>
 <script src="/web/avatars.js"></script>
+<script src="/web/eveil.js"></script>
 <script src="/web/repliques.js"></script>
 <script src="/web/son.js"></script>
 <script src="/web/plateau.js"></script>
@@ -966,6 +967,7 @@ function majMenu() {
 const premierGeste = () => { if (sonVoulu && !Son.actif) reglerSon(true); };
 document.addEventListener('pointerdown', premierGeste, true);
 document.addEventListener('keydown', premierGeste, true);
+garderEveil(() => !!etat && partieVivante(etat.phase));   // eveil.js : la télé ou l'ordinateur ne se met pas en veille
 // Son.actif n'est vrai que lorsque le navigateur laisse vraiment sortir le son : quand cela change (premier clic, son autorisé
 // d'emblée par l'exécutable ou après un clic sur l'accueil du site), la réplique affichée est redite, cette fois avec la voix.
 Son.surEtat = () => { demandees = {}; majMenu(); if (etat) afficher(); };
