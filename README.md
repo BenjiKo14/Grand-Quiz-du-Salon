@@ -51,7 +51,7 @@ De gauche à droite : choisir son prénom et sa tête, voter pour la manche suiv
 
 ### Sans rien installer (le plus simple)
 
-Téléchargez le fichier de votre ordinateur dans les [**Releases**](https://github.com/BenjiKo14/Grand-Quiz-du-Salon/releases/latest)
+Téléchargez le fichier de votre ordinateur dans les [**Releases**](https://github.com/BenjiKo14/Le-Grand-Quiz-du-Salon/releases/latest)
 et double-cliquez dessus : `Grand-Quiz-du-Salon-Windows.exe` (Windows), `-Mac.zip` (Mac à puce Apple) ou
 `-Linux.tar.gz`. Un seul fichier, qu'on peut envoyer tel quel à un ami : il contient le jeu, les voix et les questions.
 L'écran télé s'ouvre en plein écran avec le son ; la fenêtre noire qui l'accompagne doit rester ouverte pendant la partie.
@@ -66,8 +66,8 @@ Pour fabriquer l'exécutable soi-même : `pip install pyinstaller pillow` puis `
 Il faut **Python 3**. Rien d'autre : le serveur n'utilise que la bibliothèque standard.
 
 ```bash
-git clone https://github.com/BenjiKo14/Grand-Quiz-du-Salon.git
-cd Grand-Quiz-du-Salon
+git clone https://github.com/BenjiKo14/Le-Grand-Quiz-du-Salon.git
+cd Le-Grand-Quiz-du-Salon
 python server.py          # sous Windows : double-clic sur lancer.bat
 ```
 
