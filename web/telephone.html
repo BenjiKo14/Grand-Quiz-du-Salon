@@ -849,7 +849,7 @@ function vueHoldupCible(moi) {
 function vueHoldupDuel(moi) {
   const h = etat.holdup, q = h.question, d = monDuel(moi), role = d ? (d.braqueur === moi.id ? 'braqueur' : 'cible') : null, k = duelsHU().length;
   if (!role) {
-    vue.innerHTML = k > 1 ? '<h1>⚔ Duels en cours…</h1><p class="gros" style="font-size:22px">' + k + ' duels en même temps, chacun sa question.</p><p>Vous n\'êtes pas dans un duel : regardez la télé, les résultats arrivent !</p>'
+    vue.innerHTML = k > 1 ? '<h1>⚔ Duels en cours…</h1><p class="gros" style="font-size:22px">' + k + ' duels en même temps, chacun sa question.</p><p>Vous n\'êtes pas dans un duel : les questions sont sur la télé. Et vous, vous auriez su ?</p>'
       : '<h1>Duel en cours</h1><p class="gros" style="font-size:22px">💰 ' + nomDe(h.braqueur, '?') + ' contre 🎯 ' + nomDe(h.cible, '?') + '</p>' + (q ? '<p>' + esc(q.texte) + '</p>' : '') + '<p>Seules ces deux personnes répondent. Regardez la télé !</p>';
     return;
   }

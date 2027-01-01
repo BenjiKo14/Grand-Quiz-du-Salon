@@ -3262,7 +3262,7 @@ class Jeu:
         reussi = any(d["succes"] for d in h["duels"])
         stats.holdup(self, T_HOLDUP_DUEL, _ACC)
         if len(h["duels"]) > 1:                        # plusieurs duels : bilanTiers est dit avant ; les lignes à lire
-            self._phase("holdup_verdict", T_HOLDUP_SUSPENSE + 5.0 + self._t_lire())
+            self._phase("holdup_verdict", T_HOLDUP_SUSPENSE + 4.0 + len(h["duels"]) + self._t_lire())
         else:                                          # un duel : la réplique du verdict finit la phase (voix_finie)
             self._phase("holdup_verdict", T_HOLDUP_SUSPENSE + duree_voix("holdup.reussi" if reussi else "holdup.rate", 7) + 1.5 + self._t_lire())
         h["t_verdict"] = self.debut + T_HOLDUP_SUSPENSE / _ACC
@@ -3327,8 +3327,8 @@ class Jeu:
 
     def _etat_holdup(self, jid):
         """Ce que voient la télé et les téléphones. Un seul duel (3 à 5 joueurs) : la télé montre la question et, au verdict,
-        les réponses. Plusieurs duels : la télé ne montre que les paires puis les résultats ; chaque duelliste voit SA
-        question sur son téléphone ; les autres attendent. Les réponses ne sont montrées qu'au verdict."""
+        les réponses. Plusieurs duels : la télé montre les paires et leur question, sans les propositions, puis les résultats et
+        les bonnes réponses ; chaque duelliste voit SA question et ses propositions sur son téléphone ; les autres attendent. Les réponses ne sont montrées qu'au verdict."""
         h = self.holdup
         b, c, seul = h["braqueur"], h["cible"], len(h["duels"]) == 1
         # pendant le choix : seulement les cibles encore libres ; ensuite : tous sauf les braqueurs
@@ -3361,8 +3361,12 @@ class Jeu:
         for d in h["duels"]:
             x = {"braqueur": d["braqueur"], "cible": d["cible"], "auto": d["auto"],
                  "repondu_braqueur": d["braqueur"] in h["reponses"], "repondu_cible": d["cible"] in h["reponses"]}
+            if not seul and d["q"] and self.phase in ("holdup_duel", "holdup_verdict"):     # la question, sans les propositions : tout le monde suit
+                x["texte"] = d["q"]["texte"]
             if verdict:
                 x.update(succes=d["succes"], butin=d["butin"])
+                if not seul:
+                    x["reponse"] = next(o["texte"] for o in d["q"]["options"] if o["id"] == d["q"]["bonne"])
             r["duels"].append(x)
         return r
 

@@ -211,7 +211,9 @@ def main():
     h = jeu.holdup
     assert [d["cible"] for d in h["duels"]] == [ids[0], ids[1], ids[2]] and h["duels"][2]["auto"] and not h["duels"][0]["auto"]
     assert len({d["q"]["empreinte"] for d in h["duels"]}) == 3, "une question différente par duel"
-    assert jeu.etat(None, "x")["holdup"]["question"] is None                  # la télé ne montre pas les questions
+    assert jeu.etat(None, "x")["holdup"]["question"] is None
+    for d, x in zip(jeu.etat(None, "x")["holdup"]["duels"], h["duels"]):      # la télé montre les questions, jamais les propositions ni la réponse
+        assert d["texte"] == x["q"]["texte"] and set(d) == {"braqueur", "cible", "auto", "repondu_braqueur", "repondu_cible", "texte"}
     assert jeu.etat(jt[4], "x")["holdup"]["question"] is None                 # ni le téléphone d'un spectateur
     for t, jid in ((jt[8], b0), (jt[0], ids[0])):
         assert jeu.etat(t, "x")["holdup"]["question"]["texte"] == jeu._duel_holdup(jid)["q"]["texte"]
@@ -228,6 +230,7 @@ def main():
     assert [d["succes"] for d in h["duels"]] == [True, False, False] and h["duels"][0]["butin"] == 180
     assert [jeu.joueurs[i]["points"] for i in ids] == [720, 800, 700, 600, 500, 400, 300, 200, 280]
     e = jeu.etat(None, "x")["holdup"]
+    assert all(d["reponse"] == next(o["texte"] for o in x["q"]["options"] if o["id"] == x["q"]["bonne"]) for d, x in zip(e["duels"], h["duels"]))
     assert [d["succes"] for d in e["duels"]] == [True, False, False] and e["duels"][0]["butin"] == 180
     print("10. duels parallèles (règle du tiers) : braqueurs, cibles distinctes, une question par duel, butins : ok")
     print("Le Hold-up : toutes les règles sont respectées.")

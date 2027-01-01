@@ -523,7 +523,7 @@ Fait par un agent, testé par simulation, tests unitaires et Chromium headless (
 - RÈGLE DU TIERS (décision du propriétaire) : `n_defis(n)` = max(1, n // 3). Tous contre le roi : les k premières places
   forment le camp des rois (`self.rois`, une LISTE ; deux camps, une seule question, la première place choisit le thème).
   Le Hold-up : les k dernières places braquent, cibles distinctes, un duel ET une question par braqueur
-  (`holdup["duels"]`), en parallèle ; à k > 1 la télé ne montre que les paires et les résultats. Les champs
+  (`holdup["duels"]`), en parallèle ; à k > 1 la télé montre les paires, leur question SANS les propositions (demande du 1er janvier 2027), puis les résultats et les bonnes réponses. Les champs
   braqueur/cible/q/succes/butin restent ceux de duels[0]. De 3 à 5 joueurs, tout est comme avant.
 - Le Menteur au-delà de `SEUIL_MENTEUR` = 6 : `MENSONGES_MAX` = 5 mensonges tirés (à tour de rôle dans la manche) ; un
   mensonge non tiré ne rapporte rien ; son propre mensonge est caché sur son téléphone (`moi.cacher`).

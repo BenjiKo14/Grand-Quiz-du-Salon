@@ -481,6 +481,8 @@
   .bande .duo { display: flex; align-items: center; justify-content: center; gap: 2vw; background: rgba(42,18,69,.9); border-radius: 2vh; padding: 1vh 2vh; font-size: 2.8vh; font-weight: bold; }
   .bande .duo .fl { color: #ffd23f; font-size: 3.4vh; }
   .bande .duo .et { margin-left: auto; color: #d9c8ff; font-size: 2.4vh; }
+  .bande.avecq .duo { flex-wrap: wrap; row-gap: .6vh; } .bande .hq { width: 100%; font-size: 3.7vh; line-height: 1.2; text-align: left; } .bande .hq b { color: #7bd94e; white-space: nowrap; }
+  .bande.deux { flex-direction: row; flex-wrap: wrap; justify-content: center; gap: 1.2vh 1.2vw; width: 94vw; } .bande.deux .duo { width: 46vw; box-sizing: border-box; column-gap: 1vw; align-content: flex-start; } .bande.deux .hq { font-size: 3vh; }
   .bande .duo.ok .et { color: #7bd94e; } .bande .duo.ko .et { color: #ff6b6b; }
 </style>
 </head>
@@ -2489,15 +2491,16 @@ function majHoldupVerdict() {
 }
 
 // ── Plusieurs duels en même temps (règle du tiers : max(1, n // 3) braqueurs, à partir de 6 joueurs) ──
-// La télé ne montre ni les questions ni les choix : seulement les paires (💰 braqueur ⚔ 🎯 cible), qui a répondu, puis les
-// résultats de chaque duel. Chaque duelliste a SA question sur son téléphone. Répliques « …Tiers » : sous-titres seuls.
+// La télé montre les paires (💰 braqueur ⚔ 🎯 cible), leur question SANS les propositions (le salon suit et cherche aussi), qui a
+// répondu, puis le résultat et la bonne réponse de chaque duel. Chaque duelliste a SA question sur son téléphone. Répliques « …Tiers » : sous-titres seuls.
 const plusieursDuels = () => !!(etat.holdup && (etat.holdup.duels || []).length > 1);
 function lignesDuels(verdict) {
   const h = etat.holdup, n = (id, ic) => { const j = joueur(id); return j ? ic + ' ' + puce(j, '', 'mini') : ic + ' …'; };
-  return '<div class="bande">' + h.duels.map(d => {
+  return '<div class="bande' + (h.duels[0].texte ? ' avecq' + (h.duels.length > 3 ? ' deux' : '') : '') + '">' + h.duels.map(d => {
     const etatD = verdict ? (d.succes ? '💰 Réussi : +' + nb(d.butin) : '🚨 Raté') : d.cible === null ? 'choisit sa cible…' : etat.phase === 'holdup_duel'
       ? (d.repondu_braqueur ? '✓' : '…') + ' / ' + (d.repondu_cible ? '✓' : '…') : (d.auto ? 'cible imposée' : 'cible choisie');
-    return '<div class="duo' + (verdict ? (d.succes ? ' ok' : ' ko') : '') + '">' + n(d.braqueur, '💰') + '<span class="fl">⚔</span>' + (d.cible === null ? '<span class="petit">🎯 ?</span>' : n(d.cible, '🎯')) + '<span class="et">' + etatD + '</span></div>';
+    return '<div class="duo' + (verdict ? (d.succes ? ' ok' : ' ko') : '') + '">' + n(d.braqueur, '💰') + '<span class="fl">⚔</span>' + (d.cible === null ? '<span class="petit">🎯 ?</span>' : n(d.cible, '🎯')) + '<span class="et">' + etatD + '</span>' +
+      (d.texte ? '<div class="hq">' + esc(d.texte) + (verdict && d.reponse ? ' <b>' + esc(d.reponse) + '</b>' : '') + '</div>' : '') + '</div>';
   }).join('') + '</div>';
 }
 function bandeAnnonce() {
@@ -2523,7 +2526,7 @@ function bandeDuel() {
   if (vue.dataset.sig !== sig || !document.getElementById('bandeD')) {
     if (vue.dataset.sig && document.getElementById('bandeD')) Son.jouer('ding', 0.4);
     vue.dataset.sig = sig;
-    vue.innerHTML = '<div class="annonce-titre" id="bandeD" style="font-size:8vh;margin:0 0 1vh">⚔ ' + h.duels.length + ' duels en cours</div><div class="consigne">Chaque duel a sa question, sur les téléphones des duellistes</div>' + lignesDuels(false) + '<div class="temps"><b id="barre"></b></div>';
+    vue.innerHTML = '<div class="annonce-titre" id="bandeD" style="font-size:6vh;margin:0 0 1vh">⚔ ' + h.duels.length + ' duels en cours</div><div class="consigne">Les propositions sont sur les téléphones des duellistes. Et vous, vous auriez su ?</div>' + lignesDuels(false) + '<div class="temps"><b id="barre"></b></div>';
   }
   if (h.duels.every(d => d.repondu_braqueur && d.repondu_cible)) return dire('question.complet', etat.debut | 0);
   dire('holdup.duelTiers', etat.debut | 0);
