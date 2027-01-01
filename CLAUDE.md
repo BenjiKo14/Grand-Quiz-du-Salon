@@ -269,7 +269,7 @@ Réglage `lecture`, DÉCOCHÉ par défaut (accueil et menu ⚙, retenu en ligne 
 
 ## Les anecdotes de Clari-Minette (25 décembre 2026)
 Demande du propriétaire : « quelques questions qui ont une anecdote intéressante et en donner une de temps en temps », sans répétition.
-Après certaines réponses, un bandeau (et la voix si le réglage `anecdotes`, DÉCOCHÉ par défaut, est coché). Essai : `--essai anecdote`.
+Après certaines réponses, un bandeau (case « Anecdotes », COCHÉE par défaut ; décochée, il n'y en a aucune), dit à voix haute si `lecture` est cochée (demande du 1er janvier 2027). Essai : `--essai anecdote`.
 - `questions/anecdotes.json` : reliées par l'ÉNONCÉ EXACT de la question (`q`) ; un énoncé corrigé dans une banque est à corriger là aussi
   (`outils/test_anecdotes.py` échoue sinon). Banques du QCM (donc aussi carte, roi, lettres, duo, autre) et du Menteur ; jamais au
   Hold-up, à Paillettes ni à La Pesée. Voix : `web/voix/anecdotes/`, pas dans la version à télécharger (elles y restent écrites).
@@ -287,7 +287,7 @@ Après certaines réponses, un bandeau (et la voix si le réglage `anecdotes`, D
   pour lire). Sans voix : bandeau seul, 2 à 3 s après la bonne réponse (Ou l'autre ? : après le verdict).
 - Le bandeau remplace la bulle, en bas ; la révélation (`.an-cadre`) est réduite pour tenir au-dessus, quelle que soit la manche.
 - Une fois sur deux, avec la voix, la 3D et une réponse simple à écrire : 5 s de régie (`regieAnecdote`, humeur « anecdote » de `P.regie`).
-- Voix Gemini : pas d'`ECLAT` (réservé à `lues/`). Case « Lire les anecdotes » : `majCaseAnecdotes`, localStorage `quiz_anecdotes`, grisée en vitesse rapide.
+- Voix Gemini : pas d'`ECLAT` (réservé à `lues/`). Case « Anecdotes » : `majCaseAnecdotes`, localStorage `quiz_anecdotes_vues` (l'ancienne clé `quiz_anecdotes` voulait dire « à voix haute » ; pareil pour un config.json sans `version: 2`), grisée en vitesse rapide.
 
 ## État
 Fait et testé en simulation (parties complètes sans erreur, jamais sur de vrais téléphones ni sur l'i5) :
@@ -578,7 +578,8 @@ Demande du propriétaire, pour l'effet comique : qui reçoit le chaton ou la lic
 ## Les farces à une première place trop en avance (29 décembre 2026)
 Demande du propriétaire : l'embêter sur son téléphone, SANS JAMAIS lui faire toucher une réponse qu'elle ne veut pas. Essai : `--essai farces` (à chaque question).
 - Serveur : `FARCES` (manche → farces permises), `_tirer_farce` : une ou deux questions par manche (`farces_ou`), dès la 3e manche, 25 % d'avance sur la deuxième
-  (`FARCE_AVANCE`), jamais à un robot, en duo, contre le roi ni en finale. `etat.farce` est public pendant la question : la télé vend la mèche (`.consigne`).
+  (`FARCE_AVANCE`), décidé AU DÉBUT de la manche (`_trop_en_avance`, 1er janvier 2027) : Jean-Mi prévient (`etat.averti`, réplique `farce.prevenir` avant l'annonce
+  de la manche, nom sur l'écran géant, carte rose sur son téléphone). Pas prévenue : pas de farce ; rattrapée depuis : plus de farce. Jamais à un robot, en duo, contre le roi ni en finale. `etat.farce` est public pendant la question : la télé vend la mèche (`.consigne`).
 - Téléphone, bloc « Les farces » : `question` (à lire sur la télé), `ordre` (question sur la télé aussi, réponses mélangées ; lettre et couleur suivent la réponse), `chat`, `pub`, `buee`, `balade`.
   Chat, pub et buée couvrent TOUTES les réponses et ferment `repondre` (`farceBloque`, encore 0,45 s après) ; ils partent seuls. `balade` : réponses de 18 caractères au
   plus, cases qui rebondissent (`balader`, 95 px/s, 24 px au moins entre deux), figées dès qu'on en touche une.

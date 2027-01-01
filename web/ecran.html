@@ -227,7 +227,7 @@
   #menu button { font: inherit; font-size: 2.4vh; font-weight: bold; border: 0; border-radius: 99vh; padding: 1.2vh 2.4vh; background: #50298c; color: #fff; cursor: pointer; text-align: left; }
   #menu label { display: flex; align-items: center; gap: 1.2vh; font-size: 2.4vh; font-weight: bold; padding: 1vh 2.4vh; border-radius: 99vh; background: #50298c; cursor: pointer; }
   #menu label input { width: 3vh; height: 3vh; margin: 0; flex: none; accent-color: #2ecc71; }
-  .pas-rapide { display: none; font-size: .8em; font-weight: normal; }   /* « Lire les anecdotes » : grisée en vitesse rapide */
+  .pas-rapide { display: none; font-size: .8em; font-weight: normal; }   /* « Anecdotes » : grisée en vitesse rapide */
   .grise { opacity: .55; } .grise .pas-rapide { display: inline; }
   #mVitesse span { display: block; font-size: 2.2vh; color: #d9c8ff; margin: 0 0 .8vh 1vh; }
   #mVitesse div { display: flex; gap: .8vh; }
@@ -520,7 +520,7 @@
   <div id="mVitesse" class="vitesse"><span>Lecture des résultats</span><div><button data-v="rapide">Rapide</button><button data-v="normale">Normal</button><button data-v="lente">Lent</button></div></div>
   <label id="mRegles"><input type="checkbox" id="mReglesCase">Jean-Mi lit les règles</label>
   <label id="mLecture" style="display:none"><input type="checkbox" id="mLectureCase">Lire les questions à voix haute</label>
-  <label id="mAnecdotes" style="display:none"><input type="checkbox" id="mAnecdotesCase"><span>Lire les anecdotes<small class="pas-rapide"> (pas en vitesse rapide)</small></span></label>
+  <label id="mAnecdotes" style="display:none"><input type="checkbox" id="mAnecdotesCase"><span>Anecdotes<small class="pas-rapide"> (pas en vitesse rapide)</small></span></label>
   <label id="mFarces"><input type="checkbox" id="mFarcesCase">Jouer avec les farces</label>
   <button id="mManche">⏭ Finir la manche maintenant</button>
   <button id="mAccueil">↩ Revenir à l'accueil</button>
@@ -626,7 +626,7 @@ function usageOuverture() {
 const cleEcran = () => cle;
 const CLARI = 'Clari-Minette, en régie';
 // 4 = tout de suite, en coupant la parole ; 3 = à dire absolument, 1 = pour meubler (jamais si une autre réplique est en cours), 2 = le reste.
-const PRIORITES = [[/^autre\.montre/, 4], [/^paillettes\.(pris|arrive)/, 4], [/^(cadeau|coupe)\./, 4], [/^numero\./, 3], [/^(paillettes\.surprise|ouverture|regie|adieu|reveal|menteur|qui|pesee|scores|antenne|intro|regle|annonce|vedette|impose|blague|intermede|prix|trophee|pause|vote\.debut|vote\.double|vote\.clos|vote\.egalite|theme\.choisi|panne)/, 3], [/^(commentaire|question\.(?!presse|complet))/, 1]];
+const PRIORITES = [[/^autre\.montre/, 4], [/^paillettes\.(pris|arrive)/, 4], [/^(cadeau|coupe)\./, 4], [/^numero\./, 3], [/^(paillettes\.surprise|ouverture|regie|adieu|reveal|menteur|qui|pesee|scores|antenne|intro|regle|annonce|vedette|impose|farce|blague|intermede|prix|trophee|pause|vote\.debut|vote\.double|vote\.clos|vote\.egalite|theme\.choisi|panne)/, 3], [/^(commentaire|question\.(?!presse|complet))/, 1]];
 // La variante est choisie parmi les moins entendues. Le tirage est fait D'AVANCE (`prochaines`) : c'est la variante qui sera dite
 // que l'on précharge (préchargement ciblé, voir prechargerVoix plus bas).
 let prochaines = {};
@@ -691,7 +691,7 @@ Son.surDebut = r => {
   }
 };
 // Le public rit après les répliques qui s'y prêtent.
-const FAIT_RIRE = /^(ouverture\.(merci|bienvenue|presentation|programme)|lobby\.arrivee|commentaire|blague|intermede|regarde|impose|prix\.[2-6]|trophee|reveal\.(personne|certains)|menteur|qui\.|theme\.choisi|vote\.clos|antenne|pesee\.(verdict|reponses))/;
+const FAIT_RIRE = /^(ouverture\.(merci|bienvenue|presentation|programme)|lobby\.arrivee|commentaire|blague|intermede|regarde|impose|farce|prix\.[2-6]|trophee|reveal\.(personne|certains)|menteur|qui\.|theme\.choisi|vote\.clos|antenne|pesee\.(verdict|reponses))/;
 // Rythmé par Jean-Mi : dès qu'il a fini LA réplique d'un écran (réaction à la réponse, meilleur score, chaton ou licorne,
 // règle de la manche, classement, « Question suivante ! »), on passe à l'écran suivant (le serveur garde un minimum d'affichage, voir MINI_VOIX).
 // Les rires et applaudissements du public peuvent continuer pendant l'écran suivant.
@@ -810,7 +810,7 @@ setInterval(majMascottes, 250);
 // Une réplique oubliée ici n'est pas perdue : son.js la charge à la demande, en priorité (juste un peu plus tard).
 const VOIX_COURANTES = ['annonce.question', 'annonce.premiere', 'annonce.derniere', 'question.complet', 'question.presse', 'commentaire', 'commentaire.choix',
   'commentaire.attente', 'reveal.personne', 'reveal.tous', 'reveal.certains', 'reveal.unSeul'];
-const VOIX_FIN_MANCHE = ['vedette', 'scores.milieu', 'scores.avantFinale', 'scores.fin', 'pause', 'blague', 'intermede.farceur', 'intermede.licorne', 'intermede.chaton',
+const VOIX_FIN_MANCHE = ['farce.prevenir', 'vedette', 'scores.milieu', 'scores.avantFinale', 'scores.fin', 'pause', 'blague', 'intermede.farceur', 'intermede.licorne', 'intermede.chaton',
   'intermede.premier', 'vote.debut', 'vote.clos', 'vote.egalite', 'vote.double', 'impose'];
 // Les répliques propres à une manche : intro.X, regle.X, question.X, X.…, et les reveal.Xtruc (« reveal.chronoTous »…).
 function voixManche(t) {
@@ -859,12 +859,12 @@ function prechargerVoix() {
     ouverture(); manche('qcm'); VOIX_COURANTES.forEach(c => f.push(c));   // la première manche est toujours un QCM
     f.push('vote.debut', 'scores.milieu', 'vedette', 'pause');
   } else if (p === 'vote') {
-    f.push('vote.debut', 'vote.double', 'vote.clos', 'vote.egalite', 'impose', 'commentaire.attente');
+    f.push('vote.debut', 'vote.double', 'vote.clos', 'vote.egalite', 'impose', 'farce.prevenir', 'commentaire.attente');
     cands.forEach(t => { f.push('intro.' + t); if (expl) f.push('regle.' + t); });
     cands.forEach(t => voixManche(t).forEach(c => f.push(c)));
   } else if (['prix', 'trophees', 'final'].indexOf(p) >= 0) prix();
   else if (m && ['intro', 'theme', 'annonce', 'ecrire', 'question', 'reveal'].indexOf(p) >= 0) {
-    if (p === 'intro') f.push('vote.clos', 'vote.egalite', 'impose');
+    if (p === 'intro') f.push('vote.clos', 'vote.egalite', 'impose', 'farce.prevenir');
     manche(m.type); VOIX_COURANTES.forEach(c => f.push(c));
     VOIX_FIN_MANCHE.forEach(c => f.push(c)); if (fin) prix(); else holdup();
   } else {   // vedette, scores, pause, intermède, Hold-up
@@ -967,8 +967,8 @@ brancherVitesse();
 // « Lire les questions à voix haute » : décoché par défaut. En ligne, ce navigateur retient le choix (accueil.html).
 function reglerLecture(oui) { if (PROPRIO) try { localStorage.setItem('quiz_lecture', oui ? '1' : ''); } catch (e) {} envoyer('/api/config', { lecture: oui }); }
 document.getElementById('mLectureCase').onchange = e => reglerLecture(e.target.checked);
-// « Lire les anecdotes » : pareil. En vitesse rapide, il n'y en a jamais : la case est grisée et le dit.
-function reglerAnecdotes(oui) { if (PROPRIO) try { localStorage.setItem('quiz_anecdotes', oui ? '1' : ''); } catch (e) {} envoyer('/api/config', { anecdotes: oui }); }
+// « Anecdotes » : cochée, on les montre, et Clari-Minette les dit si « Lire les questions » est cochée ; décochée, il n'y en a aucune. En vitesse rapide, il n'y en a jamais : la case est grisée et le dit.
+function reglerAnecdotes(oui) { if (PROPRIO) try { localStorage.setItem('quiz_anecdotes_vues', oui ? '1' : '0'); } catch (e) {} envoyer('/api/config', { anecdotes: oui }); }
 function majCaseAnecdotes(idCase, idLigne, voir) {
   const c = (etat && etat.config) || {}, k = document.getElementById(idCase), l = document.getElementById(idLigne);
   l.style.display = voir && c.anecdotes_possible ? '' : 'none'; k.checked = !!c.anecdotes; k.disabled = c.vitesse === 'rapide'; l.classList.toggle('grise', k.disabled);
@@ -1201,6 +1201,7 @@ function majMode() {
     const x = seq.filter(e => e[2] <= tPresentation()).pop(), badge = m.mult > 1 ? 'POINTS ×' + nb(m.mult) + ' !' : '';
     if (m.surprise && x && x[0] === 'paillettes.surprise') une('surprise', () => { P.ecran('SURPRISE !', [], { size: 60, geant: true, top: '#e0102a', bottom: '#4a0012' }); P.confettis(2, 3.2, 2.4); });
     else if (m.impose && x && x[0] === 'impose') une('impose' + m.numero, () => P.ecran('PAS DE VOTE !', ['Jean-Mi choisit la manche !'], { badge }));
+    else if (joueur(etat.averti) && x && x[0] === 'farce.prevenir') une('averti' + m.numero, () => P.ecran('FARCES EN VUE !', [joueur(etat.averti).nom + ' a trop d\'avance !'], { badge }));
     else if (m.type === 'duo' && etat.duo) une('ecran' + m.numero, () => P.ecran(m.nom.toUpperCase(), lignesDuosEcran(), etat.duo.duos.length <= 3 ? { size: 60, step: 80, badge } : { size: 46, step: 62, badge }));   // les paires
     else une('ecran' + m.numero, () => P.ecran(m.nom.toUpperCase(), couper(m.regle, 38), { size: 46, step: 62, badge }));
     // Jean-Mi annonce la manche face caméra, puis on regarde l'écran du plateau pendant qu'il lit la règle.
@@ -1280,7 +1281,7 @@ function vueLobby() {
     '<div class="ligne vitesse"><span>Résultats</span><button data-v="rapide">Rapide</button><button data-v="normale">Normal</button><button data-v="lente">Lent</button></div>' +
     '<label class="ligne" style="cursor:pointer"><span>Jean-Mi lit les règles</span><input type="checkbox" id="cfgE" style="width:3vh;height:3vh"></label>' +
     '<label class="ligne" id="ligneLecture" style="cursor:pointer"><span>Lire les questions à voix haute</span><input type="checkbox" id="cfgL" style="width:3vh;height:3vh"></label>' +
-    '<label class="ligne" id="ligneAnecdotes" style="cursor:pointer"><span>Lire les anecdotes<small class="pas-rapide"> (pas en vitesse rapide)</small></span><input type="checkbox" id="cfgA" style="width:3vh;height:3vh"></label>' +
+    '<label class="ligne" id="ligneAnecdotes" style="cursor:pointer"><span>Anecdotes<small class="pas-rapide"> (pas en vitesse rapide)</small></span><input type="checkbox" id="cfgA" style="width:3vh;height:3vh"></label>' +
     '<label class="ligne" style="cursor:pointer"><span>Jouer avec les farces</span><input type="checkbox" id="cfgF" style="width:3vh;height:3vh"></label>' +
     '<div class="petit" id="cfgT"></div></div></div>' +
     '<div class="colonne-joueurs"><div class="liste" id="liste"></div><button class="bouton" id="go">Lancer la partie</button></div></div>';
@@ -1388,8 +1389,9 @@ function vueIntro() {
   if (m.surprise) une('alarme', () => { Son.bruit('demitour', 0.8); Son.jouer('cymbale', 0.7); });
   // en 3D, « pas de vote » et le « Points ×… » sont sur l'écran géant du plateau (majMode) : un titre HTML chevaucherait le décor
   const impose = m.impose && !avec3D ? '<h1 id="impose">Pas de vote : Jean-Mi choisit !</h1>' : '';
+  const av = joueur(etat.averti), averti = av ? '<div class="consigne" style="background:#ff3d8b;color:#fff">' + LUTIN + 'Trop d\'avance : des farces attendent ' + esc(av.nom) + ' !</div>' : '';
   if (avec3D) vue.innerHTML = '';
-  else vue.innerHTML = impose + '<div class="petit" style="font-size:3.4vh">' + (m.surprise ? '⚡ Surprise !' : m.finale ? 'La finale' : 'Manche ' + m.numero + ' sur ' + m.total) + '</div><div class="manche-nom">' + esc(m.nom) +
+  else vue.innerHTML = impose + averti + '<div class="petit" style="font-size:3.4vh">' + (m.surprise ? '⚡ Surprise !' : m.finale ? 'La finale' : 'Manche ' + m.numero + ' sur ' + m.total) + '</div><div class="manche-nom">' + esc(m.nom) +
     '</div><div class="q moyen" style="max-width:70vw">' + esc(m.regle) + '</div>' + (m.mult > 1 ? '<div class="double">Points ×' + nb(m.mult) + ' !</div>' : '') +
     (m.type === 'duo' && etat.duo ? duosHTML(' grand') : '');
   direIntro();
@@ -1409,7 +1411,7 @@ function direSuite(cles, g, t) {
 }
 function sequenceIntro() {
   const m = etat.manche, t = m.type + (m.type === 'roi' && (m.rois || []).length > 1 ? 'Tiers' : '');   // plusieurs rois : sous-titres seuls
-  const cles = (m.surprise ? ['paillettes.surprise'] : m.impose ? ['impose'] : []).concat(['intro.' + t], m.explications === false ? [] : ['regle.' + t]);
+  const cles = (m.surprise ? ['paillettes.surprise'] : m.impose ? ['impose'] : []).concat(etat.averti ? ['farce.prevenir'] : [], ['intro.' + t], m.explications === false ? [] : ['regle.' + t]);
   return suite(cles, m.numero + (etat.debut | 0));
 }
 function tPresentation() { const v = etat.vote; return (maintenant() - (v && v.t_intro ? v.t_intro : etat.debut)) * (etat.acc || 1); }
@@ -2557,7 +2559,7 @@ function majLecture() {
 }
 
 // ───────── « Le saviez-vous ? » : les anecdotes de Clari-Minette (etat.anecdote, à la révélation seulement) ─────────
-// Jean-Mi commente la réponse, puis (réglage « Lire les anecdotes ») pose sa question, et Clari-Minette répond. Sans voix, le bandeau
+// Jean-Mi commente la réponse, puis (réglage « Lire les questions à voix haute ») pose sa question, et Clari-Minette répond. Sans voix, le bandeau
 // arrive seul, 2 s après la bonne réponse. Tout est réévalué dix fois par seconde à partir de l'état : une voix absente, trop lente,
 // coupée par la pause ou qui ne tient plus dans le temps restant est sautée, le texte reste. Le bandeau n'attend jamais un son.
 // etape : 0 attend la fin de la réplique de Jean-Mi, 1 sa question, 2 Clari-Minette, 3 dit (ou à lire).

@@ -405,6 +405,10 @@ const REPLIQUES = {
     'La première place a le sourire un peu trop large. Pas d\'inquiétude : la manche suivante est faite pour ça.',
     'Attention, les chevilles gonflent à la tête du classement ! Les autres, vous savez quoi faire.',
     'Quand on est en haut, on a le vertige. Alors je compte sur vous pour aider la première place à redescendre doucement.'],
+  // Avant la manche : la première place a trop d'avance, elle aura une ou deux farces (le nom est à l'écran, jamais dit)
+  'farce.prevenir': ['Avant de commencer, un mot pour la première place : vous avez beaucoup trop d\'avance ! Attendez-vous donc à quelques farces sur votre téléphone pendant cette manche.',
+    'La première place s\'envole, et moi, je n\'aime pas quand c\'est trop facile. Je vous préviens : pendant cette manche, je vais vous faire des farces !',
+    'Trop d\'avance en tête du classement ! La production a décidé de corser les choses. Première place, surveillez bien votre téléphone : des farces arrivent.'],
   // Le pouvoir de farceur : on ne dit jamais à qui il est donné, ni à qui iront les farces (le nom est écrit à la fin de la manche)
   'intermede.farceur': ['Attention ! Je viens de glisser un pouvoir de farceur dans l\'un de vos téléphones. À partir de maintenant, méfiez-vous de tout le monde !',
     'Quelqu\'un, dans ce salon, vient de recevoir un pouvoir terrible : gâcher la prochaine manche d\'une autre personne. Ne me remerciez pas.'],

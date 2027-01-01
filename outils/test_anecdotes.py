@@ -81,7 +81,7 @@ def controler(suite, maxi):
 def reveler(banques, type_, vitesse="normale", voix=True):
     """La manche type_ jusqu'à une révélation AVEC anecdote."""
     for _ in range(400):
-        jeu = nouveau(banques, vitesse, anecdotes=voix)
+        jeu = nouveau(banques, vitesse, lecture=voix)
         assert jeu.lancer() is None
         jeu.i_manche = 1
         jeu._intro(type_)
@@ -105,12 +105,12 @@ def main():
     enonces = collections.Counter(q["q"] for qs in server.banques_distinctes(banques).values() for q in qs if isinstance(q, dict) and "q" in q)
     assert len(LISTE) == len({a["id"] for a in LISTE}) and all(enonces[t] == 1 for t in server.ANECDOTES)
     assert len(server.ANECDOTES) == sum(len(a["questions"]) for a in LISTE)
-    assert server.CONFIG_DEFAUT["anecdotes"] is False
+    assert server.CONFIG_DEFAUT["anecdotes"] is True
     jeu = nouveau(banques)
     types = [t for t in server.MANCHES if jeu._type_a_anecdotes(t)]
     assert set(types) == {"qcm", "menteur", "lettres", "carte", "roi", "duo", "autre"}, types
     server.SONS_ANECDOTES = {}
-    assert jeu.etat("", "x")["config"]["anecdotes_possible"] is False and jeu.etat("", "x")["config"]["anecdotes"] is False
+    assert jeu.etat("", "x")["config"]["anecdotes_possible"] is True and jeu.etat("", "x")["config"]["anecdotes"] is True    # écrites, même sans voix
     server.SONS_ANECDOTES = SONS
     assert jeu.etat("", "x")["config"]["anecdotes_possible"] is True
     print("1. %d anecdotes, %d questions reliées, manches concernées : %s : ok" % (len(LISTE), len(server.ANECDOTES), ", ".join(types)))
@@ -120,7 +120,7 @@ def main():
         total, manches, avec, places, meme, serie = 0, 0, 0, collections.Counter(), 0, 0
         for k in range(n):
             if k % 10 == 0:
-                jeu = nouveau(banques, vitesse, anecdotes=k % 20 == 0)
+                jeu = nouveau(banques, vitesse, lecture=k % 20 == 0)
             suite = partie(jeu)
             m = controler(suite, maxi)
             total, manches, avec = total + sum(m.values()), manches + len(m), avec + sum(1 for x in m.values() if x)
@@ -137,6 +137,11 @@ def main():
             assert set(places) == set(range(5)) and max(places.values()) < 0.45 * total, places
         print("2. %s, %d parties : %.2f anecdotes par partie, %.2f manches possibles sur 6, %d %% d'entre elles en ont ; places %s : ok" % (
             vitesse, n, total / n, manches / n, round(100 * avec / manches), [places[i] for i in range(5)]))
+
+    for vitesse in ("normale", "lente"):                # case décochée : aucune, même avec « Lire les questions »
+        jeu = nouveau(banques, vitesse, anecdotes=False, lecture=True)
+        assert not any(x[3] for _ in range(15) for x in partie(jeu))
+    print("   case « Anecdotes » décochée : aucune : ok")
 
     # 3. Durées. La télé dit la réaction (rep s), puis l'anecdote, puis envoie voix_finie.
     for type_ in types:
@@ -191,7 +196,7 @@ def main():
 
     # 4. Réglages changés en pleine partie.
     jeu = reveler(banques, "qcm", voix=False)
-    assert jeu.regler({"anecdotes": True}) is None and jeu.config["anecdotes"] is True and jeu.anecdote["voix"] is False
+    assert jeu.regler({"lecture": True}) is None and jeu.anecdote["voix"] is False
     assert jeu.regler({"anecdotes": False, "manches": 3}) and jeu.config["anecdotes"] and jeu.config["manches"] == 6
     lire = jeu.fin_anecdote
     assert jeu.regler({"vitesse": "rapide"}) is None and jeu.fin == lire and not jeu.anecdotes_dues      # celle-ci finit, plus d'autres
@@ -199,7 +204,7 @@ def main():
         horloge[0] = max(horloge[0], jeu.fin) + 0.01
         jeu.avancer()
         assert jeu.phase != "reveal" or jeu.anecdote is None
-    for _ in range(40):                                                 # « rapide » pendant la question : pas d'anecdote
+    for k in range(80):                                                 # « rapide », ou case décochée, pendant la question : pas d'anecdote
         jeu = nouveau(banques, "lente")
         jeu.lancer()
         jeu._intro("qcm")
@@ -207,10 +212,11 @@ def main():
             horloge[0] = max(horloge[0], jeu.fin) + 0.01
             jeu.avancer()
         if jeu.phase == "question":
-            jeu.regler({"vitesse": "rapide"})
+            assert jeu.regler({"vitesse": "rapide"} if k % 2 else {"anecdotes": False}) is None
             horloge[0] = jeu.fin + 0.01
             jeu.avancer()
-            assert jeu.phase == "reveal" and jeu.anecdote is None and abs(ecart(jeu) - server.MANCHES["qcm"]["t_reveal"]) < 1e-6
+            assert jeu.phase == "reveal" and jeu.anecdote is None and not jeu.anecdotes_dues
+            assert abs(ecart(jeu) - server.MANCHES["qcm"]["t_reveal"] - jeu._t_lire()) < 1e-6
     for _ in range(150):                                                # la vitesse change n'importe quand : les règles tiennent
         jeu, vues, dernier = nouveau(banques, "rapide"), [], None
         jeu.lancer()
@@ -227,11 +233,11 @@ def main():
     print("4. case et vitesse changées en pleine partie : ok")
 
     # 5. Gardé avec les autres réglages, et d'une salle à l'autre.
-    jeu = nouveau(banques, anecdotes=True)
-    assert jeu.regler({"manches": 4}) is None and jeu.config["anecdotes"] is True
+    jeu = nouveau(banques, anecdotes=False)
+    assert jeu.regler({"manches": 4}) is None and jeu.config["anecdotes"] is False
     server.BANQUES = banques
     salles = server.Salles()
-    for k, (envoye, attendu) in enumerate(((True, True), (None, False), ("oui", False))):
+    for k, (envoye, attendu) in enumerate(((True, True), (None, True), (False, False))):
         assert salles.trouver(salles.creer("9.9.9.%d" % k, anecdotes=envoye)[0]).jeu.config["anecdotes"] is attendu
     print("5. choix retenu : ok")
 

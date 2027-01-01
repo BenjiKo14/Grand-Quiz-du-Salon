@@ -286,7 +286,9 @@ function vueIntro() {
   const m = etat.manche;
   if (tirageEnCours()) { vue.innerHTML = '<h1>Égalité !</h1><p>Tirage au sort sur la télé…</p>'; return; }
   vue.innerHTML = '<p>' + (m.surprise ? '<b class="gros" style="color:#ffd23f">⚡ Surprise !</b>' : m.finale ? 'La finale' : 'Manche ' + m.numero + ' sur ' + m.total) + '</p>' + (m.impose ? '<p class="gros" style="color:#ffd23f">Choix de Jean-Mi</p>' : '') + '<h1>' + esc(m.nom) + '</h1><p>' + esc(m.regle) + '</p>' +
-    (m.mult > 1 ? '<div class="carte gros">Points ×' + nb(m.mult) + '</div>' : '') + bandeauCamp() + bandeauDuo() + '<p class="gros" style="font-size:22px">Écoutez Jean-Mi, il explique tout</p>';
+    (m.mult > 1 ? '<div class="carte gros">Points ×' + nb(m.mult) + '</div>' : '') + bandeauCamp() + bandeauDuo() +
+    (etat.moi && etat.averti === etat.moi.id ? '<div class="carte" style="background:#ff3d8b"><div class="gros">' + LUTIN + 'Trop d\'avance !</div><p style="color:#fff">Jean-Mi vous prépare des farces pour cette manche. Gardez l\'œil ouvert !</p></div>' : '') +
+    '<p class="gros" style="font-size:22px">Écoutez Jean-Mi, il explique tout</p>';
 }
 // Tous contre le roi : chacun sait dans quel camp il joue.
 function bandeauCamp() {
@@ -886,7 +888,7 @@ function afficher() {
     (etat.joueurs.length > 8 && etat.moi.rang && etat.phase !== 'prix' && !suspense() ? ' · ' + rangTxt(etat.moi.rang) + '/' + etat.joueurs.length : '') : '';
   majTableau();
   const verdict = etat.phase === 'reveal' && etat.resultat && etat.resultat.t_verdict && maintenant() >= etat.resultat.t_verdict;
-  const k = [moi ? moi.id : 'x', etat.phase, m ? m.numero + '.' + m.i_q : '', enLecture(), etat.phase !== 'lobby' ? '' : moi && nomEdite ? 'nom' : (moi ? moi.nom : '') + etat.joueurs.map(j => j.avatar).join(','), etat.moi && !(m && m.type === 'paillettes' && etat.phase === 'question') ? etat.moi.reponse : '', verdict,   // (la course : l'écran ne doit pas être refait sous le doigt)
+  const k = [moi ? moi.id : 'x', etat.phase, m ? m.numero + '.' + m.i_q : '', enLecture(), etat.phase !== 'lobby' ? etat.averti || '' : moi && nomEdite ? 'nom' : (moi ? moi.nom : '') + etat.joueurs.map(j => j.avatar).join(','), etat.moi && !(m && m.type === 'paillettes' && etat.phase === 'question') ? etat.moi.reponse : '', verdict,   // (la course : l'écran ne doit pas être refait sous le doigt)
    
     etat.theme ? etat.theme.choisi : '', etat.vote ? etat.vote.numero : '', tirageEnCours(), etat.annonce ? etat.annonce.genre : '',
     etat.intermede ? etat.intermede.genre + '.' + etat.intermede.id : '', etat.vedette ? etat.vedette.id : '', prixRevele(moi), m ? m.impose : '', etat.phase === 'trophees' ? !!monTrophee(moi) : '', etat.phase === 'pause' ? etat.joueurs.map(j => +j.a_repondu).join('') : '',

@@ -18,6 +18,13 @@ def main():
         for x, p in zip((a, b, c), pts):
             jeu.joueurs[x]["points"] = p
         jeu._intro(type_)
+        e = jeu.etat(jt[b], "")
+        prevenue, duree = e.get("averti"), e["fin"] - e["debut"]
+        assert prevenue in (None, a) and prevenue == jeu.averti
+        if prevenue:
+            jeu.averti = None
+            assert abs(duree * server._ACC - jeu._t_intro(type_, jeu.impose) - server.duree_voix("farce.prevenir", 8) - 0.6) < 1e-6, "le temps de le dire"
+            jeu.averti = prevenue
         jeu.themes_vus = set()
         farces = []
         for jeu.i_q in range(jeu.n_questions()):
@@ -38,6 +45,7 @@ def main():
                 if f["genre"] == "certain":
                     seconds.add(f["deux"])
                 farces.append(f["genre"])
+        assert bool(farces) == bool(prevenue), "prévenue si, et seulement si, il y a des farces"
         return farces
 
     vues = []
@@ -51,6 +59,14 @@ def main():
     print("ok  une ou deux par manche, jamais deux fois la même dans une manche :", {g: vues.count(g) for g in sorted(set(vues))})
     assert not manche(i=0) and not manche(i=1) and manche(i=2) and not manche(i=5), "pas au début, pas en finale"
     assert not manche(pts=(620, 500, 100)) and manche(pts=(625, 500, 100)) and not manche(pts=(500, 0, 0))
+    jeu.i_manche = 3
+    for x, n in ((a, 1000), (b, 500), (c, 100)):
+        jeu.joueurs[x]["points"] = n
+    jeu._intro("qcm")
+    jeu.joueurs[b]["points"] = 2000                  # rattrapée depuis : plus de farce, et pas à l'autre non plus
+    jeu.farces_ou, jeu.i_q = {0}, 0
+    jeu._question()
+    assert jeu.averti == a and jeu.farce is None
     for t in ("menteur", "tiroir", "chrono", "plusmoins", "lettres"):
         assert not manche(t)
     jeu.config["farces"] = False
@@ -58,6 +74,7 @@ def main():
     assert jeu.regler({"farces": True}, sauver=False) is None and manche(), "la case se change en pleine partie"
     jeu.joueurs[a]["robot"] = "fort"
     assert not manche(), "jamais un robot"
+    print("ok  prévenue avant la manche, et farces seulement si prévenue")
     print("ok  avance de 25 %, ni avant la 3e manche ni en finale, ni un robot, ni case décochée")
 
 
